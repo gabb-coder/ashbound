@@ -35,11 +35,48 @@ func test_blends_between_the_two_surrounding_updates() -> void:
 	assert_almost_eq(_buffer.position, Vector3(15.0, 0.0, -4.0), Vector3.ONE * TOLERANCE)
 
 
-func test_holds_the_newest_update_instead_of_guessing_ahead() -> void:
+func test_carries_on_briefly_past_the_newest_update() -> void:
 	_buffer.push(1.0, Vector3.ZERO, 0.0, 0.0)
 	_buffer.push(2.0, Vector3(10.0, 0.0, 0.0), 0.0, 0.0)
-	_buffer.sample(5.0)
-	assert_eq(_buffer.position, Vector3(10.0, 0.0, 0.0))
+	_buffer.sample(2.05)
+	assert_almost_eq(_buffer.position, Vector3(10.5, 0.0, 0.0), Vector3.ONE * TOLERANCE)
+	assert_almost_eq(_buffer.velocity, Vector3(10.0, 0.0, 0.0), Vector3.ONE * TOLERANCE)
+
+
+func test_stops_once_updates_have_been_missing_too_long() -> void:
+	_buffer.push(1.0, Vector3.ZERO, 0.0, 0.0)
+	_buffer.push(2.0, Vector3(10.0, 0.0, 0.0), 0.0, 0.0)
+	var furthest: Vector3 = Vector3(10.0 + 10.0 * _buffer.max_extrapolation, 0.0, 0.0)
+	for time: float in [2.5, 5.0]:
+		_buffer.sample(time)
+		assert_almost_eq(_buffer.position, furthest, Vector3.ONE * TOLERANCE)
+		assert_eq(_buffer.velocity, Vector3.ZERO)
+
+
+func test_a_single_update_is_never_carried_on() -> void:
+	_buffer.push(1.0, Vector3(5.0, 0.0, 0.0), 0.0, 0.0)
+	_buffer.sample(1.05)
+	assert_eq(_buffer.position, Vector3(5.0, 0.0, 0.0))
+
+
+func test_velocity_is_the_speed_between_the_surrounding_updates() -> void:
+	_buffer.push(1.0, Vector3.ZERO, 0.0, 0.0)
+	_buffer.push(1.5, Vector3(2.0, 0.0, -1.0), 0.0, 0.0)
+	_buffer.sample(1.2)
+	assert_almost_eq(_buffer.velocity, Vector3(4.0, 0.0, -2.0), Vector3.ONE * TOLERANCE)
+	_buffer.sample(0.5)
+	assert_eq(_buffer.velocity, Vector3.ZERO, "held still before the first update")
+
+
+func test_flags_come_from_the_update_before_the_moment_unblended() -> void:
+	_buffer.push(1.0, Vector3.ZERO, 0.0, 0.0, 3)
+	_buffer.push(2.0, Vector3.ZERO, 0.0, 0.0, 12)
+	_buffer.sample(1.9)
+	assert_eq(_buffer.flags, 3)
+	_buffer.sample(2.0)
+	assert_eq(_buffer.flags, 12)
+	_buffer.sample(9.0)
+	assert_eq(_buffer.flags, 12)
 
 
 func test_holds_the_oldest_update_before_its_time() -> void:

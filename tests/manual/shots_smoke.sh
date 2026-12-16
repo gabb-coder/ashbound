@@ -4,10 +4,22 @@
 # joiner is shown only the shots fired after it joined.
 #
 # Usage: tests/manual/shots_smoke.sh      (set GODOT to the Godot 4 binary)
+#
+# Set LAG and JITTER (milliseconds) to run the same checks with every peer
+# receiving the others' shots late and unevenly. Shots are sent unreliably,
+# so the counts checked here cannot hold with loss; that is not offered.
+#   LAG=120 JITTER=40 tests/manual/shots_smoke.sh
 set -u
 
 GODOT="${GODOT:-godot}"
 PORT="${PORT:-47795}"
+LAG="${LAG:-0}"
+JITTER="${JITTER:-0}"
+LINK=()
+if [ "$LAG" != 0 ] || [ "$JITTER" != 0 ]; then
+	LINK=("--lag=$LAG" "--jitter=$JITTER")
+	echo "link: ${LAG} ms delay, up to ${JITTER} ms jitter"
+fi
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 LOGS="$(mktemp -d)"
 FAILURES=0
@@ -16,7 +28,8 @@ run_peer() { # label, mode, lifetime, extra args...
 	local label="$1" mode="$2" lifetime="$3"
 	shift 3
 	"$GODOT" --headless --path "$ROOT" res://tests/manual/sync_smoke.tscn -- \
-		"--$mode" "--label=$label" "--port=$PORT" "--lifetime=$lifetime" "$@" \
+		"--$mode" "--label=$label" "--port=$PORT" "--lifetime=$lifetime" \
+		${LINK[@]+"${LINK[@]}"} "$@" \
 		>"$LOGS/$label.log" 2>&1 &
 }
 

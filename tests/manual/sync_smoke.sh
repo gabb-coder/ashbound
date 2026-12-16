@@ -1,14 +1,29 @@
 #!/usr/bin/env bash
 # Multi-process movement check: every peer gets one player per peer, a
-# joining client starts at its own spawn slot, its movement shows up on the
-# host and on a late joiner, players are removed when their peer leaves, and
-# leaving a session does not move your own player.
+# joining client starts at its own spawn slot, its movement and its crouch
+# show up on the host and on a late joiner, players are removed when their
+# peer leaves, and leaving a session does not move your own player.
 #
 # Usage: tests/manual/sync_smoke.sh       (set GODOT to the Godot 4 binary)
+#
+# Set LAG and JITTER (milliseconds) and LOSS (percent) to run the same checks
+# with every peer receiving the others' movement through a poor connection:
+#   LAG=120 JITTER=40 LOSS=10 tests/manual/sync_smoke.sh
 set -u
 
 GODOT="${GODOT:-godot}"
 PORT="${PORT:-47783}"
+LAG="${LAG:-0}"
+JITTER="${JITTER:-0}"
+LOSS="${LOSS:-0}"
+LINK=()
+if [ "$LAG" != 0 ] || [ "$JITTER" != 0 ] || [ "$LOSS" != 0 ]; then
+	LINK=("--lag=$LAG" "--jitter=$JITTER" "--loss=$LOSS")
+	echo "link: ${LAG} ms delay, up to ${JITTER} ms jitter, ${LOSS}% loss"
+fi
+# The crouched stance, as PlayerStance.Kind numbers it, and standing.
+CROUCH=1
+STAND=0
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 LOGS="$(mktemp -d)"
 FAILURES=0
@@ -17,7 +32,8 @@ run_peer() { # label, mode, lifetime, extra args...
 	local label="$1" mode="$2" lifetime="$3"
 	shift 3
 	"$GODOT" --headless --path "$ROOT" res://tests/manual/sync_smoke.tscn -- \
-		"--$mode" "--label=$label" "--port=$PORT" "--lifetime=$lifetime" "$@" \
+		"--$mode" "--label=$label" "--port=$PORT" "--lifetime=$lifetime" \
+		${LINK[@]+"${LINK[@]}"} "$@" \
 		>"$LOGS/$label.log" 2>&1 &
 }
 
@@ -43,11 +59,12 @@ check_true() { # description, awk condition
 }
 
 # t=0 host. t=1 "walker" starts solo, walks, joins at t=2.5 and walks again.
-# t=5.5 "late" joins. late leaves at t=7.5, walker at t=9, host at t=11.
+# It crouches from t=5.5 to t=8. t=5.5 "late" joins. late leaves at t=7.5,
+# walker at t=9, host at t=11.
 # The gaps are wider than the 0.5 s log interval so no stage goes unlogged.
 run_peer host host 11
 sleep 1
-run_peer walker join 8 --walk --join-delay=1.5
+run_peer walker join 8 --walk --join-delay=1.5 --crouch-after=3 --crouch-for=2.5
 sleep 4.5
 run_peer late join 2
 wait
@@ -71,6 +88,19 @@ check "late joiner sees the walker's final position" \
 	"$(field "$LATE_CLOSING" "z$WALKER_ID")" "$FINAL_Z"
 check "host sees the late joiner on its slot" \
 	"$(field "$(grep "x$LATE_ID=" "$LOGS/host.log" | tail -1)" "x$LATE_ID")" "4.00"
+
+HOST_SAW_CROUCH="$(grep "s$WALKER_ID=$CROUCH " "$LOGS/host.log" | tail -1)"
+check "walker crouched on its own screen" \
+	"$(grep -c "s$WALKER_ID=$CROUCH e$WALKER_ID=0.98" "$LOGS/walker.log" | sed 's/[1-9][0-9]*/yes/')" "yes"
+check "host sees the walker crouch, down to crouched eye height" \
+	"$(field "$HOST_SAW_CROUCH" "e$WALKER_ID")" "0.98"
+check "late joiner sees the walker already crouched" \
+	"$(field "$LATE_CLOSING" "s$WALKER_ID") $(field "$LATE_CLOSING" "e$WALKER_ID")" "$CROUCH 0.98"
+check "host sees the walker stand up again" \
+	"$(field "$(grep "s$WALKER_ID=" "$LOGS/host.log" | tail -1)" "s$WALKER_ID") $(field "$(grep "e$WALKER_ID=" "$LOGS/host.log" | tail -1)" "e$WALKER_ID")" \
+	"$STAND 1.62"
+check "walker sees the host standing" \
+	"$(field "$(last_event walker closing)" "s1") $(field "$(last_event walker closing)" "e1")" "$STAND 1.62"
 
 check "host had three players at the peak" \
 	"$(grep -o 'count=[0-9]*' "$LOGS/host.log" | sort -u | tail -1)" "count=3"

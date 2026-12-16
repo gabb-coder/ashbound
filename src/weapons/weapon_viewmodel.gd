@@ -10,6 +10,10 @@ extends Node3D
 @export var settings: ViewmodelSettings
 ## Where the eye looks along when aiming: the weapon's sight.
 @export var aim_point: Node3D
+## Where the trigger hand holds the weapon.
+@export var grip_point: Node3D
+## Where the supporting hand holds the weapon.
+@export var support_point: Node3D
 
 ## What the wielder's body is doing. Set by the weapon; may be null.
 var movement_state: MovementState

@@ -84,6 +84,18 @@ func update_handling(
 		_viewmodel.land(landing_speed)
 
 
+## Shows or ends the reload pose without touching the ammunition. For a
+## weapon whose wielder is another peer's player.
+func show_reloading(reloading: bool) -> void:
+	_viewmodel.set_reloading(reloading)
+
+
+## Where the hands hold the weapon: the trigger hand, then the supporting
+## hand.
+func get_grip_points() -> Array[Node3D]:
+	return [_viewmodel.grip_point, _viewmodel.support_point]
+
+
 ## 0 at the hip to 1 at the eye.
 func get_aim_amount() -> float:
 	return _handling.get_aim_amount()

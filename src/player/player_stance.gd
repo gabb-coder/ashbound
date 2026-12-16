@@ -62,8 +62,16 @@ func end_vault() -> void:
 		kind = Kind.STAND
 
 
-## Puts the body straight into a posture, with no transition. For players
-## whose posture arrives over the network.
+## Takes the posture another peer reports for its own player, and moves the
+## crouch toward it at the usual rate, so both peers see the same transition.
+func follow(new_kind: Kind, delta: float) -> void:
+	kind = new_kind
+	var target: float = 1.0 if is_low() else 0.0
+	_crouch_progress = move_toward(_crouch_progress, target, delta / settings.crouch_seconds)
+
+
+## Puts the body straight into a posture, with no transition. For spawns and
+## checks.
 func force(new_kind: Kind, crouch_progress: float) -> void:
 	kind = new_kind
 	_crouch_progress = clampf(crouch_progress, 0.0, 1.0)

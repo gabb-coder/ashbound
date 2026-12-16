@@ -28,8 +28,6 @@ movement_settings = ExtResource("2_settings")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("CapsuleShape3D_body")
 
-[node name="Body" parent="." instance=ExtResource("6_figure")]
-
 [node name="Head" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0)
 script = ExtResource("7_rig")
@@ -39,6 +37,8 @@ settings = ExtResource("8_rig_settings")
 
 [node name="Weapon" parent="Head/Camera3D" instance=ExtResource("5_weapon")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.26, -0.24, -0.6)
+
+[node name="Body" parent="." instance=ExtResource("6_figure")]
 
 [node name="PlayerInput" type="Node" parent="."]
 script = ExtResource("3_input")

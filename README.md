@@ -14,6 +14,10 @@ lowers the rifle; it takes a moment to come back up before it fires. Esc
 opens and closes the menu; the game starts with it open and keeps running
 behind it.
 
+Other players see what your body is doing: crouching, sliding, sprinting
+with the rifle lowered, aiming and reloading all show on your figure on
+their screens.
+
 The HUD shows a compass, the squad with distances to the other players, your
 ammo with a reload bar, a hit marker and damage numbers for confirmed hits,
 and a banner when a target goes down.
@@ -65,11 +69,19 @@ host, join, leave, host leaving, nobody hosting):
 tests/manual/lobby_smoke.sh
 ```
 
-Multi-process movement check (spawn slots, a client's movement seen by the
-host and a late joiner, cleanup when peers leave):
+Multi-process movement check (spawn slots, a client's movement and crouch
+seen by the host and a late joiner, cleanup when peers leave):
 
 ```bash
 tests/manual/sync_smoke.sh
+```
+
+The same check with every peer receiving the others' movement through a
+stand-in for a poor connection (delay and jitter in milliseconds, loss in
+percent):
+
+```bash
+LAG=120 JITTER=40 LOSS=10 tests/manual/sync_smoke.sh
 ```
 
 Multi-process shot check (each player's shots drawn on the other peers,
@@ -78,6 +90,9 @@ and a late joiner shown only the shots fired after it joined):
 ```bash
 tests/manual/shots_smoke.sh
 ```
+
+It takes `LAG` and `JITTER` the same way. Shots are sent unreliably, so its
+exact counts cannot hold with loss.
 
 Set `GODOT` to the Godot binary if it is not on your `PATH` as `godot`.
 

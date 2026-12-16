@@ -60,10 +60,14 @@ func get_eye_height() -> float:
 
 ## Fits the collider to the current posture. The feet stay where they are.
 func fit_collider() -> void:
-	var height: float = motor.stance.get_height()
-	var capsule: CapsuleShape3D = _collider.shape
+	fit_collider_to(_collider, motor.stance.get_height())
+
+
+## Makes `collider`'s capsule `height` metres tall, standing on the feet.
+static func fit_collider_to(collider: CollisionShape3D, height: float) -> void:
+	var capsule: CapsuleShape3D = collider.shape
 	capsule.height = height
-	_collider.position.y = height / 2.0
+	collider.position.y = height / 2.0
 
 
 func _read_input() -> void:

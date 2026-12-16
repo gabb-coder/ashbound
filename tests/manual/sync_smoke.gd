@@ -11,15 +11,25 @@ extends Node
 ## the given times after its session starts. Every peer counts the tracers
 ## and impact markers it draws, its own and other players'.
 ##
+## A peer started with --crouch-after holds crouch from that many seconds
+## after its session starts, for --crouch-for seconds.
+##
+## --lag, --jitter (milliseconds) and --loss (percent) put a stand-in for a
+## poor connection on what this peer receives about other players.
+##
 ## User arguments (after `--`): --host or --join, --label=NAME, --port=N,
 ## --lifetime=SECONDS, --walk, --join-delay=SECONDS,
-## --fire-after=SECONDS[,SECONDS...].
+## --fire-after=SECONDS[,SECONDS...], --crouch-after=SECONDS,
+## --crouch-for=SECONDS, --lag=MS, --jitter=MS, --loss=PERCENT.
 
 const TICK_SECONDS: float = 0.5
 const DEFAULT_LIFETIME_SECONDS: float = 5.0
 const WALK_SECONDS: float = 1.0
 const WALK_AGAIN_AFTER_SECONDS: float = 1.5
 const FIRE_SECONDS: float = 0.5
+const DEFAULT_CROUCH_SECONDS: float = 2.0
+const MILLISECONDS_PER_SECOND: float = 1000.0
+const PERCENT: float = 100.0
 
 var _label: String = "peer"
 var _port: int = 0
@@ -27,6 +37,9 @@ var _tracers: int = 0
 var _impacts: int = 0
 ## Seconds after the session starts at which to fire a burst.
 var _fire_times: PackedFloat64Array = []
+## Seconds after the session starts at which to crouch; negative for never.
+var _crouch_after: float = -1.0
+var _crouch_seconds: float = DEFAULT_CROUCH_SECONDS
 
 @onready var _spawner: PlayerSpawner = $Players
 
@@ -41,6 +54,9 @@ func _ready() -> void:
 	get_tree().node_added.connect(_on_node_added)
 	EventBus.session_started.connect(_on_session_started.bind(options.has("walk")))
 	_fire_times = options.get("fire-after", "").split_floats(",", false)
+	_crouch_after = float(options.get("crouch-after", "-1"))
+	_crouch_seconds = float(options.get("crouch-for", str(DEFAULT_CROUCH_SECONDS)))
+	_degrade_link(options)
 	EventBus.session_ended.connect(func(reason: StringName) -> void: _log("ended:%s" % reason))
 	_start_timer(TICK_SECONDS, false, _log.bind("tick"))
 	_start_timer(lifetime, true, _on_lifetime_elapsed)
@@ -52,6 +68,17 @@ func _ready() -> void:
 		_start_timer(join_delay, true, _join)
 	else:
 		_join()
+
+
+## Makes what this peer receives about other players late, uneven or lossy.
+func _degrade_link(options: Dictionary[String, String]) -> void:
+	if not (options.has("lag") or options.has("jitter") or options.has("loss")):
+		return
+	var link: LinkConditioner = LinkConditioner.new(_label.hash())
+	link.delay = float(options.get("lag", "0")) / MILLISECONDS_PER_SECOND
+	link.jitter = float(options.get("jitter", "0")) / MILLISECONDS_PER_SECOND
+	link.loss = float(options.get("loss", "0")) / PERCENT
+	_spawner.get_state_sync().link = link
 
 
 func _join() -> void:
@@ -71,11 +98,18 @@ func _on_session_started(walks: bool) -> void:
 		_start_timer(seconds, true, _fire_burst)
 	if walks and not NetManager.is_host():
 		_start_timer(WALK_AGAIN_AFTER_SECONDS, true, _walk_for.bind(WALK_SECONDS))
+	if _crouch_after >= 0.0:
+		_start_timer(_crouch_after, true, _crouch_for.bind(_crouch_seconds))
 
 
 func _walk_for(seconds: float) -> void:
 	Input.action_press(&"move_forward")
 	_start_timer(seconds, true, Input.action_release.bind(&"move_forward"))
+
+
+func _crouch_for(seconds: float) -> void:
+	Input.action_press(&"crouch")
+	_start_timer(seconds, true, Input.action_release.bind(&"crouch"))
 
 
 func _fire_burst() -> void:
@@ -112,7 +146,8 @@ func _quit() -> void:
 
 
 ## Logs every player this peer has: `x<peer id>` and `z<peer id>` are that
-## player's canonical position, and `locals` counts the players this peer
+## player's canonical position, `s<peer id>` its stance and `e<peer id>` its
+## eye height above its feet, and `locals` counts the players this peer
 ## controls. `tracers` and `impacts` count the shot effects drawn so far.
 func _log(event: String) -> void:
 	var positions: String = ""
@@ -125,6 +160,10 @@ func _log(event: String) -> void:
 		var world_position: Vector3 = player.get_world_position()
 		positions += " x%s=%.2f z%s=%.2f" % [
 			player.name, world_position.x, player.name, world_position.z,
+		]
+		positions += " s%s=%d e%s=%.2f" % [
+			player.name, player.get_movement_state().stance,
+			player.name, player.get_eye_position().y - player.global_position.y,
 		]
 	print("SMOKE label=%s event=%s id=%d count=%d locals=%d tracers=%d impacts=%d%s end" % [
 		_label, event, NetManager.local_peer_id(), _spawner.player_count(), locals,
