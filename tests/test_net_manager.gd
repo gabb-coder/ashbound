@@ -3,10 +3,21 @@ extends GutTest
 ## covered by tests/manual/net_smoke.sh.
 
 const TEST_PORT: int = 47777
+const TEST_ADDRESS: String = "127.0.0.1"
+const SHORT_TIMEOUT: float = 0.2
+const LONG_TIMEOUT: float = 30.0
+const TIMEOUT_MARGIN: float = 0.3
+
+var _default_timeout: float
+
+
+func before_each() -> void:
+	_default_timeout = NetManager.connect_timeout_seconds
 
 
 func after_each() -> void:
 	NetManager.leave_game()
+	NetManager.connect_timeout_seconds = _default_timeout
 
 
 func test_starts_offline_with_host_authority() -> void:
@@ -52,3 +63,35 @@ func test_port_is_free_again_after_leaving() -> void:
 	NetManager.host_game(TEST_PORT)
 	NetManager.leave_game()
 	assert_eq(NetManager.host_game(TEST_PORT), OK)
+
+
+func test_unanswered_join_fails_after_the_connect_timeout() -> void:
+	NetManager.connect_timeout_seconds = SHORT_TIMEOUT
+	watch_signals(EventBus)
+	assert_eq(NetManager.join_game(TEST_ADDRESS, TEST_PORT), OK)
+	await wait_seconds(SHORT_TIMEOUT + TIMEOUT_MARGIN)
+	assert_false(NetManager.is_online())
+	assert_true(NetManager.is_host(), "back to acting as the solo host")
+	assert_signal_emitted_with_parameters(
+		EventBus, "session_ended", [NetManager.END_CONNECTION_FAILED]
+	)
+
+
+func test_timeout_of_a_cancelled_attempt_does_not_end_the_next_one() -> void:
+	NetManager.connect_timeout_seconds = SHORT_TIMEOUT
+	NetManager.join_game(TEST_ADDRESS, TEST_PORT)
+	NetManager.leave_game()
+	NetManager.connect_timeout_seconds = LONG_TIMEOUT
+	NetManager.join_game(TEST_ADDRESS, TEST_PORT)
+	await wait_seconds(SHORT_TIMEOUT + TIMEOUT_MARGIN)
+	assert_true(NetManager.is_online(), "the second attempt is still running")
+
+
+func test_connect_timeout_leaves_a_hosted_session_alone() -> void:
+	NetManager.connect_timeout_seconds = SHORT_TIMEOUT
+	NetManager.join_game(TEST_ADDRESS, TEST_PORT)
+	NetManager.leave_game()
+	NetManager.host_game(TEST_PORT)
+	await wait_seconds(SHORT_TIMEOUT + TIMEOUT_MARGIN)
+	assert_true(NetManager.is_online())
+	assert_true(NetManager.is_host())

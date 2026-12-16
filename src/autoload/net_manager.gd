@@ -14,6 +14,8 @@ const END_HOST_DISCONNECTED: StringName = &"host_disconnected"
 
 @export var default_port: int = 7777
 @export var default_address: String = "127.0.0.1"
+## How long a join attempt may stay unanswered before it counts as failed.
+@export var connect_timeout_seconds: float = 8.0
 
 ## Set while connecting or connected to someone else's session.
 var _is_client: bool = false
@@ -54,6 +56,9 @@ func join_game(address: String = default_address, port: int = default_port) -> E
 	GameState.reset()
 	multiplayer.multiplayer_peer = peer
 	_is_client = true
+	get_tree().create_timer(connect_timeout_seconds).timeout.connect(
+		_on_connect_timeout.bind(peer)
+	)
 	return OK
 
 
@@ -120,6 +125,17 @@ func _on_connected_to_server() -> void:
 
 func _on_connection_failed() -> void:
 	_end_session(END_CONNECTION_FAILED)
+
+
+## `attempt` is the peer the timer was started for, so a timer left over from
+## an earlier attempt cannot end a later one.
+func _on_connect_timeout(attempt: MultiplayerPeer) -> void:
+	var still_trying: bool = (
+		multiplayer.multiplayer_peer == attempt
+		and _connection_status() == MultiplayerPeer.CONNECTION_CONNECTING
+	)
+	if still_trying:
+		_end_session(END_CONNECTION_FAILED)
 
 
 func _on_server_disconnected() -> void:

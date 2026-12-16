@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="PackedScene" path="res://src/world/sandbox.tscn" id="1_sandbox"]
 [ext_resource type="PackedScene" path="res://src/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://src/ui/hud.tscn" id="3_hud"]
 [ext_resource type="Script" path="res://src/net/player_spawner.gd" id="4_spawner"]
+[ext_resource type="PackedScene" path="res://src/ui/lobby_menu.tscn" id="5_lobby"]
 
 [node name="Main" type="Node3D"]
 
@@ -14,3 +15,5 @@ script = ExtResource("4_spawner")
 player_scene = ExtResource("2_player")
 
 [node name="HUD" parent="." instance=ExtResource("3_hud")]
+
+[node name="LobbyMenu" parent="." instance=ExtResource("5_lobby")]

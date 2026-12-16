@@ -2,20 +2,21 @@ class_name PlayerInput
 extends Node
 ## Samples the local player's input. Inactive instances report no input, so
 ## remote players' copies of this node never read this machine's devices.
+##
+## An active instance holds the mouse for looking. While a menu is open
+## (GameState.menu_open) it lets the mouse go and reports no input either.
 
 ## Radians of rotation per pixel of mouse travel.
 @export var mouse_sensitivity: float = 0.0025
 
 var _active: bool = false
-## Whether the mouse is held for looking and shooting. Esc lets go of it and
-## a click takes it back.
-var _mouse_captured: bool = false
-## Set by the click that recaptures the mouse so it does not also fire.
+## Set when a menu closes so the click that closed it does not also fire.
 var _fire_blocked: bool = false
 var _look_delta: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
+	EventBus.menu_visibility_changed.connect(_on_menu_visibility_changed)
 	set_process_unhandled_input(_active)
 
 
@@ -29,7 +30,7 @@ func set_active(active: bool) -> void:
 	_look_delta = Vector2.ZERO
 	set_process_unhandled_input(active)
 	if active:
-		_set_mouse_captured(true)
+		_apply_mouse_mode()
 
 
 func is_active() -> bool:
@@ -38,18 +39,18 @@ func is_active() -> bool:
 
 ## X is strafe (right positive), Y is forward/back (forward negative).
 func get_move_vector() -> Vector2:
-	if not _active:
+	if not _has_focus():
 		return Vector2.ZERO
 	return Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
 
 
 ## Sprint only applies while moving forward.
 func wants_sprint() -> bool:
-	return _active and Input.is_action_pressed(&"sprint") and get_move_vector().y < 0.0
+	return _has_focus() and Input.is_action_pressed(&"sprint") and get_move_vector().y < 0.0
 
 
 func is_jump_just_pressed() -> bool:
-	return _active and Input.is_action_just_pressed(&"jump")
+	return _has_focus() and Input.is_action_just_pressed(&"jump")
 
 
 func is_fire_held() -> bool:
@@ -61,7 +62,7 @@ func is_fire_just_pressed() -> bool:
 
 
 func is_reload_just_pressed() -> bool:
-	return _active and Input.is_action_just_pressed(&"reload")
+	return _has_focus() and Input.is_action_just_pressed(&"reload")
 
 
 ## Look rotation in radians gathered since the last call: X is yaw to the
@@ -72,25 +73,32 @@ func consume_look() -> Vector2:
 	return look
 
 
+## True when this instance reads this machine's input and no menu is open.
+func _has_focus() -> bool:
+	return _active and not GameState.menu_open
+
+
 func _can_fire() -> bool:
 	if not Input.is_action_pressed(&"fire"):
 		_fire_blocked = false
-	return _active and _mouse_captured and not _fire_blocked
+	return _has_focus() and not _fire_blocked
 
 
-func _set_mouse_captured(captured: bool) -> void:
-	_mouse_captured = captured
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if captured else Input.MOUSE_MODE_VISIBLE
+func _apply_mouse_mode() -> void:
+	Input.mouse_mode = (
+		Input.MOUSE_MODE_VISIBLE if GameState.menu_open else Input.MOUSE_MODE_CAPTURED
+	)
+
+
+func _on_menu_visibility_changed(is_open: bool) -> void:
+	if not _active:
+		return
+	_look_delta = Vector2.ZERO
+	_fire_blocked = not is_open
+	_apply_mouse_mode()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion:
-		if _mouse_captured:
-			var motion: InputEventMouseMotion = event
-			_look_delta += motion.relative * mouse_sensitivity
-	elif event.is_action_pressed(&"ui_cancel"):
-		_set_mouse_captured(false)
-	elif event is InputEventMouseButton and event.is_pressed() and not _mouse_captured:
-		_set_mouse_captured(true)
-		_fire_blocked = true
-		get_viewport().set_input_as_handled()
+	if event is InputEventMouseMotion and _has_focus():
+		var motion: InputEventMouseMotion = event
+		_look_delta += motion.relative * mouse_sensitivity

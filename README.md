@@ -7,7 +7,17 @@ Architecture rules and conventions are in [CLAUDE.md](CLAUDE.md).
 
 Open the project in Godot 4.4 and run it; the main scene is a greybox sandbox.
 WASD to move, mouse to look, Space to jump, Shift to sprint, left mouse to
-fire, R to reload, Esc to release the mouse (click to capture it again).
+fire, R to reload. Esc opens and closes the menu; the game starts with it
+open and keeps running behind it.
+
+### Playing together
+
+One player presses **Host** in the menu. The others type that player's
+address into **Host address**, keep the same port, and press **Join**. Up to
+four players. On one machine, run the game twice and join `127.0.0.1`.
+
+The session uses UDP on the chosen port (7777 by default). Across the
+internet the host has to forward that port; there is no relay or matchmaking.
 
 ## Running the checks
 
@@ -33,6 +43,13 @@ Multi-process combat check (a client's hit claims judged by the host):
 
 ```bash
 tests/manual/combat_smoke.sh
+```
+
+Multi-process lobby check (the real main scene driven through the menu:
+host, join, leave, host leaving, nobody hosting):
+
+```bash
+tests/manual/lobby_smoke.sh
 ```
 
 Multi-process movement check (spawn slots, a client's movement seen by the

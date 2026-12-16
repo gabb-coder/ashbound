@@ -24,6 +24,7 @@ func before_each() -> void:
 func after_each() -> void:
 	for action: StringName in ACTIONS:
 		Input.action_release(action)
+	GameState.menu_open = false
 	WorldOrigin.reset()
 
 
@@ -49,20 +50,6 @@ func _spawn_player(authority: int = NetManager.HOST_PEER_ID) -> Player:
 
 func _weapon_of(player: Player) -> Weapon:
 	return player.get_node("Head/Camera3D/Weapon")
-
-
-func _send_key_action(player: Player, action: StringName) -> void:
-	var event: InputEventAction = InputEventAction.new()
-	event.action = action
-	event.pressed = true
-	player.get_node("PlayerInput")._unhandled_input(event)
-
-
-func _click(player: Player) -> void:
-	var event: InputEventMouseButton = InputEventMouseButton.new()
-	event.button_index = MOUSE_BUTTON_LEFT
-	event.pressed = true
-	player.get_node("PlayerInput")._unhandled_input(event)
 
 
 func _spawn_grounded_player() -> Player:
@@ -235,26 +222,53 @@ func test_reload_input_starts_a_reload() -> void:
 	assert_signal_emitted_with_parameters(EventBus, "local_reload_changed", [true])
 
 
-func test_released_mouse_stops_look_and_fire_until_recaptured() -> void:
+func test_open_menu_stops_movement_look_and_fire() -> void:
 	var player: Player = await _spawn_grounded_player()
 	var weapon: Weapon = _weapon_of(player)
 	var full: int = weapon.data.magazine_size
-	_send_key_action(player, &"ui_cancel")
+	GameState.menu_open = true
 
 	var motion: InputEventMouseMotion = InputEventMouseMotion.new()
 	motion.relative = Vector2(100.0, 0.0)
 	player.get_node("PlayerInput")._unhandled_input(motion)
+	Input.action_press(&"move_forward")
 	Input.action_press(&"fire")
 	await wait_physics_frames(10)
-	assert_eq(player.rotation.y, 0.0, "mouse movement is ignored while released")
-	assert_eq(weapon.ammo_in_magazine, full, "fire is ignored while released")
+	assert_eq(player.rotation.y, 0.0, "mouse movement is ignored")
+	assert_almost_eq(player.global_position.z, 0.0, 0.001, "movement keys are ignored")
+	assert_eq(weapon.ammo_in_magazine, full, "fire is ignored")
 
-	_click(player)
+	Input.action_press(&"jump")
+	Input.action_press(&"reload")
+	await wait_physics_frames(3)
+	assert_true(player.is_on_floor(), "jump is ignored")
+	assert_false(weapon.is_reloading(), "reload is ignored")
+
+
+func test_closing_the_menu_gives_control_back_without_firing() -> void:
+	var player: Player = await _spawn_grounded_player()
+	var weapon: Weapon = _weapon_of(player)
+	var full: int = weapon.data.magazine_size
+	GameState.menu_open = true
+	Input.action_press(&"fire")
+	await wait_physics_frames(2)
+
+	GameState.menu_open = false
+	Input.action_press(&"move_forward")
 	await wait_physics_frames(10)
-	assert_eq(weapon.ammo_in_magazine, full, "the click that recaptures does not fire")
+	assert_lt(player.global_position.z, -0.1, "movement works again")
+	assert_eq(weapon.ammo_in_magazine, full, "the click that closed the menu does not fire")
 
 	Input.action_release(&"fire")
 	await wait_physics_frames(2)
 	Input.action_press(&"fire")
 	await wait_physics_frames(3)
 	assert_lt(weapon.ammo_in_magazine, full, "the next press fires")
+
+
+func test_player_falls_while_the_menu_is_open() -> void:
+	var player: Player = _spawn_player()
+	player.global_position = Vector3(0.0, 3.0, 0.0)
+	GameState.menu_open = true
+	await wait_physics_frames(SETTLE_FRAMES)
+	assert_lt(player.global_position.y, 3.0, "the game keeps running behind the menu")

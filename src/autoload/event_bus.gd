@@ -21,6 +21,10 @@ signal session_started
 @warning_ignore("unused_signal")
 signal session_ended(reason: StringName)
 
+## A menu started or stopped covering the game on this peer.
+@warning_ignore("unused_signal")
+signal menu_visibility_changed(is_open: bool)
+
 ## The local origin moved. Listeners subtract `shift` from positions they hold
 ## in local space.
 @warning_ignore("unused_signal")

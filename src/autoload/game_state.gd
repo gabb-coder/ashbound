@@ -3,11 +3,22 @@ extends Node
 ##
 ## The host chooses the world seed. NetManager keeps the roster in step with
 ## the network; other systems read it here and react through EventBus.
+##
+## Also records whether this peer has a menu open, which is local to it.
 
 const MAX_PLAYERS: int = 4
 
 ## Seed for deterministic chunk generation. Zero means no session.
 var world_seed: int = 0
+
+## Whether a menu is covering the game on this peer. Gameplay input is
+## ignored while it is. Not part of the session: reset() leaves it alone.
+var menu_open: bool = false:
+	set(value):
+		if menu_open == value:
+			return
+		menu_open = value
+		EventBus.menu_visibility_changed.emit(value)
 
 var _player_ids: Array[int] = []
 ## Last known canonical position of each player, by peer id. Kept apart from
