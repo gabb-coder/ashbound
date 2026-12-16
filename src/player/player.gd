@@ -25,6 +25,7 @@ func _ready() -> void:
 	if is_local:
 		_weapon.ammo_changed.connect(_on_weapon_ammo_changed)
 		_weapon.reload_changed.connect(_on_weapon_reload_changed)
+		_weapon.fired.connect(_on_weapon_fired)
 		_announce_ammo.call_deferred()
 
 
@@ -78,6 +79,13 @@ func _update_weapon() -> void:
 
 func _announce_ammo() -> void:
 	EventBus.local_ammo_changed.emit(_weapon.ammo_in_magazine, _weapon.ammo_in_reserve)
+
+
+## This peer saw its shot land on a hitbox, so it asks the host to confirm.
+func _on_weapon_fired(shot: HitscanResult) -> void:
+	var hitbox: Hitbox = shot.collider as Hitbox
+	if hitbox != null:
+		Combat.claim_hit(hitbox, shot, _weapon.data)
 
 
 func _on_weapon_ammo_changed(in_magazine: int, in_reserve: int) -> void:

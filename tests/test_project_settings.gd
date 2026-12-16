@@ -4,7 +4,9 @@ extends GutTest
 const PHYSICS_LAYERS: Array[String] = [
 	"World", "PlayerBody", "EnemyBody", "Hitbox", "Interactable", "Projectile",
 ]
-const AUTOLOADS: Array[String] = ["EventBus", "WorldOrigin", "GameState", "NetManager"]
+const AUTOLOADS: Array[String] = [
+	"EventBus", "WorldOrigin", "GameState", "NetManager", "Combat",
+]
 const INPUT_ACTIONS: Array[String] = [
 	"move_forward", "move_back", "move_left", "move_right",
 	"jump", "sprint", "fire", "aim", "reload", "interact",

@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://tests/manual/combat_smoke.gd" id="1_smoke"]
+[ext_resource type="PackedScene" path="res://src/enemies/target_dummy.tscn" id="2_dummy"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall"]
+size = Vector3(8, 6, 0.5)
+
+[node name="CombatSmoke" type="Node3D"]
+script = ExtResource("1_smoke")
+
+[node name="TargetDummy" parent="." instance=ExtResource("2_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10)
+respawn_seconds = 60.0
+
+[node name="Wall" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -15)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Wall"]
+shape = SubResource("BoxShape3D_wall")

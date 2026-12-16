@@ -46,5 +46,9 @@ signal player_downed(peer_id: int)
 @warning_ignore("unused_signal")
 signal player_revived(peer_id: int)
 
+## The host confirmed a hit. Fires on every peer.
+@warning_ignore("unused_signal")
+signal damage_dealt(target_id: int, amount: float, hit_zone: StringName, attacker_peer_id: int)
+
 @warning_ignore("unused_signal")
 signal enemy_killed(enemy_id: int, killer_peer_id: int, world_position: Vector3)

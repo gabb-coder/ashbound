@@ -29,4 +29,10 @@ Multi-process network check (host, client, late joiner, disconnects):
 tests/manual/net_smoke.sh
 ```
 
+Multi-process combat check (a client's hit claims judged by the host):
+
+```bash
+tests/manual/combat_smoke.sh
+```
+
 Set `GODOT` to the Godot binary if it is not on your `PATH` as `godot`.

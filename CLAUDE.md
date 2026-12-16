@@ -12,7 +12,7 @@ project/
 ├── addons/             # Third-party plugins (DO NOT modify unless explicitly asked)
 ├── assets/             # Raw models, audio, textures, shaders (read-only unless asked)
 ├── src/
-│   ├── autoload/       # Singletons: GameState, NetManager, EventBus, WorldOrigin
+│   ├── autoload/       # Singletons: GameState, NetManager, EventBus, WorldOrigin, Combat
 │   ├── player/         # FPS controller, camera, input, client prediction, health/revive
 │   ├── weapons/        # BaseWeapon, hitscan/projectile logic, recoil, ammo, weapon data (.tres)
 │   ├── enemies/        # Monster state machines, AI sensors, nav, archetypes, loot tables

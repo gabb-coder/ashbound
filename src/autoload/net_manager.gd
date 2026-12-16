@@ -72,6 +72,22 @@ func is_host() -> bool:
 	return not _is_client
 
 
+## True on a client once its connection to the host is established.
+func is_connected_to_host() -> bool:
+	return _is_client and _connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
+
+
+## This peer's id. Offline it is the host id, since this peer acts as host.
+func local_peer_id() -> int:
+	if _is_client and _connection_status() != MultiplayerPeer.CONNECTION_DISCONNECTED:
+		return multiplayer.get_unique_id()
+	return HOST_PEER_ID
+
+
+func _connection_status() -> MultiplayerPeer.ConnectionStatus:
+	return multiplayer.multiplayer_peer.get_connection_status()
+
+
 ## Clears the roster while this peer still has its session role, so that
 ## player_left listeners see the same is_host() they saw during the session.
 func _end_session(reason: StringName) -> void:

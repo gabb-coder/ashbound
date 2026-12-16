@@ -2,6 +2,8 @@ class_name WeaponData
 extends Resource
 ## Tuning for one weapon. Angles are in degrees, times in seconds.
 
+## Stable name used to refer to this weapon over the network.
+@export var id: StringName = &""
 @export var display_name: String = "Weapon"
 
 @export_group("Firing")

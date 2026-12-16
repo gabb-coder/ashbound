@@ -1,0 +1,63 @@
+class_name Damageable
+extends Node
+## Health for anything shots can hurt. Add as a child of the thing's root
+## Node3D and point its Hitbox areas at this node.
+##
+## This node only holds state. The host changes it through Combat, which also
+## replicates the result, so the same code runs on every peer.
+
+signal health_changed(health: float, max_health: float)
+signal died
+signal revived
+
+@export var max_health: float = 100.0
+## Network id, identical on every peer. Spawners set it explicitly; when left
+## at zero it is derived from the node's scene path, which works for targets
+## placed in a scene that every peer loads.
+@export var target_id: int = 0
+
+var health: float = 0.0
+
+var _hitboxes: Array[Hitbox] = []
+
+
+func _enter_tree() -> void:
+	if target_id == 0:
+		target_id = maxi(hash(String(get_path())), 1)
+	Combat.register_target(self)
+
+
+func _exit_tree() -> void:
+	Combat.unregister_target(self)
+
+
+func _ready() -> void:
+	health = max_health
+
+
+func is_alive() -> bool:
+	return health > 0.0
+
+
+func set_health(value: float) -> void:
+	var was_alive: bool = is_alive()
+	health = clampf(value, 0.0, max_health)
+	health_changed.emit(health, max_health)
+	if was_alive and not is_alive():
+		died.emit()
+	elif not was_alive and is_alive():
+		revived.emit()
+
+
+func add_hitbox(hitbox: Hitbox) -> void:
+	_hitboxes.append(hitbox)
+
+
+func get_hitboxes(zone: StringName) -> Array[Hitbox]:
+	return _hitboxes.filter(func(hitbox: Hitbox) -> bool: return hitbox.zone == zone)
+
+
+## Canonical position of the parent Node3D, the same on every peer.
+func get_world_position() -> Vector3:
+	var body: Node3D = get_parent() as Node3D
+	return WorldOrigin.to_world(body.global_position) if body != null else Vector3.ZERO

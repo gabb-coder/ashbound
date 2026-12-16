@@ -1,0 +1,86 @@
+extends GutTest
+
+const DUMMY_SCENE: PackedScene = preload("res://src/enemies/target_dummy.tscn")
+
+var _dummy: Node3D
+var _damageable: Damageable
+
+
+func before_each() -> void:
+	WorldOrigin.reset()
+	_dummy = DUMMY_SCENE.instantiate()
+	add_child_autofree(_dummy)
+	_damageable = _dummy.get_node("Damageable")
+
+
+func after_all() -> void:
+	WorldOrigin.reset()
+
+
+func test_starts_alive_at_full_health() -> void:
+	assert_eq(_damageable.health, _damageable.max_health)
+	assert_true(_damageable.is_alive())
+
+
+func test_set_health_reports_the_change() -> void:
+	watch_signals(_damageable)
+	_damageable.set_health(40.0)
+	assert_eq(_damageable.health, 40.0)
+	assert_signal_emitted_with_parameters(_damageable, "health_changed", [40.0, 100.0])
+	assert_signal_not_emitted(_damageable, "died")
+
+
+func test_health_is_clamped() -> void:
+	_damageable.set_health(-50.0)
+	assert_eq(_damageable.health, 0.0)
+	_damageable.set_health(500.0)
+	assert_eq(_damageable.health, _damageable.max_health)
+
+
+func test_died_and_revived_fire_once_per_transition() -> void:
+	watch_signals(_damageable)
+	_damageable.set_health(0.0)
+	_damageable.set_health(0.0)
+	assert_false(_damageable.is_alive())
+	assert_signal_emit_count(_damageable, "died", 1)
+	_damageable.set_health(10.0)
+	_damageable.set_health(20.0)
+	assert_signal_emit_count(_damageable, "revived", 1)
+
+
+func test_registers_with_combat_while_in_the_tree() -> void:
+	var target_id: int = _damageable.target_id
+	assert_ne(target_id, 0)
+	assert_eq(Combat.get_target(target_id), _damageable)
+	_dummy.free()
+	assert_null(Combat.get_target(target_id))
+
+
+func test_two_targets_get_different_ids() -> void:
+	var other: Node3D = DUMMY_SCENE.instantiate()
+	add_child_autofree(other)
+	assert_ne(other.get_node("Damageable").target_id, _damageable.target_id)
+
+
+func test_hitboxes_are_found_by_zone() -> void:
+	var head: Array[Hitbox] = _damageable.get_hitboxes(&"head")
+	assert_eq(head.size(), 1)
+	assert_eq(head[0].damage_multiplier, 2.0)
+	assert_eq(_damageable.get_hitboxes(&"body").size(), 1)
+	assert_eq(_damageable.get_hitboxes(&"tail").size(), 0)
+
+
+func test_hitboxes_are_on_the_hitbox_layer_only_while_alive() -> void:
+	var head: Hitbox = _damageable.get_hitboxes(&"head")[0]
+	assert_eq(head.collision_layer, PhysicsLayers.HITBOX)
+	assert_eq(head.collision_mask, 0)
+	_damageable.set_health(0.0)
+	assert_eq(head.collision_layer, 0)
+	_damageable.set_health(100.0)
+	assert_eq(head.collision_layer, PhysicsLayers.HITBOX)
+
+
+func test_world_position_accounts_for_the_origin_offset() -> void:
+	_dummy.global_position = Vector3(3.0, 0.0, -4.0)
+	WorldOrigin.offset = Vector3i(1000, 0, 0)
+	assert_eq(_damageable.get_world_position(), Vector3(1003.0, 0.0, -4.0))

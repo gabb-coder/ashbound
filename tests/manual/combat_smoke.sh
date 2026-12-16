@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# Multi-process combat check: a client's honest hit claim damages the target
+# on every peer, dishonest claims are refused by the host, and a late joiner
+# sees the target's current health.
+#
+# Usage: tests/manual/combat_smoke.sh     (set GODOT to the Godot 4 binary)
+set -u
+
+GODOT="${GODOT:-godot}"
+PORT="${PORT:-47781}"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+LOGS="$(mktemp -d)"
+FAILURES=0
+
+run_peer() { # label, mode, lifetime, extra args...
+	local label="$1" mode="$2" lifetime="$3"
+	shift 3
+	"$GODOT" --headless --path "$ROOT" res://tests/manual/combat_smoke.tscn -- \
+		"--$mode" "--label=$label" "--port=$PORT" "--lifetime=$lifetime" "$@" \
+		>"$LOGS/$label.log" 2>&1 &
+}
+
+field() { # line, key
+	sed -n "s/.*[ ]$2=\([^ ]*\).*/\1/p" <<<"$1"
+}
+
+last_event() { # label, event
+	grep "event=$2 " "$LOGS/$1.log" | tail -1
+}
+
+count_event() { # label, event prefix
+	grep -c "event=$2" "$LOGS/$1.log"
+}
+
+check() { # description, actual, expected
+	if [ "$2" = "$3" ]; then
+		echo "ok    $1"
+	else
+		echo "FAIL  $1 (got '$2', expected '$3')"
+		FAILURES=$((FAILURES + 1))
+	fi
+}
+
+# t=0 host; t=1 "shooter" joins and sends its claims a second later;
+# t=4 "late" joins after the damage is done.
+run_peer host host 8
+sleep 1
+run_peer shooter join 6 --shoot
+sleep 3
+run_peer late join 3
+wait
+
+# One rifle headshot: 20 damage x 2 = 40, leaving 60 of 100.
+check "host applied the honest headshot" "$(field "$(last_event host closing)" health)" "60"
+check "host recorded exactly one hit" "$(count_event host damage_dealt)" "1"
+check "host saw the hit as someone else's" "$(count_event host 'damage_dealt:head:40:theirs')" "1"
+check "shooter saw the confirmed hit as its own" "$(count_event shooter 'damage_dealt:head:40:mine')" "1"
+check "shooter's copy of the target matches" "$(field "$(last_event shooter closing)" health)" "60"
+check "late joiner received current health" "$(field "$(last_event late closing)" health)" "60"
+check "late joiner did not replay the hit" "$(count_event late damage_dealt)" "0"
+
+check "shot through a wall refused" "$(count_event host rejected:NO_LINE_OF_SIGHT)" "1"
+check "shot from out of range refused" "$(count_event host rejected:OUT_OF_RANGE)" "1"
+check "shot aimed away refused" "$(count_event host rejected:OFF_AIM)" "1"
+check "unknown target refused" "$(count_event host rejected:UNKNOWN_TARGET)" "1"
+check "unknown zone refused" "$(count_event host rejected:UNKNOWN_ZONE)" "1"
+check "unknown weapon refused" "$(count_event host rejected:UNKNOWN_WEAPON)" "1"
+check "clients never judge claims" "$(cat "$LOGS/shooter.log" "$LOGS/late.log" | grep -c 'event=rejected')" "0"
+
+check "no errors or warnings logged" "$(cat "$LOGS"/*.log | grep -c -E 'ERROR|WARNING')" "0"
+
+if [ "$FAILURES" -gt 0 ]; then
+	echo "$FAILURES check(s) failed; logs kept in $LOGS"
+	exit 1
+fi
+rm -rf "$LOGS"
+echo "all checks passed"

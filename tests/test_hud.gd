@@ -35,3 +35,25 @@ func test_main_scene_hud_shows_the_players_starting_ammo() -> void:
 	await wait_process_frames(2)
 	var expected: String = "%d / %d" % [RIFLE.magazine_size, RIFLE.reserve_ammo]
 	assert_eq(_ammo_text(main.get_node("HUD")), expected)
+
+
+func test_hitmarker_shows_for_own_hits_only() -> void:
+	var hud: Node = HUD_SCENE.instantiate()
+	add_child_autofree(hud)
+	var crosshair: ColorRect = hud.get_node("Crosshair")
+	var other_peer: int = NetManager.local_peer_id() + 1
+
+	EventBus.damage_dealt.emit(1, 20.0, &"body", other_peer)
+	assert_false(hud.is_showing_hitmarker())
+	assert_eq(crosshair.color, hud.crosshair_color)
+
+	EventBus.damage_dealt.emit(1, 20.0, &"body", NetManager.local_peer_id())
+	assert_true(hud.is_showing_hitmarker())
+	assert_eq(crosshair.color, hud.hit_color)
+
+	EventBus.damage_dealt.emit(1, 40.0, &"head", NetManager.local_peer_id())
+	assert_eq(crosshair.color, hud.head_hit_color)
+
+	await wait_seconds(hud.hitmarker_seconds + 0.1)
+	assert_false(hud.is_showing_hitmarker())
+	assert_eq(crosshair.color, hud.crosshair_color)

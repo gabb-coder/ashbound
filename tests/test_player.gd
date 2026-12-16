@@ -71,10 +71,10 @@ func _spawn_grounded_player() -> Player:
 	return player
 
 
-func test_uses_player_body_layer_and_collides_with_world() -> void:
+func test_uses_player_body_layer_and_collides_with_world_and_enemies() -> void:
 	var player: Player = _spawn_player()
 	assert_eq(player.collision_layer, PhysicsLayers.PLAYER_BODY)
-	assert_eq(player.collision_mask, PhysicsLayers.WORLD)
+	assert_eq(player.collision_mask, PhysicsLayers.WORLD | PhysicsLayers.ENEMY_BODY)
 
 
 func test_local_player_owns_camera_and_input() -> void:
