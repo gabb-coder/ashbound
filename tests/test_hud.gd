@@ -132,7 +132,7 @@ func test_squad_list_shows_only_this_player_when_solo() -> void:
 	var squad: HudSquadList = _part("SquadList")
 	assert_eq(squad.get_header(), HudSquadList.HEADER_SOLO)
 	assert_eq(squad.get_listed_peers(), [_local_id()] as Array[int])
-	assert_eq(squad.get_tag(_local_id()), HudSquadList.TAG_YOU)
+	assert_eq(SquadNames.tag_of(_local_id()), SquadNames.TAG_YOU)
 	assert_eq(SquadNames.name_of(_local_id()), "P1")
 
 
@@ -144,8 +144,8 @@ func test_squad_list_names_tags_and_measures_the_roster() -> void:
 	assert_eq(squad.get_listed_peers(), [_local_id(), other] as Array[int])
 	assert_eq(SquadNames.name_of(_local_id()), "P1")
 	assert_eq(SquadNames.name_of(other), "P2")
-	assert_eq(squad.get_tag(other), "")
-	assert_eq(squad.get_tag(HudSquadList.HOST_PEER_ID), HudSquadList.TAG_YOU)
+	assert_eq(SquadNames.tag_of(other), "")
+	assert_eq(SquadNames.tag_of(NetManager.HOST_PEER_ID), SquadNames.TAG_YOU)
 
 	assert_eq(squad.get_distance(other), -1, "unknown until both positions are known")
 	GameState.set_player_position(_local_id(), Vector3(0.0, 0.0, 0.0))

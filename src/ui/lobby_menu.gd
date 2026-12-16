@@ -15,19 +15,26 @@ const MESSAGE_JOIN_FAILED: String = "Could not start connecting to %s:%d."
 const MESSAGE_NO_ADDRESS: String = "Enter the host's address first."
 const MESSAGE_CONNECTION_FAILED: String = "Could not connect to %s:%d."
 const MESSAGE_HOST_DISCONNECTED: String = "The host ended the session."
-const LEAVE_TEXT: String = "Leave"
-const CANCEL_TEXT: String = "Cancel"
+const LEAVE_TEXT: String = "LEAVE SESSION"
+const CANCEL_TEXT: String = "CANCEL"
+const BACKDROP_AMOUNT: StringName = &"amount"
 
 ## Whether the menu is showing when the game starts.
 @export var open_on_start: bool = true
+## How long the menu takes to slide and fade in when it opens.
+@export var intro_seconds: float = 0.35
+## How far to the left the menu starts its slide from, in pixels.
+@export var intro_slide: float = 56.0
 
 ## The address and port of the session being hosted, joined or attempted.
 var _session_address: String = ""
 var _session_port: int = 0
 ## Outcome of the last action that went wrong; empty when nothing did.
 var _message: String = ""
+var _intro: Tween
 
 @onready var _backdrop: ColorRect = %Backdrop
+@onready var _content: Control = %Content
 @onready var _status_label: Label = %Status
 @onready var _message_label: Label = %Message
 @onready var _address_edit: LineEdit = %Address
@@ -73,6 +80,26 @@ func set_open(open: bool) -> void:
 	if open:
 		_refresh()
 		_close_button.grab_focus()
+		_play_intro()
+
+
+## Slides the menu in from the left while the backdrop blurs and darkens.
+func _play_intro() -> void:
+	if _intro != null:
+		_intro.kill()
+	_content.modulate.a = 0.0
+	_content.position.x = -intro_slide
+	_set_backdrop_amount(0.0)
+	_intro = create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	_intro.tween_property(_content, ^"modulate:a", 1.0, intro_seconds)
+	_intro.tween_property(_content, ^"position:x", 0.0, intro_seconds)
+	_intro.tween_method(_set_backdrop_amount, 0.0, 1.0, intro_seconds)
+
+
+func _set_backdrop_amount(amount: float) -> void:
+	var backdrop_material: ShaderMaterial = _backdrop.material as ShaderMaterial
+	if backdrop_material != null:
+		backdrop_material.set_shader_parameter(BACKDROP_AMOUNT, amount)
 
 
 func _on_backdrop_gui_input(event: InputEvent) -> void:

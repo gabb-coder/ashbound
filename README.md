@@ -5,16 +5,26 @@ Architecture rules and conventions are in [CLAUDE.md](CLAUDE.md).
 
 ## Playing
 
-Open the project in Godot 4.4 and run it; the main scene is a greybox sandbox.
-WASD to move, mouse to look, Space to jump, Shift to sprint, left mouse to
-fire, R to reload. Esc opens and closes the menu; the game starts with it
-open and keeps running behind it.
+Open the project in Godot 4.4 and run it; the main scene is a small arena on
+a scorched plain, with three practice drones to shoot. WASD to move, mouse to
+look, Space to jump, Shift to sprint, left mouse to fire, R to reload. Esc
+opens and closes the menu; the game starts with it open and keeps running
+behind it.
+
+The HUD shows a compass, the squad with distances to the other players, your
+ammo with a reload bar, a hit marker and damage numbers for confirmed hits,
+and a banner when a target goes down.
+
+The look is tuned for the Forward+ renderer (the project default). The
+Compatibility renderer has no volumetric fog or ambient occlusion, so the
+scene is flatter there.
 
 ### Playing together
 
-One player presses **Host** in the menu. The others type that player's
-address into **Host address**, keep the same port, and press **Join**. Up to
-four players. On one machine, run the game twice and join `127.0.0.1`.
+One player presses **Host session** in the menu. The others type that player's
+address into **Host address**, keep the same port, and press **Join session**.
+Up to four players; the menu lists who is in each slot. On one machine, run
+the game twice and join `127.0.0.1`.
 
 The session uses UDP on the chosen port (7777 by default). Across the
 internet the host has to forward that port; there is no relay or matchmaking.
@@ -67,3 +77,10 @@ tests/manual/shots_smoke.sh
 ```
 
 Set `GODOT` to the Godot binary if it is not on your `PATH` as `godot`.
+
+## Art and fonts
+
+Everything on screen is made in the project from shaders, primitive meshes
+and particles; there are no imported models or textures. The UI font is
+Rajdhani (Indian Type Foundry), under the SIL Open Font License; the licence
+is in `assets/fonts/rajdhani/OFL.txt`.

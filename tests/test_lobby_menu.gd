@@ -204,3 +204,33 @@ func test_a_new_attempt_clears_the_old_message() -> void:
 	_press("Join")
 	_press("Host")
 	assert_eq(_text_of("Message"), "")
+
+
+func test_slides_in_each_time_it_opens() -> void:
+	var content: Control = _menu.get_node("%Content")
+	assert_eq(content.modulate.a, 0.0, "starts hidden")
+	assert_eq(content.position.x, -_menu.intro_slide)
+	await wait_seconds(_menu.intro_seconds + 0.1)
+	assert_eq(content.modulate.a, 1.0)
+	assert_almost_eq(content.position.x, 0.0, 0.01)
+
+	_menu.set_open(false)
+	_menu.set_open(true)
+	assert_eq(content.modulate.a, 0.0, "plays again on reopening")
+	await wait_seconds(_menu.intro_seconds + 0.1)
+	assert_eq(content.modulate.a, 1.0)
+
+
+func test_roster_shows_a_card_for_every_slot() -> void:
+	var roster: LobbyRoster = _menu.get_node("Content/Roster")
+	var empty: String = LobbyRoster.EMPTY_TEXT
+	assert_eq(roster.get_slot_texts(), PackedStringArray(["P1", empty, empty, empty]), "solo")
+
+	_press("Host")
+	GameState.add_player(OTHER)
+	assert_eq(roster.get_slot_texts(), PackedStringArray(["P1", "P2", empty, empty]))
+	assert_eq(SquadNames.tag_of(OTHER), "")
+	assert_eq(SquadNames.tag_of(NetManager.local_peer_id()), SquadNames.TAG_YOU)
+
+	GameState.remove_player(OTHER)
+	assert_eq(roster.get_slot_texts(), PackedStringArray(["P1", empty, empty, empty]))

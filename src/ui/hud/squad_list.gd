@@ -5,10 +5,7 @@ extends Control
 
 const HEADER_SOLO: String = "SOLO"
 const HEADER_FORMAT: String = "SQUAD  %d / %d"
-const TAG_YOU: String = "YOU"
-const TAG_HOST: String = "HOST"
 const DISTANCE_FORMAT: String = "%d M"
-const HOST_PEER_ID: int = MultiplayerPeer.TARGET_PEER_SERVER
 
 @export var font: Font
 @export var header_font: Font
@@ -46,25 +43,14 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
-## The players to list, in roster order. Playing solo, just this peer.
 func get_listed_peers() -> Array[int]:
-	var peers: Array[int] = GameState.get_player_ids()
-	if peers.is_empty():
-		peers.append(NetManager.local_peer_id())
-	return peers
+	return SquadNames.listed_peers()
 
 
 func get_header() -> String:
 	if not NetManager.is_online():
 		return HEADER_SOLO
 	return HEADER_FORMAT % [GameState.player_count(), GameState.MAX_PLAYERS]
-
-
-## The tag shown beside a player's name: this peer, the host, or neither.
-func get_tag(peer_id: int) -> String:
-	if peer_id == NetManager.local_peer_id():
-		return TAG_YOU
-	return TAG_HOST if peer_id == HOST_PEER_ID else ""
 
 
 ## Distance to another player in whole metres, or -1 when it is not known.
@@ -102,7 +88,7 @@ func _draw_row(peer_id: int, top: float) -> void:
 	draw_rect(Rect2(0.0, top, bar_width, row_height), slot_color)
 	var baseline: float = top + row_height * 0.5 + name_font_size * 0.34
 	_draw_text(font, Vector2(text_inset, baseline), SquadNames.name_of(peer_id), name_font_size, color)
-	var tag: String = get_tag(peer_id)
+	var tag: String = SquadNames.tag_of(peer_id)
 	_draw_text(header_font, Vector2(tag_inset, baseline - 2.0), tag, tag_font_size, slot_color)
 	var distance: int = get_distance(peer_id)
 	if distance >= 0:

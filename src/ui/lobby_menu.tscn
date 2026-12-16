@@ -1,13 +1,47 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://src/ui/lobby_menu.gd" id="1_lobby"]
+[ext_resource type="Shader" path="res://src/ui/shaders/menu_backdrop.gdshader" id="2_backdrop"]
+[ext_resource type="Theme" path="res://src/ui/theme/ashbound_theme.tres" id="3_theme"]
+[ext_resource type="FontFile" path="res://assets/fonts/rajdhani/Rajdhani-SemiBold.ttf" id="4_semibold"]
+[ext_resource type="FontFile" path="res://assets/fonts/rajdhani/Rajdhani-Bold.ttf" id="5_bold"]
+[ext_resource type="Script" path="res://src/ui/lobby_roster.gd" id="6_roster"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.1, 0.11, 0.13, 0.97)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
+[sub_resource type="ShaderMaterial" id="mat_backdrop"]
+shader = ExtResource("2_backdrop")
+
+[sub_resource type="CanvasItemMaterial" id="mat_embers"]
+blend_mode = 1
+
+[sub_resource type="Curve" id="curve_ember_size"]
+_data = [Vector2(0, 0.4), 0.0, 0.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="grad_ember_fade"]
+offsets = PackedFloat32Array(0, 0.15, 0.7, 1)
+colors = PackedColorArray(1, 0.8, 0.4, 0, 1, 0.62, 0.22, 1, 1, 0.36, 0.1, 0.8, 0.8, 0.15, 0.05, 0)
+
+[sub_resource type="FontVariation" id="font_title"]
+base_font = ExtResource("5_bold")
+spacing_glyph = 10
+spacing_top = -24
+spacing_bottom = -34
+
+[sub_resource type="FontVariation" id="font_spaced"]
+base_font = ExtResource("4_semibold")
+spacing_glyph = 4
+
+[sub_resource type="Gradient" id="grad_dot"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.5, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="tex_dot"]
+gradient = SubResource("grad_dot")
+width = 16
+height = 16
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
 
 [node name="LobbyMenu" type="CanvasLayer"]
 layer = 10
@@ -15,81 +49,136 @@ script = ExtResource("1_lobby")
 
 [node name="Backdrop" type="ColorRect" parent="."]
 unique_name_in_owner = true
+material = SubResource("mat_backdrop")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.5)
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Embers" type="CPUParticles2D" parent="."]
+material = SubResource("mat_embers")
+position = Vector2(960, 1110)
+amount = 110
+lifetime = 8.0
+preprocess = 8.0
+texture = SubResource("tex_dot")
+emission_shape = 3
+emission_rect_extents = Vector2(1150, 10)
+direction = Vector2(0.2, -1)
+spread = 16.0
+gravity = Vector2(0, -14)
+initial_velocity_min = 50.0
+initial_velocity_max = 170.0
+scale_amount_min = 0.35
+scale_amount_max = 1.1
+scale_amount_curve = SubResource("curve_ember_size")
+color_ramp = SubResource("grad_ember_fade")
+
+[node name="Content" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+theme = ExtResource("3_theme")
 
-[node name="Panel" type="PanelContainer" parent="Center"]
-layout_mode = 2
-mouse_filter = 0
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
-
-[node name="Margin" type="MarginContainer" parent="Center/Panel"]
-layout_mode = 2
-theme_override_constants/margin_left = 28
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 28
-theme_override_constants/margin_bottom = 24
-
-[node name="Rows" type="VBoxContainer" parent="Center/Panel/Margin"]
-custom_minimum_size = Vector2(440, 0)
-layout_mode = 2
+[node name="Column" type="VBoxContainer" parent="Content"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 140.0
+offset_right = 720.0
+grow_vertical = 2
 theme_override_constants/separation = 12
+alignment = 1
 
-[node name="Title" type="Label" parent="Center/Panel/Margin/Rows"]
+[node name="Title" type="HBoxContainer" parent="Content/Column"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
-text = "Ashbound"
-horizontal_alignment = 1
+theme_override_constants/separation = 0
 
-[node name="Status" type="Label" parent="Center/Panel/Margin/Rows"]
+[node name="TitleAsh" type="Label" parent="Content/Column/Title"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.91, 0.86, 1)
+theme_override_fonts/font = SubResource("font_title")
+theme_override_font_sizes/font_size = 140
+text = "ASH"
+
+[node name="TitleBound" type="Label" parent="Content/Column/Title"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.48, 0.14, 1)
+theme_override_fonts/font = SubResource("font_title")
+theme_override_font_sizes/font_size = 140
+text = "BOUND"
+
+[node name="Rule" type="ColorRect" parent="Content/Column"]
+custom_minimum_size = Vector2(150, 4)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+color = Color(1, 0.48, 0.14, 1)
+
+[node name="Tagline" type="Label" parent="Content/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.63, 0.6, 1)
+theme_override_fonts/font = SubResource("font_spaced")
+theme_override_font_sizes/font_size = 22
+text = "CO-OP OPEN-WORLD SHOOTER  //  1-4 PLAYERS"
+
+[node name="Gap" type="Control" parent="Content/Column"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Status" type="Label" parent="Content/Column"]
 unique_name_in_owner = true
 layout_mode = 2
-horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.27, 0.9, 0.84, 1)
+theme_override_fonts/font = SubResource("font_spaced")
+theme_override_font_sizes/font_size = 24
+uppercase = true
 
-[node name="Message" type="Label" parent="Center/Panel/Margin/Rows"]
+[node name="Message" type="Label" parent="Content/Column"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 24)
+custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.72, 0.35, 1)
-horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.76, 0.38, 1)
+theme_override_font_sizes/font_size = 24
 autowrap_mode = 3
 
-[node name="AddressRow" type="HBoxContainer" parent="Center/Panel/Margin/Rows"]
+[node name="AddressRow" type="HBoxContainer" parent="Content/Column"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 16
 
-[node name="AddressLabel" type="Label" parent="Center/Panel/Margin/Rows/AddressRow"]
-custom_minimum_size = Vector2(110, 0)
+[node name="AddressLabel" type="Label" parent="Content/Column/AddressRow"]
+custom_minimum_size = Vector2(190, 0)
 layout_mode = 2
-text = "Host address"
+theme_override_colors/font_color = Color(0.66, 0.63, 0.6, 1)
+theme_override_fonts/font = SubResource("font_spaced")
+theme_override_font_sizes/font_size = 20
+text = "HOST ADDRESS"
 
-[node name="Address" type="LineEdit" parent="Center/Panel/Margin/Rows/AddressRow"]
+[node name="Address" type="LineEdit" parent="Content/Column/AddressRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="PortRow" type="HBoxContainer" parent="Center/Panel/Margin/Rows"]
+[node name="PortRow" type="HBoxContainer" parent="Content/Column"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 16
 
-[node name="PortLabel" type="Label" parent="Center/Panel/Margin/Rows/PortRow"]
-custom_minimum_size = Vector2(110, 0)
+[node name="PortLabel" type="Label" parent="Content/Column/PortRow"]
+custom_minimum_size = Vector2(190, 0)
 layout_mode = 2
-text = "Port"
+theme_override_colors/font_color = Color(0.66, 0.63, 0.6, 1)
+theme_override_fonts/font = SubResource("font_spaced")
+theme_override_font_sizes/font_size = 20
+text = "PORT"
 
-[node name="Port" type="SpinBox" parent="Center/Panel/Margin/Rows/PortRow"]
+[node name="Port" type="SpinBox" parent="Content/Column/PortRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -98,36 +187,74 @@ max_value = 65535.0
 value = 7777.0
 rounded = true
 
-[node name="Buttons" type="HBoxContainer" parent="Center/Panel/Margin/Rows"]
+[node name="Gap2" type="Control" parent="Content/Column"]
+custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
-theme_override_constants/separation = 12
+mouse_filter = 2
 
-[node name="Host" type="Button" parent="Center/Panel/Margin/Rows/Buttons"]
+[node name="Host" type="Button" parent="Content/Column"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
-text = "Host"
+text = "HOST SESSION"
+alignment = 0
 
-[node name="Join" type="Button" parent="Center/Panel/Margin/Rows/Buttons"]
+[node name="Join" type="Button" parent="Content/Column"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
-text = "Join"
+text = "JOIN SESSION"
+alignment = 0
 
-[node name="Leave" type="Button" parent="Center/Panel/Margin/Rows/Buttons"]
+[node name="Leave" type="Button" parent="Content/Column"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
-text = "Leave"
+text = "LEAVE SESSION"
+alignment = 0
 
-[node name="Close" type="Button" parent="Center/Panel/Margin/Rows"]
+[node name="Close" type="Button" parent="Content/Column"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Close (Esc)"
+text = "RESUME"
+alignment = 0
 
-[node name="Hint" type="Label" parent="Center/Panel/Margin/Rows"]
+[node name="Hint" type="Label" parent="Content/Column"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
-theme_override_font_sizes/font_size = 13
-text = "Esc opens and closes this menu. The game keeps running behind it."
-horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.66, 0.63, 0.6, 0.85)
+theme_override_font_sizes/font_size = 19
+text = "ESC opens and closes this menu  //  the game keeps running behind it"
+
+[node name="Roster" type="Control" parent="Content"]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -500.0
+offset_top = -190.0
+offset_right = -140.0
+offset_bottom = 190.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_roster")
+font = ExtResource("5_bold")
+small_font = SubResource("font_spaced")
+
+[node name="Footer" type="Label" parent="Content"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -500.0
+offset_top = -76.0
+offset_right = -140.0
+offset_bottom = -48.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.66, 0.63, 0.6, 0.6)
+theme_override_fonts/font = SubResource("font_spaced")
+theme_override_font_sizes/font_size = 18
+text = "PROTOTYPE BUILD"
+horizontal_alignment = 2
