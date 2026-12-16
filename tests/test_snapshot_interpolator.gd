@@ -1,0 +1,71 @@
+extends GutTest
+
+const TOLERANCE: float = 0.0001
+
+var _buffer: SnapshotInterpolator
+
+
+func before_each() -> void:
+	_buffer = SnapshotInterpolator.new()
+
+
+func test_empty_buffer_has_nothing_to_sample() -> void:
+	assert_true(_buffer.is_empty())
+	assert_false(_buffer.sample(1.0))
+
+
+func test_single_update_is_held_at_any_time() -> void:
+	_buffer.push(1.0, Vector3(5.0, 0.0, 0.0), 0.3, -0.2)
+	for time: float in [0.0, 1.0, 9.0]:
+		assert_true(_buffer.sample(time))
+		assert_eq(_buffer.position, Vector3(5.0, 0.0, 0.0))
+		assert_almost_eq(_buffer.yaw, 0.3, TOLERANCE)
+		assert_almost_eq(_buffer.pitch, -0.2, TOLERANCE)
+
+
+func test_blends_between_the_two_surrounding_updates() -> void:
+	_buffer.push(1.0, Vector3.ZERO, 0.0, 0.0)
+	_buffer.push(2.0, Vector3(10.0, 0.0, -4.0), 1.0, 0.5)
+	_buffer.push(3.0, Vector3(20.0, 0.0, -4.0), 1.0, 0.5)
+	_buffer.sample(1.25)
+	assert_almost_eq(_buffer.position, Vector3(2.5, 0.0, -1.0), Vector3.ONE * TOLERANCE)
+	assert_almost_eq(_buffer.yaw, 0.25, TOLERANCE)
+	assert_almost_eq(_buffer.pitch, 0.125, TOLERANCE)
+	_buffer.sample(2.5)
+	assert_almost_eq(_buffer.position, Vector3(15.0, 0.0, -4.0), Vector3.ONE * TOLERANCE)
+
+
+func test_holds_the_newest_update_instead_of_guessing_ahead() -> void:
+	_buffer.push(1.0, Vector3.ZERO, 0.0, 0.0)
+	_buffer.push(2.0, Vector3(10.0, 0.0, 0.0), 0.0, 0.0)
+	_buffer.sample(5.0)
+	assert_eq(_buffer.position, Vector3(10.0, 0.0, 0.0))
+
+
+func test_holds_the_oldest_update_before_its_time() -> void:
+	_buffer.push(1.0, Vector3(3.0, 0.0, 0.0), 0.0, 0.0)
+	_buffer.push(2.0, Vector3(10.0, 0.0, 0.0), 0.0, 0.0)
+	_buffer.sample(0.5)
+	assert_eq(_buffer.position, Vector3(3.0, 0.0, 0.0))
+
+
+func test_yaw_turns_the_short_way_across_the_wrap() -> void:
+	_buffer.push(1.0, Vector3.ZERO, PI - 0.1, 0.0)
+	_buffer.push(2.0, Vector3.ZERO, -PI + 0.1, 0.0)
+	_buffer.sample(1.5)
+	assert_almost_eq(absf(wrapf(_buffer.yaw, -PI, PI)), PI, 0.001)
+
+
+func test_out_of_order_updates_are_dropped() -> void:
+	_buffer.push(2.0, Vector3(10.0, 0.0, 0.0), 0.0, 0.0)
+	_buffer.push(1.0, Vector3(99.0, 0.0, 0.0), 0.0, 0.0)
+	_buffer.push(2.0, Vector3(99.0, 0.0, 0.0), 0.0, 0.0)
+	_buffer.sample(1.0)
+	assert_eq(_buffer.position, Vector3(10.0, 0.0, 0.0))
+
+
+func test_old_updates_are_discarded_past_capacity() -> void:
+	for index: int in SnapshotInterpolator.MAX_SNAPSHOTS + 10:
+		_buffer.push(float(index), Vector3(float(index), 0.0, 0.0), 0.0, 0.0)
+	_buffer.sample(0.0)
+	assert_eq(_buffer.position.x, 10.0, "the ten oldest updates are gone")

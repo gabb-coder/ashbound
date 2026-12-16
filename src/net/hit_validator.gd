@@ -10,6 +10,8 @@ enum Verdict {
 	UNKNOWN_TARGET,
 	TARGET_DEAD,
 	UNKNOWN_ZONE,
+	UNKNOWN_SHOOTER,
+	ORIGIN_MISMATCH,
 	TOO_FAST,
 	BAD_VECTOR,
 	OUT_OF_RANGE,
@@ -23,6 +25,9 @@ const RANGE_TOLERANCE: float = 2.0
 ## target being in a slightly different place on the host than on the client.
 const AIM_TOLERANCE: float = 0.5
 const DIRECTION_LENGTH_TOLERANCE: float = 0.01
+## How far a claimed shot origin may be from where the host last saw the
+## shooter, in metres. Covers eye height plus movement since the last update.
+const ORIGIN_TOLERANCE: float = 4.0
 
 
 ## `origin` is in the host's local space; `direction` must be a unit vector.

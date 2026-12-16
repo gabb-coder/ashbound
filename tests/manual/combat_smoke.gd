@@ -1,9 +1,10 @@
 extends Node
 ## One peer of the multi-process combat check. Run it through combat_smoke.sh.
 ##
-## The scene holds a target dummy and a wall. A peer started with --shoot
-## sends one honest claim and then several dishonest ones straight over the
-## RPC, the way a tampered client could.
+## The scene holds a player spawner, a target dummy in the open and another
+## behind a wall. A peer started with --shoot sends one honest claim and then
+## several dishonest ones straight over the RPC, the way a tampered client
+## could.
 ##
 ## User arguments (after `--`): --host or --join, --label=NAME, --port=N,
 ## --lifetime=SECONDS, --shoot.
@@ -14,14 +15,16 @@ const SHOOT_DELAY_SECONDS: float = 1.0
 const HEAD: StringName = &"head"
 const BODY: StringName = &"body"
 const RIFLE: WeaponData = preload("res://src/weapons/rifle.tres")
-## Open ground in front of the dummy, and a spot with the wall in the way.
+## Eye height above where players spawn, and a spot right beside the open
+## dummy that the shooter's player is nowhere near.
 const CLEAR_ORIGIN: Vector3 = Vector3(0.0, 1.6, 0.0)
-const BLOCKED_ORIGIN: Vector3 = Vector3(0.0, 1.6, -20.0)
+const FAKE_ORIGIN: Vector3 = Vector3(0.0, 1.6, -9.0)
 const UNKNOWN_TARGET_ID: int = 424242
 
 var _label: String = "peer"
 
 @onready var _damageable: Damageable = $TargetDummy/Damageable
+@onready var _hidden: Damageable = $HiddenDummy/Damageable
 
 
 func _ready() -> void:
@@ -62,10 +65,10 @@ func _send_claims() -> void:
 
 	var target_id: int = _damageable.target_id
 	var honest_direction: Vector3 = shot.direction
-	var blocked_direction: Vector3 = BLOCKED_ORIGIN.direction_to(head.global_position)
-	var far_origin: Vector3 = CLEAR_ORIGIN + Vector3(0.0, 0.0, RIFLE.max_range * 2.0)
-	_send_raw(target_id, HEAD, BLOCKED_ORIGIN, blocked_direction, RIFLE.id)
-	_send_raw(target_id, HEAD, far_origin, far_origin.direction_to(head.global_position), RIFLE.id)
+	var hidden_head: Vector3 = _hidden.get_hitboxes(HEAD)[0].global_position
+	var fake_direction: Vector3 = FAKE_ORIGIN.direction_to(head.global_position)
+	_send_raw(_hidden.target_id, HEAD, CLEAR_ORIGIN, CLEAR_ORIGIN.direction_to(hidden_head), RIFLE.id)
+	_send_raw(target_id, HEAD, FAKE_ORIGIN, fake_direction, RIFLE.id)
 	_send_raw(target_id, HEAD, CLEAR_ORIGIN, -honest_direction, RIFLE.id)
 	_send_raw(UNKNOWN_TARGET_ID, HEAD, CLEAR_ORIGIN, honest_direction, RIFLE.id)
 	_send_raw(target_id, &"tail", CLEAR_ORIGIN, honest_direction, RIFLE.id)
@@ -121,8 +124,8 @@ func _on_claim_rejected(_peer_id: int, verdict: HitValidator.Verdict) -> void:
 
 
 func _log(event: String) -> void:
-	print("SMOKE label=%s event=%s health=%d host=%s" % [
-		_label, event, roundi(_damageable.health), NetManager.is_host(),
+	print("SMOKE label=%s event=%s health=%d hidden=%d host=%s" % [
+		_label, event, roundi(_damageable.health), roundi(_hidden.health), NetManager.is_host(),
 	])
 
 

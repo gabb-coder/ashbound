@@ -143,6 +143,11 @@ func _judge(
 	var hitboxes: Array[Hitbox] = target.get_hitboxes(hit_zone)
 	if hitboxes.is_empty():
 		return HitValidator.Verdict.UNKNOWN_ZONE
+	if not GameState.has_player_position(peer_id):
+		return HitValidator.Verdict.UNKNOWN_SHOOTER
+	var shooter_position: Vector3 = GameState.get_player_position(peer_id)
+	if origin.distance_to(shooter_position) > HitValidator.ORIGIN_TOLERANCE:
+		return HitValidator.Verdict.ORIGIN_MISMATCH
 	var now: float = Time.get_ticks_msec() / MILLISECONDS_PER_SECOND
 	if not _rate_limiter.allow(peer_id, weapon.seconds_per_shot(), now):
 		return HitValidator.Verdict.TOO_FAST

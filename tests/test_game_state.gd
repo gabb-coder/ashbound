@@ -54,6 +54,18 @@ func test_player_ids_are_sorted() -> void:
 	assert_eq(GameState.get_player_ids(), [1, 20, 30])
 
 
+func test_player_positions_are_stored_per_peer() -> void:
+	assert_false(GameState.has_player_position(7))
+	GameState.set_player_position(7, Vector3(1.0, 2.0, 3.0))
+	GameState.set_player_position(8, Vector3(4.0, 5.0, 6.0))
+	assert_true(GameState.has_player_position(7))
+	assert_eq(GameState.get_player_position(7), Vector3(1.0, 2.0, 3.0))
+	GameState.clear_player_position(7)
+	assert_false(GameState.has_player_position(7))
+	assert_eq(GameState.get_player_position(8), Vector3(4.0, 5.0, 6.0))
+	GameState.clear_player_position(8)
+
+
 func test_reset_announces_each_player_and_clears_seed() -> void:
 	GameState.world_seed = 1234
 	GameState.add_player(1)

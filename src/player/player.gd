@@ -1,14 +1,22 @@
 class_name Player
 extends CharacterBody3D
 ## First-person player body. The peer with multiplayer authority over this
-## node drives it from local input; on every other peer it stays inert until
-## movement sync feeds it.
+## node drives it from local input; on every other peer it follows the state
+## that peer sends.
+
+const MILLISECONDS_PER_SECOND: float = 1000.0
 
 @export var movement_settings: PlayerMovementSettings
 @export_range(0.0, 90.0, 0.1, "degrees") var max_pitch_degrees: float = 89.0
+## How far in the past other peers' players are shown, in seconds. Enough to
+## always have a newer update to blend towards at the normal send rate.
+@export var remote_interpolation_delay: float = 0.1
 
+var _is_local: bool = false
 var _motor: PlayerMotor
+var _remote_state: SnapshotInterpolator = SnapshotInterpolator.new()
 
+@onready var _body_mesh: MeshInstance3D = $Body
 @onready var _head: Node3D = $Head
 @onready var _camera: Camera3D = $Head/Camera3D
 @onready var _weapon: Weapon = $Head/Camera3D/Weapon
@@ -17,20 +25,27 @@ var _motor: PlayerMotor
 
 func _ready() -> void:
 	_motor = PlayerMotor.new(movement_settings)
-	var is_local: bool = is_multiplayer_authority()
-	_camera.current = is_local
-	_input.set_active(is_local)
-	set_process(is_local)
-	set_physics_process(is_local)
-	if is_local:
+	_is_local = is_multiplayer_authority()
+	_camera.current = _is_local
+	_body_mesh.visible = not _is_local
+	_input.set_active(_is_local)
+	set_physics_process(_is_local)
+	if _is_local:
 		_weapon.ammo_changed.connect(_on_weapon_ammo_changed)
 		_weapon.reload_changed.connect(_on_weapon_reload_changed)
 		_weapon.fired.connect(_on_weapon_fired)
 		_announce_ammo.call_deferred()
 
 
+func _exit_tree() -> void:
+	GameState.clear_player_position(get_multiplayer_authority())
+
+
 func _process(delta: float) -> void:
-	apply_look(_input.consume_look() + _weapon.step_recoil(delta))
+	if _is_local:
+		apply_look(_input.consume_look() + _weapon.step_recoil(delta))
+	else:
+		_follow_remote_state()
 
 
 func _physics_process(delta: float) -> void:
@@ -46,6 +61,7 @@ func _physics_process(delta: float) -> void:
 	)
 	move_and_slide()
 	WorldOrigin.update_origin(global_position)
+	GameState.set_player_position(get_multiplayer_authority(), get_world_position())
 	_update_weapon()
 
 
@@ -61,10 +77,35 @@ func get_pitch() -> float:
 	return _head.rotation.x
 
 
+func get_yaw() -> float:
+	return rotation.y
+
+
+## Whether this peer controls this player.
+func is_local() -> bool:
+	return _is_local
+
+
+## Records state received from the peer that owns this player. `time` is when
+## it arrived, in seconds; `world_position` is canonical.
+func push_remote_state(time: float, world_position: Vector3, yaw: float, pitch: float) -> void:
+	_remote_state.push(time, world_position, yaw, pitch)
+	GameState.set_player_position(get_multiplayer_authority(), world_position)
+
+
 ## Canonical position, the same on every peer. Use this for anything sent
 ## over the network.
 func get_world_position() -> Vector3:
 	return WorldOrigin.to_world(global_position)
+
+
+func _follow_remote_state() -> void:
+	var now: float = Time.get_ticks_msec() / MILLISECONDS_PER_SECOND
+	if not _remote_state.sample(now - remote_interpolation_delay):
+		return
+	global_position = WorldOrigin.to_local(_remote_state.position)
+	rotation.y = _remote_state.yaw
+	_head.rotation.x = _remote_state.pitch
 
 
 func _update_weapon() -> void:

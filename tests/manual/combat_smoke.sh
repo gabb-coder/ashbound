@@ -62,7 +62,8 @@ check "late joiner received current health" "$(field "$(last_event late closing)
 check "late joiner did not replay the hit" "$(count_event late damage_dealt)" "0"
 
 check "shot through a wall refused" "$(count_event host rejected:NO_LINE_OF_SIGHT)" "1"
-check "shot from out of range refused" "$(count_event host rejected:OUT_OF_RANGE)" "1"
+check "dummy behind the wall untouched" "$(field "$(last_event host closing)" hidden)" "100"
+check "shot from where the shooter is not refused" "$(count_event host rejected:ORIGIN_MISMATCH)" "1"
 check "shot aimed away refused" "$(count_event host rejected:OFF_AIM)" "1"
 check "unknown target refused" "$(count_event host rejected:UNKNOWN_TARGET)" "1"
 check "unknown zone refused" "$(count_event host rejected:UNKNOWN_ZONE)" "1"

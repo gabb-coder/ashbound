@@ -35,4 +35,11 @@ Multi-process combat check (a client's hit claims judged by the host):
 tests/manual/combat_smoke.sh
 ```
 
+Multi-process movement check (spawn slots, a client's movement seen by the
+host and a late joiner, cleanup when peers leave):
+
+```bash
+tests/manual/sync_smoke.sh
+```
+
 Set `GODOT` to the Godot binary if it is not on your `PATH` as `godot`.

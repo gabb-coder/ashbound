@@ -10,6 +10,9 @@ const MAX_PLAYERS: int = 4
 var world_seed: int = 0
 
 var _player_ids: Array[int] = []
+## Last known canonical position of each player, by peer id. Kept apart from
+## the roster because the solo player has a position without a session.
+var _player_positions: Dictionary[int, Vector3] = {}
 
 
 ## Returns false when the peer is already listed or the session is full.
@@ -47,6 +50,22 @@ func player_count() -> int:
 
 func is_full() -> bool:
 	return _player_ids.size() >= MAX_PLAYERS
+
+
+func set_player_position(peer_id: int, world_position: Vector3) -> void:
+	_player_positions[peer_id] = world_position
+
+
+func has_player_position(peer_id: int) -> bool:
+	return _player_positions.has(peer_id)
+
+
+func get_player_position(peer_id: int) -> Vector3:
+	return _player_positions.get(peer_id, Vector3.ZERO)
+
+
+func clear_player_position(peer_id: int) -> void:
+	_player_positions.erase(peer_id)
 
 
 ## Removes every player, announcing each one, and clears the world seed.
