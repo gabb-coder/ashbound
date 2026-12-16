@@ -26,6 +26,14 @@ signal session_ended(reason: StringName)
 @warning_ignore("unused_signal")
 signal world_origin_shifted(shift: Vector3)
 
+## The local player's weapon ammo changed. For the HUD.
+@warning_ignore("unused_signal")
+signal local_ammo_changed(in_magazine: int, in_reserve: int)
+
+## The local player's weapon started or finished reloading. For the HUD.
+@warning_ignore("unused_signal")
+signal local_reload_changed(is_reloading: bool)
+
 @warning_ignore("unused_signal")
 signal chunk_loaded(chunk_coord: Vector2i)
 

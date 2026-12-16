@@ -1,0 +1,25 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/weapons/impact_marker.gd" id="1_marker"]
+[ext_resource type="Script" path="res://src/world/origin_shift_follower.gd" id="2_follower"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_impact"]
+shading_mode = 0
+albedo_color = Color(1, 0.78, 0.3, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_impact"]
+material = SubResource("StandardMaterial3D_impact")
+radius = 0.05
+height = 0.1
+radial_segments = 12
+rings = 6
+
+[node name="ImpactMarker" type="Node3D"]
+script = ExtResource("1_marker")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("SphereMesh_impact")
+
+[node name="OriginShiftFollower" type="Node" parent="."]
+script = ExtResource("2_follower")

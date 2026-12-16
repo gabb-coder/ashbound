@@ -1,0 +1,116 @@
+class_name Weapon
+extends Node3D
+## A hitscan weapon: fire rate, magazine, reload and recoil.
+##
+## The wielder decides when to fire and supplies the aim ray. Shots here are
+## this peer's own view of what it hit; damage is decided by the host.
+
+## A shot left the barrel. For local effects such as tracers and impacts.
+signal fired(shot: HitscanResult)
+signal ammo_changed(in_magazine: int, in_reserve: int)
+signal reload_changed(is_reloading: bool)
+
+## Timers at or below this count as elapsed, so rounding never costs a frame.
+const TIME_EPSILON: float = 0.00001
+
+@export var data: WeaponData
+## Spawned where a shot lands. Optional.
+@export var impact_scene: PackedScene
+
+var ammo_in_magazine: int = 0
+var ammo_in_reserve: int = 0
+
+var _cooldown_left: float = 0.0
+var _reload_left: float = 0.0
+var _recoil: WeaponRecoil
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	_recoil = WeaponRecoil.new(data)
+	ammo_in_magazine = data.magazine_size
+	ammo_in_reserve = data.reserve_ammo
+
+
+func _physics_process(delta: float) -> void:
+	_tick_cooldown(delta)
+	if is_reloading():
+		_reload_left -= delta
+		if not is_reloading():
+			_finish_reload()
+
+
+func is_reloading() -> bool:
+	return _reload_left > TIME_EPSILON
+
+
+func can_fire() -> bool:
+	return ammo_in_magazine > 0 and _cooldown_left <= TIME_EPSILON and not is_reloading()
+
+
+## Fires along the given ray if the weapon is ready. Pulling the trigger on an
+## empty magazine starts a reload instead. Returns whether a shot was fired.
+func try_fire(origin: Vector3, direction: Vector3, exclude: Array[RID] = []) -> bool:
+	if not can_fire():
+		if ammo_in_magazine == 0:
+			start_reload()
+		return false
+	ammo_in_magazine -= 1
+	_cooldown_left += data.seconds_per_shot()
+	_recoil.add_kick(_rng)
+	ammo_changed.emit(ammo_in_magazine, ammo_in_reserve)
+
+	var shot: HitscanResult = Hitscan.cast(
+		get_world_3d().direct_space_state,
+		origin,
+		Hitscan.apply_spread(direction, data.spread_degrees, _rng),
+		data.max_range,
+		exclude,
+	)
+	if shot.did_hit:
+		_spawn_impact(shot)
+	fired.emit(shot)
+	return true
+
+
+## Returns false when already reloading, the magazine is full, or there is no
+## reserve ammo.
+func start_reload() -> bool:
+	if is_reloading() or ammo_in_magazine >= data.magazine_size or ammo_in_reserve <= 0:
+		return false
+	_reload_left = data.reload_seconds
+	reload_changed.emit(true)
+	return true
+
+
+## Look rotation from recoil to apply to the wielder's view this frame.
+func step_recoil(delta: float) -> Vector2:
+	return _recoil.step(delta)
+
+
+## Counts the cooldown down and lets it run slightly negative on the frame it
+## elapses. try_fire() adds the next interval to that remainder, so sustained
+## fire averages the weapon's true rate even when the interval is not a whole
+## number of physics frames. A remainder that goes unused is dropped.
+func _tick_cooldown(delta: float) -> void:
+	if _cooldown_left <= 0.0:
+		_cooldown_left = 0.0
+	else:
+		_cooldown_left -= delta
+
+
+func _finish_reload() -> void:
+	_reload_left = 0.0
+	var moved: int = mini(data.magazine_size - ammo_in_magazine, ammo_in_reserve)
+	ammo_in_magazine += moved
+	ammo_in_reserve -= moved
+	ammo_changed.emit(ammo_in_magazine, ammo_in_reserve)
+	reload_changed.emit(false)
+
+
+func _spawn_impact(shot: HitscanResult) -> void:
+	if impact_scene == null:
+		return
+	var impact: Node3D = impact_scene.instantiate()
+	get_tree().root.add_child(impact)
+	impact.global_position = shot.end_position

@@ -11,6 +11,7 @@ var _motor: PlayerMotor
 
 @onready var _head: Node3D = $Head
 @onready var _camera: Camera3D = $Head/Camera3D
+@onready var _weapon: Weapon = $Head/Camera3D/Weapon
 @onready var _input: PlayerInput = $PlayerInput
 
 
@@ -21,10 +22,14 @@ func _ready() -> void:
 	_input.set_active(is_local)
 	set_process(is_local)
 	set_physics_process(is_local)
+	if is_local:
+		_weapon.ammo_changed.connect(_on_weapon_ammo_changed)
+		_weapon.reload_changed.connect(_on_weapon_reload_changed)
+		_announce_ammo.call_deferred()
 
 
-func _process(_delta: float) -> void:
-	apply_look(_input.consume_look())
+func _process(delta: float) -> void:
+	apply_look(_input.consume_look() + _weapon.step_recoil(delta))
 
 
 func _physics_process(delta: float) -> void:
@@ -40,6 +45,7 @@ func _physics_process(delta: float) -> void:
 	)
 	move_and_slide()
 	WorldOrigin.update_origin(global_position)
+	_update_weapon()
 
 
 ## Turns the body (yaw) and tilts the head (pitch). `look` is in radians:
@@ -58,3 +64,25 @@ func get_pitch() -> float:
 ## over the network.
 func get_world_position() -> Vector3:
 	return WorldOrigin.to_world(global_position)
+
+
+func _update_weapon() -> void:
+	if _input.is_reload_just_pressed():
+		_weapon.start_reload()
+	var wants_fire: bool = (
+		_input.is_fire_held() if _weapon.data.automatic else _input.is_fire_just_pressed()
+	)
+	if wants_fire:
+		_weapon.try_fire(_camera.global_position, -_camera.global_basis.z, [get_rid()])
+
+
+func _announce_ammo() -> void:
+	EventBus.local_ammo_changed.emit(_weapon.ammo_in_magazine, _weapon.ammo_in_reserve)
+
+
+func _on_weapon_ammo_changed(in_magazine: int, in_reserve: int) -> void:
+	EventBus.local_ammo_changed.emit(in_magazine, in_reserve)
+
+
+func _on_weapon_reload_changed(is_reloading: bool) -> void:
+	EventBus.local_reload_changed.emit(is_reloading)
