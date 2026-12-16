@@ -42,12 +42,14 @@ check() { # description, actual, expected
 }
 
 # t=0 host; t=1 "shooter" joins and sends its claims a second later;
-# t=4 "late" joins after the damage is done.
-run_peer host host 8
+# t=4 "late" joins after the damage is done. The clients leave a second apart
+# (t=6 and t=7): two leaving in the same instant makes Godot's ENet relay log
+# an error on the host, which would trip the last check.
+run_peer host host 9
 sleep 1
 run_peer shooter join 6 --shoot
 sleep 3
-run_peer late join 3
+run_peer late join 2
 wait
 
 # One rifle headshot: 20 damage x 2 = 40, leaving 60 of 100.
