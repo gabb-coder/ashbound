@@ -281,7 +281,7 @@ func test_firing_draws_a_tracer_from_the_muzzle_to_where_the_shot_ended() -> voi
 	watch_signals(_weapon)
 	_fire()
 	var shot: HitscanResult = get_signal_parameters(_weapon, "fired")[0]
-	var muzzle: Vector3 = _weapon.get_node("Muzzle").global_position
+	var muzzle: Vector3 = _weapon.get_node("Viewmodel/Muzzle").global_position
 	assert_eq(_tracers().size(), 1)
 	var tracer: Tracer = _tracers()[0]
 	assert_almost_eq(tracer.get_length(), muzzle.distance_to(shot.end_position), 0.001)

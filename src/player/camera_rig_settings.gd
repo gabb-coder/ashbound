@@ -1,0 +1,56 @@
+class_name CameraRigSettings
+extends Resource
+## Tuning for the first-person camera. Distances are metres, angles degrees,
+## speeds metres per second. Every layer here is cosmetic: none of it moves
+## where shots go.
+
+## Scales every cosmetic layer below, from 1 (full) down to 0 (a still
+## camera). Smoothing between physics steps and aim zoom are not cosmetic and
+## are unaffected.
+@export_range(0.0, 1.0) var camera_motion: float = 1.0
+
+@export_group("View")
+## Vertical field of view at rest, degrees.
+@export var base_fov: float = 75.0
+## Field of view added at full sprint, degrees.
+@export var sprint_fov: float = 4.0
+## How fast the sprint field of view eases in and out, per second.
+@export var fov_rate: float = 6.0
+
+@export_group("Stride bob")
+## Up-and-down travel of the bob per m/s of speed, m.
+@export var bob_height_per_speed: float = 0.003
+## Side-to-side travel of the bob per m/s of speed, m.
+@export var bob_side_per_speed: float = 0.002
+## Roll of the bob per m/s of speed, degrees.
+@export var bob_roll_per_speed: float = 0.07
+## Share of the bob kept when fully aimed.
+@export_range(0.0, 1.0) var bob_aim_scale: float = 0.25
+## How fast the bob fades in and out when leaving or touching the ground,
+## per second.
+@export var bob_blend_rate: float = 10.0
+
+@export_group("Landing")
+## Downward shove on the camera per m/s of landing speed, m/s.
+@export var landing_push_per_speed: float = 0.75
+## Landing speeds above this push no harder, m/s.
+@export var landing_speed_cap: float = 9.0
+## Stiffness of the recovery from a landing, radians per second.
+@export var landing_frequency: float = 14.0
+
+@export_group("Lean")
+## Roll into a sideways move per m/s of sideways speed, degrees.
+@export var strafe_roll_per_speed: float = 0.4
+## How fast the lean follows, per second.
+@export var strafe_roll_rate: float = 8.0
+
+@export_group("Ground")
+## How fast the eye follows changes in the ground's height while the body is
+## standing on it, per second. Steps and kerbs become a short glide; a steady
+## slope just sets the eye a little behind.
+@export var ground_follow_rate: float = 16.0
+## Most the eye can trail the body's height, m.
+@export var ground_follow_limit: float = 0.4
+## A move longer than this in one physics step is a teleport: the camera
+## goes with it at once, m.
+@export var teleport_distance: float = 3.0

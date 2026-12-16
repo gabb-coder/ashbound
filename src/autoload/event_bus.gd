@@ -43,6 +43,11 @@ signal local_ammo_changed(in_magazine: int, in_reserve: int)
 @warning_ignore("unused_signal")
 signal local_reload_changed(is_reloading: bool)
 
+## How the local player holds their weapon changed: `aim_amount` is 0 at the
+## hip to 1 at the eye, `lowered_amount` 0 ready to 1 lowered. For the HUD.
+@warning_ignore("unused_signal")
+signal local_view_changed(aim_amount: float, lowered_amount: float)
+
 ## The local player's weapon fired. `end_world_position` is where the shot
 ## stopped. For showing the shot to other peers.
 @warning_ignore("unused_signal")

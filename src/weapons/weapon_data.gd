@@ -21,6 +21,15 @@ extends Resource
 @export var reserve_ammo: int = 90
 @export var reload_seconds: float = 1.8
 
+@export_group("Handling")
+## Seconds to raise the weapon from the hip to the eye, or lower it again.
+@export var aim_seconds: float = 0.22
+## How much the view magnifies when fully aimed: 1 is none.
+@export var aim_zoom: float = 1.25
+## Seconds to bring the weapon back up after sprinting or climbing. It
+## cannot fire until then.
+@export var ready_seconds: float = 0.2
+
 @export_group("Recoil")
 ## How far each shot pushes the view upward.
 @export var recoil_pitch_degrees: float = 0.6

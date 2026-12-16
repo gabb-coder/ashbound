@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://src/player/player.gd" id="1_player"]
 [ext_resource type="Resource" path="res://src/player/default_movement_settings.tres" id="2_settings"]
@@ -6,6 +6,9 @@
 [ext_resource type="Script" path="res://src/world/origin_shift_follower.gd" id="4_follower"]
 [ext_resource type="PackedScene" path="res://src/weapons/weapon.tscn" id="5_weapon"]
 [ext_resource type="PackedScene" path="res://src/player/player_figure.tscn" id="6_figure"]
+
+[ext_resource type="Script" path="res://src/player/camera_rig.gd" id="7_rig"]
+[ext_resource type="Resource" path="res://src/player/default_camera_rig_settings.tres" id="8_rig_settings"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 resource_local_to_scene = true
@@ -29,6 +32,8 @@ shape = SubResource("CapsuleShape3D_body")
 
 [node name="Head" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0)
+script = ExtResource("7_rig")
+settings = ExtResource("8_rig_settings")
 
 [node name="Camera3D" type="Camera3D" parent="Head"]
 

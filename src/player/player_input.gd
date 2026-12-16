@@ -66,6 +66,10 @@ func is_fire_just_pressed() -> bool:
 	return _can_fire() and Input.is_action_just_pressed(&"fire")
 
 
+func is_aim_held() -> bool:
+	return _has_focus() and Input.is_action_pressed(&"aim")
+
+
 func is_reload_just_pressed() -> bool:
 	return _has_focus() and Input.is_action_just_pressed(&"reload")
 

@@ -1,6 +1,7 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://src/weapons/weapon_viewmodel.gd" id="1_weapon_viewmodel"]
+[ext_resource type="Resource" path="res://src/weapons/default_viewmodel_settings.tres" id="2_viewmodel_settings"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gunmetal"]
 albedo_color = Color(0.2, 0.21, 0.24, 1)
@@ -100,8 +101,13 @@ size = Vector3(0.003, 0.012, 0.22)
 material = SubResource("StandardMaterial3D_ember")
 size = Vector3(0.003, 0.08, 0.02)
 
-[node name="Viewmodel" type="Node3D"]
+[node name="Viewmodel" type="Node3D" node_paths=PackedStringArray("aim_point")]
 script = ExtResource("1_weapon_viewmodel")
+settings = ExtResource("2_viewmodel_settings")
+aim_point = NodePath("AimPoint")
+
+[node name="AimPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0.02)
 
 [node name="Receiver" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)

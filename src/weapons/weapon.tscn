@@ -15,10 +15,10 @@ tracer_scene = ExtResource("4_tracer")
 
 [node name="Viewmodel" parent="." instance=ExtResource("5_viewmodel")]
 
-[node name="Muzzle" type="Marker3D" parent="."]
+[node name="Muzzle" type="Marker3D" parent="Viewmodel"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, -0.5)
 
-[node name="Flash" parent="Muzzle" instance=ExtResource("6_flash")]
+[node name="Flash" parent="Viewmodel/Muzzle" instance=ExtResource("6_flash")]
 visible = false
 
 [node name="FlashTimer" type="Timer" parent="."]

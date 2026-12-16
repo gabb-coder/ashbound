@@ -9,7 +9,8 @@ Open the project in Godot 4.4 and run it; the main scene is a small arena on
 a scorched plain, with three practice drones to shoot. WASD to move, mouse to
 look, Space to jump (pressed while moving at a ledge up to chest height, it climbs
 onto it), Shift to sprint, Ctrl or C to crouch (at a sprint this
-drops into a slide), left mouse to fire, R to reload. Esc
+drops into a slide), left mouse to fire, right mouse to aim down the sight, R to reload. Running
+lowers the rifle; it takes a moment to come back up before it fires. Esc
 opens and closes the menu; the game starts with it open and keeps running
 behind it.
 

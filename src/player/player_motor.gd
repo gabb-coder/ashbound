@@ -197,7 +197,13 @@ func _record(velocity: Vector3, input: MotorInput, landing_speed: float, delta: 
 	state.on_floor = input.on_floor
 	state.stance = stance.kind
 	state.crouch_amount = stance.get_crouch_amount()
+	state.previous_aim_amount = state.aim_amount
 	state.aim_amount = input.aim_amount
+	state.sprint_share = clampf(
+		inverse_lerp(settings.walk_speed, settings.sprint_speed, state.get_horizontal_speed()),
+		0.0,
+		1.0,
+	)
 	state.landing_speed = landing_speed
 	var carried: bool = (
 		stance.kind == PlayerStance.Kind.SLIDE or stance.kind == PlayerStance.Kind.VAULT

@@ -15,10 +15,12 @@ const MILLISECONDS_PER_SECOND: float = 1000.0
 var _is_local: bool = false
 var _locomotion: PlayerLocomotion
 var _remote_state: SnapshotInterpolator = SnapshotInterpolator.new()
+## Weapon pose last sent to the HUD: x is aim amount, y is lowered amount.
+var _announced_view: Vector2 = Vector2.ZERO
 
 @onready var _collider: CollisionShape3D = $CollisionShape3D
 @onready var _body_mesh: Node3D = $Body
-@onready var _head: Node3D = $Head
+@onready var _head: CameraRig = $Head
 @onready var _camera: Camera3D = $Head/Camera3D
 @onready var _weapon: Weapon = $Head/Camera3D/Weapon
 @onready var _input: PlayerInput = $PlayerInput
@@ -35,6 +37,9 @@ func _ready() -> void:
 		_weapon.ammo_changed.connect(_on_weapon_ammo_changed)
 		_weapon.reload_changed.connect(_on_weapon_reload_changed)
 		_weapon.fired.connect(_on_weapon_fired)
+		_weapon.follow(_locomotion.get_state())
+		_head.aim_zoom = _weapon.data.aim_zoom
+		_head.activate(_locomotion.get_state())
 		_announce_ammo.call_deferred()
 
 
@@ -50,11 +55,17 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var aiming: bool = _input.is_aim_held()
+	var wants_fire: bool = (
+		_input.is_fire_held() if _weapon.data.automatic else _input.is_fire_just_pressed()
+	)
+	_locomotion.sprint_blocked = aiming or wants_fire
+	_locomotion.aim_amount = _weapon.get_aim_amount()
 	_locomotion.tick(delta)
-	_head.position.y = _locomotion.get_eye_height()
+	_head.physics_update(global_position, _locomotion.get_eye_height(), delta)
 	WorldOrigin.update_origin(global_position)
 	GameState.set_player_position(get_multiplayer_authority(), get_world_position())
-	_update_weapon()
+	_update_weapon(aiming, wants_fire, delta)
 
 
 ## Turns the body (yaw) and tilts the head (pitch). `look` is in radians:
@@ -127,12 +138,20 @@ func _follow_remote_state() -> void:
 	_head.rotation.x = _remote_state.pitch
 
 
-func _update_weapon() -> void:
+## Aiming and firing give way to running and climbing: the weapon is lowered
+## then, and has to come back up before it can fire.
+func _update_weapon(aiming: bool, wants_fire: bool, delta: float) -> void:
+	var state: MovementState = _locomotion.get_state()
+	var climbing: bool = state.stance == PlayerStance.Kind.VAULT
+	var running: bool = state.stance == PlayerStance.Kind.SPRINT and state.sprint_share > 0.0
+	var lowered: bool = climbing or running
+	_weapon.update_handling(aiming and not climbing, lowered, state.landing_speed, delta)
+	var view: Vector2 = Vector2(_weapon.get_aim_amount(), _weapon.get_lowered_amount())
+	if view != _announced_view:
+		_announced_view = view
+		EventBus.local_view_changed.emit(view.x, view.y)
 	if _input.is_reload_just_pressed():
 		_weapon.start_reload()
-	var wants_fire: bool = (
-		_input.is_fire_held() if _weapon.data.automatic else _input.is_fire_just_pressed()
-	)
 	if wants_fire:
 		_weapon.try_fire(get_eye_position(), -_head.global_basis.z, [get_rid()])
 

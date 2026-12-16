@@ -14,6 +14,10 @@ var stance: PlayerStance.Kind = PlayerStance.Kind.STAND
 var crouch_amount: float = 0.0
 ## 0 weapon at the hip to 1 at the eye.
 var aim_amount: float = 0.0
+## Aim amount one physics step earlier, for drawing between steps.
+var previous_aim_amount: float = 0.0
+## 0 at walking pace or below to 1 at full sprint speed.
+var sprint_share: float = 0.0
 ## Advances with distance walked, so it stops when the body stops.
 var stride_phase: float = 0.0
 ## Stride phase one physics step earlier, for drawing between steps.
@@ -43,6 +47,11 @@ func advance_stride(distance: float, speed: float, settings: PlayerMovementSetti
 ## Leaves the stride where it is for this step.
 func hold_stride() -> void:
 	previous_stride_phase = stride_phase
+
+
+## Aim amount part-way between the last two physics steps.
+func aim_amount_at(fraction: float) -> float:
+	return lerpf(previous_aim_amount, aim_amount, fraction)
 
 
 ## Stride phase part-way between the last two physics steps. `fraction` is 0

@@ -29,10 +29,11 @@ var ammo_in_reserve: int = 0
 var _cooldown_left: float = 0.0
 var _reload_left: float = 0.0
 var _recoil: WeaponRecoil
+var _handling: WeaponHandling
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
-@onready var _muzzle: Marker3D = $Muzzle
-@onready var _muzzle_flash: Node3D = $Muzzle/Flash
+@onready var _muzzle: Marker3D = $Viewmodel/Muzzle
+@onready var _muzzle_flash: Node3D = $Viewmodel/Muzzle/Flash
 @onready var _viewmodel: WeaponViewmodel = $Viewmodel
 @onready var _flash_timer: Timer = $FlashTimer
 
@@ -41,6 +42,7 @@ func _ready() -> void:
 	_muzzle_flash.visible = false
 	_flash_timer.timeout.connect(_muzzle_flash.hide)
 	_recoil = WeaponRecoil.new(data)
+	_handling = WeaponHandling.new(data)
 	ammo_in_magazine = data.magazine_size
 	ammo_in_reserve = data.reserve_ammo
 
@@ -58,7 +60,38 @@ func is_reloading() -> bool:
 
 
 func can_fire() -> bool:
-	return ammo_in_magazine > 0 and _cooldown_left <= TIME_EPSILON and not is_reloading()
+	return (
+		ammo_in_magazine > 0
+		and _cooldown_left <= TIME_EPSILON
+		and not is_reloading()
+		and _handling.is_ready()
+	)
+
+
+## Tells the model what the wielder's body is doing, so it can move with it.
+func follow(state: MovementState) -> void:
+	_viewmodel.movement_state = state
+
+
+## Advances how the weapon is held by one physics step: raised to aim, or
+## lowered out of the way. `landing_speed` is non-zero on a touchdown.
+func update_handling(
+	wants_aim: bool, wants_lowered: bool, landing_speed: float, delta: float
+) -> void:
+	_handling.update(wants_aim, wants_lowered, delta)
+	_viewmodel.set_pose(_handling.get_aim_amount(), _handling.get_lowered_amount())
+	if landing_speed > 0.0:
+		_viewmodel.land(landing_speed)
+
+
+## 0 at the hip to 1 at the eye.
+func get_aim_amount() -> float:
+	return _handling.get_aim_amount()
+
+
+## 0 ready to 1 lowered out of the way.
+func get_lowered_amount() -> float:
+	return _handling.get_lowered_amount()
 
 
 ## Fires along the given ray if the weapon is ready. Pulling the trigger on an

@@ -2,7 +2,8 @@ class_name HudCrosshair
 extends Control
 ## Crosshair drawn at the centre of this control. The four ticks open when the
 ## local player fires or moves and close again at rest; a cross flashes over
-## them when the host confirms one of the local player's hits.
+## them when the host confirms one of the local player's hits. The ticks fade
+## out while the weapon is at the eye (its own sight takes over) or lowered.
 
 const HEAD_ZONE: StringName = &"head"
 const TICK_DIRECTIONS: Array[Vector2] = [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]
@@ -48,6 +49,8 @@ var _move: float = 0.0
 var _marker_left: float = 0.0
 var _marker_color: Color = Color.WHITE
 var _marker_scale: float = 1.0
+## How visible the ticks and dot are, 0 to 1. The hit marker ignores it.
+var _ticks_alpha: float = 1.0
 var _last_view_position: Vector3 = Vector3.ZERO
 var _has_view_position: bool = false
 
@@ -57,6 +60,7 @@ func _ready() -> void:
 	EventBus.damage_dealt.connect(_on_damage_dealt)
 	EventBus.enemy_killed.connect(_on_enemy_killed)
 	EventBus.world_origin_shifted.connect(_on_world_origin_shifted)
+	EventBus.local_view_changed.connect(_on_local_view_changed)
 
 
 func _process(delta: float) -> void:
@@ -74,6 +78,11 @@ func get_marker_color() -> Color:
 	return _marker_color
 
 
+## How visible the ticks and dot are, 0 to 1.
+func get_ticks_alpha() -> float:
+	return _ticks_alpha
+
+
 ## How far the ticks are open beyond their rest position, in pixels.
 func get_spread() -> float:
 	return minf(_kick + _move, max_spread)
@@ -84,6 +93,7 @@ func _draw() -> void:
 	var gap: float = rest_gap + get_spread()
 	for outlined: bool in [true, false]:
 		var pass_color: Color = outline_color if outlined else color
+		pass_color.a *= _ticks_alpha
 		var grow: float = outline_width if outlined else 0.0
 		for direction: Vector2 in TICK_DIRECTIONS:
 			draw_line(
@@ -128,6 +138,10 @@ func _show_marker(marker_color: Color, marker_scale: float) -> void:
 	_marker_scale = marker_scale
 	_marker_left = hitmarker_seconds
 	queue_redraw()
+
+
+func _on_local_view_changed(aim_amount: float, lowered_amount: float) -> void:
+	_ticks_alpha = (1.0 - aim_amount) * (1.0 - lowered_amount)
 
 
 func _on_local_shot_fired(_end_world_position: Vector3, _did_hit: bool) -> void:
