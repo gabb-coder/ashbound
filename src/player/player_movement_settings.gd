@@ -108,7 +108,7 @@ extends Resource
 ## How quickly the body picks up the vault's motion, m/s².
 @export var vault_acceleration: float = 20.0
 ## Height the feet clear the ledge by, m.
-@export var vault_clearance: float = 0.06
+@export var vault_clearance: float = 0.04
 ## Distance moved over the top before control returns, m.
 @export var vault_forward_distance: float = 0.8
 ## A vault that takes longer than this is abandoned, seconds.

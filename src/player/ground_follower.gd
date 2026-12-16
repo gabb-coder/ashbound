@@ -54,7 +54,7 @@ func move(body: CharacterBody3D, delta: float) -> void:
 		grounded = pressing and _snap_down(body, delta)
 		if not grounded:
 			floor_normal = Vector3.UP
-	if grounded:
+	if grounded and pressing:
 		body.velocity.y = 0.0
 
 

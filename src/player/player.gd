@@ -13,9 +13,7 @@ const MILLISECONDS_PER_SECOND: float = 1000.0
 @export var remote_interpolation_delay: float = 0.1
 
 var _is_local: bool = false
-var _motor: PlayerMotor
-var _motor_input: MotorInput = MotorInput.new()
-var _ground: GroundFollower
+var _locomotion: PlayerLocomotion
 var _remote_state: SnapshotInterpolator = SnapshotInterpolator.new()
 
 @onready var _collider: CollisionShape3D = $CollisionShape3D
@@ -27,8 +25,7 @@ var _remote_state: SnapshotInterpolator = SnapshotInterpolator.new()
 
 
 func _ready() -> void:
-	_motor = PlayerMotor.new(movement_settings)
-	_ground = GroundFollower.new(movement_settings)
+	_locomotion = PlayerLocomotion.new(self, _collider, _input, movement_settings)
 	_is_local = is_multiplayer_authority()
 	_camera.current = _is_local
 	_body_mesh.visible = not _is_local
@@ -53,10 +50,8 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_read_motor_input()
-	velocity = _motor.step(velocity, _motor_input, delta)
-	_ground.move(self, delta)
-	_apply_stance()
+	_locomotion.tick(delta)
+	_head.position.y = _locomotion.get_eye_height()
 	WorldOrigin.update_origin(global_position)
 	GameState.set_player_position(get_multiplayer_authority(), get_world_position())
 	_update_weapon()
@@ -81,18 +76,18 @@ func get_yaw() -> float:
 ## Where the eyes are, in local space. Shots start here; cosmetic camera
 ## motion never moves it.
 func get_eye_position() -> Vector3:
-	return global_position + Vector3.UP * _motor.stance.get_eye_height()
+	return global_position + Vector3.UP * _locomotion.get_eye_height()
 
 
 ## What the body did on the latest physics step.
 func get_movement_state() -> MovementState:
-	return _motor.state
+	return _locomotion.get_state()
 
 
 ## True when the body is standing on something. Unlike `is_on_floor`, this
 ## also holds while it steps over a ledge or follows a slope down.
 func is_grounded() -> bool:
-	return _ground.grounded
+	return _locomotion.is_grounded()
 
 
 ## Whether this peer controls this player.
@@ -130,36 +125,6 @@ func _follow_remote_state() -> void:
 	global_position = WorldOrigin.to_local(_remote_state.position)
 	rotation.y = _remote_state.yaw
 	_head.rotation.x = _remote_state.pitch
-
-
-func _read_motor_input() -> void:
-	var move: Vector2 = _input.get_move_vector()
-	_motor_input.wish_direction = global_basis * Vector3(move.x, 0.0, move.y)
-	_motor_input.facing = -global_basis.z
-	_motor_input.wants_sprint = _input.wants_sprint()
-	_motor_input.wants_crouch = _input.wants_crouch()
-	_motor_input.jump_pressed = _input.is_jump_just_pressed()
-	_motor_input.on_floor = _ground.grounded
-	_motor_input.floor_normal = _ground.floor_normal
-	_motor_input.can_stand = _can_stand()
-
-
-## False when something overhead leaves no room for the standing collider.
-func _can_stand() -> bool:
-	var headroom: float = movement_settings.stand_height - _motor.stance.get_height()
-	if headroom <= 0.0:
-		return true
-	return not test_move(global_transform, Vector3.UP * headroom)
-
-
-## Fits the collider and the eyes to the current posture. The feet stay
-## where they are.
-func _apply_stance() -> void:
-	var height: float = _motor.stance.get_height()
-	var capsule: CapsuleShape3D = _collider.shape
-	capsule.height = height
-	_collider.position.y = height / 2.0
-	_head.position.y = _motor.stance.get_eye_height()
 
 
 func _update_weapon() -> void:

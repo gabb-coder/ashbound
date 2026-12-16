@@ -6,6 +6,9 @@ const PLAYER_SCENE: PackedScene = preload("res://src/player/player.tscn")
 const SETTLE_FRAMES: int = 10
 const RAMP_FOOT: Vector3 = Vector3(8.0, 0.1, -5.0)
 const BEFORE_LOW_STEP: Vector3 = Vector3(-6.0, 0.1, -5.0)
+const LOW_STEP_HEIGHT: float = 0.5
+## Close enough to the low step's face (z = -6.5) to climb it.
+const LOW_STEP_REACH: float = -5.8
 const BEFORE_CURB: Vector3 = Vector3(-3.0, 0.1, -5.0)
 const ON_CURB: Vector3 = Vector3(-3.0, 0.35, -7.0)
 const CURB_HEIGHT: float = 0.25
@@ -170,6 +173,24 @@ func test_walks_down_the_ramp_without_leaving_it() -> void:
 	assert_eq(airborne_frames, 0, "feet stayed on the slope")
 	assert_gt(fastest, WALK_SPEED + 0.1, "downhill is a little faster")
 	assert_lt(_player.global_position.y, 1.0, "came down")
+
+
+func test_vaults_the_low_step_from_a_walk() -> void:
+	await _place_player(BEFORE_LOW_STEP)
+	Input.action_press(&"move_forward")
+	for _frame: int in 120:
+		await wait_physics_frames(1)
+		if _player.global_position.z < LOW_STEP_REACH:
+			break
+	Input.action_press(&"jump")
+	var vaulted: bool = false
+	for _frame: int in 120:
+		await wait_physics_frames(1)
+		vaulted = vaulted or _player.get_movement_state().stance == PlayerStance.Kind.VAULT
+		if vaulted and _player.is_grounded():
+			break
+	assert_true(vaulted)
+	assert_almost_eq(_player.global_position.y, LOW_STEP_HEIGHT, 0.02, "on top of the step")
 
 
 func test_low_step_is_too_tall_to_walk_over() -> void:

@@ -18,6 +18,8 @@ var _was_on_floor: bool = true
 ## Vertical speed this motor last asked for. The body's own vertical speed is
 ## already zero by the time it reports a landing.
 var _last_vertical: float = 0.0
+## The climb over a ledge under way, if any.
+var _vault: VaultMove
 
 
 func _init(movement_settings: PlayerMovementSettings) -> void:
@@ -31,6 +33,8 @@ func step(velocity: Vector3, input: MotorInput, delta: float) -> Vector3:
 	var horizontal: Vector3 = Vector3(velocity.x, 0.0, velocity.z)
 	var landing_speed: float = _take_landing_speed(input.on_floor)
 	stance.update(input, horizontal.length(), delta)
+	if _vault != null:
+		return _step_vault(velocity, input, delta)
 
 	var vertical: float = _step_vertical(velocity.y, input, delta)
 	if stance.kind == PlayerStance.Kind.SLIDE:
@@ -45,6 +49,19 @@ func step(velocity: Vector3, input: MotorInput, delta: float) -> Vector3:
 	_last_vertical = vertical
 	_record(result, input, landing_speed, delta)
 	return result
+
+
+## Starts a climb onto a ledge `ledge_height` metres above the feet, in the
+## horizontal unit `direction`. Movement input is ignored until it ends.
+func begin_vault(ledge_height: float, direction: Vector3) -> void:
+	_vault = VaultMove.new(settings, ledge_height, direction)
+	stance.begin_vault()
+	_coyote_left = 0.0
+	_jump_buffer_left = 0.0
+
+
+func is_vaulting() -> bool:
+	return _vault != null
 
 
 ## Speed in m/s the body is trying to reach with this input, before the
@@ -70,6 +87,18 @@ func _slope_scale(input: MotorInput) -> float:
 	if climb > 0.0:
 		return maxf(1.0 - settings.uphill_penalty * climb, 0.0)
 	return 1.0 - settings.downhill_bonus * climb
+
+
+func _step_vault(velocity: Vector3, input: MotorInput, delta: float) -> Vector3:
+	var result: Vector3 = _vault.step(velocity, delta)
+	if _vault.is_done():
+		_vault = null
+		stance.end_vault()
+	_was_on_floor = false
+	_last_vertical = result.y
+	_record(result, input, 0.0, delta)
+	state.on_floor = false
+	return result
 
 
 func _step_ground(horizontal: Vector3, input: MotorInput, delta: float) -> Vector3:
@@ -170,8 +199,10 @@ func _record(velocity: Vector3, input: MotorInput, landing_speed: float, delta: 
 	state.crouch_amount = stance.get_crouch_amount()
 	state.aim_amount = input.aim_amount
 	state.landing_speed = landing_speed
-	var walking: bool = input.on_floor and stance.kind != PlayerStance.Kind.SLIDE
-	if walking:
+	var carried: bool = (
+		stance.kind == PlayerStance.Kind.SLIDE or stance.kind == PlayerStance.Kind.VAULT
+	)
+	if input.on_floor and not carried:
 		var speed: float = state.get_horizontal_speed()
 		state.advance_stride(speed * delta, speed, settings)
 	else:

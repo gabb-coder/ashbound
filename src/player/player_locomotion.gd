@@ -1,0 +1,102 @@
+class_name PlayerLocomotion
+extends RefCounted
+## Runs one player's body for a physics step: reads the player's intent, asks
+## the motor for a velocity, moves the body along the ground and fits the
+## collider to the stance.
+
+var motor: PlayerMotor
+## How far the weapon is raised to the eye, 0 to 1. Set by the owner.
+var aim_amount: float = 0.0
+## True while something else the player is doing rules out sprinting.
+var sprint_blocked: bool = false
+
+var _body: CharacterBody3D
+var _collider: CollisionShape3D
+var _input: PlayerInput
+var _settings: PlayerMovementSettings
+var _motor_input: MotorInput = MotorInput.new()
+var _ground: GroundFollower
+var _vault_probe: VaultProbe
+
+
+func _init(
+	body: CharacterBody3D,
+	collider: CollisionShape3D,
+	input: PlayerInput,
+	settings: PlayerMovementSettings,
+) -> void:
+	_body = body
+	_collider = collider
+	_input = input
+	_settings = settings
+	motor = PlayerMotor.new(settings)
+	_ground = GroundFollower.new(settings)
+	_vault_probe = VaultProbe.new(settings)
+
+
+## Advances the body by one physics step.
+func tick(delta: float) -> void:
+	_read_input()
+	_body.velocity = motor.step(_body.velocity, _motor_input, delta)
+	_ground.move(_body, delta)
+	fit_collider()
+
+
+## True when the body is standing on something. Unlike the body's own floor
+## check, this also holds while it steps over a ledge or follows a slope down.
+func is_grounded() -> bool:
+	return _ground.grounded
+
+
+## What the body did on the latest physics step.
+func get_state() -> MovementState:
+	return motor.state
+
+
+## Eye height above the feet in metres, for the current posture.
+func get_eye_height() -> float:
+	return motor.stance.get_eye_height()
+
+
+## Fits the collider to the current posture. The feet stay where they are.
+func fit_collider() -> void:
+	var height: float = motor.stance.get_height()
+	var capsule: CapsuleShape3D = _collider.shape
+	capsule.height = height
+	_collider.position.y = height / 2.0
+
+
+func _read_input() -> void:
+	var move: Vector2 = _input.get_move_vector()
+	_motor_input.wish_direction = _body.global_basis * Vector3(move.x, 0.0, move.y)
+	_motor_input.facing = -_body.global_basis.z
+	_motor_input.wants_sprint = _input.wants_sprint() and not sprint_blocked
+	_motor_input.wants_crouch = _input.wants_crouch()
+	_motor_input.aim_amount = aim_amount
+	_motor_input.on_floor = _ground.grounded
+	_motor_input.floor_normal = _ground.floor_normal
+	_motor_input.can_stand = _can_stand()
+	_motor_input.jump_pressed = _input.is_jump_just_pressed() and not _try_vault()
+
+
+## False when something overhead leaves no room for the standing collider.
+func _can_stand() -> bool:
+	var headroom: float = _settings.stand_height - motor.stance.get_height()
+	if headroom <= 0.0:
+		return true
+	return not _body.test_move(_body.global_transform, Vector3.UP * headroom)
+
+
+## A jump pressed while moving at a ledge climbs it instead. Returns true
+## when a vault started.
+func _try_vault() -> bool:
+	if motor.is_vaulting() or motor.stance.is_low():
+		return false
+	if _motor_input.get_forward_share() < _settings.sprint_min_forward_share:
+		return false
+	var capsule: CapsuleShape3D = _collider.shape
+	var height: float = _vault_probe.find_ledge(_body, _motor_input.facing, capsule)
+	if height == VaultProbe.NONE:
+		return false
+	motor.begin_vault(height, _motor_input.facing)
+	return true
