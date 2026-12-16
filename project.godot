@@ -22,6 +22,13 @@ GameState="*res://src/autoload/game_state.gd"
 NetManager="*res://src/autoload/net_manager.gd"
 Combat="*res://src/autoload/combat.gd"
 
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/gut/plugin.cfg")

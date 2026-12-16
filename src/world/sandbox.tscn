@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=26 format=3]
 
 [ext_resource type="Script" path="res://src/world/origin_shift_follower.gd" id="1_follower"]
 [ext_resource type="Shader" path="res://src/world/shaders/ash_ground.gdshader" id="2_ground"]
@@ -97,7 +97,20 @@ turbulence_enabled = true
 turbulence_noise_strength = 1.4
 turbulence_noise_scale = 3.5
 
+[sub_resource type="Gradient" id="Gradient_ember_dot"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.55, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_ember_dot"]
+gradient = SubResource("Gradient_ember_dot")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ember"]
+albedo_texture = SubResource("GradientTexture2D_ember_dot")
 transparency = 1
 blend_mode = 1
 shading_mode = 0
@@ -106,8 +119,8 @@ albedo_color = Color(2.2, 0.9, 0.25, 1)
 proximity_fade_enabled = true
 proximity_fade_distance = 0.3
 distance_fade_mode = 1
-distance_fade_min_distance = 1.0
-distance_fade_max_distance = 3.0
+distance_fade_min_distance = 2.0
+distance_fade_max_distance = 6.0
 billboard_mode = 3
 particles_anim_h_frames = 1
 particles_anim_v_frames = 1
@@ -115,7 +128,7 @@ particles_anim_loop = false
 
 [sub_resource type="QuadMesh" id="QuadMesh_ember"]
 material = SubResource("StandardMaterial3D_ember")
-size = Vector2(0.04, 0.04)
+size = Vector2(0.055, 0.055)
 
 [node name="Sandbox" type="Node3D"]
 

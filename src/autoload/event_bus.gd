@@ -30,6 +30,11 @@ signal menu_visibility_changed(is_open: bool)
 @warning_ignore("unused_signal")
 signal world_origin_shifted(shift: Vector3)
 
+## The local player took up a weapon. For the HUD; sent before its first
+## ammo count.
+@warning_ignore("unused_signal")
+signal local_weapon_changed(display_name: String, magazine_size: int, reload_seconds: float)
+
 ## The local player's weapon ammo changed. For the HUD.
 @warning_ignore("unused_signal")
 signal local_ammo_changed(in_magazine: int, in_reserve: int)

@@ -129,6 +129,8 @@ func _update_weapon() -> void:
 
 
 func _announce_ammo() -> void:
+	var data: WeaponData = _weapon.data
+	EventBus.local_weapon_changed.emit(data.display_name, data.magazine_size, data.reload_seconds)
 	EventBus.local_ammo_changed.emit(_weapon.ammo_in_magazine, _weapon.ammo_in_reserve)
 
 

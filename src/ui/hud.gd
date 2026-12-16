@@ -1,64 +1,32 @@
 extends CanvasLayer
-## Heads-up display for the local player: crosshair, hit confirmation and
-## ammo count.
+## Heads-up display for the local player. Each part is its own node and
+## listens to EventBus for what it shows; this node only fades the whole
+## display out while a menu covers the game.
 
-const AMMO_FORMAT: String = "%d / %d"
-const RELOADING_SUFFIX: String = "  reloading"
-const HEAD_ZONE: StringName = &"head"
+@export var fade_seconds: float = 0.2
 
-@export var crosshair_color: Color = Color.WHITE
-@export var hit_color: Color = Color(1.0, 0.85, 0.2)
-@export var head_hit_color: Color = Color(1.0, 0.25, 0.2)
-## How long the crosshair shows a confirmed hit.
-@export var hitmarker_seconds: float = 0.12
-@export var hitmarker_scale: float = 2.5
+var _fade: Tween
 
-var _ammo_text: String = ""
-var _is_reloading: bool = false
-
-@onready var _ammo_label: Label = $AmmoLabel
-@onready var _crosshair: ColorRect = $Crosshair
-@onready var _hitmarker_timer: Timer = $HitmarkerTimer
+@onready var _root: Control = %Root
+@onready var _crosshair: HudCrosshair = %Crosshair
 
 
 func _ready() -> void:
-	EventBus.local_ammo_changed.connect(_on_local_ammo_changed)
-	EventBus.local_reload_changed.connect(_on_local_reload_changed)
-	EventBus.damage_dealt.connect(_on_damage_dealt)
-	_hitmarker_timer.timeout.connect(_clear_hitmarker)
-	_clear_hitmarker()
-	_refresh_ammo()
+	EventBus.menu_visibility_changed.connect(_on_menu_visibility_changed)
+	_root.modulate.a = 0.0 if GameState.menu_open else 1.0
 
 
 func is_showing_hitmarker() -> bool:
-	return not _hitmarker_timer.is_stopped()
+	return _crosshair.is_showing_hitmarker()
 
 
-func _on_local_ammo_changed(in_magazine: int, in_reserve: int) -> void:
-	_ammo_text = AMMO_FORMAT % [in_magazine, in_reserve]
-	_refresh_ammo()
+## Whether the display is shown, or on its way to being shown.
+func is_shown() -> bool:
+	return not GameState.menu_open
 
 
-func _on_local_reload_changed(is_reloading: bool) -> void:
-	_is_reloading = is_reloading
-	_refresh_ammo()
-
-
-## Hits by other players are not shown; this is confirmation of your own.
-func _on_damage_dealt(
-	_target_id: int, _amount: float, hit_zone: StringName, attacker_peer_id: int
-) -> void:
-	if attacker_peer_id != NetManager.local_peer_id():
-		return
-	_crosshair.color = head_hit_color if hit_zone == HEAD_ZONE else hit_color
-	_crosshair.scale = Vector2.ONE * hitmarker_scale
-	_hitmarker_timer.start(hitmarker_seconds)
-
-
-func _clear_hitmarker() -> void:
-	_crosshair.color = crosshair_color
-	_crosshair.scale = Vector2.ONE
-
-
-func _refresh_ammo() -> void:
-	_ammo_label.text = _ammo_text + (RELOADING_SUFFIX if _is_reloading else "")
+func _on_menu_visibility_changed(is_open: bool) -> void:
+	if _fade != null:
+		_fade.kill()
+	_fade = create_tween()
+	_fade.tween_property(_root, ^"modulate:a", 0.0 if is_open else 1.0, fade_seconds)
