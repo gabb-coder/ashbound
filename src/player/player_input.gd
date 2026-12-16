@@ -6,7 +6,8 @@ extends Node
 ## An active instance holds the mouse for looking. While a menu is open
 ## (GameState.menu_open) it lets the mouse go and reports no input either.
 
-## Radians of rotation per pixel of mouse travel.
+## Radians of rotation per pixel of mouse travel, measured on the screen so
+## it does not change with the size of the window.
 @export var mouse_sensitivity: float = 0.0025
 
 var _active: bool = false
@@ -47,6 +48,10 @@ func get_move_vector() -> Vector2:
 ## Sprint only applies while moving forward.
 func wants_sprint() -> bool:
 	return _has_focus() and Input.is_action_pressed(&"sprint") and get_move_vector().y < 0.0
+
+
+func wants_crouch() -> bool:
+	return _has_focus() and Input.is_action_pressed(&"crouch")
 
 
 func is_jump_just_pressed() -> bool:
@@ -101,4 +106,4 @@ func _on_menu_visibility_changed(is_open: bool) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and _has_focus():
 		var motion: InputEventMouseMotion = event
-		_look_delta += motion.relative * mouse_sensitivity
+		_look_delta += motion.screen_relative * mouse_sensitivity

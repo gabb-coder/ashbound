@@ -55,7 +55,7 @@ project/
 The target is grounded realism: believable weight, ballistics, light and sound. When spectacle and plausibility conflict, plausibility wins; an exception needs a stated reason (responsiveness or readability). This is the bar for all new and changed code. Code that predates it is not a pattern to copy.
 
 1. **Body Presence (movement, camera, viewmodel)**
-   - Gameplay movement only changes velocity through `PlayerMotor`, by accelerating toward a target. No instant starts, stops or reversals: accelerating, braking and turning each have their own tunable rate or curve. Spawns and teleports are the only direct position writes.
+   - Gameplay movement only changes velocity through `PlayerMotor`, by accelerating toward a target. No instant starts, stops or reversals: accelerating, braking and turning each have their own tunable rate or curve. Spawns, teleports and collision-tested ground following (`GroundFollower`: stepping over low ledges, staying on slopes) are the only direct position writes.
    - Real units and human limits: 1 unit = 1 m. Speeds, jump height and gravity stay in a range a person carrying a weapon could manage, and live in the movement settings resource with their units.
    - Stance (stand, crouch, sprint, slide, vault) is explicit state with timed transitions. Collider height, eye height, speed and accuracy change together, and other peers see it.
    - The camera sits on a rig of layered offsets (bob, landing, tilt, recoil, shake). Each layer is driven by simulation state (stride phase from distance travelled, landing from impact speed), never by a free-running timer.

@@ -6,9 +6,14 @@ const PLAYER_SCENE: PackedScene = preload("res://src/player/player.tscn")
 const SETTLE_FRAMES: int = 10
 const RAMP_FOOT: Vector3 = Vector3(8.0, 0.1, -5.0)
 const BEFORE_LOW_STEP: Vector3 = Vector3(-6.0, 0.1, -5.0)
-const LOW_STEP_HEIGHT: float = 0.5
-const AIRBORNE_FRAMES: int = 30
-const LANDING_FRAMES: int = 40
+const BEFORE_CURB: Vector3 = Vector3(-3.0, 0.1, -5.0)
+const ON_CURB: Vector3 = Vector3(-3.0, 0.35, -7.0)
+const CURB_HEIGHT: float = 0.25
+const WALK_SPEED: float = 4.0
+const SOFT_LANDING_SPEED: float = 2.5
+const RAMP_TOP: Vector3 = Vector3(8.0, 2.5, -16.0)
+## Where a body walking towards -Z first touches the curb.
+const CURB_FACE: float = -6.0
 const RIFLE: WeaponData = preload("res://src/weapons/rifle.tres")
 const BODY_HEIGHT: float = 0.7
 const HEAD_HEIGHT: float = 1.6
@@ -37,7 +42,7 @@ func _place_player(position: Vector3) -> void:
 
 
 func _aim_player_at(point: Vector3) -> void:
-	var eye: Vector3 = _player.get_node("Head/Camera3D").global_position
+	var eye: Vector3 = _player.get_eye_position()
 	var to_point: Vector3 = point - eye
 	var yaw: float = atan2(to_point.x, -to_point.z)
 	var pitch: float = atan2(to_point.y, Vector2(to_point.x, to_point.z).length())
@@ -111,20 +116,71 @@ func test_player_stands_on_ground() -> void:
 func test_player_walks_up_ramp() -> void:
 	await _place_player(RAMP_FOOT)
 	Input.action_press(&"move_forward")
+	await wait_physics_frames(60)
+	var flat_speed: float = _player.velocity.length()
 	await wait_physics_frames(120)
 	assert_gt(_player.global_position.y, 1.0, "climbed the ramp")
-	assert_true(_player.is_on_floor())
+	assert_true(_player.is_grounded())
+	assert_lt(_player.get_real_velocity().length(), flat_speed - 0.5, "uphill is slower")
 
 
-func test_low_step_blocks_walking_but_not_jumping() -> void:
+func test_walks_over_a_curb_without_losing_pace() -> void:
+	await _place_player(BEFORE_CURB)
+	Input.action_press(&"move_forward")
+	var slowest: float = WALK_SPEED
+	for _frame: int in 120:
+		await wait_physics_frames(1)
+		if _player.global_position.z < ON_CURB.z:
+			break
+		if _player.global_position.z < CURB_FACE:
+			slowest = minf(slowest, _player.velocity.length())
+	assert_almost_eq(_player.global_position.y, CURB_HEIGHT, 0.02, "stepped up onto it")
+	assert_true(_player.is_grounded())
+	assert_gt(slowest, WALK_SPEED * 0.75, "never stopped against it")
+	assert_almost_eq(_player.velocity.length(), WALK_SPEED, 0.05, "the curb did not stop it")
+
+
+func test_stepping_off_a_curb_is_a_short_soft_drop() -> void:
+	await _place_player(ON_CURB)
+	_player.apply_look(Vector2(PI, 0.0))
+	Input.action_press(&"move_forward")
+	var airborne_frames: int = 0
+	var hardest_landing: float = 0.0
+	for _frame: int in 90:
+		await wait_physics_frames(1)
+		airborne_frames += 0 if _player.is_grounded() else 1
+		hardest_landing = maxf(hardest_landing, _player.get_movement_state().landing_speed)
+	assert_almost_eq(_player.global_position.y, 0.0, 0.02, "back on the ground")
+	assert_lt(airborne_frames, 20, "a short drop")
+	assert_lt(hardest_landing, SOFT_LANDING_SPEED, "too gentle to cost speed")
+	assert_almost_eq(_player.velocity.length(), WALK_SPEED, 0.05)
+
+
+func test_walks_down_the_ramp_without_leaving_it() -> void:
+	await _place_player(RAMP_TOP)
+	_player.apply_look(Vector2(PI, 0.0))
+	Input.action_press(&"move_forward")
+	var airborne_frames: int = 0
+	var fastest: float = 0.0
+	for _frame: int in 120:
+		await wait_physics_frames(1)
+		if _player.global_position.y > 0.3:
+			airborne_frames += 0 if _player.is_grounded() else 1
+			fastest = maxf(fastest, _player.velocity.length())
+	assert_eq(airborne_frames, 0, "feet stayed on the slope")
+	assert_gt(fastest, WALK_SPEED + 0.1, "downhill is a little faster")
+	assert_lt(_player.global_position.y, 1.0, "came down")
+
+
+func test_low_step_is_too_tall_to_walk_over() -> void:
 	await _place_player(BEFORE_LOW_STEP)
 	Input.action_press(&"move_forward")
-	await wait_physics_frames(60)
-	assert_almost_eq(_player.global_position.y, 0.0, 0.05, "walking alone does not climb it")
-
-	Input.action_press(&"jump")
-	await wait_physics_frames(AIRBORNE_FRAMES)
-	Input.action_release(&"move_forward")
-	await wait_physics_frames(LANDING_FRAMES)
-	assert_almost_eq(_player.global_position.y, LOW_STEP_HEIGHT, 0.05)
-	assert_true(_player.is_on_floor())
+	var lowest: float = 0.0
+	var highest: float = 0.0
+	for _frame: int in 90:
+		await wait_physics_frames(1)
+		lowest = minf(lowest, _player.global_position.y)
+		highest = maxf(highest, _player.global_position.y)
+	assert_gt(_player.global_position.z, -6.5, "stopped at its face")
+	assert_lt(highest, 0.01, "walking alone does not climb it")
+	assert_gt(lowest, -0.01, "and pushing against it does not sink into the ground")

@@ -175,6 +175,12 @@ use_collision = true
 size = Vector3(4, 0.4, 10)
 material = SubResource("ShaderMaterial_arena")
 
+[node name="Curb" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.125, -8)
+use_collision = true
+size = Vector3(3, 0.25, 3)
+material = SubResource("ShaderMaterial_arena")
+
 [node name="StepLow" type="CSGBox3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.25, -8)
 use_collision = true

@@ -1,0 +1,51 @@
+class_name MovementState
+extends RefCounted
+## What the body is doing this physics step. The camera, viewmodel, sounds and
+## other peers' figures all read this one record, so they cannot disagree
+## about when a foot lands or how hard a landing was.
+
+## One footfall per PI of stride phase; a full left-right cycle is TAU.
+const PHASE_PER_STEP: float = PI
+
+var velocity: Vector3 = Vector3.ZERO
+var on_floor: bool = true
+var stance: PlayerStance.Kind = PlayerStance.Kind.STAND
+## 0 standing to 1 fully crouched, eased.
+var crouch_amount: float = 0.0
+## 0 weapon at the hip to 1 at the eye.
+var aim_amount: float = 0.0
+## Advances with distance walked, so it stops when the body stops.
+var stride_phase: float = 0.0
+## Stride phase one physics step earlier, for drawing between steps.
+var previous_stride_phase: float = 0.0
+## Downward speed at touchdown in m/s. Non-zero only on the step the body
+## lands.
+var landing_speed: float = 0.0
+## Footfalls completed since spawning.
+var step_count: int = 0
+
+
+func get_horizontal_speed() -> float:
+	return Vector2(velocity.x, velocity.z).length()
+
+
+## Moves the stride on by `distance` metres of ground covered at `speed` m/s.
+## Faster movement takes longer steps.
+func advance_stride(distance: float, speed: float, settings: PlayerMovementSettings) -> void:
+	previous_stride_phase = stride_phase
+	var step_length: float = (
+		settings.stride_base_length + settings.stride_length_per_speed * speed
+	)
+	stride_phase += distance / step_length * PHASE_PER_STEP
+	step_count = floori(stride_phase / PHASE_PER_STEP)
+
+
+## Leaves the stride where it is for this step.
+func hold_stride() -> void:
+	previous_stride_phase = stride_phase
+
+
+## Stride phase part-way between the last two physics steps. `fraction` is 0
+## at the earlier step and 1 at the latest.
+func stride_phase_at(fraction: float) -> float:
+	return lerpf(previous_stride_phase, stride_phase, fraction)

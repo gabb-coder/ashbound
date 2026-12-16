@@ -11,7 +11,7 @@ const WEAPON_RANGE: float = 200.0
 const SPREAD_ALLOWANCE: float = 3.0
 const ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"move_left", &"move_right", &"jump", &"sprint",
-	&"fire", &"reload",
+	&"fire", &"reload", &"crouch",
 ]
 
 var _floor: StaticBody3D
@@ -90,7 +90,7 @@ func test_stands_on_floor() -> void:
 func test_walks_forward_at_walk_speed() -> void:
 	var player: Player = await _spawn_grounded_player()
 	Input.action_press(&"move_forward")
-	await wait_physics_frames(30)
+	await wait_physics_frames(60)
 	assert_lt(player.global_position.z, -1.0, "moved along -Z")
 	assert_almost_eq(player.global_position.x, 0.0, 0.01)
 	assert_almost_eq(player.velocity.z, -_settings.walk_speed, 0.01)
@@ -101,18 +101,21 @@ func test_sprints_forward_but_not_backward() -> void:
 	Input.action_press(&"sprint")
 	Input.action_press(&"move_forward")
 	await wait_physics_frames(30)
+	assert_lt(-player.velocity.z, _settings.sprint_speed, "a sprint takes a run-up")
+	await wait_physics_frames(90)
 	assert_almost_eq(player.velocity.z, -_settings.sprint_speed, 0.01)
 	Input.action_release(&"move_forward")
 	Input.action_press(&"move_back")
-	await wait_physics_frames(30)
-	assert_almost_eq(player.velocity.z, _settings.walk_speed, 0.01)
+	await wait_physics_frames(120)
+	var backward_speed: float = _settings.walk_speed * _settings.backward_speed_scale
+	assert_almost_eq(player.velocity.z, backward_speed, 0.01)
 
 
 func test_movement_follows_facing() -> void:
 	var player: Player = await _spawn_grounded_player()
 	player.apply_look(Vector2(PI / 2.0, 0.0))
 	Input.action_press(&"move_forward")
-	await wait_physics_frames(30)
+	await wait_physics_frames(60)
 	assert_gt(player.global_position.x, 1.0, "turning right then walking moves along +X")
 	assert_almost_eq(player.global_position.z, 0.0, 0.01)
 
@@ -120,18 +123,23 @@ func test_movement_follows_facing() -> void:
 func test_stops_when_input_released() -> void:
 	var player: Player = await _spawn_grounded_player()
 	Input.action_press(&"move_forward")
-	await wait_physics_frames(20)
+	await wait_physics_frames(60)
 	Input.action_release(&"move_forward")
-	await wait_physics_frames(20)
+	await wait_physics_frames(3)
+	assert_gt(player.velocity.length(), 1.0, "still carrying momentum")
+	await wait_physics_frames(30)
 	assert_eq(player.velocity, Vector3.ZERO)
 
 
 func test_jump_leaves_floor_and_lands_again() -> void:
 	var player: Player = await _spawn_grounded_player()
 	Input.action_press(&"jump")
-	await wait_physics_frames(10)
+	var apex: float = 0.0
+	for _frame: int in 20:
+		await wait_physics_frames(1)
+		apex = maxf(apex, player.global_position.y)
 	assert_false(player.is_on_floor())
-	assert_gt(player.global_position.y, 0.5)
+	assert_almost_eq(apex, _settings.jump_height, 0.06, "a standing jump, not a leap")
 	Input.action_release(&"jump")
 	await wait_physics_frames(60)
 	assert_true(player.is_on_floor())
@@ -159,7 +167,10 @@ func test_mouse_motion_turns_the_player() -> void:
 	var player: Player = _spawn_player()
 	var input: PlayerInput = player.get_node("PlayerInput")
 	var motion: InputEventMouseMotion = InputEventMouseMotion.new()
-	motion.relative = Vector2(100.0, 0.0)
+	motion.screen_relative = Vector2(100.0, 0.0)
+	# What a stretched window reports for the same hand movement. It must not
+	# change how far the view turns.
+	motion.relative = Vector2(37.0, 0.0)
 	input._unhandled_input(motion)
 	await wait_process_frames(2)
 	assert_almost_eq(player.rotation.y, -100.0 * input.mouse_sensitivity, 0.0001)
@@ -229,7 +240,7 @@ func test_firing_announces_where_the_shot_went_in_world_coordinates() -> void:
 	Input.action_release(&"fire")
 	assert_signal_emitted(EventBus, "local_shot_fired")
 	var parameters: Array = get_signal_parameters(EventBus, "local_shot_fired", 0)
-	var eye: Vector3 = player.get_node("Head/Camera3D").global_position
+	var eye: Vector3 = player.get_eye_position()
 	var expected: Vector3 = WorldOrigin.to_world(eye + Vector3.FORWARD * WEAPON_RANGE)
 	assert_lt(parameters[0].distance_to(expected), SPREAD_ALLOWANCE, "end of range, canonical")
 	assert_false(parameters[1], "nothing was hit")
@@ -265,7 +276,7 @@ func test_open_menu_stops_movement_look_and_fire() -> void:
 	GameState.menu_open = true
 
 	var motion: InputEventMouseMotion = InputEventMouseMotion.new()
-	motion.relative = Vector2(100.0, 0.0)
+	motion.screen_relative = Vector2(100.0, 0.0)
 	player.get_node("PlayerInput")._unhandled_input(motion)
 	Input.action_press(&"move_forward")
 	Input.action_press(&"fire")

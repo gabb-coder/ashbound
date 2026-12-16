@@ -1,62 +1,178 @@
 class_name PlayerMotor
 extends RefCounted
-## Turns movement intent into a velocity, one physics step at a time.
+## Turns movement intent into a velocity, one physics step at a time. Speed
+## is always built up or shed at a rate, never set: starting, stopping,
+## turning and reversing each have their own.
 ##
 ## Holds no reference to the scene, so the same code can run for the local
 ## player now and for prediction or host-side checks later.
 
 var settings: PlayerMovementSettings
+var stance: PlayerStance
+## What the body did on the latest step, for the camera, sounds and network.
+var state: MovementState = MovementState.new()
 
 var _coyote_left: float = 0.0
 var _jump_buffer_left: float = 0.0
+var _was_on_floor: bool = true
+## Vertical speed this motor last asked for. The body's own vertical speed is
+## already zero by the time it reports a landing.
+var _last_vertical: float = 0.0
 
 
 func _init(movement_settings: PlayerMovementSettings) -> void:
 	settings = movement_settings
+	stance = PlayerStance.new(movement_settings)
 
 
-## `wish_direction` is the desired horizontal direction in the same space as
-## `velocity`; its length (up to 1) scales the target speed. `jump_pressed` is
-## true only on the step the jump input went down.
-func step(
-	velocity: Vector3,
-	wish_direction: Vector3,
-	sprinting: bool,
-	jump_pressed: bool,
-	on_floor: bool,
-	delta: float,
-) -> Vector3:
-	var result: Vector3 = velocity
-	result.y = _step_vertical(velocity.y, jump_pressed, on_floor, delta)
+## Returns the velocity for this step. `velocity` is what the body had after
+## its last move.
+func step(velocity: Vector3, input: MotorInput, delta: float) -> Vector3:
+	var horizontal: Vector3 = Vector3(velocity.x, 0.0, velocity.z)
+	var landing_speed: float = _take_landing_speed(input.on_floor)
+	stance.update(input, horizontal.length(), delta)
 
-	var direction: Vector2 = Vector2(wish_direction.x, wish_direction.z).limit_length(1.0)
-	var speed: float = settings.sprint_speed if sprinting else settings.walk_speed
-	var horizontal: Vector2 = Vector2(velocity.x, velocity.z).move_toward(
-		direction * speed, _horizontal_rate(direction, on_floor) * delta
-	)
-	result.x = horizontal.x
-	result.z = horizontal.y
+	var vertical: float = _step_vertical(velocity.y, input, delta)
+	if stance.kind == PlayerStance.Kind.SLIDE:
+		horizontal = _step_slide(horizontal, input, delta)
+	elif input.on_floor:
+		horizontal = _step_ground(horizontal, input, delta)
+	else:
+		horizontal = _step_air(horizontal, input, delta)
+	horizontal *= 1.0 - _landing_loss(landing_speed)
+
+	var result: Vector3 = Vector3(horizontal.x, vertical, horizontal.z)
+	_last_vertical = vertical
+	_record(result, input, landing_speed, delta)
 	return result
 
 
-func _step_vertical(vertical: float, jump_pressed: bool, on_floor: bool, delta: float) -> float:
-	_coyote_left = settings.coyote_time if on_floor else maxf(_coyote_left - delta, 0.0)
-	if jump_pressed:
+## Speed in m/s the body is trying to reach with this input, before the
+## input's own strength scales it.
+func get_target_speed(input: MotorInput) -> float:
+	var speed: float = settings.walk_speed
+	if stance.kind == PlayerStance.Kind.SPRINT:
+		speed = settings.sprint_speed
+	speed = lerpf(speed, settings.crouch_speed, stance.get_crouch_amount())
+
+	var forward: float = input.get_forward_share()
+	var straight_scale: float = 1.0 if forward >= 0.0 else settings.backward_speed_scale
+	speed *= lerpf(settings.strafe_speed_scale, straight_scale, absf(forward))
+	speed *= lerpf(1.0, settings.aim_speed_scale, input.aim_amount)
+	return speed * _slope_scale(input)
+
+
+## Slower uphill, a little faster downhill.
+func _slope_scale(input: MotorInput) -> float:
+	if not input.on_floor or input.wish_direction.is_zero_approx():
+		return 1.0
+	var climb: float = -input.wish_direction.normalized().dot(input.floor_normal)
+	if climb > 0.0:
+		return maxf(1.0 - settings.uphill_penalty * climb, 0.0)
+	return 1.0 - settings.downhill_bonus * climb
+
+
+func _step_ground(horizontal: Vector3, input: MotorInput, delta: float) -> Vector3:
+	var wish: Vector3 = input.wish_direction.limit_length(1.0)
+	if wish.is_zero_approx():
+		return horizontal.move_toward(Vector3.ZERO, settings.braking * delta)
+
+	var direction: Vector3 = wish.normalized()
+	var target: float = get_target_speed(input) * wish.length()
+	var along: float = horizontal.dot(direction)
+	var sideways: Vector3 = horizontal - direction * along
+	sideways = sideways.move_toward(Vector3.ZERO, settings.turn_grip * delta)
+	if along < 0.0:
+		# Still travelling the other way: come to a stop before pushing off.
+		along = minf(along + settings.braking * delta, 0.0)
+	elif along < target:
+		along = minf(along + _acceleration_at(along, target) * delta, target)
+	else:
+		along = maxf(along - settings.braking * delta, target)
+	return direction * along + sideways
+
+
+## Strong from a standstill, easing off as walking pace nears, then the
+## slower build to a sprint.
+func _acceleration_at(speed: float, target: float) -> float:
+	if speed >= settings.walk_speed:
+		return settings.sprint_acceleration
+	var reference: float = maxf(minf(target, settings.walk_speed), 0.001)
+	var share: float = clampf(speed / reference, 0.0, 1.0)
+	return lerpf(settings.acceleration, settings.acceleration_at_speed, share)
+
+
+## Sliding keeps its momentum: the ground takes speed away, a downhill adds
+## some back, and the player can only lean it sideways.
+func _step_slide(horizontal: Vector3, input: MotorInput, delta: float) -> Vector3:
+	var speed: float = horizontal.length()
+	if is_zero_approx(speed):
+		return Vector3.ZERO
+	var direction: Vector3 = horizontal / speed
+	var downhill: float = direction.dot(input.floor_normal)
+	speed += (settings.gravity * downhill - settings.slide_friction) * delta
+	var wish: Vector3 = input.wish_direction.limit_length(1.0)
+	var lean: Vector3 = wish - direction * wish.dot(direction)
+	var steered: Vector3 = direction * speed + lean * settings.slide_steer * delta
+	return steered.normalized() * maxf(speed, 0.0)
+
+
+func _step_air(horizontal: Vector3, input: MotorInput, delta: float) -> Vector3:
+	var result: Vector3 = horizontal * exp(-settings.air_drag * delta)
+	var wish: Vector3 = input.wish_direction.limit_length(1.0)
+	if wish.is_zero_approx():
+		return result
+	var direction: Vector3 = wish.normalized()
+	var room: float = settings.air_steer_speed * wish.length() - result.dot(direction)
+	if room > 0.0:
+		result += direction * minf(settings.air_acceleration * delta, room)
+	return result
+
+
+func _step_vertical(vertical: float, input: MotorInput, delta: float) -> float:
+	_coyote_left = settings.coyote_time if input.on_floor else maxf(_coyote_left - delta, 0.0)
+	if input.jump_pressed:
 		_jump_buffer_left = settings.jump_buffer_time
 	else:
 		_jump_buffer_left = maxf(_jump_buffer_left - delta, 0.0)
 
-	if _jump_buffer_left > 0.0 and (on_floor or _coyote_left > 0.0):
+	var has_footing: bool = input.on_floor or _coyote_left > 0.0
+	if _jump_buffer_left > 0.0 and has_footing and input.can_stand:
 		_coyote_left = 0.0
 		_jump_buffer_left = 0.0
-		return settings.jump_velocity
-	if on_floor:
-		return vertical
+		return settings.get_jump_speed()
+	if input.on_floor:
+		return 0.0
 	return vertical - settings.gravity * delta
 
 
-func _horizontal_rate(direction: Vector2, on_floor: bool) -> float:
-	var has_input: bool = not direction.is_zero_approx()
-	if on_floor:
-		return settings.ground_acceleration if has_input else settings.ground_deceleration
-	return settings.air_acceleration if has_input else settings.air_deceleration
+## Downward speed in m/s if the body touched down on this step, else 0.
+func _take_landing_speed(on_floor: bool) -> float:
+	var speed: float = 0.0
+	if on_floor and not _was_on_floor:
+		speed = maxf(-_last_vertical, 0.0)
+	_was_on_floor = on_floor
+	return speed
+
+
+## Share of horizontal speed a landing at `landing_speed` takes away.
+func _landing_loss(landing_speed: float) -> float:
+	var hardness: float = smoothstep(
+		settings.soft_landing_speed, settings.hard_landing_speed, landing_speed
+	)
+	return settings.landing_speed_loss * hardness
+
+
+func _record(velocity: Vector3, input: MotorInput, landing_speed: float, delta: float) -> void:
+	state.velocity = velocity
+	state.on_floor = input.on_floor
+	state.stance = stance.kind
+	state.crouch_amount = stance.get_crouch_amount()
+	state.aim_amount = input.aim_amount
+	state.landing_speed = landing_speed
+	var walking: bool = input.on_floor and stance.kind != PlayerStance.Kind.SLIDE
+	if walking:
+		var speed: float = state.get_horizontal_speed()
+		state.advance_stride(speed * delta, speed, settings)
+	else:
+		state.hold_stride()
