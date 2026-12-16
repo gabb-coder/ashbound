@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# Multi-process shot check: a client's shots are drawn on the host and on
+# the other client, the host's shots are drawn on both clients, and a late
+# joiner is shown only the shots fired after it joined.
+#
+# Usage: tests/manual/shots_smoke.sh      (set GODOT to the Godot 4 binary)
+set -u
+
+GODOT="${GODOT:-godot}"
+PORT="${PORT:-47795}"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+LOGS="$(mktemp -d)"
+FAILURES=0
+
+run_peer() { # label, mode, lifetime, extra args...
+	local label="$1" mode="$2" lifetime="$3"
+	shift 3
+	"$GODOT" --headless --path "$ROOT" res://tests/manual/sync_smoke.tscn -- \
+		"--$mode" "--label=$label" "--port=$PORT" "--lifetime=$lifetime" "$@" \
+		>"$LOGS/$label.log" 2>&1 &
+}
+
+field() { # line, key
+	sed -n "s/.*[ ]$2=\([^ ]*\).*/\1/p" <<<"$1"
+}
+
+event_line() { # label, event, which (1 = first)
+	grep "event=$2 " "$LOGS/$1.log" | sed -n "$3p"
+}
+
+check() { # description, actual, expected
+	if [ "$2" = "$3" ]; then
+		echo "ok    $1"
+	else
+		echo "FAIL  $1 (got '$2', expected '$3')"
+		FAILURES=$((FAILURES + 1))
+	fi
+}
+
+check_true() { # description, awk condition
+	check "$1" "$(awk "BEGIN { print ($2) ? \"yes\" : \"no\" }")" "yes"
+}
+
+# t=0    host; fires a burst at about t=4.5.
+# t=1    "shooter" joins; fires bursts at about t=2.2 and t=5.2.
+# t=3.5  "late" joins, after the shooter's first burst.
+# late leaves at t=7, shooter at t=8.5, host at t=10.
+run_peer host host 10 --fire-after=4.5
+sleep 1
+run_peer shooter join 7.5 --fire-after=1,4
+sleep 2.5
+run_peer late join 3.5
+wait
+
+FIRST="$(field "$(event_line shooter burst_done 1)" tracers)"
+HOST_SHOTS="$(field "$(event_line host burst_done 1)" tracers)"
+SHOOTER_END="$(field "$(event_line shooter closing 1)" tracers)"
+HOST_END="$(field "$(event_line host closing 1)" tracers)"
+LATE_END="$(field "$(event_line late closing 1)" tracers)"
+# The host's own burst comes after the shooter's first, which it also drew.
+HOST_OWN=$((HOST_SHOTS - FIRST))
+SHOOTER_OWN=$((SHOOTER_END - HOST_OWN))
+SECOND=$((SHOOTER_OWN - FIRST))
+
+check_true "shooter fired a first burst" "$FIRST >= 3"
+check_true "shooter fired a second burst" "$SECOND >= 3"
+check_true "host fired a burst of its own" "$HOST_OWN >= 3"
+check "host drew every shot: its own and both of the shooter's bursts" \
+	"$HOST_END" "$((HOST_OWN + SHOOTER_OWN))"
+check "shooter drew every shot: its own and the host's" \
+	"$SHOOTER_END" "$((SHOOTER_OWN + HOST_OWN))"
+check "late joiner drew only the shots fired after it joined" \
+	"$LATE_END" "$((HOST_OWN + SECOND))"
+check "late joiner had drawn nothing when it joined" \
+	"$(field "$(event_line late session_started 1)" tracers)" "0"
+check "host and shooter agree on how many shots struck something" \
+	"$(field "$(event_line host closing 1)" impacts)" \
+	"$(field "$(event_line shooter closing 1)" impacts)"
+check "no errors or warnings logged" "$(cat "$LOGS"/*.log | grep -c -E 'ERROR|WARNING')" "0"
+
+if [ "$FAILURES" -gt 0 ]; then
+	echo "$FAILURES check(s) failed; logs kept in $LOGS"
+	exit 1
+fi
+rm -rf "$LOGS"
+echo "all checks passed"

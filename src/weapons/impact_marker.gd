@@ -1,3 +1,4 @@
+class_name ImpactMarker
 extends Node3D
 ## Short-lived marker showing where a shot landed.
 

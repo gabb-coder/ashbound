@@ -1,8 +1,9 @@
 class_name ClaimRateLimiter
 extends RefCounted
-## Caps how fast each peer's hit claims are accepted. Every peer has a budget
-## of shots that refills at the weapon's fire rate; a small reserve absorbs
-## claims that arrive bunched together by the network.
+## Caps how fast each peer's shots (hit claims, or shot reports) are
+## accepted. Every peer has a budget of shots that refills at the weapon's
+## fire rate; a small reserve absorbs ones that arrive bunched together by
+## the network.
 
 ## Shots a peer may have accepted in one burst.
 const BURST_SHOTS: float = 4.0

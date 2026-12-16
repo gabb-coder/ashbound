@@ -93,6 +93,16 @@ func push_remote_state(time: float, world_position: Vector3, yaw: float, pitch: 
 	GameState.set_player_position(get_multiplayer_authority(), world_position)
 
 
+func get_weapon_data() -> WeaponData:
+	return _weapon.data
+
+
+## Draws a shot the peer that owns this player reported. `end_world_position`
+## is canonical.
+func show_remote_shot(end_world_position: Vector3, did_hit: bool) -> void:
+	_weapon.show_shot(WorldOrigin.to_local(end_world_position), did_hit)
+
+
 ## Canonical position, the same on every peer. Use this for anything sent
 ## over the network.
 func get_world_position() -> Vector3:
@@ -122,8 +132,10 @@ func _announce_ammo() -> void:
 	EventBus.local_ammo_changed.emit(_weapon.ammo_in_magazine, _weapon.ammo_in_reserve)
 
 
-## This peer saw its shot land on a hitbox, so it asks the host to confirm.
+## Other peers are told where the shot went. If this peer saw it land on a
+## hitbox, it also asks the host to confirm the hit.
 func _on_weapon_fired(shot: HitscanResult) -> void:
+	EventBus.local_shot_fired.emit(WorldOrigin.to_world(shot.end_position), shot.did_hit)
 	var hitbox: Hitbox = shot.collider as Hitbox
 	if hitbox != null:
 		Combat.claim_hit(hitbox, shot, _weapon.data)

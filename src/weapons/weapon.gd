@@ -4,8 +4,11 @@ extends Node3D
 ##
 ## The wielder decides when to fire and supplies the aim ray. Shots here are
 ## this peer's own view of what it hit; damage is decided by the host.
+##
+## show_shot() draws a shot's effects. Firing calls it, and so does the
+## wielder for shots another peer reports for this weapon.
 
-## A shot left the barrel. For local effects such as tracers and impacts.
+## A shot left the barrel. For hit claims and telling other peers.
 signal fired(shot: HitscanResult)
 signal ammo_changed(in_magazine: int, in_reserve: int)
 signal reload_changed(is_reloading: bool)
@@ -16,6 +19,9 @@ const TIME_EPSILON: float = 0.00001
 @export var data: WeaponData
 ## Spawned where a shot lands. Optional.
 @export var impact_scene: PackedScene
+## Drawn from the muzzle to where a shot ended. Optional.
+@export var tracer_scene: PackedScene
+@export var muzzle_flash_seconds: float = 0.05
 
 var ammo_in_magazine: int = 0
 var ammo_in_reserve: int = 0
@@ -25,8 +31,14 @@ var _reload_left: float = 0.0
 var _recoil: WeaponRecoil
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
+@onready var _muzzle: Marker3D = $Muzzle
+@onready var _muzzle_flash: MeshInstance3D = $Muzzle/Flash
+@onready var _flash_timer: Timer = $FlashTimer
+
 
 func _ready() -> void:
+	_muzzle_flash.visible = false
+	_flash_timer.timeout.connect(_muzzle_flash.hide)
 	_recoil = WeaponRecoil.new(data)
 	ammo_in_magazine = data.magazine_size
 	ammo_in_reserve = data.reserve_ammo
@@ -67,10 +79,28 @@ func try_fire(origin: Vector3, direction: Vector3, exclude: Array[RID] = []) -> 
 		data.max_range,
 		exclude,
 	)
-	if shot.did_hit:
-		_spawn_impact(shot)
+	show_shot(shot.end_position, shot.did_hit)
 	fired.emit(shot)
 	return true
+
+
+## Draws a shot from this weapon: muzzle flash, tracer and, if it struck
+## something, an impact marker. Cosmetic only. `end_position` is local.
+func show_shot(end_position: Vector3, did_hit: bool) -> void:
+	_muzzle_flash.visible = true
+	_flash_timer.start(muzzle_flash_seconds)
+	if tracer_scene != null:
+		var tracer: Tracer = tracer_scene.instantiate()
+		get_tree().root.add_child(tracer)
+		tracer.stretch(_muzzle.global_position, end_position)
+	if did_hit and impact_scene != null:
+		var impact: Node3D = impact_scene.instantiate()
+		get_tree().root.add_child(impact)
+		impact.global_position = end_position
+
+
+func is_showing_muzzle_flash() -> bool:
+	return _muzzle_flash.visible
 
 
 ## Returns false when already reloading, the magazine is full, or there is no
@@ -107,10 +137,3 @@ func _finish_reload() -> void:
 	ammo_changed.emit(ammo_in_magazine, ammo_in_reserve)
 	reload_changed.emit(false)
 
-
-func _spawn_impact(shot: HitscanResult) -> void:
-	if impact_scene == null:
-		return
-	var impact: Node3D = impact_scene.instantiate()
-	get_tree().root.add_child(impact)
-	impact.global_position = shot.end_position

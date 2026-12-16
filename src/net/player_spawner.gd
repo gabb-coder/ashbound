@@ -1,8 +1,8 @@
 class_name PlayerSpawner
 extends Node
-## Keeps one Player node per peer in the session and carries movement between
-## them. Each peer simulates only its own player and sends its state here;
-## every other peer's copy follows what it receives.
+## Keeps one Player node per peer in the session and carries movement and
+## shots between them. Each peer simulates only its own player and sends its
+## state here; every other peer's copy follows what it receives.
 ##
 ## Offline there is a single local player. The host hands every joining
 ## client a free spawn slot. Must sit at the same node path on every peer,
@@ -16,6 +16,9 @@ const NO_SLOT: int = -1
 @export var spawn_spacing: float = 2.0
 ## How often this peer sends its own player's state.
 @export var send_rate_hz: float = 20.0
+## Slack on a weapon's range when judging whether a reported shot could have
+## come from where its player is.
+@export var shot_range_tolerance: float = 4.0
 
 var _players: Dictionary[int, Player] = {}
 var _send_wait: float = 0.0
@@ -28,6 +31,7 @@ var _slots: Dictionary[int, int] = {}
 ## Client only: the spawn point the host assigned, until the player for this
 ## session exists to be put there.
 var _assigned_spawn_point: Variant = null
+var _shot_limiter: ClaimRateLimiter = ClaimRateLimiter.new()
 
 
 func _ready() -> void:
@@ -35,6 +39,7 @@ func _ready() -> void:
 	EventBus.player_left.connect(_on_player_left)
 	EventBus.session_started.connect(_queue_refresh)
 	EventBus.session_ended.connect(_queue_refresh.unbind(1))
+	EventBus.local_shot_fired.connect(_on_local_shot_fired)
 	sync_players(_desired_players())
 
 
@@ -93,14 +98,44 @@ func apply_player_state(peer_id: int, world_position: Vector3, yaw: float, pitch
 		return
 	if not world_position.is_finite() or not is_finite(yaw) or not is_finite(pitch):
 		return
-	var now: float = Time.get_ticks_msec() / MILLISECONDS_PER_SECOND
-	player.push_remote_state(now, world_position, yaw, pitch)
+	player.push_remote_state(_now(), world_position, yaw, pitch)
+
+
+## Draws a shot `peer_id` reported for its own player. Shots shown this way
+## are cosmetic, so a report that is implausible, or that comes faster than
+## the weapon fires, is simply dropped.
+func apply_remote_shot(peer_id: int, end_world_position: Vector3, did_hit: bool) -> void:
+	var player: Player = _players.get(peer_id)
+	if player == null or player.is_local() or not end_world_position.is_finite():
+		return
+	var weapon: WeaponData = player.get_weapon_data()
+	var reach: float = weapon.max_range + shot_range_tolerance
+	if player.get_world_position().distance_to(end_world_position) > reach:
+		return
+	if _shot_limiter.allow(peer_id, weapon.seconds_per_shot(), _now()):
+		player.show_remote_shot(end_world_position, did_hit)
 
 
 ## `world_position` is canonical. The sender can only ever move its own player.
 @rpc("any_peer", "call_remote", "unreliable_ordered")
 func _receive_player_state(world_position: Vector3, yaw: float, pitch: float) -> void:
 	apply_player_state(multiplayer.get_remote_sender_id(), world_position, yaw, pitch)
+
+
+## `end_world_position` is canonical. The sender can only ever show shots
+## from its own player.
+@rpc("any_peer", "call_remote", "unreliable")
+func _receive_shot(end_world_position: Vector3, did_hit: bool) -> void:
+	apply_remote_shot(multiplayer.get_remote_sender_id(), end_world_position, did_hit)
+
+
+func _on_local_shot_fired(end_world_position: Vector3, did_hit: bool) -> void:
+	if _session_is_live():
+		_receive_shot.rpc(end_world_position, did_hit)
+
+
+func _now() -> float:
+	return Time.get_ticks_msec() / MILLISECONDS_PER_SECOND
 
 
 ## The host decides where a joining client starts. `world_position` is
@@ -124,6 +159,7 @@ func _on_player_joined(peer_id: int) -> void:
 
 func _on_player_left(peer_id: int) -> void:
 	_slots.erase(peer_id)
+	_shot_limiter.forget(peer_id)
 	_queue_refresh()
 
 

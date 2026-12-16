@@ -28,6 +28,29 @@ func before_each() -> void:
 	_weapon.set_physics_process(false)
 
 
+func _tracers() -> Array[Tracer]:
+	var tracers: Array[Tracer] = []
+	for child: Node in get_tree().root.get_children():
+		if child is Tracer and not child.is_queued_for_deletion():
+			tracers.append(child)
+	return tracers
+
+
+func _impact_markers() -> Array[ImpactMarker]:
+	var markers: Array[ImpactMarker] = []
+	for child: Node in get_tree().root.get_children():
+		if child is ImpactMarker and not child.is_queued_for_deletion():
+			markers.append(child)
+	return markers
+
+
+func _clear_effects() -> void:
+	for tracer: Tracer in _tracers():
+		tracer.free()
+	for marker: ImpactMarker in _impact_markers():
+		marker.free()
+
+
 func _advance(seconds: float) -> void:
 	for _step: int in ceili(seconds / DELTA):
 		_weapon._physics_process(DELTA)
@@ -218,6 +241,50 @@ func test_hit_spawns_a_short_lived_impact_marker() -> void:
 	assert_almost_eq(marker.global_position.z, -(WALL_DISTANCE - WALL_THICKNESS / 2.0), 0.01)
 	await wait_seconds(0.6)
 	assert_false(is_instance_valid(marker), "marker removes itself")
+
+
+func test_firing_flashes_the_muzzle_briefly() -> void:
+	assert_false(_weapon.is_showing_muzzle_flash())
+	_fire()
+	assert_true(_weapon.is_showing_muzzle_flash())
+	await wait_seconds(_weapon.muzzle_flash_seconds + 0.2)
+	assert_false(_weapon.is_showing_muzzle_flash())
+
+
+func test_firing_draws_a_tracer_from_the_muzzle_to_where_the_shot_ended() -> void:
+	_clear_effects()
+	_add_wall()
+	await wait_physics_frames(2)
+	watch_signals(_weapon)
+	_fire()
+	var shot: HitscanResult = get_signal_parameters(_weapon, "fired")[0]
+	var muzzle: Vector3 = _weapon.get_node("Muzzle").global_position
+	assert_eq(_tracers().size(), 1)
+	var tracer: Tracer = _tracers()[0]
+	assert_almost_eq(tracer.get_length(), muzzle.distance_to(shot.end_position), 0.001)
+	assert_almost_eq(
+		tracer.global_position, (muzzle + shot.end_position) / 2.0, Vector3.ONE * 0.001
+	)
+
+
+func test_a_miss_draws_a_tracer_but_no_impact() -> void:
+	_clear_effects()
+	_fire()
+	assert_eq(_tracers().size(), 1)
+	assert_eq(_impact_markers().size(), 0)
+
+
+func test_showing_a_reported_shot_draws_it_without_firing() -> void:
+	_clear_effects()
+	watch_signals(_weapon)
+	var end_position: Vector3 = Vector3(3.0, 1.0, -8.0)
+	_weapon.show_shot(end_position, true)
+	assert_true(_weapon.is_showing_muzzle_flash())
+	assert_eq(_tracers().size(), 1)
+	assert_eq(_impact_markers().size(), 1)
+	assert_almost_eq(_impact_markers()[0].global_position, end_position, Vector3.ONE * 0.001)
+	assert_eq(_weapon.ammo_in_magazine, _data.magazine_size, "no round is used")
+	assert_signal_not_emitted(_weapon, "fired")
 
 
 func test_spread_stays_within_the_cone() -> void:

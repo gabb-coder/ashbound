@@ -59,4 +59,11 @@ host and a late joiner, cleanup when peers leave):
 tests/manual/sync_smoke.sh
 ```
 
+Multi-process shot check (each player's shots drawn on the other peers,
+and a late joiner shown only the shots fired after it joined):
+
+```bash
+tests/manual/shots_smoke.sh
+```
+
 Set `GODOT` to the Godot binary if it is not on your `PATH` as `godot`.

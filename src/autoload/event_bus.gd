@@ -38,6 +38,11 @@ signal local_ammo_changed(in_magazine: int, in_reserve: int)
 @warning_ignore("unused_signal")
 signal local_reload_changed(is_reloading: bool)
 
+## The local player's weapon fired. `end_world_position` is where the shot
+## stopped. For showing the shot to other peers.
+@warning_ignore("unused_signal")
+signal local_shot_fired(end_world_position: Vector3, did_hit: bool)
+
 @warning_ignore("unused_signal")
 signal chunk_loaded(chunk_coord: Vector2i)
 

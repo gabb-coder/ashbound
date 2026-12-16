@@ -6,6 +6,9 @@ const FOLLOWER_SCRIPT: GDScript = preload("res://src/world/origin_shift_follower
 const FLOOR_SIZE: Vector3 = Vector3(200.0, 1.0, 200.0)
 const REMOTE_PEER_ID: int = 2
 const SETTLE_FRAMES: int = 10
+const WEAPON_RANGE: float = 200.0
+## How far spread can carry a shot sideways by the end of its range.
+const SPREAD_ALLOWANCE: float = 3.0
 const ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"move_left", &"move_right", &"jump", &"sprint",
 	&"fire", &"reload",
@@ -50,6 +53,13 @@ func _spawn_player(authority: int = NetManager.HOST_PEER_ID) -> Player:
 
 func _weapon_of(player: Player) -> Weapon:
 	return player.get_node("Head/Camera3D/Weapon")
+
+
+func _count_tracers() -> int:
+	var count: int = 0
+	for child: Node in get_tree().root.get_children():
+		count += 1 if child is Tracer else 0
+	return count
 
 
 func _spawn_grounded_player() -> Player:
@@ -208,6 +218,32 @@ func test_firing_kicks_the_view_upward() -> void:
 	Input.action_release(&"fire")
 	await wait_process_frames(5)
 	assert_gt(player.get_pitch(), 0.0)
+
+
+func test_firing_announces_where_the_shot_went_in_world_coordinates() -> void:
+	WorldOrigin.offset = Vector3i(2048, 0, 0)
+	watch_signals(EventBus)
+	var player: Player = await _spawn_grounded_player()
+	Input.action_press(&"fire")
+	await wait_physics_frames(2)
+	Input.action_release(&"fire")
+	assert_signal_emitted(EventBus, "local_shot_fired")
+	var parameters: Array = get_signal_parameters(EventBus, "local_shot_fired", 0)
+	var eye: Vector3 = player.get_node("Head/Camera3D").global_position
+	var expected: Vector3 = WorldOrigin.to_world(eye + Vector3.FORWARD * WEAPON_RANGE)
+	assert_lt(parameters[0].distance_to(expected), SPREAD_ALLOWANCE, "end of range, canonical")
+	assert_false(parameters[1], "nothing was hit")
+
+
+func test_remote_player_draws_a_reported_shot_from_its_own_weapon() -> void:
+	WorldOrigin.offset = Vector3i(2048, 0, 0)
+	var player: Player = _spawn_player(REMOTE_PEER_ID)
+	var weapon: Weapon = _weapon_of(player)
+	var before: int = _count_tracers()
+	player.show_remote_shot(Vector3(2050.0, 1.0, -30.0), false)
+	assert_true(weapon.is_showing_muzzle_flash())
+	assert_eq(_count_tracers(), before + 1)
+	assert_eq(weapon.ammo_in_magazine, weapon.data.magazine_size, "no round is used")
 
 
 func test_reload_input_starts_a_reload() -> void:

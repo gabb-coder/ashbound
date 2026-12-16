@@ -10,6 +10,8 @@ const HOST: int = NetManager.HOST_PEER_ID
 const OTHER: int = 5
 const THIRD: int = 9
 const NEWCOMER: int = 12
+const SHOT_END: Vector3 = Vector3(4.0, 1.0, -20.0)
+const FLOOD_SHOTS: int = 20
 const REPORTED_POSITION: Vector3 = Vector3(12.0, 0.0, -7.0)
 
 var _spawner: PlayerSpawner
@@ -29,6 +31,20 @@ func after_each() -> void:
 
 func _wait_for_refresh() -> void:
 	await wait_process_frames(2)
+
+
+func _count_tracers() -> int:
+	var count: int = 0
+	for child: Node in get_tree().root.get_children():
+		count += 1 if child is Tracer else 0
+	return count
+
+
+func _host_with_remote_player() -> Player:
+	NetManager.host_game(TEST_PORT)
+	GameState.add_player(OTHER)
+	await _wait_for_refresh()
+	return _spawner.get_player(OTHER)
 
 
 func _wait_past_interpolation(player: Player) -> void:
@@ -173,3 +189,37 @@ func test_local_player_reports_its_own_position() -> void:
 		GameState.get_player_position(HOST), local_player.get_world_position(),
 		Vector3.ONE * 0.1,
 	)
+
+
+func test_reported_shot_is_drawn_from_the_remote_player() -> void:
+	var remote: Player = await _host_with_remote_player()
+	var before: int = _count_tracers()
+	_spawner.apply_remote_shot(OTHER, SHOT_END, true)
+	assert_eq(_count_tracers(), before + 1)
+	assert_true(remote.get_node("Head/Camera3D/Weapon").is_showing_muzzle_flash())
+
+
+func test_shots_for_unknown_peers_or_this_peers_own_player_are_ignored() -> void:
+	await _host_with_remote_player()
+	var before: int = _count_tracers()
+	_spawner.apply_remote_shot(THIRD, SHOT_END, true)
+	_spawner.apply_remote_shot(HOST, SHOT_END, true)
+	assert_eq(_count_tracers(), before)
+
+
+func test_shots_with_bad_numbers_or_beyond_the_weapons_reach_are_ignored() -> void:
+	var remote: Player = await _host_with_remote_player()
+	var too_far: float = remote.get_weapon_data().max_range + _spawner.shot_range_tolerance + 1.0
+	var before: int = _count_tracers()
+	_spawner.apply_remote_shot(OTHER, Vector3(NAN, 0.0, 0.0), true)
+	_spawner.apply_remote_shot(OTHER, Vector3(INF, 0.0, 0.0), true)
+	_spawner.apply_remote_shot(OTHER, remote.global_position + Vector3.FORWARD * too_far, true)
+	assert_eq(_count_tracers(), before)
+
+
+func test_shots_reported_faster_than_the_weapon_fires_are_dropped() -> void:
+	await _host_with_remote_player()
+	var before: int = _count_tracers()
+	for _shot: int in FLOOD_SHOTS:
+		_spawner.apply_remote_shot(OTHER, SHOT_END, false)
+	assert_eq(_count_tracers(), before + int(ClaimRateLimiter.BURST_SHOTS))
