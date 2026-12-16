@@ -1,0 +1,42 @@
+extends Node
+## Global signal hub for cross-system events.
+##
+## Systems emit and connect here instead of reaching into each other through
+## node paths. Positions carried by these signals are canonical world
+## coordinates (see WorldOrigin) unless a parameter says otherwise.
+
+## The session roster gained a player. Fires on every peer.
+@warning_ignore("unused_signal")
+signal player_joined(peer_id: int)
+
+## The session roster lost a player. Fires on every peer.
+@warning_ignore("unused_signal")
+signal player_left(peer_id: int)
+
+## This peer started hosting, or finished connecting to a host.
+@warning_ignore("unused_signal")
+signal session_started
+
+## This peer's session ended. `reason` is one of NetManager's END_* constants.
+@warning_ignore("unused_signal")
+signal session_ended(reason: StringName)
+
+## The local origin moved. Listeners subtract `shift` from positions they hold
+## in local space.
+@warning_ignore("unused_signal")
+signal world_origin_shifted(shift: Vector3)
+
+@warning_ignore("unused_signal")
+signal chunk_loaded(chunk_coord: Vector2i)
+
+@warning_ignore("unused_signal")
+signal chunk_unloaded(chunk_coord: Vector2i)
+
+@warning_ignore("unused_signal")
+signal player_downed(peer_id: int)
+
+@warning_ignore("unused_signal")
+signal player_revived(peer_id: int)
+
+@warning_ignore("unused_signal")
+signal enemy_killed(enemy_id: int, killer_peer_id: int, world_position: Vector3)

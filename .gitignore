@@ -1,0 +1,9 @@
+# Godot 4 import cache and editor state
+.godot/
+
+# Export output
+export_presets.cfg
+/build/
+
+# GUT results
+*.xml.tmp

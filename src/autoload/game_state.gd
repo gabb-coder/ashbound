@@ -1,0 +1,56 @@
+extends Node
+## Session state shared by every peer: the world seed and the player roster.
+##
+## The host chooses the world seed. NetManager keeps the roster in step with
+## the network; other systems read it here and react through EventBus.
+
+const MAX_PLAYERS: int = 4
+
+## Seed for deterministic chunk generation. Zero means no session.
+var world_seed: int = 0
+
+var _player_ids: Array[int] = []
+
+
+## Returns false when the peer is already listed or the session is full.
+func add_player(peer_id: int) -> bool:
+	if has_player(peer_id) or is_full():
+		return false
+	_player_ids.append(peer_id)
+	EventBus.player_joined.emit(peer_id)
+	return true
+
+
+## Returns false when the peer was not listed.
+func remove_player(peer_id: int) -> bool:
+	if not has_player(peer_id):
+		return false
+	_player_ids.erase(peer_id)
+	EventBus.player_left.emit(peer_id)
+	return true
+
+
+func has_player(peer_id: int) -> bool:
+	return _player_ids.has(peer_id)
+
+
+## Peer ids in ascending order, so every peer iterates players the same way.
+func get_player_ids() -> Array[int]:
+	var ids: Array[int] = _player_ids.duplicate()
+	ids.sort()
+	return ids
+
+
+func player_count() -> int:
+	return _player_ids.size()
+
+
+func is_full() -> bool:
+	return _player_ids.size() >= MAX_PLAYERS
+
+
+## Removes every player, announcing each one, and clears the world seed.
+func reset() -> void:
+	for peer_id: int in get_player_ids():
+		remove_player(peer_id)
+	world_seed = 0
