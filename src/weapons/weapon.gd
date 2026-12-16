@@ -32,7 +32,8 @@ var _recoil: WeaponRecoil
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 @onready var _muzzle: Marker3D = $Muzzle
-@onready var _muzzle_flash: MeshInstance3D = $Muzzle/Flash
+@onready var _muzzle_flash: Node3D = $Muzzle/Flash
+@onready var _viewmodel: WeaponViewmodel = $Viewmodel
 @onready var _flash_timer: Timer = $FlashTimer
 
 
@@ -88,7 +89,9 @@ func try_fire(origin: Vector3, direction: Vector3, exclude: Array[RID] = []) -> 
 ## something, an impact marker. Cosmetic only. `end_position` is local.
 func show_shot(end_position: Vector3, did_hit: bool) -> void:
 	_muzzle_flash.visible = true
+	_muzzle_flash.rotation.z = _rng.randf_range(0.0, TAU)
 	_flash_timer.start(muzzle_flash_seconds)
+	_viewmodel.kick()
 	if tracer_scene != null:
 		var tracer: Tracer = tracer_scene.instantiate()
 		get_tree().root.add_child(tracer)
@@ -109,6 +112,7 @@ func start_reload() -> bool:
 	if is_reloading() or ammo_in_magazine >= data.magazine_size or ammo_in_reserve <= 0:
 		return false
 	_reload_left = data.reload_seconds
+	_viewmodel.set_reloading(true)
 	reload_changed.emit(true)
 	return true
 
@@ -135,5 +139,6 @@ func _finish_reload() -> void:
 	ammo_in_magazine += moved
 	ammo_in_reserve -= moved
 	ammo_changed.emit(ammo_in_magazine, ammo_in_reserve)
+	_viewmodel.set_reloading(false)
 	reload_changed.emit(false)
 

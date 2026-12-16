@@ -1,0 +1,184 @@
+[gd_scene load_steps=22 format=3]
+
+[ext_resource type="Script" path="res://src/weapons/weapon_viewmodel.gd" id="1_weapon_viewmodel"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gunmetal"]
+albedo_color = Color(0.2, 0.21, 0.24, 1)
+metallic = 0.6
+roughness = 0.34
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_polymer"]
+albedo_color = Color(0.08, 0.08, 0.09, 1)
+metallic = 0.05
+roughness = 0.75
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ember"]
+albedo_color = Color(1.0, 0.42, 0.1, 1)
+emission_enabled = true
+emission = Color(1.0, 0.42, 0.1, 1)
+emission_energy_multiplier = 3.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sight"]
+albedo_color = Color(0.2, 0.95, 1.0, 1)
+emission_enabled = true
+emission = Color(0.2, 0.95, 1.0, 1)
+emission_energy_multiplier = 5.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_Receiver"]
+material = SubResource("StandardMaterial3D_gunmetal")
+size = Vector3(0.055, 0.085, 0.34)
+
+[sub_resource type="BoxMesh" id="BoxMesh_Handguard"]
+material = SubResource("StandardMaterial3D_polymer")
+size = Vector3(0.05, 0.06, 0.2)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_Barrel"]
+material = SubResource("StandardMaterial3D_gunmetal")
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.14
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_MuzzleBrake"]
+material = SubResource("StandardMaterial3D_gunmetal")
+top_radius = 0.017
+bottom_radius = 0.017
+height = 0.05
+radial_segments = 12
+
+[sub_resource type="BoxMesh" id="BoxMesh_Stock"]
+material = SubResource("StandardMaterial3D_polymer")
+size = Vector3(0.045, 0.075, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_StockPad"]
+material = SubResource("StandardMaterial3D_gunmetal")
+size = Vector3(0.05, 0.11, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_Magazine"]
+material = SubResource("StandardMaterial3D_gunmetal")
+size = Vector3(0.034, 0.14, 0.065)
+
+[sub_resource type="BoxMesh" id="BoxMesh_Grip"]
+material = SubResource("StandardMaterial3D_polymer")
+size = Vector3(0.036, 0.1, 0.045)
+
+[sub_resource type="BoxMesh" id="BoxMesh_Rail"]
+material = SubResource("StandardMaterial3D_gunmetal")
+size = Vector3(0.022, 0.016, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_SightBase"]
+material = SubResource("StandardMaterial3D_gunmetal")
+size = Vector3(0.03, 0.022, 0.06)
+
+[sub_resource type="TorusMesh" id="TorusMesh_SightFrame"]
+material = SubResource("StandardMaterial3D_gunmetal")
+inner_radius = 0.016
+outer_radius = 0.022
+rings = 20
+ring_segments = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_SightDot"]
+material = SubResource("StandardMaterial3D_sight")
+radius = 0.003
+height = 0.006
+radial_segments = 8
+rings = 4
+
+[sub_resource type="BoxMesh" id="BoxMesh_FrontPost"]
+material = SubResource("StandardMaterial3D_gunmetal")
+size = Vector3(0.008, 0.03, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_StripLeft"]
+material = SubResource("StandardMaterial3D_ember")
+size = Vector3(0.003, 0.012, 0.22)
+
+[sub_resource type="BoxMesh" id="BoxMesh_StripRight"]
+material = SubResource("StandardMaterial3D_ember")
+size = Vector3(0.003, 0.012, 0.22)
+
+[sub_resource type="BoxMesh" id="BoxMesh_AmmoWindow"]
+material = SubResource("StandardMaterial3D_ember")
+size = Vector3(0.003, 0.08, 0.02)
+
+[node name="Viewmodel" type="Node3D"]
+script = ExtResource("1_weapon_viewmodel")
+
+[node name="Receiver" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_Receiver")
+
+[node name="Handguard" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.005, -0.25)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_Handguard")
+
+[node name="Barrel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 6.12323e-17, -1, 0, 1, 6.12323e-17, 0, 0.008, -0.4)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_Barrel")
+
+[node name="MuzzleBrake" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 6.12323e-17, -1, 0, 1, 6.12323e-17, 0, 0.008, -0.47)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_MuzzleBrake")
+
+[node name="Stock" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.012, 0.26)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_Stock")
+
+[node name="StockPad" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0.37)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_StockPad")
+
+[node name="Magazine" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.984808, -0.173648, 0, 0.173648, 0.984808, 0, -0.105, -0.04)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_Magazine")
+
+[node name="Grip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.951057, 0.309017, 0, -0.309017, 0.951057, 0, -0.085, 0.1)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_Grip")
+
+[node name="Rail" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -0.04)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_Rail")
+
+[node name="SightBase" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.068, 0.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_SightBase")
+
+[node name="SightFrame" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 6.12323e-17, -1, 0, 1, 6.12323e-17, 0, 0.1, 0.02)
+cast_shadow = 0
+mesh = SubResource("TorusMesh_SightFrame")
+
+[node name="SightDot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0.02)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_SightDot")
+
+[node name="FrontPost" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.045, -0.33)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_FrontPost")
+
+[node name="StripLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0285, 0.012, -0.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_StripLeft")
+
+[node name="StripRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0285, 0.012, -0.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_StripRight")
+
+[node name="AmmoWindow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.984808, -0.173648, 0, 0.173648, 0.984808, -0.018, -0.1, -0.04)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_AmmoWindow")

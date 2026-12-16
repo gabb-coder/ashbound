@@ -4,8 +4,9 @@
 [ext_resource type="Script" path="res://src/world/origin_shift_follower.gd" id="2_follower"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tracer"]
+blend_mode = 1
 shading_mode = 0
-albedo_color = Color(1, 0.9, 0.55, 1)
+albedo_color = Color(3, 1.5, 0.5, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_tracer"]
 material = SubResource("StandardMaterial3D_tracer")

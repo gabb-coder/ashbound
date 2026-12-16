@@ -4,8 +4,11 @@ extends StaticBody3D
 
 @export var respawn_seconds: float = 3.0
 
+## Health last shown, to tell a hit from a heal.
+var _shown_health: float = 0.0
+
 @onready var _damageable: Damageable = $Damageable
-@onready var _visual: Node3D = $Visual
+@onready var _visual: DroneFigure = $Visual
 @onready var _health_label: Label3D = $HealthLabel
 @onready var _respawn_timer: Timer = $RespawnTimer
 
@@ -18,8 +21,12 @@ func _ready() -> void:
 	_on_health_changed(_damageable.health, _damageable.max_health)
 
 
-func _on_health_changed(health: float, _max_health: float) -> void:
+func _on_health_changed(health: float, max_health: float) -> void:
+	if health < _shown_health:
+		_visual.flash_hit()
+	_shown_health = health
 	_health_label.text = str(ceili(health))
+	_visual.set_health_ratio(health / max_health)
 
 
 func _on_died() -> void:

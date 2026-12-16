@@ -243,6 +243,29 @@ func test_hit_spawns_a_short_lived_impact_marker() -> void:
 	assert_false(is_instance_valid(marker), "marker removes itself")
 
 
+func test_firing_kicks_the_weapon_model_and_it_settles() -> void:
+	var viewmodel: WeaponViewmodel = _weapon.get_node("Viewmodel")
+	var rest: Vector3 = viewmodel.position
+	_fire()
+	assert_eq(viewmodel.get_kick(), 1.0)
+	await wait_process_frames(2)
+	assert_gt(viewmodel.position.z, rest.z, "pushed back toward the wielder")
+	await wait_seconds(0.6)
+	assert_almost_eq(viewmodel.position, rest, Vector3.ONE * 0.001)
+
+
+func test_reloading_lowers_the_weapon_model_until_it_finishes() -> void:
+	var viewmodel: WeaponViewmodel = _weapon.get_node("Viewmodel")
+	var rest: Vector3 = viewmodel.position
+	_fire()
+	_weapon.start_reload()
+	await wait_seconds(0.4)
+	assert_lt(viewmodel.position.y, rest.y - 0.05)
+	_advance(_data.reload_seconds + DELTA)
+	await wait_seconds(0.8)
+	assert_almost_eq(viewmodel.position, rest, Vector3.ONE * 0.001)
+
+
 func test_firing_flashes_the_muzzle_briefly() -> void:
 	assert_false(_weapon.is_showing_muzzle_flash())
 	_fire()

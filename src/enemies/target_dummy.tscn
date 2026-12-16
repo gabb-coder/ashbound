@@ -1,8 +1,10 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://src/enemies/target_dummy.gd" id="1_dummy"]
 [ext_resource type="Script" path="res://src/enemies/damageable.gd" id="2_damageable"]
 [ext_resource type="Script" path="res://src/enemies/hitbox.gd" id="3_hitbox"]
+[ext_resource type="PackedScene" path="res://src/enemies/drone_figure.tscn" id="4_figure"]
+[ext_resource type="FontFile" path="res://assets/fonts/rajdhani/Rajdhani-Bold.ttf" id="5_font"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.35
@@ -14,24 +16,6 @@ radius = 0.2
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_blocker"]
 radius = 0.35
 height = 1.8
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dummy"]
-albedo_color = Color(0.82, 0.45, 0.2, 1)
-roughness = 0.8
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
-material = SubResource("StandardMaterial3D_dummy")
-radius = 0.35
-height = 1.4
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_head"]
-albedo_color = Color(0.93, 0.76, 0.3, 1)
-roughness = 0.8
-
-[sub_resource type="SphereMesh" id="SphereMesh_head"]
-material = SubResource("StandardMaterial3D_head")
-radius = 0.2
-height = 0.4
 
 [node name="TargetDummy" type="StaticBody3D"]
 collision_layer = 4
@@ -65,21 +49,18 @@ radius = 0.2
 [node name="CollisionShape3D" type="CollisionShape3D" parent="HeadHitbox"]
 shape = SubResource("SphereShape3D_head")
 
-[node name="Visual" type="Node3D" parent="."]
-
-[node name="Body" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
-mesh = SubResource("CapsuleMesh_body")
-
-[node name="Head" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
-mesh = SubResource("SphereMesh_head")
+[node name="Visual" parent="." instance=ExtResource("4_figure")]
 
 [node name="HealthLabel" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+pixel_size = 0.003
 billboard = 1
+modulate = Color(1, 0.82, 0.62, 1)
+outline_modulate = Color(0.02, 0.02, 0.03, 1)
 text = "100"
-font_size = 48
+font = ExtResource("5_font")
+font_size = 64
+outline_size = 14
 
 [node name="RespawnTimer" type="Timer" parent="."]
 one_shot = true

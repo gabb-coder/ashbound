@@ -16,7 +16,7 @@ var _is_local: bool = false
 var _motor: PlayerMotor
 var _remote_state: SnapshotInterpolator = SnapshotInterpolator.new()
 
-@onready var _body_mesh: MeshInstance3D = $Body
+@onready var _body_mesh: Node3D = $Body
 @onready var _head: Node3D = $Head
 @onready var _camera: Camera3D = $Head/Camera3D
 @onready var _weapon: Weapon = $Head/Camera3D/Weapon

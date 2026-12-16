@@ -1,0 +1,167 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://src/enemies/drone_figure.gd" id="1_drone_figure"]
+[ext_resource type="Shader" path="res://src/enemies/shaders/health_bar.gdshader" id="2_health_bar"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_plate"]
+albedo_color = Color(0.26, 0.25, 0.26, 1)
+metallic = 0.5
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dark"]
+albedo_color = Color(0.1, 0.1, 0.11, 1)
+metallic = 0.3
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ember"]
+albedo_color = Color(1.0, 0.45, 0.1, 1)
+emission_enabled = true
+emission = Color(1.0, 0.45, 0.1, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_core"]
+resource_local_to_scene = true
+albedo_color = Color(1, 0.5, 0.12, 1)
+emission_enabled = true
+emission = Color(1, 0.5, 0.12, 1)
+emission_energy_multiplier = 3.5
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bar"]
+resource_local_to_scene = true
+shader = ExtResource("2_health_bar")
+shader_parameter/aspect = 10.0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_Base"]
+material = SubResource("StandardMaterial3D_plate")
+top_radius = 0.4
+bottom_radius = 0.44
+height = 0.06
+
+[sub_resource type="TorusMesh" id="TorusMesh_BaseRing"]
+material = SubResource("StandardMaterial3D_ember")
+inner_radius = 0.33
+outer_radius = 0.37
+rings = 32
+ring_segments = 8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_Stem"]
+material = SubResource("StandardMaterial3D_dark")
+top_radius = 0.1
+bottom_radius = 0.16
+height = 0.4
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_Body"]
+material = SubResource("StandardMaterial3D_plate")
+radius = 0.3
+height = 1.02
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_Belt"]
+material = SubResource("StandardMaterial3D_dark")
+top_radius = 0.315
+bottom_radius = 0.315
+height = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_Collar"]
+material = SubResource("StandardMaterial3D_dark")
+top_radius = 0.2
+bottom_radius = 0.29
+height = 0.1
+
+[sub_resource type="BoxMesh" id="BoxMesh_PauldronLeft"]
+material = SubResource("StandardMaterial3D_plate")
+size = Vector3(0.1, 0.36, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_PauldronRight"]
+material = SubResource("StandardMaterial3D_plate")
+size = Vector3(0.1, 0.36, 0.3)
+
+[sub_resource type="SphereMesh" id="SphereMesh_Head"]
+material = SubResource("StandardMaterial3D_plate")
+radius = 0.2
+height = 0.4
+radial_segments = 24
+rings = 12
+
+[sub_resource type="BoxMesh" id="BoxMesh_EyeBand"]
+material = SubResource("StandardMaterial3D_ember")
+size = Vector3(0.3, 0.045, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_Fin"]
+material = SubResource("StandardMaterial3D_dark")
+size = Vector3(0.03, 0.12, 0.24)
+
+[sub_resource type="SphereMesh" id="SphereMesh_Core"]
+radius = 0.11
+height = 0.22
+radial_segments = 20
+rings = 10
+
+[sub_resource type="QuadMesh" id="QuadMesh_HealthBar"]
+size = Vector2(0.8, 0.08)
+
+[node name="DroneFigure" type="Node3D"]
+script = ExtResource("1_drone_figure")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+mesh = SubResource("CylinderMesh_Base")
+
+[node name="BaseRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.065, 0)
+cast_shadow = 0
+mesh = SubResource("TorusMesh_BaseRing")
+
+[node name="Stem" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+mesh = SubResource("CylinderMesh_Stem")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, 0)
+mesh = SubResource("CapsuleMesh_Body")
+
+[node name="Belt" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+mesh = SubResource("CylinderMesh_Belt")
+
+[node name="Collar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.34, 0)
+mesh = SubResource("CylinderMesh_Collar")
+
+[node name="PauldronLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.978148, -0.207912, 0, 0.207912, 0.978148, 0, 0, 0, 1, -0.35, 1.1, 0)
+mesh = SubResource("BoxMesh_PauldronLeft")
+
+[node name="PauldronRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.978148, 0.207912, 0, -0.207912, 0.978148, 0, 0, 0, 1, 0.35, 1.1, 0)
+mesh = SubResource("BoxMesh_PauldronRight")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+mesh = SubResource("SphereMesh_Head")
+
+[node name="EyeBand" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, -0.125)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_EyeBand")
+
+[node name="Fin" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.03)
+mesh = SubResource("BoxMesh_Fin")
+
+[node name="Core" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, -0.25)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_Core")
+surface_material_override/0 = SubResource("StandardMaterial3D_core")
+
+[node name="CoreLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, -0.5)
+light_color = Color(1, 0.45, 0.12, 1)
+light_energy = 0.8
+omni_range = 2.5
+
+[node name="HealthBar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.02, 0)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_HealthBar")
+surface_material_override/0 = SubResource("ShaderMaterial_bar")
