@@ -6,12 +6,18 @@ extends Node
 ## with to_world() before sending a position over the network and with
 ## to_local() after receiving one. Each peer has its own offset.
 
+## Shader global that mirrors `offset`, for materials drawn in world space.
+const SHADER_OFFSET_PARAMETER: StringName = &"world_origin_offset"
+
 ## Distance from the local origin at which the origin is moved to the player.
 @export var shift_threshold: float = 512.0
 
 ## Canonical world position of the local origin. Kept in whole units so that
 ## repeated shifts never accumulate rounding error.
-var offset: Vector3i = Vector3i.ZERO
+var offset: Vector3i = Vector3i.ZERO:
+	set(value):
+		offset = value
+		RenderingServer.global_shader_parameter_set(SHADER_OFFSET_PARAMETER, Vector3(value))
 
 
 func to_world(local_position: Vector3) -> Vector3:
