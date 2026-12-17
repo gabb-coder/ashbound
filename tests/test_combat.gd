@@ -160,6 +160,21 @@ func test_flood_of_claims_is_cut_off() -> void:
 	assert_eq(_rejections.count(HitValidator.Verdict.TOO_FAST), 20 - accepted)
 
 
+func test_a_burst_of_honest_claims_delivered_all_at_once_is_accepted() -> void:
+	_damageable.max_health = 10000.0
+	_damageable.set_health(10000.0)
+	var aim: Vector3 = _origin.direction_to(_hitbox(BODY).global_position)
+	var newest: float = _fired_just_now()
+	for shot: int in 12:
+		var fired_at: float = newest - (11 - shot) * RIFLE.seconds_per_shot()
+		Combat._process_claim(
+			SHOOTER, _damageable.target_id, BODY, WorldOrigin.to_world(_origin), aim,
+			fired_at, RIFLE.id,
+		)
+	assert_eq(_rejections, [] as Array[HitValidator.Verdict], "none is turned down as too fast")
+	assert_almost_eq(_damageable.health, 10000.0 - 12.0 * RIFLE.damage, 0.001)
+
+
 func test_restore_target_returns_full_health() -> void:
 	_damageable.set_health(0.0)
 	Combat.restore_target(_damageable.target_id)

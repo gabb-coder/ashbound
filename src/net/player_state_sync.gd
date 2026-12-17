@@ -76,12 +76,14 @@ func apply_remote_shot(
 		return
 	if not Shot.is_plausible(origin, direction, fire_time):
 		return
+	if not HitValidator.is_fire_time_plausible(NetManager.session_time() - fire_time):
+		return
 	if not GameState.has_player_position(peer_id):
 		return
 	if GameState.get_player_position(peer_id).distance_to(origin) > shot_origin_tolerance:
 		return
 	var weapon: WeaponData = player.get_weapon_data()
-	if _shot_limiter.allow(peer_id, weapon.seconds_per_shot(), _now()):
+	if _shot_limiter.allow(peer_id, weapon.seconds_per_shot(), fire_time):
 		player.show_remote_shot(Shot.create(origin, direction, fire_time, weapon, peer_id), _now())
 
 

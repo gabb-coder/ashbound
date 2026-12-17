@@ -10,6 +10,8 @@ const HOST: int = NetManager.HOST_PEER_ID
 const OTHER: int = 5
 const THIRD: int = 9
 const FLOOD_SHOTS: int = 20
+## More shots than the limiter's reserve, fired at the weapon's own rate.
+const BUNCHED_SHOTS: int = 9
 const REPORTED_POSITION: Vector3 = Vector3(12.0, 0.0, -7.0)
 const FLOOR_SIZE: Vector3 = Vector3(80.0, 1.0, 80.0)
 const SETTLE_SECONDS: float = 0.25
@@ -235,6 +237,33 @@ func test_shots_with_bad_numbers_or_from_far_from_their_player_are_ignored() -> 
 	_report_shot(OTHER, eye + Vector3.RIGHT * (_sync.shot_origin_tolerance + 1.0))
 	await _play_reported_shots(remote)
 	assert_eq(_count_tracers(), before)
+
+
+func test_shots_stamped_with_a_time_that_has_not_come_or_long_gone_are_ignored() -> void:
+	var remote: Player = await _host_with_remote_player()
+	watch_signals(Combat.rounds)
+	var eye: Vector3 = REPORTED_POSITION + Vector3.UP * 1.6
+	var now: float = NetManager.session_time()
+	_sync.apply_player_state(OTHER, _now(), REPORTED_POSITION, 0.0, 0.0, _flags(STAND))
+	_sync.apply_remote_shot(OTHER, eye, Vector3.FORWARD, now + 1.0)
+	_sync.apply_remote_shot(OTHER, eye, Vector3.FORWARD, now - 30.0)
+	await _play_reported_shots(remote)
+	assert_signal_emit_count(Combat.rounds, "round_launched", 0)
+
+
+func test_a_burst_that_arrives_all_at_once_is_shown_in_full() -> void:
+	var remote: Player = await _host_with_remote_player()
+	watch_signals(Combat.rounds)
+	var eye: Vector3 = REPORTED_POSITION + Vector3.UP * 1.6
+	var per_shot: float = remote.get_weapon_data().seconds_per_shot()
+	var now: float = NetManager.session_time()
+	_sync.apply_player_state(OTHER, _now(), REPORTED_POSITION, 0.0, 0.0, _flags(STAND))
+	for shot: int in BUNCHED_SHOTS:
+		var fired_at: float = now - (BUNCHED_SHOTS - 1 - shot) * per_shot
+		_sync.apply_remote_shot(OTHER, eye, Vector3.FORWARD, fired_at)
+	await _play_reported_shots(remote)
+	assert_signal_emit_count(Combat.rounds, "round_launched", BUNCHED_SHOTS)
+	Combat.rounds.clear()
 
 
 func test_shots_reported_faster_than_the_weapon_fires_are_dropped() -> void:

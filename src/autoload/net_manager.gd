@@ -26,6 +26,11 @@ const END_HOST_DISCONNECTED: StringName = &"host_disconnected"
 @export var clock_settle_seconds: float = 0.1
 @export var clock_settle_answers: int = 8
 @export var clock_steady_seconds: float = 2.0
+## How ENet measures each connection for its unreliable-packet back-off: the
+## measuring interval in milliseconds, and how fast it recovers. See
+## _keep_unreliable_flowing(); these are ENet's own defaults.
+@export var throttle_interval_ms: int = 5000
+@export var throttle_acceleration: int = 2
 
 ## This peer's estimate of the host's clock.
 var clock: NetClock = NetClock.new()
@@ -126,6 +131,21 @@ func session_time() -> float:
 	return clock.to_session(local_time())
 
 
+## ENet throws away unreliable packets on purpose when a connection's round
+## trip turns unsteady, to ease congestion. A stalled frame on either side
+## looks the same to it, and then movement updates and shot reports go
+## missing on a perfectly good link. This session sends far too little for
+## congestion to be the cause, so the back-off is switched off for the
+## connection to `peer_id`.
+func _keep_unreliable_flowing(peer_id: int) -> void:
+	var enet: ENetMultiplayerPeer = multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	if enet == null:
+		return
+	var connection: ENetPacketPeer = enet.get_peer(peer_id)
+	if connection != null:
+		connection.throttle_configure(throttle_interval_ms, throttle_acceleration, 0)
+
+
 func _connection_status() -> MultiplayerPeer.ConnectionStatus:
 	return multiplayer.multiplayer_peer.get_connection_status()
 
@@ -165,6 +185,7 @@ func _receive_world_seed(world_seed: int) -> void:
 func _on_peer_connected(peer_id: int) -> void:
 	GameState.add_player(peer_id)
 	if is_host():
+		_keep_unreliable_flowing(peer_id)
 		_receive_world_seed.rpc_id(peer_id, GameState.world_seed)
 
 
@@ -173,6 +194,7 @@ func _on_peer_disconnected(peer_id: int) -> void:
 
 
 func _on_connected_to_server() -> void:
+	_keep_unreliable_flowing(HOST_PEER_ID)
 	GameState.add_player(multiplayer.get_unique_id())
 	EventBus.session_started.emit()
 

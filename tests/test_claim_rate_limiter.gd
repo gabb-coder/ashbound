@@ -42,6 +42,26 @@ func test_budget_refills_over_time_but_not_past_the_burst() -> void:
 	assert_eq(_allowed_at(60.0, 10), int(ClaimRateLimiter.BURST_SHOTS))
 
 
+func test_a_long_burst_delivered_all_at_once_is_allowed() -> void:
+	# Thirty rounds fired at the weapon's rate, all handed over in one go:
+	# what counts is when they were fired.
+	for shot: int in 30:
+		assert_true(_limiter.allow(PEER, SECONDS_PER_SHOT, shot * SECONDS_PER_SHOT))
+
+
+func test_shots_delivered_out_of_order_are_allowed() -> void:
+	var order: Array[int] = [0, 2, 1, 3, 5, 4, 7, 6, 8, 9, 11, 10]
+	for shot: int in order:
+		assert_true(_limiter.allow(PEER, SECONDS_PER_SHOT, shot * SECONDS_PER_SHOT))
+
+
+func test_older_fire_times_do_not_buy_more_shots() -> void:
+	_allowed_at(10.0, 10)
+	assert_eq(_allowed_at(5.0, 10), 0, "going back in time refills nothing")
+	assert_eq(_allowed_at(10.0, 10), 0)
+	assert_eq(_allowed_at(10.0 + SECONDS_PER_SHOT * 1.5, 10), 1)
+
+
 func test_peers_have_separate_budgets() -> void:
 	_allowed_at(0.0, 10)
 	assert_eq(_allowed_at(0.0, 10, OTHER_PEER), int(ClaimRateLimiter.BURST_SHOTS))

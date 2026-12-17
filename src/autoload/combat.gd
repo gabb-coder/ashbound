@@ -191,7 +191,7 @@ func _judge(target: Damageable, hit_zone: StringName, shot: Shot) -> HitValidato
 	if not HitValidator.is_fire_time_plausible(since_fired):
 		return HitValidator.Verdict.BAD_TIME
 	var per_shot: float = shot.weapon.seconds_per_shot()
-	if not _rate_limiter.allow(shot.shooter_peer_id, per_shot, NetManager.local_time()):
+	if not _rate_limiter.allow(shot.shooter_peer_id, per_shot, shot.fire_time):
 		return HitValidator.Verdict.TOO_FAST
 
 	# A zone can have several hitboxes (two arms); any one of them will do.
