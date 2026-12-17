@@ -32,6 +32,7 @@ var _announced_spread: float = -1.0
 @onready var _camera: Camera3D = $Head/Camera3D
 @onready var _weapon: Weapon = $Head/Camera3D/Weapon
 @onready var _input: PlayerInput = $PlayerInput
+@onready var _foley: PlayerFoley = $Foley
 
 
 func _ready() -> void:
@@ -64,8 +65,8 @@ func _exit_tree() -> void:
 func _process(delta: float) -> void:
 	if _is_local:
 		apply_look(_input.consume_look() + _weapon.step_recoil(delta))
-	else:
-		_remote.update(NetManager.local_time(), delta)
+	elif _remote.update(NetManager.local_time(), delta):
+		_foley.step(_remote.movement.state, self)
 
 
 func _physics_process(delta: float) -> void:
@@ -81,6 +82,7 @@ func _physics_process(delta: float) -> void:
 	WorldOrigin.update_origin(global_position)
 	GameState.set_player_position(get_multiplayer_authority(), get_world_position())
 	_update_weapon(wants_fire, delta)
+	_foley.step(_locomotion.get_state(), self)
 
 
 ## Turns the body (yaw) and tilts the head (pitch). `look` is in radians:

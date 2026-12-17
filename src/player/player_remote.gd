@@ -63,13 +63,15 @@ func queue_shot(shot: Shot, arrived_at: float) -> void:
 
 
 ## Draws the player for the frame at `now` seconds, `delta` after the last.
-func update(now: float, delta: float) -> void:
+## Returns false while there is nothing yet to draw it from.
+func update(now: float, delta: float) -> bool:
 	if not _snapshots.sample(now - _delay):
-		return
+		return false
 	_pose(delta)
 	while not _waiting_shots.is_empty() and _shot_times[0] <= now - _delay:
 		_shot_times.pop_front()
 		_weapon.show_remote_shot(_waiting_shots.pop_front())
+	return true
 
 
 func _pose(delta: float) -> void:
