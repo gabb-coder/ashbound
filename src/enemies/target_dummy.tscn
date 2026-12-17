@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://src/enemies/target_dummy.gd" id="1_dummy"]
 [ext_resource type="Script" path="res://src/enemies/damageable.gd" id="2_damageable"]
@@ -7,6 +7,12 @@
 [ext_resource type="FontFile" path="res://assets/fonts/rajdhani/Rajdhani-Bold.ttf" id="5_font"]
 [ext_resource type="Resource" path="res://src/world/surfaces/armor.tres" id="6_armor"]
 [ext_resource type="Resource" path="res://src/world/surfaces/metal.tres" id="7_metal"]
+[ext_resource type="Resource" path="res://src/audio/sets/drone_stagger.tres" id="8_rock"]
+[ext_resource type="Resource" path="res://src/audio/sets/drone_down.tres" id="9_down"]
+[ext_resource type="Resource" path="res://src/audio/sets/drone_up.tres" id="10_up"]
+[ext_resource type="Script" path="res://src/audio/looping_sound.gd" id="11_loop"]
+[ext_resource type="AudioStream" path="res://assets/audio/drone/hum.wav" id="12_hum"]
+[ext_resource type="Resource" path="res://src/audio/default_sound_propagation.tres" id="13_propagation"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.35
@@ -23,6 +29,10 @@ height = 1.8
 collision_layer = 4
 collision_mask = 0
 script = ExtResource("1_dummy")
+rock_sound = ExtResource("8_rock")
+flinch_loudness = 0.5
+down_sound = ExtResource("9_down")
+up_sound = ExtResource("10_up")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
@@ -68,3 +78,13 @@ outline_size = 14
 
 [node name="RespawnTimer" type="Timer" parent="."]
 one_shot = true
+
+[node name="Hum" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+stream = ExtResource("12_hum")
+unit_size = 1.5
+max_distance = 20.0
+script = ExtResource("11_loop")
+propagation = ExtResource("13_propagation")
+level_db = -28.0
+change_rate = 6.0

@@ -84,3 +84,15 @@ func test_world_position_accounts_for_the_origin_offset() -> void:
 	_dummy.global_position = Vector3(3.0, 0.0, -4.0)
 	WorldOrigin.offset = Vector3i(1000, 0, 0)
 	assert_eq(_damageable.get_world_position(), Vector3(1003.0, 0.0, -4.0))
+
+
+func test_catching_up_takes_on_the_health_without_dying_or_reviving() -> void:
+	watch_signals(_damageable)
+	_damageable.catch_up(0.0)
+	assert_false(_damageable.is_alive())
+	assert_signal_emitted(_damageable, "caught_up")
+	assert_signal_emitted_with_parameters(_damageable, "health_changed", [0.0, 100.0])
+	assert_signal_not_emitted(_damageable, "died")
+	_damageable.catch_up(60.0)
+	assert_true(_damageable.is_alive())
+	assert_signal_not_emitted(_damageable, "revived")

@@ -150,6 +150,14 @@ func _set_target_health(target_id: int, health: float) -> void:
 		target.set_health(health)
 
 
+## What a target's health already was when this peer joined.
+@rpc("authority", "call_remote", "reliable")
+func _catch_up_target_health(target_id: int, health: float) -> void:
+	var target: Damageable = get_target(target_id)
+	if target != null:
+		target.catch_up(health)
+
+
 func _process_claim(
 	peer_id: int,
 	target_id: int,
@@ -220,4 +228,4 @@ func _on_player_joined(peer_id: int) -> void:
 	if not NetManager.is_host() or peer_id == NetManager.local_peer_id():
 		return
 	for target_id: int in _targets:
-		_set_target_health.rpc_id(peer_id, target_id, _targets[target_id].health)
+		_catch_up_target_health.rpc_id(peer_id, target_id, _targets[target_id].health)

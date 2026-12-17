@@ -216,3 +216,26 @@ func test_low_step_is_too_tall_to_walk_over() -> void:
 	assert_gt(_player.global_position.z, -6.5, "stopped at its face")
 	assert_lt(highest, 0.01, "walking alone does not climb it")
 	assert_gt(lowest, -0.01, "and pushing against it does not sink into the ground")
+
+
+func test_the_arch_and_the_wall_have_their_own_reverb_and_the_field_has_none() -> void:
+	var tree: SceneTree = get_tree()
+	var under_arch: ReverbZone = ReverbZone.find_at(tree, Vector3(0.0, 1.6, -72.0))
+	var behind_wall: ReverbZone = ReverbZone.find_at(tree, Vector3(-4.0, 1.6, -28.0))
+	assert_not_null(under_arch)
+	assert_eq(under_arch.name, &"UnderArch")
+	assert_not_null(behind_wall)
+	assert_eq(behind_wall.name, &"BehindWall")
+	assert_null(ReverbZone.find_at(tree, Vector3(0.0, 1.6, 0.0)), "open ground")
+	assert_gt(under_arch.reverb.wet, behind_wall.reverb.wet, "stone overhead rings more")
+
+
+func test_every_surface_a_player_can_walk_on_has_a_footstep() -> void:
+	var foley: PlayerFoley = _player.get_node("Foley")
+	for place: Vector3 in [Vector3(0.0, 0.1, 0.0), RAMP_FOOT + Vector3(0.0, 0.5, -4.0), ON_CURB]:
+		_place_player(place)
+		await wait_physics_frames(SETTLE_FRAMES)
+		var surface: SurfaceMaterial = foley.surface_under(_player)
+		assert_not_null(surface, "a surface at %s" % place)
+		if surface != null:
+			assert_not_null(surface.footstep_sound, "%s can be walked on" % surface.id)

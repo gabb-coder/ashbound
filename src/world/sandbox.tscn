@@ -1,4 +1,4 @@
-[gd_scene load_steps=36 format=3]
+[gd_scene load_steps=40 format=3]
 
 [ext_resource type="Script" path="res://src/world/origin_shift_follower.gd" id="1_follower"]
 [ext_resource type="Shader" path="res://src/world/shaders/ash_ground.gdshader" id="2_ground"]
@@ -11,6 +11,24 @@
 [ext_resource type="Resource" path="res://src/world/surfaces/stone.tres" id="9_stone"]
 [ext_resource type="Resource" path="res://src/world/surfaces/wood.tres" id="10_wood"]
 [ext_resource type="Resource" path="res://src/world/surfaces/metal.tres" id="11_metal"]
+[ext_resource type="Script" path="res://src/audio/reverb_zone.gd" id="12_zone"]
+[ext_resource type="Script" path="res://src/audio/reverb_settings.gd" id="13_reverb"]
+
+[sub_resource type="Resource" id="Reverb_arch"]
+script = ExtResource("13_reverb")
+room_size = 0.6
+damping = 0.35
+wet = 0.22
+spread = 1.0
+predelay_ms = 25.0
+
+[sub_resource type="Resource" id="Reverb_wall"]
+script = ExtResource("13_reverb")
+room_size = 0.25
+damping = 0.5
+wet = 0.1
+spread = 0.6
+predelay_ms = 8.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
 shader = ExtResource("5_sky")
@@ -421,3 +439,18 @@ light_color = Color(1, 0.42, 0.12, 1)
 light_energy = 3.0
 light_volumetric_fog_energy = 0.8
 omni_range = 9.0
+
+[node name="ReverbZones" type="Node3D" parent="."]
+
+[node name="UnderArch" type="Node3D" parent="ReverbZones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -72)
+script = ExtResource("12_zone")
+reverb = SubResource("Reverb_arch")
+size = Vector3(14, 14, 7)
+priority = 1
+
+[node name="BehindWall" type="Node3D" parent="ReverbZones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -27)
+script = ExtResource("12_zone")
+reverb = SubResource("Reverb_wall")
+size = Vector3(16, 4, 5)

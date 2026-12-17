@@ -9,6 +9,10 @@ extends Node
 signal health_changed(health: float, max_health: float)
 signal died
 signal revived
+## Its health was learned, not seen to change: a peer that joined late being
+## brought up to date. Comes just before the health_changed that goes with
+## it, and in place of died or revived.
+signal caught_up
 ## A hit landed, on every peer. `direction` is the way the round was going.
 signal hit_taken(amount: float, hit_zone: StringName, direction: Vector3)
 
@@ -49,6 +53,14 @@ func set_health(value: float) -> void:
 		died.emit()
 	elif not was_alive and is_alive():
 		revived.emit()
+
+
+## Takes on health that changed while this peer was not there to see it.
+## Nothing dies or revives again for the newcomer's benefit.
+func catch_up(value: float) -> void:
+	health = clampf(value, 0.0, max_health)
+	caught_up.emit()
+	health_changed.emit(health, max_health)
 
 
 ## Announces a hit the host has confirmed, then applies the health it left.
