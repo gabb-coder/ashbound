@@ -1,8 +1,7 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://src/weapons/weapon.gd" id="1_weapon"]
 [ext_resource type="Resource" path="res://src/weapons/rifle.tres" id="2_rifle"]
-[ext_resource type="PackedScene" path="res://src/weapons/impact_marker.tscn" id="3_impact"]
 [ext_resource type="PackedScene" path="res://src/weapons/tracer.tscn" id="4_tracer"]
 [ext_resource type="PackedScene" path="res://src/weapons/rifle_viewmodel.tscn" id="5_viewmodel"]
 [ext_resource type="PackedScene" path="res://src/weapons/muzzle_flash.tscn" id="6_flash"]
@@ -10,7 +9,6 @@
 [node name="Weapon" type="Node3D"]
 script = ExtResource("1_weapon")
 data = ExtResource("2_rifle")
-impact_scene = ExtResource("3_impact")
 tracer_scene = ExtResource("4_tracer")
 
 [node name="Viewmodel" parent="." instance=ExtResource("5_viewmodel")]

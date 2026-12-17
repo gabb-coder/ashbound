@@ -138,23 +138,30 @@ func test_a_step_up_is_smoothed_for_the_camera() -> void:
 	_add_box(Vector3(4.0, CURB_HEIGHT, 6.0), Vector3(0.0, CURB_HEIGHT / 2.0, CURB_FACE_Z - 3.0))
 	Input.action_press(&"move_forward")
 	var last_body: float = _player.global_position.y
-	var last_head: float = _head.global_position.y
 	var biggest_body_jump: float = 0.0
-	var biggest_head_jump: float = 0.0
 	var most_behind: float = 0.0
+	# How long the eye stays behind the body, counted in the game's own
+	# time so that slow frames do not change the answer.
+	var catching_up: bool = false
+	var catch_up_seconds: float = 0.0
 	for _frame: int in 200:
 		await wait_process_frames(1)
 		biggest_body_jump = maxf(biggest_body_jump, absf(_player.global_position.y - last_body))
-		biggest_head_jump = maxf(biggest_head_jump, absf(_head.global_position.y - last_head))
 		last_body = _player.global_position.y
-		last_head = _head.global_position.y
-		most_behind = maxf(most_behind, _player.get_eye_position().y - last_head)
+		var behind: float = _player.get_eye_position().y - _head.global_position.y
+		most_behind = maxf(most_behind, behind)
+		if behind > CURB_HEIGHT * 0.2:
+			catching_up = true
+		elif behind < CURB_HEIGHT * 0.1:
+			catching_up = false
+		if catching_up:
+			catch_up_seconds += get_process_delta_time()
 		if _player.global_position.z < CURB_FACE_Z - 1.5:
 			break
 	assert_almost_eq(_player.global_position.y, CURB_HEIGHT, 0.02, "climbed the curb")
 	assert_gt(biggest_body_jump, 0.08, "the body pops up it")
-	assert_lt(biggest_head_jump, biggest_body_jump * 0.75, "the eye moves less abruptly")
-	assert_gt(most_behind, 0.08, "because it trails the body up")
+	assert_gt(most_behind, 0.08, "the eye trails the body up")
+	assert_gt(catch_up_seconds, 3.0 / Engine.physics_ticks_per_second, "over several steps")
 	await wait_physics_frames(60)
 	var eye_height: float = _head.global_position.y - _player.global_position.y
 	assert_almost_eq(eye_height, _settings.stand_eye_height, 0.01, "and catches up")
@@ -184,8 +191,8 @@ func test_shots_start_at_the_true_eye_whatever_the_camera_is_doing() -> void:
 	await wait_physics_frames(3)
 	assert_gt(_head.get_cosmetic_offset().length(), 0.001, "the camera is off the eye")
 	assert_signal_emitted(_weapon, "fired")
-	var shot: HitscanResult = get_signal_parameters(_weapon, "fired", 0)[0]
-	var eye_height: float = shot.origin.y - _player.global_position.y
+	var shot: Shot = get_signal_parameters(_weapon, "fired", 0)[0]
+	var eye_height: float = WorldOrigin.to_local(shot.origin).y - _player.global_position.y
 	assert_almost_eq(eye_height, _settings.stand_eye_height, 0.001)
 
 

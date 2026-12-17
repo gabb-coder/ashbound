@@ -3,10 +3,14 @@ extends Node
 ## GameState roster in step with connected peers.
 ##
 ## The host is authoritative. It chooses the world seed and sends it to each
-## peer that connects, which also covers late joiners.
+## peer that connects, which also covers late joiners. Its clock is the
+## session's clock: clients keep asking it the time, so that a moment one
+## peer names (when a round was fired) means the same on every other.
 
 const HOST_PEER_ID: int = 1
 const MAX_WORLD_SEED: int = 0x7FFFFFFF
+
+const MILLISECONDS_PER_SECOND: float = 1000.0
 
 const END_LEFT: StringName = &"left"
 const END_CONNECTION_FAILED: StringName = &"connection_failed"
@@ -17,8 +21,19 @@ const END_HOST_DISCONNECTED: StringName = &"host_disconnected"
 ## How long a join attempt may stay unanswered before it counts as failed.
 @export var connect_timeout_seconds: float = 8.0
 
+## Seconds between a client's questions to the host about the time: while
+## it has had fewer than `clock_settle_answers`, and after that.
+@export var clock_settle_seconds: float = 0.1
+@export var clock_settle_answers: int = 8
+@export var clock_steady_seconds: float = 2.0
+
+## This peer's estimate of the host's clock.
+var clock: NetClock = NetClock.new()
+
 ## Set while connecting or connected to someone else's session.
 var _is_client: bool = false
+var _clock_wait: float = 0.0
+var _clock_answers: int = 0
 
 
 func _ready() -> void:
@@ -27,6 +42,16 @@ func _ready() -> void:
 	multiplayer.connected_to_server.connect(_on_connected_to_server)
 	multiplayer.connection_failed.connect(_on_connection_failed)
 	multiplayer.server_disconnected.connect(_on_server_disconnected)
+
+
+func _process(delta: float) -> void:
+	if not is_connected_to_host():
+		return
+	_clock_wait -= delta
+	if _clock_wait <= 0.0:
+		var settled: bool = _clock_answers >= clock_settle_answers
+		_clock_wait = clock_steady_seconds if settled else clock_settle_seconds
+		_ask_time.rpc_id(HOST_PEER_ID, local_time())
 
 
 func host_game(port: int = default_port) -> Error:
@@ -89,6 +114,18 @@ func local_peer_id() -> int:
 	return HOST_PEER_ID
 
 
+## Seconds on this peer's own clock.
+func local_time() -> float:
+	return Time.get_ticks_msec() / MILLISECONDS_PER_SECOND
+
+
+## Seconds on the session's clock: the host's own time, and on a client its
+## best estimate of it. Stamp anything another peer has to place in time
+## with this.
+func session_time() -> float:
+	return clock.to_session(local_time())
+
+
 func _connection_status() -> MultiplayerPeer.ConnectionStatus:
 	return multiplayer.multiplayer_peer.get_connection_status()
 
@@ -100,7 +137,24 @@ func _end_session(reason: StringName) -> void:
 	multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	_is_client = false
+	clock.reset()
+	_clock_wait = 0.0
+	_clock_answers = 0
 	EventBus.session_ended.emit(reason)
+
+
+## A client asks the host what time it is. `asked_at` is the client's clock
+## and comes straight back with the answer.
+@rpc("any_peer", "call_remote", "unreliable")
+func _ask_time(asked_at: float) -> void:
+	if is_host() and is_finite(asked_at):
+		_tell_time.rpc_id(multiplayer.get_remote_sender_id(), asked_at, local_time())
+
+
+@rpc("authority", "call_remote", "unreliable")
+func _tell_time(asked_at: float, host_time: float) -> void:
+	_clock_answers += 1
+	clock.add_answer(asked_at, host_time, local_time())
 
 
 @rpc("authority", "call_remote", "reliable")

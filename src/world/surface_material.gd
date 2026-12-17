@@ -1,0 +1,60 @@
+class_name SurfaceMaterial
+extends Resource
+## What a surface is made of, for anything that strikes it: the debris it
+## throws, the mark it keeps, the sound it makes and how much of the blow it
+## passes on.
+##
+## Tag a collider by setting its `surface` metadata to one of these; the tag
+## also covers everything below that node. A Hitbox carries its own.
+
+const META_KEY: StringName = &"surface"
+## A collider with a property of this name (a Hitbox) carries its own.
+const OWN_PROPERTY: StringName = &"surface"
+
+## Colliders already reported as untagged, so each is reported once.
+static var _reported: Dictionary[int, bool] = {}
+
+## Stable name: flesh, armor, dirt, stone, metal, wood.
+@export var id: StringName = &""
+
+@export_group("Struck by a round")
+## Burst of debris, dust or sparks thrown out from the surface.
+@export var impact_scene: PackedScene
+## Mark left on the surface. None for surfaces that do not keep one.
+@export var decal_texture: Texture2D
+## Width of the mark, m.
+@export var decal_size: float = 0.1
+## How long the mark stays, s.
+@export var decal_seconds: float = 30.0
+## Name of the sound set to play at the impact.
+@export var impact_sound: StringName = &""
+## Share of the round's momentum passed on to what it hit (0 to 1). The rest
+## goes into breaking the surface or leaves with the fragments.
+@export_range(0.0, 1.0) var impulse_share: float = 0.5
+
+
+## The surface of `collider`: its own if it carries one, otherwise the
+## nearest tag on it or above it. An untagged collider is reported and
+## has no surface; it is never given a stand-in.
+static func of(collider: Object) -> SurfaceMaterial:
+	if collider == null:
+		return null
+	var own: SurfaceMaterial = collider.get(OWN_PROPERTY) as SurfaceMaterial
+	if own != null:
+		return own
+	var node: Node = collider as Node
+	while node != null:
+		var tagged: SurfaceMaterial = node.get_meta(META_KEY, null) as SurfaceMaterial
+		if tagged != null:
+			return tagged
+		node = node.get_parent()
+	_report_untagged(collider)
+	return null
+
+
+static func _report_untagged(collider: Object) -> void:
+	if collider == null or _reported.has(collider.get_instance_id()):
+		return
+	_reported[collider.get_instance_id()] = true
+	var named: String = String((collider as Node).get_path()) if collider is Node else str(collider)
+	push_warning("No surface material on %s: impacts on it show nothing" % named)

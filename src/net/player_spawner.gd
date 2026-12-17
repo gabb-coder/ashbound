@@ -17,9 +17,9 @@ const STATE_SYNC_NAME: StringName = &"StateSync"
 @export var spawn_spacing: float = 2.0
 ## How often this peer sends its own player's state.
 @export var send_rate_hz: float = 20.0
-## Slack in metres on a weapon's range when judging whether a reported shot
-## could have come from where its player is.
-@export var shot_range_tolerance: float = 4.0
+## How far a reported shot may start from where its player was last heard to
+## be, in metres.
+@export var shot_origin_tolerance: float = 4.0
 
 var _players: Dictionary[int, Player] = {}
 var _state_sync: PlayerStateSync
@@ -39,7 +39,7 @@ func _ready() -> void:
 	_state_sync.name = STATE_SYNC_NAME
 	_state_sync.players = self
 	_state_sync.send_rate_hz = send_rate_hz
-	_state_sync.shot_range_tolerance = shot_range_tolerance
+	_state_sync.shot_origin_tolerance = shot_origin_tolerance
 	add_child(_state_sync)
 	EventBus.player_joined.connect(_on_player_joined)
 	EventBus.player_left.connect(_on_player_left)

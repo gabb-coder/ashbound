@@ -9,7 +9,6 @@ const TEST_PORT: int = 47784
 const HOST: int = NetManager.HOST_PEER_ID
 const OTHER: int = 5
 const THIRD: int = 9
-const SHOT_END: Vector3 = Vector3(4.0, 1.0, -20.0)
 const FLOOD_SHOTS: int = 20
 const REPORTED_POSITION: Vector3 = Vector3(12.0, 0.0, -7.0)
 const FLOOR_SIZE: Vector3 = Vector3(80.0, 1.0, 80.0)
@@ -192,35 +191,59 @@ func test_own_player_reports_its_stance() -> void:
 	assert_false(PlayerStateFlags.is_aiming(own.get_state_flags()))
 
 
-func test_reported_shot_is_drawn_from_the_remote_player() -> void:
+## Reports a shot from `peer_id`'s player, fired just now from its eye. The
+## other player is first heard from at the reported position, since a shot
+## is only believed from near where its player is known to be.
+func _report_shot(peer_id: int, origin: Vector3 = REPORTED_POSITION + Vector3.UP * 1.6) -> void:
+	_sync.apply_player_state(OTHER, _now(), REPORTED_POSITION, 0.0, 0.0, _flags(STAND))
+	_sync.apply_remote_shot(peer_id, origin, Vector3.FORWARD, NetManager.session_time())
+
+
+## Lets the remote player be drawn up to the moment its shots were fired.
+func _play_reported_shots(remote: Player) -> void:
+	await wait_seconds(remote.remote_interpolation_delay + 0.1)
+
+
+func test_reported_shot_is_flown_from_the_remote_player() -> void:
 	var remote: Player = await _host_with_remote_player()
 	var before: int = _count_tracers()
-	_sync.apply_remote_shot(OTHER, SHOT_END, true)
+	_report_shot(OTHER)
+	await _play_reported_shots(remote)
 	assert_eq(_count_tracers(), before + 1)
-	assert_true(remote.get_node("Head/Camera3D/Weapon").is_showing_muzzle_flash())
+	Combat.rounds.clear()
 
 
 func test_shots_for_unknown_peers_or_this_peers_own_player_are_ignored() -> void:
-	await _host_with_remote_player()
+	var remote: Player = await _host_with_remote_player()
 	var before: int = _count_tracers()
-	_sync.apply_remote_shot(THIRD, SHOT_END, true)
-	_sync.apply_remote_shot(HOST, SHOT_END, true)
+	_report_shot(THIRD)
+	_report_shot(HOST)
+	await _play_reported_shots(remote)
 	assert_eq(_count_tracers(), before)
 
 
-func test_shots_with_bad_numbers_or_beyond_the_weapons_reach_are_ignored() -> void:
+func test_shots_with_bad_numbers_or_from_far_from_their_player_are_ignored() -> void:
 	var remote: Player = await _host_with_remote_player()
-	var too_far: float = remote.get_weapon_data().max_range + _sync.shot_range_tolerance + 1.0
 	var before: int = _count_tracers()
-	_sync.apply_remote_shot(OTHER, Vector3(NAN, 0.0, 0.0), true)
-	_sync.apply_remote_shot(OTHER, Vector3(INF, 0.0, 0.0), true)
-	_sync.apply_remote_shot(OTHER, remote.global_position + Vector3.FORWARD * too_far, true)
+	var eye: Vector3 = REPORTED_POSITION + Vector3.UP * 1.6
+	var now: float = NetManager.session_time()
+	_sync.apply_player_state(OTHER, _now(), REPORTED_POSITION, 0.0, 0.0, _flags(STAND))
+	_sync.apply_remote_shot(OTHER, Vector3(NAN, 0.0, 0.0), Vector3.FORWARD, now)
+	_sync.apply_remote_shot(OTHER, eye, Vector3(INF, 0.0, 0.0), now)
+	_sync.apply_remote_shot(OTHER, eye, Vector3.FORWARD * 3.0, now)
+	_sync.apply_remote_shot(OTHER, eye, Vector3.FORWARD, NAN)
+	_report_shot(OTHER, eye + Vector3.RIGHT * (_sync.shot_origin_tolerance + 1.0))
+	await _play_reported_shots(remote)
 	assert_eq(_count_tracers(), before)
 
 
 func test_shots_reported_faster_than_the_weapon_fires_are_dropped() -> void:
-	await _host_with_remote_player()
+	var remote: Player = await _host_with_remote_player()
+	remote.get_weapon_data().tracer_every = 1
 	var before: int = _count_tracers()
 	for _shot: int in FLOOD_SHOTS:
-		_sync.apply_remote_shot(OTHER, SHOT_END, false)
+		_report_shot(OTHER)
+	await _play_reported_shots(remote)
 	assert_eq(_count_tracers(), before + int(ClaimRateLimiter.BURST_SHOTS))
+	remote.get_weapon_data().tracer_every = 3
+	Combat.rounds.clear()

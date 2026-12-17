@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Multi-process shot check: a client's shots are drawn on the host and on
-# the other client, the host's shots are drawn on both clients, and a late
-# joiner is shown only the shots fired after it joined.
+# Multi-process shot check: every round a client fires is also flown on the
+# host and on the other client, the host's rounds are flown on both clients,
+# and a late joiner flies only the rounds fired after it joined.
 #
 # Usage: tests/manual/shots_smoke.sh      (set GODOT to the Godot 4 binary)
 #
@@ -65,11 +65,11 @@ sleep 2.5
 run_peer late join 3.5
 wait
 
-FIRST="$(field "$(event_line shooter burst_done 1)" tracers)"
-HOST_SHOTS="$(field "$(event_line host burst_done 1)" tracers)"
-SHOOTER_END="$(field "$(event_line shooter closing 1)" tracers)"
-HOST_END="$(field "$(event_line host closing 1)" tracers)"
-LATE_END="$(field "$(event_line late closing 1)" tracers)"
+FIRST="$(field "$(event_line shooter burst_done 1)" shots)"
+HOST_SHOTS="$(field "$(event_line host burst_done 1)" shots)"
+SHOOTER_END="$(field "$(event_line shooter closing 1)" shots)"
+HOST_END="$(field "$(event_line host closing 1)" shots)"
+LATE_END="$(field "$(event_line late closing 1)" shots)"
 # The host's own burst comes after the shooter's first, which it also drew.
 HOST_OWN=$((HOST_SHOTS - FIRST))
 SHOOTER_OWN=$((SHOOTER_END - HOST_OWN))
@@ -78,15 +78,15 @@ SECOND=$((SHOOTER_OWN - FIRST))
 check_true "shooter fired a first burst" "$FIRST >= 3"
 check_true "shooter fired a second burst" "$SECOND >= 3"
 check_true "host fired a burst of its own" "$HOST_OWN >= 3"
-check "host drew every shot: its own and both of the shooter's bursts" \
+check "host flew every round: its own and both of the shooter's bursts" \
 	"$HOST_END" "$((HOST_OWN + SHOOTER_OWN))"
-check "shooter drew every shot: its own and the host's" \
+check "shooter flew every round: its own and the host's" \
 	"$SHOOTER_END" "$((SHOOTER_OWN + HOST_OWN))"
-check "late joiner drew only the shots fired after it joined" \
+check "late joiner flew only the rounds fired after it joined" \
 	"$LATE_END" "$((HOST_OWN + SECOND))"
-check "late joiner had drawn nothing when it joined" \
-	"$(field "$(event_line late session_started 1)" tracers)" "0"
-check "host and shooter agree on how many shots struck something" \
+check "late joiner had flown nothing when it joined" \
+	"$(field "$(event_line late session_started 1)" shots)" "0"
+check "host and shooter agree on how many rounds struck something" \
 	"$(field "$(event_line host closing 1)" impacts)" \
 	"$(field "$(event_line shooter closing 1)" impacts)"
 check "no errors or warnings logged" "$(cat "$LOGS"/*.log | grep -c -E 'ERROR|WARNING')" "0"

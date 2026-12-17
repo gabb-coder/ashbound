@@ -4,7 +4,10 @@ extends Node
 ## The scene holds a player spawner, a target dummy in the open and another
 ## behind a wall. A peer started with --shoot sends one honest claim and then
 ## several dishonest ones straight over the RPC, the way a tampered client
-## could.
+## could. The honest round is stamped just in the past on the session clock
+## and one dishonest one just in the future, so the pair only come out right
+## if this peer's reading of the host's clock is good to about a tenth of a
+## second.
 ##
 ## User arguments (after `--`): --host or --join, --label=NAME, --port=N,
 ## --lifetime=SECONDS, --shoot.
@@ -20,6 +23,10 @@ const RIFLE: WeaponData = preload("res://src/weapons/rifle.tres")
 const CLEAR_ORIGIN: Vector3 = Vector3(0.0, 1.6, 0.0)
 const FAKE_ORIGIN: Vector3 = Vector3(0.0, 1.6, -9.0)
 const UNKNOWN_TARGET_ID: int = 424242
+## How long ago the claimed rounds were fired, s: time enough to fly 10 m.
+const SINCE_FIRED: float = 0.05
+## How far in the future the impossible round is stamped, s.
+const AHEAD: float = 0.25
 
 var _label: String = "peer"
 
@@ -57,30 +64,36 @@ func _ready() -> void:
 
 func _send_claims() -> void:
 	var head: Hitbox = _damageable.get_hitboxes(HEAD)[0]
-	var shot: HitscanResult = HitscanResult.new()
-	shot.origin = CLEAR_ORIGIN
-	shot.direction = CLEAR_ORIGIN.direction_to(head.global_position)
-	Combat.claim_hit(head, shot, RIFLE)
+	var fired: float = NetManager.session_time() - SINCE_FIRED
+	var honest: Vector3 = CLEAR_ORIGIN.direction_to(head.global_position)
+	var shot: Shot = Shot.create(CLEAR_ORIGIN, honest, fired, RIFLE, NetManager.local_peer_id())
+	Combat.claim_hit(head, shot)
 	_log("sent_honest_claim")
 
 	var target_id: int = _damageable.target_id
-	var honest_direction: Vector3 = shot.direction
 	var hidden_head: Vector3 = _hidden.get_hitboxes(HEAD)[0].global_position
-	var fake_direction: Vector3 = FAKE_ORIGIN.direction_to(head.global_position)
-	_send_raw(_hidden.target_id, HEAD, CLEAR_ORIGIN, CLEAR_ORIGIN.direction_to(hidden_head), RIFLE.id)
-	_send_raw(target_id, HEAD, FAKE_ORIGIN, fake_direction, RIFLE.id)
-	_send_raw(target_id, HEAD, CLEAR_ORIGIN, -honest_direction, RIFLE.id)
-	_send_raw(UNKNOWN_TARGET_ID, HEAD, CLEAR_ORIGIN, honest_direction, RIFLE.id)
-	_send_raw(target_id, &"tail", CLEAR_ORIGIN, honest_direction, RIFLE.id)
-	_send_raw(target_id, HEAD, CLEAR_ORIGIN, honest_direction, &"made_up_cannon")
+	var through_wall: Vector3 = CLEAR_ORIGIN.direction_to(hidden_head)
+	var from_elsewhere: Vector3 = FAKE_ORIGIN.direction_to(head.global_position)
+	_send_raw(_hidden.target_id, HEAD, CLEAR_ORIGIN, through_wall, fired, RIFLE.id)
+	_send_raw(target_id, HEAD, FAKE_ORIGIN, from_elsewhere, fired, RIFLE.id)
+	_send_raw(target_id, HEAD, CLEAR_ORIGIN, -honest, fired, RIFLE.id)
+	_send_raw(UNKNOWN_TARGET_ID, HEAD, CLEAR_ORIGIN, honest, fired, RIFLE.id)
+	_send_raw(target_id, &"tail", CLEAR_ORIGIN, honest, fired, RIFLE.id)
+	_send_raw(target_id, HEAD, CLEAR_ORIGIN, honest, fired, &"made_up_cannon")
+	_send_raw(target_id, HEAD, CLEAR_ORIGIN, honest, fired + SINCE_FIRED + AHEAD, RIFLE.id)
 	_log("sent_dishonest_claims")
 
 
 func _send_raw(
-	target_id: int, zone: StringName, origin: Vector3, direction: Vector3, weapon_id: StringName
+	target_id: int,
+	zone: StringName,
+	origin: Vector3,
+	direction: Vector3,
+	fire_time: float,
+	weapon_id: StringName,
 ) -> void:
 	Combat._submit_hit_claim.rpc_id(
-		NetManager.HOST_PEER_ID, target_id, zone, origin, direction, weapon_id
+		NetManager.HOST_PEER_ID, target_id, zone, origin, direction, fire_time, weapon_id
 	)
 
 
@@ -124,8 +137,9 @@ func _on_claim_rejected(_peer_id: int, verdict: HitValidator.Verdict) -> void:
 
 
 func _log(event: String) -> void:
-	print("SMOKE label=%s event=%s health=%d hidden=%d host=%s" % [
+	print("SMOKE label=%s event=%s health=%d hidden=%d host=%s clock=%s" % [
 		_label, event, roundi(_damageable.health), roundi(_hidden.health), NetManager.is_host(),
+		"host" if NetManager.is_host() else str(NetManager.clock.is_synced()),
 	])
 
 

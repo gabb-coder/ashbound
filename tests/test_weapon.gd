@@ -7,7 +7,9 @@ const AIM: Vector3 = Vector3.FORWARD
 const WALL_DISTANCE: float = 10.0
 const WALL_THICKNESS: float = 1.0
 const HITBOX_DISTANCE: float = 5.0
-const IMPACT_NODE_NAME: String = "ImpactMarker"
+const STONE: SurfaceMaterial = preload("res://src/world/surfaces/stone.tres")
+## How long a round takes to cross the test range, in physics frames.
+const FLIGHT_FRAMES: int = 6
 
 var _data: WeaponData
 var _weapon: Weapon
@@ -20,11 +22,16 @@ func before_each() -> void:
 	_data.reserve_ammo = 4
 	_data.reload_seconds = 0.5
 	_data.max_range = 50.0
+	_data.tracer_every = 1
 	_weapon = WEAPON_SCENE.instantiate()
 	_weapon.data = _data
 	add_child_autofree(_weapon)
 	# Time is advanced by hand so the tests do not depend on frame timing.
 	_weapon.set_physics_process(false)
+
+
+func after_each() -> void:
+	_clear_effects()
 
 
 func _tracers() -> Array[Tracer]:
@@ -35,19 +42,26 @@ func _tracers() -> Array[Tracer]:
 	return tracers
 
 
-func _impact_markers() -> Array[ImpactMarker]:
-	var markers: Array[ImpactMarker] = []
+func _bursts() -> Array[ImpactBurst]:
+	var bursts: Array[ImpactBurst] = []
 	for child: Node in get_tree().root.get_children():
-		if child is ImpactMarker and not child.is_queued_for_deletion():
-			markers.append(child)
-	return markers
+		if child is ImpactBurst and not child.is_queued_for_deletion():
+			bursts.append(child)
+	return bursts
 
 
 func _clear_effects() -> void:
+	Combat.rounds.clear()
 	for tracer: Tracer in _tracers():
 		tracer.free()
-	for marker: ImpactMarker in _impact_markers():
-		marker.free()
+	for burst: ImpactBurst in _bursts():
+		burst.free()
+
+
+## What the round simulator announced for the latest landing: the Shot, the
+## HitscanResult, the round's velocity and whether this peer fired it.
+func _landing() -> Array:
+	return get_signal_parameters(Combat.rounds, "round_landed")
 
 
 func _advance(seconds: float) -> void:
@@ -65,6 +79,12 @@ func _empty_magazine() -> void:
 		_advance(_data.seconds_per_shot())
 
 
+func _add_wall(distance: float = WALL_DISTANCE) -> CollisionObject3D:
+	var wall: CollisionObject3D = _add_box(StaticBody3D.new(), PhysicsLayers.WORLD, distance)
+	wall.set_meta(SurfaceMaterial.META_KEY, STONE)
+	return wall
+
+
 func _add_box(node: CollisionObject3D, layer: int, distance: float) -> CollisionObject3D:
 	var shape: CollisionShape3D = CollisionShape3D.new()
 	var box: BoxShape3D = BoxShape3D.new()
@@ -76,10 +96,6 @@ func _add_box(node: CollisionObject3D, layer: int, distance: float) -> Collision
 	node.position = ORIGIN + AIM * distance
 	add_child_autofree(node)
 	return node
-
-
-func _add_wall() -> CollisionObject3D:
-	return _add_box(StaticBody3D.new(), PhysicsLayers.WORLD, WALL_DISTANCE)
 
 
 func test_starts_with_full_magazine_and_reserve() -> void:
@@ -176,30 +192,70 @@ func test_reload_refused_when_full_or_out_of_reserve() -> void:
 	assert_false(_weapon.is_reloading())
 
 
-func test_shot_hits_world_geometry() -> void:
+func test_firing_sends_off_a_round_described_in_world_terms() -> void:
+	WorldOrigin.offset = Vector3i(2048, 0, 0)
+	watch_signals(_weapon)
+	var before: float = NetManager.session_time()
+	_fire()
+	var shot: Shot = get_signal_parameters(_weapon, "fired")[0]
+	assert_almost_eq(shot.origin, WorldOrigin.to_world(ORIGIN), Vector3.ONE * 0.001)
+	assert_almost_eq(shot.direction, AIM, Vector3.ONE * 0.0001)
+	assert_between(shot.fire_time, before, NetManager.session_time())
+	assert_eq(shot.weapon, _data)
+	assert_eq(shot.shooter_peer_id, _weapon.get_multiplayer_authority())
+	assert_eq(Combat.rounds.get_round_count(), 1, "and it is in flight")
+	WorldOrigin.reset()
+
+
+func test_barrel_is_raised_for_the_weapons_zero_range() -> void:
+	_data.zero_range = 100.0
+	_data.max_range = 200.0
+	watch_signals(_weapon)
+	_fire()
+	var shot: Shot = get_signal_parameters(_weapon, "fired")[0]
+	assert_gt(shot.direction.y, 0.0)
+	assert_almost_eq(shot.direction.angle_to(AIM), Ballistics.zero_angle(_data), 0.00001)
+
+
+func test_a_close_round_strikes_world_geometry_at_once() -> void:
 	var wall: CollisionObject3D = _add_wall()
 	await wait_physics_frames(2)
-	watch_signals(_weapon)
+	watch_signals(Combat.rounds)
 	_fire()
-	var shot: HitscanResult = get_signal_parameters(_weapon, "fired")[0]
-	assert_true(shot.did_hit)
-	assert_eq(shot.collider, wall)
+	assert_signal_emitted(Combat.rounds, "round_landed")
+	var hit: HitscanResult = _landing()[1]
+	assert_eq(hit.collider, wall)
 	var expected: Vector3 = ORIGIN + AIM * (WALL_DISTANCE - WALL_THICKNESS / 2.0)
-	assert_almost_eq(shot.end_position, expected, Vector3.ONE * 0.01)
-	assert_almost_eq(shot.normal, -AIM, Vector3.ONE * 0.01)
+	assert_almost_eq(hit.end_position, expected, Vector3.ONE * 0.01)
+	assert_almost_eq(hit.normal, -AIM, Vector3.ONE * 0.01)
+	assert_true(_landing()[3], "it is this peer's own round")
+	assert_eq(Combat.rounds.get_round_count(), 0)
 
 
-func test_shot_hits_hitbox_area_in_front_of_wall() -> void:
+func test_a_distant_round_strikes_only_once_it_has_flown_there() -> void:
+	var first_step: float = _data.muzzle_velocity / 60.0
+	var wall: CollisionObject3D = _add_wall(first_step * 2.5)
+	await wait_physics_frames(2)
+	watch_signals(Combat.rounds)
+	_fire()
+	assert_signal_not_emitted(Combat.rounds, "round_landed", "not on the frame of the shot")
+	assert_eq(Combat.rounds.get_round_count(), 1)
+	await wait_physics_frames(FLIGHT_FRAMES)
+	assert_signal_emitted(Combat.rounds, "round_landed")
+	assert_eq(_landing()[1].collider, wall)
+
+
+func test_round_strikes_a_hitbox_area_in_front_of_a_wall() -> void:
 	_add_wall()
 	var hitbox: CollisionObject3D = _add_box(Area3D.new(), PhysicsLayers.HITBOX, HITBOX_DISTANCE)
+	hitbox.set_meta(SurfaceMaterial.META_KEY, STONE)
 	await wait_physics_frames(2)
-	watch_signals(_weapon)
+	watch_signals(Combat.rounds)
 	_fire()
-	var shot: HitscanResult = get_signal_parameters(_weapon, "fired")[0]
-	assert_eq(shot.collider, hitbox)
+	assert_eq(_landing()[1].collider, hitbox)
 
 
-func test_shot_passes_through_bodies_on_other_layers() -> void:
+func test_round_passes_through_bodies_on_other_layers() -> void:
 	var wall: CollisionObject3D = _add_wall()
 	for layer: int in [
 		PhysicsLayers.PLAYER_BODY, PhysicsLayers.ENEMY_BODY,
@@ -207,39 +263,57 @@ func test_shot_passes_through_bodies_on_other_layers() -> void:
 	]:
 		_add_box(StaticBody3D.new(), layer, HITBOX_DISTANCE)
 	await wait_physics_frames(2)
-	watch_signals(_weapon)
+	watch_signals(Combat.rounds)
 	_fire()
-	var shot: HitscanResult = get_signal_parameters(_weapon, "fired")[0]
-	assert_eq(shot.collider, wall)
+	assert_eq(_landing()[1].collider, wall)
 
 
 func test_excluded_collider_is_ignored() -> void:
 	var wall: CollisionObject3D = _add_wall()
 	await wait_physics_frames(2)
-	watch_signals(_weapon)
+	watch_signals(Combat.rounds)
 	_weapon.try_fire(ORIGIN, AIM, [wall.get_rid()])
-	var shot: HitscanResult = get_signal_parameters(_weapon, "fired")[0]
-	assert_false(shot.did_hit)
+	await wait_physics_frames(FLIGHT_FRAMES)
+	assert_signal_not_emitted(Combat.rounds, "round_landed")
 
 
-func test_miss_ends_at_max_range() -> void:
-	watch_signals(_weapon)
+func test_a_miss_is_spent_at_the_weapons_range_without_landing() -> void:
+	watch_signals(Combat.rounds)
 	_fire()
-	var shot: HitscanResult = get_signal_parameters(_weapon, "fired")[0]
-	assert_false(shot.did_hit)
-	assert_null(shot.collider)
-	assert_almost_eq(shot.end_position, ORIGIN + AIM * _data.max_range, Vector3.ONE * 0.01)
+	assert_eq(Combat.rounds.get_round_count(), 1)
+	await wait_physics_frames(FLIGHT_FRAMES)
+	assert_eq(Combat.rounds.get_round_count(), 0)
+	assert_signal_not_emitted(Combat.rounds, "round_landed")
 
 
-func test_hit_spawns_a_short_lived_impact_marker() -> void:
-	_add_wall()
+func test_a_strike_throws_the_struck_surfaces_debris_and_leaves_its_mark() -> void:
+	var wall: CollisionObject3D = _add_wall()
 	await wait_physics_frames(2)
+	watch_signals(EventBus)
+	var marks: int = Combat.impacts.get_decal_count()
 	_fire()
-	var marker: Node3D = get_tree().root.get_node_or_null(IMPACT_NODE_NAME)
-	assert_not_null(marker)
-	assert_almost_eq(marker.global_position.z, -(WALL_DISTANCE - WALL_THICKNESS / 2.0), 0.01)
-	await wait_seconds(0.6)
-	assert_false(is_instance_valid(marker), "marker removes itself")
+	assert_eq(_bursts().size(), 1)
+	var burst: ImpactBurst = _bursts()[0]
+	assert_eq(burst.scene_file_path, STONE.impact_scene.resource_path)
+	assert_almost_eq(burst.global_position.z, -(WALL_DISTANCE - WALL_THICKNESS / 2.0), 0.01)
+	assert_almost_eq(burst.global_basis.y, -AIM, Vector3.ONE * 0.001, "thrown out from the face")
+	assert_eq(Combat.impacts.get_decal_count(), marks + 1)
+	assert_true(wall.get_children().any(func(child: Node) -> bool: return child is Decal))
+	assert_signal_emitted(EventBus, "surface_struck")
+	assert_eq(get_signal_parameters(EventBus, "surface_struck")[1], STONE.id)
+	await wait_seconds(burst.lifetime_seconds + 0.3)
+	assert_false(is_instance_valid(burst), "the burst removes itself")
+
+
+func test_a_surface_with_no_material_shows_nothing_rather_than_a_stand_in() -> void:
+	var wall: CollisionObject3D = _add_wall()
+	wall.remove_meta(SurfaceMaterial.META_KEY)
+	await wait_physics_frames(2)
+	watch_signals(EventBus)
+	_fire()
+	assert_eq(_bursts().size(), 0)
+	assert_signal_not_emitted(EventBus, "surface_struck")
+	assert_null(SurfaceMaterial.of(wall))
 
 
 func test_firing_kicks_the_weapon_model_and_it_settles() -> void:
@@ -273,38 +347,48 @@ func test_firing_flashes_the_muzzle_briefly() -> void:
 	assert_false(_weapon.is_showing_muzzle_flash())
 
 
-func test_firing_draws_a_tracer_from_the_muzzle_to_where_the_shot_ended() -> void:
-	_clear_effects()
+func test_a_tracer_round_leaves_from_the_muzzle_and_follows_the_round() -> void:
+	_fire()
+	assert_eq(_tracers().size(), 1)
+	var tracer: Tracer = _tracers()[0]
+	await wait_physics_frames(2)
+	await wait_process_frames(2)
+	var along: float = (tracer.get_head() - ORIGIN).dot(AIM)
+	assert_gt(along, _data.muzzle_velocity / 60.0, "it has flown at least a step")
+	assert_lt((tracer.get_head() - (ORIGIN + AIM * along)).length(), 0.05, "on the round's path")
+
+
+func test_only_every_few_rounds_is_a_tracer() -> void:
+	_data.tracer_every = 3
+	_data.magazine_size = 6
+	_weapon.ammo_in_magazine = 6
+	var tracers: int = 0
+	for _shot: int in 6:
+		_fire()
+		tracers += _tracers().size()
+		_clear_effects()
+		_advance(_data.seconds_per_shot())
+	assert_eq(tracers, 2)
+
+
+func test_a_weapon_with_no_tracer_rounds_draws_none() -> void:
+	_data.tracer_every = 0
+	_fire()
+	assert_eq(_tracers().size(), 0)
+	assert_eq(Combat.rounds.get_round_count(), 1, "the round still flies")
+
+
+func test_showing_a_reported_shot_flies_it_without_firing() -> void:
 	_add_wall()
 	await wait_physics_frames(2)
 	watch_signals(_weapon)
-	_fire()
-	var shot: HitscanResult = get_signal_parameters(_weapon, "fired")[0]
-	var muzzle: Vector3 = _weapon.get_node("Viewmodel/Muzzle").global_position
-	assert_eq(_tracers().size(), 1)
-	var tracer: Tracer = _tracers()[0]
-	assert_almost_eq(tracer.get_length(), muzzle.distance_to(shot.end_position), 0.001)
-	assert_almost_eq(
-		tracer.global_position, (muzzle + shot.end_position) / 2.0, Vector3.ONE * 0.001
-	)
-
-
-func test_a_miss_draws_a_tracer_but_no_impact() -> void:
-	_clear_effects()
-	_fire()
-	assert_eq(_tracers().size(), 1)
-	assert_eq(_impact_markers().size(), 0)
-
-
-func test_showing_a_reported_shot_draws_it_without_firing() -> void:
-	_clear_effects()
-	watch_signals(_weapon)
-	var end_position: Vector3 = Vector3(3.0, 1.0, -8.0)
-	_weapon.show_shot(end_position, true)
+	watch_signals(Combat.rounds)
+	var shot: Shot = Shot.create(ORIGIN, AIM, NetManager.session_time(), _data, 5)
+	_weapon.show_remote_shot(shot)
 	assert_true(_weapon.is_showing_muzzle_flash())
 	assert_eq(_tracers().size(), 1)
-	assert_eq(_impact_markers().size(), 1)
-	assert_almost_eq(_impact_markers()[0].global_position, end_position, Vector3.ONE * 0.001)
+	assert_eq(_bursts().size(), 1)
+	assert_false(_landing()[3], "another peer's round: this peer makes no claim for it")
 	assert_eq(_weapon.ammo_in_magazine, _data.magazine_size, "no round is used")
 	assert_signal_not_emitted(_weapon, "fired")
 

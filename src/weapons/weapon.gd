@@ -1,15 +1,16 @@
 class_name Weapon
 extends Node3D
-## A hitscan weapon: fire rate, magazine, reload and recoil.
+## A weapon: fire rate, magazine, reload, spread and recoil.
 ##
-## The wielder decides when to fire and supplies the aim ray. Shots here are
-## this peer's own view of what it hit; damage is decided by the host.
+## The wielder decides when to fire and supplies the line of sight. Each shot
+## is a round handed to the round simulator, which flies it; what it does to
+## health is the host's decision.
 ##
-## show_shot() draws a shot's effects. Firing calls it, and so does the
-## wielder for shots another peer reports for this weapon.
+## show_remote_shot() does the same for a shot another peer reports for this
+## weapon, without using a round of this peer's ammunition.
 
-## A shot left the barrel. For hit claims and telling other peers.
-signal fired(shot: HitscanResult)
+## A round left the barrel. For telling other peers.
+signal fired(shot: Shot)
 signal ammo_changed(in_magazine: int, in_reserve: int)
 signal reload_changed(is_reloading: bool)
 
@@ -17,9 +18,7 @@ signal reload_changed(is_reloading: bool)
 const TIME_EPSILON: float = 0.00001
 
 @export var data: WeaponData
-## Spawned where a shot lands. Optional.
-@export var impact_scene: PackedScene
-## Drawn from the muzzle to where a shot ended. Optional.
+## Drawn along the flight of each tracer round. Optional.
 @export var tracer_scene: PackedScene
 @export var muzzle_flash_seconds: float = 0.05
 
@@ -34,6 +33,8 @@ var _spread: SpreadModel
 ## What the wielder's body is doing; a body at rest until follow() is called.
 var _wielder: MovementState = MovementState.new()
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+## Rounds this weapon has sent off, for picking out the tracers.
+var _rounds_launched: int = 0
 
 @onready var _muzzle: Marker3D = $Viewmodel/Muzzle
 @onready var _muzzle_flash: Node3D = $Viewmodel/Muzzle/Flash
@@ -118,8 +119,9 @@ func get_spread_degrees() -> float:
 	return _spread.get_degrees(_wielder)
 
 
-## Fires along the given ray if the weapon is ready. Pulling the trigger on an
-## empty magazine starts a reload instead. Returns whether a shot was fired.
+## Fires along the given line of sight if the weapon is ready. Pulling the
+## trigger on an empty magazine starts a reload instead. Returns whether a
+## round was fired. `origin` is in local (scene) space.
 func try_fire(origin: Vector3, direction: Vector3, exclude: Array[RID] = []) -> bool:
 	if not can_fire():
 		if ammo_in_magazine == 0:
@@ -129,35 +131,48 @@ func try_fire(origin: Vector3, direction: Vector3, exclude: Array[RID] = []) -> 
 	_cooldown_left += data.seconds_per_shot()
 	ammo_changed.emit(ammo_in_magazine, ammo_in_reserve)
 
-	var shot: HitscanResult = Hitscan.cast(
-		get_world_3d().direct_space_state,
-		origin,
-		Hitscan.apply_spread(direction, get_spread_degrees(), _rng),
-		data.max_range,
-		exclude,
+	var aim: Vector3 = Hitscan.apply_spread(direction, get_spread_degrees(), _rng)
+	var shot: Shot = Shot.create(
+		WorldOrigin.to_world(origin),
+		Ballistics.launch_direction(aim, data),
+		NetManager.session_time(),
+		data,
+		get_multiplayer_authority(),
 	)
 	_spread.add_shot()
 	_recoil.add_kick(_rng, _hold_scale())
-	show_shot(shot.end_position, shot.did_hit)
+	_show_firing(_recoil.get_last_weight(), _recoil.get_last_side())
+	_launch(shot, exclude, true)
 	fired.emit(shot)
 	return true
 
 
-## Draws a shot from this weapon: muzzle flash, tracer and, if it struck
-## something, an impact marker. Cosmetic only. `end_position` is local.
-func show_shot(end_position: Vector3, did_hit: bool) -> void:
+## Draws and flies a shot another peer reported for this weapon.
+func show_remote_shot(shot: Shot) -> void:
+	_show_firing(1.0, 0.0)
+	_launch(shot, [], false)
+
+
+## Muzzle flash and the model's kick. Cosmetic.
+func _show_firing(kick_weight: float, kick_side: float) -> void:
 	_muzzle_flash.visible = true
 	_muzzle_flash.rotation.z = _rng.randf_range(0.0, TAU)
 	_flash_timer.start(muzzle_flash_seconds)
-	_viewmodel.kick(_recoil.get_last_weight(), _recoil.get_last_side())
-	if tracer_scene != null:
-		var tracer: Tracer = tracer_scene.instantiate()
+	_viewmodel.kick(kick_weight, kick_side)
+
+
+## Hands the round to the simulator. A tracer round takes a streak with it,
+## which starts at the muzzle and joins the round's path from the eye.
+func _launch(shot: Shot, exclude: Array[RID], owned: bool) -> void:
+	var tracer: Tracer = null
+	var is_tracer: bool = data.tracer_every > 0 and _rounds_launched % data.tracer_every == 0
+	_rounds_launched += 1
+	if is_tracer and tracer_scene != null:
+		tracer = tracer_scene.instantiate()
 		get_tree().root.add_child(tracer)
-		tracer.stretch(_muzzle.global_position, end_position)
-	if did_hit and impact_scene != null:
-		var impact: Node3D = impact_scene.instantiate()
-		get_tree().root.add_child(impact)
-		impact.global_position = end_position
+		tracer.start(_muzzle.global_position)
+	var muzzle_offset: Vector3 = _muzzle.global_position - WorldOrigin.to_local(shot.origin)
+	Combat.rounds.launch(shot, exclude, owned, tracer, muzzle_offset)
 
 
 func is_showing_muzzle_flash() -> bool:

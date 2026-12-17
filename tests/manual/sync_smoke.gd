@@ -8,8 +8,8 @@ extends Node
 ## staying put on leaving are all exercised.
 ##
 ## A peer started with --fire-after holds the trigger for a moment at each of
-## the given times after its session starts. Every peer counts the tracers
-## and impact markers it draws, its own and other players'.
+## the given times after its session starts. Every peer counts the rounds it
+## flies and the ones that strike something, its own and other players'.
 ##
 ## A peer started with --crouch-after holds crouch from that many seconds
 ## after its session starts, for --crouch-for seconds.
@@ -33,7 +33,7 @@ const PERCENT: float = 100.0
 
 var _label: String = "peer"
 var _port: int = 0
-var _tracers: int = 0
+var _shots: int = 0
 var _impacts: int = 0
 ## Seconds after the session starts at which to fire a burst.
 var _fire_times: PackedFloat64Array = []
@@ -51,7 +51,8 @@ func _ready() -> void:
 	var lifetime: float = float(options.get("lifetime", str(DEFAULT_LIFETIME_SECONDS)))
 	var join_delay: float = float(options.get("join-delay", "0"))
 
-	get_tree().node_added.connect(_on_node_added)
+	Combat.rounds.round_launched.connect(_on_round_launched)
+	Combat.rounds.round_landed.connect(_on_round_landed)
 	EventBus.session_started.connect(_on_session_started.bind(options.has("walk")))
 	_fire_times = options.get("fire-after", "").split_floats(",", false)
 	_crouch_after = float(options.get("crouch-after", "-1"))
@@ -119,9 +120,14 @@ func _fire_burst() -> void:
 	_log("burst_done")
 
 
-func _on_node_added(node: Node) -> void:
-	_tracers += 1 if node is Tracer else 0
-	_impacts += 1 if node is ImpactMarker else 0
+func _on_round_launched(_shot: Shot, _owned: bool) -> void:
+	_shots += 1
+
+
+func _on_round_landed(
+	_shot: Shot, _hit: HitscanResult, _velocity: Vector3, _owned: bool
+) -> void:
+	_impacts += 1
 
 
 func _start_timer(seconds: float, one_shot: bool, callback: Callable) -> void:
@@ -148,7 +154,7 @@ func _quit() -> void:
 ## Logs every player this peer has: `x<peer id>` and `z<peer id>` are that
 ## player's canonical position, `s<peer id>` its stance and `e<peer id>` its
 ## eye height above its feet, and `locals` counts the players this peer
-## controls. `tracers` and `impacts` count the shot effects drawn so far.
+## controls. `shots` and `impacts` count the rounds flown and landed so far.
 func _log(event: String) -> void:
 	var positions: String = ""
 	var locals: int = 0
@@ -165,9 +171,9 @@ func _log(event: String) -> void:
 			player.name, player.get_movement_state().stance,
 			player.name, player.get_eye_position().y - player.global_position.y,
 		]
-	print("SMOKE label=%s event=%s id=%d count=%d locals=%d tracers=%d impacts=%d%s end" % [
+	print("SMOKE label=%s event=%s id=%d count=%d locals=%d shots=%d impacts=%d%s end" % [
 		_label, event, NetManager.local_peer_id(), _spawner.player_count(), locals,
-		_tracers, _impacts, positions,
+		_shots, _impacts, positions,
 	])
 
 

@@ -5,15 +5,13 @@ extends Node
 ## other peers' players. Lives below the PlayerSpawner under the same name
 ## on every peer, since state is sent to this node.
 
-const MILLISECONDS_PER_SECOND: float = 1000.0
-
 ## The spawner whose players this node keeps in step. Set by the spawner.
 var players: PlayerSpawner
 ## How often this peer sends its own player's state.
 var send_rate_hz: float = 20.0
-## Slack in metres on a weapon's range when judging whether a reported shot
-## could have come from where its player is.
-var shot_range_tolerance: float = 4.0
+## How far a reported shot may start from where its player was last heard to
+## be, in metres. Covers eye height plus movement since that update.
+var shot_origin_tolerance: float = 4.0
 ## Makes what this peer receives late, uneven or lossy. Only for checks; null
 ## in a real session.
 var link: LinkConditioner
@@ -41,7 +39,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_send_wait = 1.0 / send_rate_hz
 	_receive_player_state.rpc(
-		_now(),
+		NetManager.session_time(),
 		local_player.get_world_position(),
 		local_player.get_yaw(),
 		local_player.get_pitch(),
@@ -50,7 +48,7 @@ func _physics_process(delta: float) -> void:
 
 
 ## Applies movement reported by `peer_id` for its own player. `sent_at` is
-## that peer's clock in seconds, `world_position` is canonical and `flags`
+## that peer's reading of the session clock in seconds, `world_position` is canonical and `flags`
 ## are PlayerStateFlags. Reports for players this peer does not know, or for
 ## its own player, are ignored.
 func apply_player_state(
@@ -66,22 +64,29 @@ func apply_player_state(
 	player.push_remote_state(sent_at, _now(), world_position, yaw, pitch, flags)
 
 
-## Draws a shot `peer_id` reported for its own player. Shots shown this way
-## are cosmetic, so a report that is implausible, or that comes faster than
-## the weapon fires, is simply dropped.
-func apply_remote_shot(peer_id: int, end_world_position: Vector3, did_hit: bool) -> void:
+## Flies a round `peer_id` reported for its own player: from `origin`
+## (canonical) along `direction`, fired at `fire_time` on the session clock.
+## Rounds shown this way are cosmetic, so a report that is implausible, or
+## that comes faster than the weapon fires, is simply dropped.
+func apply_remote_shot(
+	peer_id: int, origin: Vector3, direction: Vector3, fire_time: float
+) -> void:
 	var player: Player = players.get_player(peer_id)
-	if player == null or player.is_local() or not end_world_position.is_finite():
+	if player == null or player.is_local():
+		return
+	if not Shot.is_plausible(origin, direction, fire_time):
+		return
+	if not GameState.has_player_position(peer_id):
+		return
+	if GameState.get_player_position(peer_id).distance_to(origin) > shot_origin_tolerance:
 		return
 	var weapon: WeaponData = player.get_weapon_data()
-	var reach: float = weapon.max_range + shot_range_tolerance
-	if player.get_world_position().distance_to(end_world_position) > reach:
-		return
 	if _shot_limiter.allow(peer_id, weapon.seconds_per_shot(), _now()):
-		player.show_remote_shot(end_world_position, did_hit)
+		player.show_remote_shot(Shot.create(origin, direction, fire_time, weapon, peer_id), _now())
 
 
-## `sent_at` is the sender's clock in seconds; `world_position` is canonical.
+## `sent_at` is the sender's reading of the session clock in seconds;
+## `world_position` is canonical.
 ## The sender can only ever move its own player.
 @rpc("any_peer", "call_remote", "unreliable_ordered")
 func _receive_player_state(
@@ -91,12 +96,12 @@ func _receive_player_state(
 	_deliver(apply_player_state.bind(sender, sent_at, world_position, yaw, pitch, flags))
 
 
-## `end_world_position` is canonical. The sender can only ever show shots
-## from its own player.
+## `origin` is canonical and `fire_time` is on the session clock. The sender
+## can only ever show shots from its own player.
 @rpc("any_peer", "call_remote", "unreliable")
-func _receive_shot(end_world_position: Vector3, did_hit: bool) -> void:
+func _receive_shot(origin: Vector3, direction: Vector3, fire_time: float) -> void:
 	var sender: int = multiplayer.get_remote_sender_id()
-	_deliver(apply_remote_shot.bind(sender, end_world_position, did_hit))
+	_deliver(apply_remote_shot.bind(sender, origin, direction, fire_time))
 
 
 ## Applies something received now, or hands it to the link conditioner to
@@ -108,10 +113,11 @@ func _deliver(action: Callable) -> void:
 		link.submit(_now(), action)
 
 
-func _on_local_shot_fired(end_world_position: Vector3, did_hit: bool) -> void:
+func _on_local_shot_fired(origin: Vector3, direction: Vector3, fire_time: float) -> void:
 	if players.session_is_live():
-		_receive_shot.rpc(end_world_position, did_hit)
+		_receive_shot.rpc(origin, direction, fire_time)
 
 
+## Seconds on this peer's own clock: when things arrive here.
 func _now() -> float:
-	return Time.get_ticks_msec() / MILLISECONDS_PER_SECOND
+	return NetManager.local_time()

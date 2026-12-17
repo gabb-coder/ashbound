@@ -3,7 +3,11 @@ extends RefCounted
 ## Runs a player that another peer controls. It is drawn where that peer's
 ## updates say, a moment in the past so there is always a newer update to
 ## blend towards, and its posture, collider, eye height and weapon follow
-## the stance those updates carry.
+## the stance those updates carry. The shots it reports are played at the
+## moment in that past it fired them, so they leave the figure as it stood.
+
+## Reported shots kept waiting for their moment; any beyond this are dropped.
+const MAX_WAITING_SHOTS: int = 32
 
 var movement: RemoteMovement
 
@@ -14,6 +18,10 @@ var _weapon: Weapon
 var _delay: float
 var _snapshots: SnapshotInterpolator = SnapshotInterpolator.new()
 var _clock: RemoteClock = RemoteClock.new()
+## Shots reported but not yet played, in the order they arrived, with the
+## moment on this peer's clock each was fired.
+var _waiting_shots: Array[Shot] = []
+var _shot_times: Array[float] = []
 
 
 ## `delay` is how far in the past the player is drawn, in seconds.
@@ -45,10 +53,26 @@ func push(
 	_snapshots.push(time, world_position, yaw, pitch, PlayerStateFlags.sanitize(flags))
 
 
+## Records a shot the peer that owns this player reported. Its fire time is
+## on the same clock as that peer's updates; `arrived_at` is this peer's.
+func queue_shot(shot: Shot, arrived_at: float) -> void:
+	if _waiting_shots.size() >= MAX_WAITING_SHOTS:
+		return
+	_waiting_shots.append(shot)
+	_shot_times.append(_clock.to_local(shot.fire_time, arrived_at))
+
+
 ## Draws the player for the frame at `now` seconds, `delta` after the last.
 func update(now: float, delta: float) -> void:
 	if not _snapshots.sample(now - _delay):
 		return
+	_pose(delta)
+	while not _waiting_shots.is_empty() and _shot_times[0] <= now - _delay:
+		_shot_times.pop_front()
+		_weapon.show_remote_shot(_waiting_shots.pop_front())
+
+
+func _pose(delta: float) -> void:
 	_body.global_position = WorldOrigin.to_local(_snapshots.position)
 	_body.rotation.y = _snapshots.yaw
 	_head.rotation.x = _snapshots.pitch

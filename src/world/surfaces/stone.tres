@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SurfaceMaterial" format=3]
+
+[ext_resource type="Script" path="res://src/world/surface_material.gd" id="1_surface"]
+[ext_resource type="PackedScene" path="res://src/weapons/impacts/stone_impact.tscn" id="2_impact"]
+
+[sub_resource type="Gradient" id="Gradient_mark"]
+offsets = PackedFloat32Array(0, 0.18, 0.45, 1)
+colors = PackedColorArray(0.08, 0.08, 0.08, 1, 0.1, 0.1, 0.1, 0.95, 0.62, 0.6, 0.58, 0.7, 0.6, 0.6, 0.6, 0)
+
+[sub_resource type="GradientTexture2D" id="Mark"]
+gradient = SubResource("Gradient_mark")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[resource]
+script = ExtResource("1_surface")
+id = &"stone"
+impact_scene = ExtResource("2_impact")
+decal_texture = SubResource("Mark")
+decal_size = 0.12
+decal_seconds = 30.0
+impact_sound = &"impact_stone"
+impulse_share = 0.5

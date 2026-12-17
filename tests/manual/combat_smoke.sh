@@ -68,6 +68,9 @@ check "shot aimed away refused" "$(count_event host rejected:OFF_AIM)" "1"
 check "unknown target refused" "$(count_event host rejected:UNKNOWN_TARGET)" "1"
 check "unknown zone refused" "$(count_event host rejected:UNKNOWN_ZONE)" "1"
 check "unknown weapon refused" "$(count_event host rejected:UNKNOWN_WEAPON)" "1"
+check "round stamped in the future refused" "$(count_event host rejected:BAD_TIME)" "1"
+check "shooter had the host's clock before it fired" \
+	"$(field "$(last_event shooter sent_honest_claim)" clock)" "true"
 check "clients never judge claims" "$(cat "$LOGS/shooter.log" "$LOGS/late.log" | grep -c 'event=rejected')" "0"
 
 check "no errors or warnings logged" "$(cat "$LOGS"/*.log | grep -c -E 'ERROR|WARNING')" "0"

@@ -1,10 +1,12 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://src/enemies/target_dummy.gd" id="1_dummy"]
 [ext_resource type="Script" path="res://src/enemies/damageable.gd" id="2_damageable"]
 [ext_resource type="Script" path="res://src/enemies/hitbox.gd" id="3_hitbox"]
 [ext_resource type="PackedScene" path="res://src/enemies/drone_figure.tscn" id="4_figure"]
 [ext_resource type="FontFile" path="res://assets/fonts/rajdhani/Rajdhani-Bold.ttf" id="5_font"]
+[ext_resource type="Resource" path="res://src/world/surfaces/armor.tres" id="6_armor"]
+[ext_resource type="Resource" path="res://src/world/surfaces/metal.tres" id="7_metal"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.35
@@ -34,6 +36,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
 script = ExtResource("3_hitbox")
 damageable = NodePath("../Damageable")
 radius = 0.7
+surface = ExtResource("6_armor")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="BodyHitbox"]
 shape = SubResource("CapsuleShape3D_body")
@@ -45,6 +48,7 @@ damageable = NodePath("../Damageable")
 zone = &"head"
 damage_multiplier = 2.0
 radius = 0.2
+surface = ExtResource("7_metal")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="HeadHitbox"]
 shape = SubResource("SphereShape3D_head")

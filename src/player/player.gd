@@ -4,8 +4,6 @@ extends CharacterBody3D
 ## node drives it from local input; on every other peer it follows the state
 ## that peer sends.
 
-const MILLISECONDS_PER_SECOND: float = 1000.0
-
 @export var movement_settings: PlayerMovementSettings
 @export_range(0.0, 90.0, 0.1, "degrees") var max_pitch_degrees: float = 89.0
 ## How far in the past other peers' players are shown, in seconds. Enough to
@@ -67,7 +65,7 @@ func _process(delta: float) -> void:
 	if _is_local:
 		apply_look(_input.consume_look() + _weapon.step_recoil(delta))
 	else:
-		_remote.update(Time.get_ticks_msec() / MILLISECONDS_PER_SECOND, delta)
+		_remote.update(NetManager.local_time(), delta)
 
 
 func _physics_process(delta: float) -> void:
@@ -148,10 +146,10 @@ func get_weapon_data() -> WeaponData:
 	return _weapon.data
 
 
-## Draws a shot the peer that owns this player reported. `end_world_position`
-## is canonical.
-func show_remote_shot(end_world_position: Vector3, did_hit: bool) -> void:
-	_weapon.show_shot(WorldOrigin.to_local(end_world_position), did_hit)
+## Flies a round the peer that owns this player reported, once this player
+## is drawn at the moment it fired. `arrived_at` is this peer's clock.
+func show_remote_shot(shot: Shot, arrived_at: float) -> void:
+	_remote.queue_shot(shot, arrived_at)
 
 
 ## Canonical position, the same on every peer. Use this for anything sent
@@ -187,13 +185,9 @@ func _announce_ammo() -> void:
 	EventBus.local_ammo_changed.emit(_weapon.ammo_in_magazine, _weapon.ammo_in_reserve)
 
 
-## Other peers are told where the shot went. If this peer saw it land on a
-## hitbox, it also asks the host to confirm the hit.
-func _on_weapon_fired(shot: HitscanResult) -> void:
-	EventBus.local_shot_fired.emit(WorldOrigin.to_world(shot.end_position), shot.did_hit)
-	var hitbox: Hitbox = shot.collider as Hitbox
-	if hitbox != null:
-		Combat.claim_hit(hitbox, shot, _weapon.data)
+## Other peers are told of the round, so that they can fly it too.
+func _on_weapon_fired(shot: Shot) -> void:
+	EventBus.local_shot_fired.emit(shot.origin, shot.direction, shot.fire_time)
 
 
 func _on_weapon_ammo_changed(in_magazine: int, in_reserve: int) -> void:

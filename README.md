@@ -14,6 +14,14 @@ lowers the rifle; it takes a moment to come back up before it fires. Esc
 opens and closes the menu; the game starts with it open and keeps running
 behind it.
 
+Rounds take time to arrive and drop on the way: the rifle is sighted in at
+100 m, so it hits a little high closer in and low beyond that. Shots from
+the hip scatter; raising the sight, crouching and standing still tighten
+them, and the crosshair's gap is the real spread. Holding the trigger makes
+the rifle climb in a set pattern you can learn to pull against. Every third
+round is a tracer. What a round strikes decides what it throws up (dust,
+stone chips, sparks, splinters) and the mark it leaves.
+
 Other players see what your body is doing: crouching, sliding, sprinting
 with the rifle lowered, aiming and reloading all show on your figure on
 their screens.
@@ -56,7 +64,9 @@ Multi-process network check (host, client, late joiner, disconnects):
 tests/manual/net_smoke.sh
 ```
 
-Multi-process combat check (a client's hit claims judged by the host):
+Multi-process combat check (a client's hit claims judged by the host, which
+flies each claimed round again; dishonest claims, including one stamped
+with a time that has not come yet, are turned down):
 
 ```bash
 tests/manual/combat_smoke.sh

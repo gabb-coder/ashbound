@@ -48,6 +48,7 @@ drag = 0.0015
 gravity = 9.81
 zero_range = 100.0
 max_range = 400.0
+tracer_every = 3
 round_mass_grams = 4.0
 magazine_size = 30
 reserve_ammo = 90

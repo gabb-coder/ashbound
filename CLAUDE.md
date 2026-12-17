@@ -26,7 +26,7 @@ project/
 1. **Network Authority Rules**
    - **Host owns:** Enemy AI state, pathfinding, hit validation/damage calculation, loot drops, world chunk seed/state, and revive timers.
    - **Client owns:** Local movement input, look rotation, and immediate cosmetic effects (muzzle flash, local shell eject, audio).
-   - **Never** trust client-reported damage directly; clients send hit claims `(target_id, hit_zone, origin, dir)` and host validates line-of-sight/range before applying damage.
+   - **Never** trust client-reported damage directly; clients send hit claims `(target_id, hit_zone, origin, dir, fire_time, weapon_id)` and the host flies that round again itself, checking line of sight, range and flight time before applying damage. `fire_time` is on the session clock (`NetManager.session_time()`).
    - All RPCs must declare explicit mode (`@rpc("any_peer", "call_local", "reliable")` or `"unreliable_ordered"` for frequent transforms).
 
 2. **Open-World & Floating Origin**
@@ -38,7 +38,7 @@ project/
    - Layer 1: `World` (terrain, static geometry)
    - Layer 2: `PlayerBody`
    - Layer 3: `EnemyBody`
-   - Layer 4: `Hitbox` (head/weakpoint/limb `Area3D`s — hitscan raycasts hit Layer 1 + Layer 4)
+   - Layer 4: `Hitbox` (head/weakpoint/limb `Area3D`s — a round's ray segments hit Layer 1 + Layer 4)
    - Layer 5: `Interactable` (loot, ammo crates, revive triggers)
    - Layer 6: `Projectile`
 

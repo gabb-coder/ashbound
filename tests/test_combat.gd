@@ -10,6 +10,8 @@ const BODY: StringName = &"body"
 const SHOOTER: int = 7
 const STRANGER: int = 8
 const SHOOTER_FEET: Vector3 = Vector3.ZERO
+## How long ago test rounds were fired, s: long enough to have flown.
+const SINCE_FIRED: float = 0.05
 
 var _damageable: Damageable
 var _origin: Vector3 = Vector3(0.0, 1.6, 0.0)
@@ -46,6 +48,10 @@ func _hitbox(zone: StringName) -> Hitbox:
 	return _damageable.get_hitboxes(zone)[0]
 
 
+func _fired_just_now() -> float:
+	return NetManager.session_time() - SINCE_FIRED
+
+
 ## Sends a claim the way a remote peer's RPC would arrive on the host.
 func _claim(
 	zone: StringName, weapon_id: StringName = RIFLE.id, target_id: int = _damageable.target_id
@@ -53,7 +59,7 @@ func _claim(
 	var aim_point: Vector3 = _hitbox(zone if zone in [HEAD, BODY] else BODY).global_position
 	Combat._process_claim(
 		SHOOTER, target_id, zone, WorldOrigin.to_world(_origin),
-		_origin.direction_to(aim_point), weapon_id,
+		_origin.direction_to(aim_point), _fired_just_now(), weapon_id,
 	)
 
 
@@ -90,7 +96,7 @@ func test_unknown_target_and_zone_are_rejected() -> void:
 
 func test_geometry_check_failures_are_rejected() -> void:
 	Combat._process_claim(
-		SHOOTER, _damageable.target_id, HEAD, _origin, Vector3.BACK, RIFLE.id
+		SHOOTER, _damageable.target_id, HEAD, _origin, Vector3.BACK, _fired_just_now(), RIFLE.id
 	)
 	assert_eq(_damageable.health, _damageable.max_health)
 	assert_eq(_rejections, [HitValidator.Verdict.OFF_AIM])
@@ -103,7 +109,7 @@ func test_claim_origin_is_read_as_a_world_position() -> void:
 	assert_eq(_damageable.health, _damageable.max_health - RIFLE.damage * 2.0)
 	Combat._process_claim(
 		SHOOTER, _damageable.target_id, HEAD, _origin,
-		_origin.direction_to(_hitbox(HEAD).global_position), RIFLE.id,
+		_origin.direction_to(_hitbox(HEAD).global_position), _fired_just_now(), RIFLE.id,
 	)
 	assert_eq(_rejections, [HitValidator.Verdict.ORIGIN_MISMATCH], "local coordinates are refused")
 
@@ -112,7 +118,7 @@ func test_claim_from_far_away_from_the_shooter_is_rejected() -> void:
 	var elsewhere: Vector3 = _origin + Vector3(HitValidator.ORIGIN_TOLERANCE + 2.0, 0.0, 0.0)
 	Combat._process_claim(
 		SHOOTER, _damageable.target_id, HEAD, elsewhere,
-		elsewhere.direction_to(_hitbox(HEAD).global_position), RIFLE.id,
+		elsewhere.direction_to(_hitbox(HEAD).global_position), _fired_just_now(), RIFLE.id,
 	)
 	assert_eq(_damageable.health, _damageable.max_health)
 	assert_eq(_rejections, [HitValidator.Verdict.ORIGIN_MISMATCH])
@@ -121,7 +127,7 @@ func test_claim_from_far_away_from_the_shooter_is_rejected() -> void:
 func test_claim_from_a_peer_with_no_known_position_is_rejected() -> void:
 	Combat._process_claim(
 		STRANGER, _damageable.target_id, HEAD, _origin,
-		_origin.direction_to(_hitbox(HEAD).global_position), RIFLE.id,
+		_origin.direction_to(_hitbox(HEAD).global_position), _fired_just_now(), RIFLE.id,
 	)
 	assert_eq(_damageable.health, _damageable.max_health)
 	assert_eq(_rejections, [HitValidator.Verdict.UNKNOWN_SHOOTER])
@@ -161,9 +167,55 @@ func test_restore_target_returns_full_health() -> void:
 
 
 func test_local_claim_goes_straight_to_validation_when_host() -> void:
-	var shot: HitscanResult = HitscanResult.new()
-	shot.origin = _origin
-	shot.direction = _origin.direction_to(_hitbox(HEAD).global_position)
+	var aim: Vector3 = _origin.direction_to(_hitbox(HEAD).global_position)
+	var shot: Shot = Shot.create(_origin, aim, _fired_just_now(), RIFLE, NetManager.HOST_PEER_ID)
 	GameState.set_player_position(NetManager.HOST_PEER_ID, SHOOTER_FEET)
-	Combat.claim_hit(_hitbox(HEAD), shot, RIFLE)
+	Combat.claim_hit(_hitbox(HEAD), shot)
 	assert_eq(_damageable.health, _damageable.max_health - RIFLE.damage * 2.0)
+
+
+func test_claims_with_an_impossible_fire_time_are_rejected() -> void:
+	var aim: Vector3 = _origin.direction_to(_hitbox(HEAD).global_position)
+	var now: float = NetManager.session_time()
+	for fire_time: float in [now + 5.0, now - 60.0, NAN]:
+		Combat._process_claim(
+			SHOOTER, _damageable.target_id, HEAD, _origin, aim, fire_time, RIFLE.id
+		)
+	assert_eq(_damageable.health, _damageable.max_health)
+	assert_eq(
+		_rejections,
+		[
+			HitValidator.Verdict.BAD_TIME,
+			HitValidator.Verdict.BAD_TIME,
+			HitValidator.Verdict.BAD_VECTOR,
+		],
+	)
+
+
+func test_the_target_is_told_which_way_the_blow_came_from() -> void:
+	watch_signals(_damageable)
+	_claim(HEAD)
+	var parameters: Array = get_signal_parameters(_damageable, "hit_taken")
+	assert_eq(parameters[0], RIFLE.damage * 2.0)
+	assert_eq(parameters[1], HEAD)
+	var aim: Vector3 = _origin.direction_to(_hitbox(HEAD).global_position)
+	assert_almost_eq(parameters[2], aim, Vector3.ONE * 0.0001)
+
+
+func test_this_peers_own_round_striking_a_hitbox_is_claimed_when_it_lands() -> void:
+	GameState.set_player_position(NetManager.HOST_PEER_ID, SHOOTER_FEET)
+	var aim: Vector3 = _origin.direction_to(_hitbox(BODY).global_position)
+	var shot: Shot = Shot.create(
+		_origin, aim, NetManager.session_time(), RIFLE, NetManager.HOST_PEER_ID
+	)
+	Combat.rounds.launch(shot, [], true)
+	assert_eq(_damageable.health, _damageable.max_health - RIFLE.damage, "10 m: lands at once")
+
+
+func test_another_peers_round_is_drawn_but_never_claimed_here() -> void:
+	var aim: Vector3 = _origin.direction_to(_hitbox(BODY).global_position)
+	var shot: Shot = Shot.create(_origin, aim, NetManager.session_time(), RIFLE, SHOOTER)
+	watch_signals(Combat.rounds)
+	Combat.rounds.launch(shot, [], false)
+	assert_signal_emitted(Combat.rounds, "round_landed")
+	assert_eq(_damageable.health, _damageable.max_health)

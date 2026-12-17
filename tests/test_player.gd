@@ -6,9 +6,9 @@ const FOLLOWER_SCRIPT: GDScript = preload("res://src/world/origin_shift_follower
 const FLOOR_SIZE: Vector3 = Vector3(200.0, 1.0, 200.0)
 const REMOTE_PEER_ID: int = 2
 const SETTLE_FRAMES: int = 10
-const WEAPON_RANGE: float = 400.0
 ## How far spread can carry a shot sideways by the end of its range.
-const SPREAD_ALLOWANCE: float = 12.0
+## Widest a shot fired from the hip while standing still may scatter.
+const SPREAD_ALLOWANCE_DEGREES: float = 3.0
 const ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"move_left", &"move_right", &"jump", &"sprint",
 	&"fire", &"reload", &"crouch",
@@ -252,30 +252,40 @@ func test_player_tells_the_hud_how_accurate_the_next_shot_is() -> void:
 	assert_almost_eq(announced, weapon.get_spread_degrees(), one_step + 0.0001)
 
 
-func test_firing_announces_where_the_shot_went_in_world_coordinates() -> void:
+func test_firing_announces_the_round_in_world_coordinates() -> void:
 	WorldOrigin.offset = Vector3i(2048, 0, 0)
 	watch_signals(EventBus)
 	var player: Player = await _spawn_grounded_player()
+	var before: float = NetManager.session_time()
 	Input.action_press(&"fire")
 	await wait_physics_frames(2)
 	Input.action_release(&"fire")
 	assert_signal_emitted(EventBus, "local_shot_fired")
 	var parameters: Array = get_signal_parameters(EventBus, "local_shot_fired", 0)
-	var eye: Vector3 = player.get_eye_position()
-	var expected: Vector3 = WorldOrigin.to_world(eye + Vector3.FORWARD * WEAPON_RANGE)
-	assert_lt(parameters[0].distance_to(expected), SPREAD_ALLOWANCE, "end of range, canonical")
-	assert_false(parameters[1], "nothing was hit")
+	var eye: Vector3 = WorldOrigin.to_world(player.get_eye_position())
+	assert_almost_eq(parameters[0], eye, Vector3.ONE * 0.01, "from the eye, canonical")
+	var spread: float = deg_to_rad(SPREAD_ALLOWANCE_DEGREES)
+	assert_lt(parameters[1].angle_to(Vector3.FORWARD), spread, "along the view")
+	assert_between(parameters[2], before, NetManager.session_time(), "stamped on the session clock")
 
 
-func test_remote_player_draws_a_reported_shot_from_its_own_weapon() -> void:
+func test_remote_player_plays_a_reported_shot_once_it_is_drawn_at_that_moment() -> void:
 	WorldOrigin.offset = Vector3i(2048, 0, 0)
 	var player: Player = _spawn_player(REMOTE_PEER_ID)
 	var weapon: Weapon = _weapon_of(player)
 	var before: int = _count_tracers()
-	player.show_remote_shot(Vector3(2050.0, 1.0, -30.0), false)
-	assert_true(weapon.is_showing_muzzle_flash())
+	var now: float = NetManager.local_time()
+	player.push_remote_state(now, now, Vector3(2050.0, 0.0, 0.0), 0.0, 0.0, 0)
+	var shot: Shot = Shot.create(
+		Vector3(2050.0, 1.6, 0.0), Vector3.FORWARD, now, weapon.data, REMOTE_PEER_ID
+	)
+	player.show_remote_shot(shot, now)
+	await wait_process_frames(2)
+	assert_false(weapon.is_showing_muzzle_flash(), "the figure is drawn a moment in the past")
+	await wait_seconds(player.remote_interpolation_delay + 0.1)
 	assert_eq(_count_tracers(), before + 1)
 	assert_eq(weapon.ammo_in_magazine, weapon.data.magazine_size, "no round is used")
+	Combat.rounds.clear()
 
 
 func test_reload_input_starts_a_reload() -> void:

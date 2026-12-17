@@ -53,10 +53,15 @@ signal local_view_changed(aim_amount: float, lowered_amount: float)
 @warning_ignore("unused_signal")
 signal local_spread_changed(spread_degrees: float)
 
-## The local player's weapon fired. `end_world_position` is where the shot
-## stopped. For showing the shot to other peers.
+## The local player's weapon fired a round from `origin` (canonical) along
+## `direction` at `fire_time` on the session clock. For telling other peers.
 @warning_ignore("unused_signal")
-signal local_shot_fired(end_world_position: Vector3, did_hit: bool)
+signal local_shot_fired(origin: Vector3, direction: Vector3, fire_time: float)
+
+## A round struck a surface at `world_position` (canonical) at `speed` m/s.
+## `surface_id` is the SurfaceMaterial's id. For sound.
+@warning_ignore("unused_signal")
+signal surface_struck(world_position: Vector3, surface_id: StringName, speed: float)
 
 @warning_ignore("unused_signal")
 signal chunk_loaded(chunk_coord: Vector2i)

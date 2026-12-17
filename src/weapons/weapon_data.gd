@@ -28,6 +28,8 @@ extends Resource
 @export var zero_range: float = 100.0
 ## Distance flown after which a round is spent, m.
 @export var max_range: float = 400.0
+## One round in this many is a tracer, drawn in flight; 0 for none.
+@export var tracer_every: int = 3
 ## Mass of the round, g. With its speed, how hard it pushes what it hits.
 @export var round_mass_grams: float = 4.0
 

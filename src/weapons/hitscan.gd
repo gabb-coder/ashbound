@@ -1,6 +1,7 @@
 class_name Hitscan
 extends RefCounted
-## Instant straight-line shots against level geometry and hitboxes.
+## Straight-line casts against level geometry and hitboxes, and the scatter
+## of a shot within its cone.
 
 
 static func cast(
@@ -10,13 +11,22 @@ static func cast(
 	max_range: float,
 	exclude: Array[RID] = [],
 ) -> HitscanResult:
+	var along: Vector3 = direction.normalized()
+	return cast_between(space, origin, origin + along * max_range, exclude)
+
+
+## Casts along the straight piece from `from` to `to`: one piece of a
+## round's flight.
+static func cast_between(
+	space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, exclude: Array[RID] = []
+) -> HitscanResult:
 	var result: HitscanResult = HitscanResult.new()
-	result.origin = origin
-	result.direction = direction.normalized()
-	result.end_position = origin + result.direction * max_range
+	result.origin = from
+	result.direction = from.direction_to(to)
+	result.end_position = to
 
 	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
-		origin, result.end_position, PhysicsLayers.HITSCAN_MASK, exclude
+		from, to, PhysicsLayers.HITSCAN_MASK, exclude
 	)
 	query.collide_with_areas = true
 	var hit: Dictionary = space.intersect_ray(query)

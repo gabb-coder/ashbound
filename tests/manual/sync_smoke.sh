@@ -60,11 +60,13 @@ check_true() { # description, awk condition
 
 # t=0 host. t=1 "walker" starts solo, walks, joins at t=2.5 and walks again.
 # It crouches from t=5.5 to t=8. t=5.5 "late" joins. late leaves at t=7.5,
-# walker at t=9, host at t=11.
-# The gaps are wider than the 0.5 s log interval so no stage goes unlogged.
+# walker at t=9.25, host at t=11.
+# The gaps are wider than the 0.5 s log interval so no stage goes unlogged,
+# and the walker leaves between two of the host's log lines, a full second
+# after standing up, so a slow link still has time to show it standing.
 run_peer host host 11
 sleep 1
-run_peer walker join 8 --walk --join-delay=1.5 --crouch-after=3 --crouch-for=2.5
+run_peer walker join 8.25 --walk --join-delay=1.5 --crouch-after=3 --crouch-for=2.5
 sleep 4.5
 run_peer late join 2
 wait

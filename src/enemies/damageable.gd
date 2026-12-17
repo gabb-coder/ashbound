@@ -9,6 +9,8 @@ extends Node
 signal health_changed(health: float, max_health: float)
 signal died
 signal revived
+## A hit landed, on every peer. `direction` is the way the round was going.
+signal hit_taken(amount: float, hit_zone: StringName, direction: Vector3)
 
 @export var max_health: float = 100.0
 ## Network id, identical on every peer. Spawners set it explicitly; when left
@@ -47,6 +49,14 @@ func set_health(value: float) -> void:
 		died.emit()
 	elif not was_alive and is_alive():
 		revived.emit()
+
+
+## Announces a hit the host has confirmed, then applies the health it left.
+func take_hit(
+	amount: float, hit_zone: StringName, direction: Vector3, health_after: float
+) -> void:
+	hit_taken.emit(amount, hit_zone, direction)
+	set_health(health_after)
 
 
 func add_hitbox(hitbox: Hitbox) -> void:

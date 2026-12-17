@@ -1,6 +1,6 @@
 class_name Hitbox
 extends Area3D
-## A zone of a Damageable that hitscan shots can strike. Position the node at
+## A zone of a Damageable that rounds can strike. Position the node at
 ## the centre of its shape.
 
 @export var damageable: Damageable
@@ -10,6 +10,8 @@ extends Area3D
 ## Rough radius in metres. The host uses it to judge whether a claimed shot
 ## could have struck this hitbox.
 @export var radius: float = 0.4
+## What this zone is made of: what a round striking it throws off.
+@export var surface: SurfaceMaterial
 
 
 func _ready() -> void:
