@@ -216,6 +216,13 @@ layout_mode = 2
 text = "RESUME"
 alignment = 0
 
+[node name="ArcadeFeedback" type="CheckButton" parent="Content/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Shows damage numbers, a health number over targets and a banner for your kills. Off: the target's reaction and the hit marker tell you."
+text = "ARCADE HIT FEEDBACK"
+alignment = 0
+
 [node name="Hint" type="Label" parent="Content/Column"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.66, 0.63, 0.6, 0.85)

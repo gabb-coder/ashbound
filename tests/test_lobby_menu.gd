@@ -18,6 +18,7 @@ func before_each() -> void:
 func after_each() -> void:
 	NetManager.leave_game()
 	GameState.menu_open = false
+	GameState.arcade_feedback = false
 
 
 func _make_menu(open_on_start: bool) -> LobbyMenu:
@@ -98,6 +99,24 @@ func test_clicking_beside_the_panel_closes() -> void:
 	click.pressed = true
 	_menu.get_node("%Backdrop").gui_input.emit(click)
 	assert_false(_menu.is_open())
+
+
+func test_arcade_feedback_switch_starts_off_and_sets_the_players_choice() -> void:
+	var switch: CheckButton = _menu.get_node("%ArcadeFeedback")
+	assert_false(switch.button_pressed)
+	assert_string_ends_with(switch.text, LobbyMenu.OFF_TEXT)
+	switch.button_pressed = true
+	assert_true(GameState.arcade_feedback)
+	assert_string_ends_with(switch.text, LobbyMenu.ON_TEXT)
+	switch.button_pressed = false
+	assert_false(GameState.arcade_feedback)
+	assert_string_ends_with(switch.text, LobbyMenu.OFF_TEXT)
+
+
+func test_arcade_feedback_switch_shows_a_choice_already_made() -> void:
+	GameState.arcade_feedback = true
+	var menu: LobbyMenu = _make_menu(true)
+	assert_true((menu.get_node("%ArcadeFeedback") as CheckButton).button_pressed)
 
 
 func test_freeing_the_menu_gives_control_back() -> void:

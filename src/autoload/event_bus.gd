@@ -25,6 +25,11 @@ signal session_ended(reason: StringName)
 @warning_ignore("unused_signal")
 signal menu_visibility_changed(is_open: bool)
 
+## This peer turned arcade hit feedback (damage numbers, target health
+## numbers, kill banner) on or off. See GameState.arcade_feedback.
+@warning_ignore("unused_signal")
+signal arcade_feedback_changed(enabled: bool)
+
 ## The local origin moved. Listeners subtract `shift` from positions they hold
 ## in local space.
 @warning_ignore("unused_signal")

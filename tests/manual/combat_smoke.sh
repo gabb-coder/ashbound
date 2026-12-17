@@ -60,6 +60,9 @@ check "shooter saw the confirmed hit as its own" "$(count_event shooter 'damage_
 check "shooter's copy of the target matches" "$(field "$(last_event shooter closing)" health)" "60"
 check "late joiner received current health" "$(field "$(last_event late closing)" health)" "60"
 check "late joiner did not replay the hit" "$(count_event late damage_dealt)" "0"
+check "host's target felt the hit, from the shooter's side" "$(count_event host 'hit_taken:head:40:away')" "1"
+check "shooter's copy of the target felt the same hit" "$(count_event shooter 'hit_taken:head:40:away')" "1"
+check "late joiner's target felt nothing" "$(count_event late hit_taken)" "0"
 
 check "shot through a wall refused" "$(count_event host rejected:NO_LINE_OF_SIGHT)" "1"
 check "dummy behind the wall untouched" "$(field "$(last_event host closing)" hidden)" "100"

@@ -26,9 +26,15 @@ Other players see what your body is doing: crouching, sliding, sprinting
 with the rifle lowered, aiming and reloading all show on your figure on
 their screens.
 
+A target shows what a hit did to it: it rocks away from the shot, further
+for a hit to the head, and sparks or debris fly from where the round struck.
+Firing and rounds landing close by rattle the camera a little.
+
 The HUD shows a compass, the squad with distances to the other players, your
-ammo with a reload bar, a hit marker and damage numbers for confirmed hits,
-and a banner when a target goes down.
+ammo with a reload bar, a hit marker for confirmed hits and a line for each
+kill. Damage numbers, a health number over each target and a banner for your
+own kills are off by default; **Arcade hit feedback** in the menu turns them
+on (the choice lasts until the game is closed).
 
 The look is tuned for the Forward+ renderer (the project default). The
 Compatibility renderer has no volumetric fog or ambient occlusion, so the

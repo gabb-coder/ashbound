@@ -101,6 +101,55 @@ func test_camera_motion_setting_removes_every_cosmetic_layer() -> void:
 	assert_almost_eq(widest, _rig_settings.base_fov, 0.001)
 
 
+func test_a_jolt_rattles_the_camera_then_it_stills() -> void:
+	_head.add_shake(1.0)
+	var largest: float = 0.0
+	var most_roll: float = 0.0
+	for _frame: int in 12:
+		await wait_process_frames(1)
+		largest = maxf(largest, _head.get_cosmetic_offset().length())
+		most_roll = maxf(most_roll, absf(_camera.rotation.z))
+		assert_eq(_camera.rotation.x, 0.0, "a shake never tips the view up or down")
+		assert_eq(_camera.rotation.y, 0.0, "or turns it")
+	assert_gt(largest, 0.002)
+	assert_gt(most_roll, deg_to_rad(0.2))
+	await wait_seconds(1.0 / _rig_settings.shake_decay + 0.2)
+	assert_almost_eq(_head.get_cosmetic_offset().length(), 0.0, 0.0001)
+	assert_almost_eq(_camera.rotation.z, 0.0, 0.0001)
+
+
+func test_camera_motion_setting_removes_the_shake() -> void:
+	_rig_settings.camera_motion = 0.0
+	_head.add_shake(1.0)
+	var largest: float = 0.0
+	var most_roll: float = 0.0
+	for _frame: int in 12:
+		await wait_process_frames(1)
+		largest = maxf(largest, _head.get_cosmetic_offset().length())
+		most_roll = maxf(most_roll, absf(_camera.rotation.z))
+	assert_eq(largest, 0.0)
+	assert_eq(most_roll, 0.0)
+
+
+func test_firing_jolts_the_camera() -> void:
+	await wait_seconds(1.0)
+	assert_almost_eq(_head.get_cosmetic_offset().length(), 0.0, 0.00001, "still at rest")
+	Input.action_press(&"fire")
+	var largest: float = await _largest_offset(8)
+	Input.action_release(&"fire")
+	assert_gt(largest, 0.0005)
+
+
+func test_a_round_striking_close_by_jolts_the_camera_and_a_far_one_does_not() -> void:
+	await wait_seconds(1.0)
+	var eye: Vector3 = WorldOrigin.to_world(_head.global_position)
+	var far: Vector3 = eye + Vector3.FORWARD * (_rig_settings.impact_shake_range + 1.0)
+	EventBus.surface_struck.emit(far, &"stone", 800.0)
+	assert_almost_eq(await _largest_offset(6), 0.0, 0.00001)
+	EventBus.surface_struck.emit(eye + Vector3.FORWARD * 0.5, &"stone", 800.0)
+	assert_gt(await _largest_offset(6), 0.001)
+
+
 func test_landing_dips_the_camera_then_recovers() -> void:
 	Input.action_press(&"jump")
 	await wait_physics_frames(3)

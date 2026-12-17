@@ -2,7 +2,7 @@ class_name CameraRig
 extends Node3D
 ## The first-person eye. It sits at the body's eye position, drawn smoothly
 ## between physics steps, and layers the camera's cosmetic motion on top:
-## stride bob, landing dip, lean and field of view.
+## stride bob, landing dip, lean, shake and field of view.
 ##
 ## Every layer is driven by what the body did (MovementState), never by a
 ## clock of its own. The layers move only the Camera3D below this node; this
@@ -25,13 +25,16 @@ var _landing: DampedSpring
 var _bob_weight: float = 0.0
 var _lean: float = 0.0
 var _sprint_fov: float = 0.0
+var _shake: CameraShake
 
 @onready var _camera: Camera3D = $Camera3D
 
 
 func _ready() -> void:
 	_landing = DampedSpring.new(settings.landing_frequency)
+	_shake = CameraShake.new(settings.shake_frequency, settings.shake_decay)
 	EventBus.world_origin_shifted.connect(_on_world_origin_shifted)
+	EventBus.surface_struck.connect(_on_surface_struck)
 	set_process(false)
 
 
@@ -65,6 +68,11 @@ func physics_update(body_position: Vector3, eye_height: float, delta: float) -> 
 		_landing.push(-speed * settings.landing_push_per_speed)
 
 
+## Jolts the camera, by a share of a full shake (0 to 1). Cosmetic.
+func add_shake(jolt: float) -> void:
+	_shake.add(jolt)
+
+
 ## Where the camera is drawn relative to the true eye, in metres.
 func get_cosmetic_offset() -> Vector3:
 	return _camera.position
@@ -83,8 +91,11 @@ func _process(delta: float) -> void:
 	var lean_target: float = -sideways * deg_to_rad(settings.strafe_roll_per_speed)
 	_lean = lerpf(_lean, lean_target, _blend(settings.strafe_roll_rate, delta))
 	var dip: float = _landing.step(delta)
-	_camera.position = Vector3(bob.x, bob.y + dip, 0.0) * motion
-	_camera.rotation.z = (bob.z + _lean) * motion
+	var shake: Vector3 = _shake.step(delta)
+	var thrown: Vector3 = Vector3(shake.x, shake.y, 0.0) * settings.shake_offset
+	var rolled: float = shake.z * deg_to_rad(settings.shake_roll_degrees)
+	_camera.position = (Vector3(bob.x, bob.y + dip, 0.0) + thrown) * motion
+	_camera.rotation.z = (bob.z + _lean + rolled) * motion
 
 	var sprint_target: float = _state.sprint_share * settings.sprint_fov
 	_sprint_fov = lerpf(_sprint_fov, sprint_target, _blend(settings.fov_rate, delta))
@@ -118,6 +129,16 @@ func _bob(fraction: float, aim: float, delta: float) -> Vector3:
 ## Frame-rate independent blend factor for easing toward a target.
 func _blend(rate: float, delta: float) -> float:
 	return 1.0 - exp(-rate * delta)
+
+
+## A round striking close to the eye rattles the camera, harder the closer.
+func _on_surface_struck(world_position: Vector3, _surface_id: StringName, _speed: float) -> void:
+	if not is_processing():
+		return
+	var distance: float = WorldOrigin.to_local(world_position).distance_to(global_position)
+	var nearness: float = 1.0 - distance / settings.impact_shake_range
+	if nearness > 0.0:
+		_shake.add(settings.impact_shake * nearness)
 
 
 func _on_world_origin_shifted(shift: Vector3) -> void:

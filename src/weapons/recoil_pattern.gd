@@ -31,6 +31,12 @@ extends Resource
 ## Share of the kick kept when fully crouched (0 to 1).
 @export_range(0.0, 1.0) var crouch_scale: float = 0.8
 
+@export_group("Camera")
+## How hard the heaviest shot of the pattern jolts the camera, as a share of
+## a full shake (0 to 1). Cosmetic: unlike the view part it never moves the
+## aim.
+@export_range(0.0, 1.0) var camera_shake: float = 0.45
+
 @export_group("Model")
 ## How far the heaviest shot of the pattern pushes the weapon model back.
 @export var model_back: float = 0.05

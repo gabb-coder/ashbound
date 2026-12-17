@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="HitReactionSettings" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/enemies/hit_reaction_settings.gd" id="1_settings"]
+
+[resource]
+script = ExtResource("1_settings")
+push_per_damage = 5.0
+zone_scale = Dictionary[StringName, float]({
+&"head": 1.5
+})
+max_push = 400.0
+frequency = 13.0
+stagger_damage = 35.0
+stagger_frequency = 8.0
+jolt_seconds = 0.012
+hold_seconds = 0.03
+stagger_hold_seconds = 0.07

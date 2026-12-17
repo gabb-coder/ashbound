@@ -54,3 +54,19 @@ extends Resource
 ## A move longer than this in one physics step is a teleport: the camera
 ## goes with it at once, m.
 @export var teleport_distance: float = 3.0
+
+@export_group("Shake")
+## How far a full shake throws the camera sideways and up and down, m. It
+## never turns the view up, down or sideways, so the crosshair stays true.
+@export var shake_offset: float = 0.015
+## How far a full shake rolls the camera, degrees.
+@export var shake_roll_degrees: float = 1.2
+## Rattles per second.
+@export var shake_frequency: float = 16.0
+## Share of a full shake that drains away per second.
+@export var shake_decay: float = 4.0
+## Shake from a round striking right at the camera, as a share of a full
+## shake (0 to 1). It falls away to nothing at impact_shake_range.
+@export_range(0.0, 1.0) var impact_shake: float = 0.6
+## Rounds striking further away than this do not shake the camera, m.
+@export var impact_shake_range: float = 5.0

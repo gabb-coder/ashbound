@@ -55,13 +55,6 @@ func _weapon_of(player: Player) -> Weapon:
 	return player.get_node("Head/Camera3D/Weapon")
 
 
-func _count_tracers() -> int:
-	var count: int = 0
-	for child: Node in get_tree().root.get_children():
-		count += 1 if child is Tracer else 0
-	return count
-
-
 func _spawn_grounded_player() -> Player:
 	var player: Player = _spawn_player()
 	await wait_physics_frames(SETTLE_FRAMES)
@@ -273,7 +266,9 @@ func test_remote_player_plays_a_reported_shot_once_it_is_drawn_at_that_moment() 
 	WorldOrigin.offset = Vector3i(2048, 0, 0)
 	var player: Player = _spawn_player(REMOTE_PEER_ID)
 	var weapon: Weapon = _weapon_of(player)
-	var before: int = _count_tracers()
+	# Rounds launched are counted, not tracers on screen: a streak left by
+	# an earlier test may burn out while this one waits.
+	watch_signals(Combat.rounds)
 	var now: float = NetManager.local_time()
 	player.push_remote_state(now, now, Vector3(2050.0, 0.0, 0.0), 0.0, 0.0, 0)
 	var shot: Shot = Shot.create(
@@ -282,8 +277,9 @@ func test_remote_player_plays_a_reported_shot_once_it_is_drawn_at_that_moment() 
 	player.show_remote_shot(shot, now)
 	await wait_process_frames(2)
 	assert_false(weapon.is_showing_muzzle_flash(), "the figure is drawn a moment in the past")
+	assert_signal_emit_count(Combat.rounds, "round_launched", 0)
 	await wait_seconds(player.remote_interpolation_delay + 0.1)
-	assert_eq(_count_tracers(), before + 1)
+	assert_signal_emit_count(Combat.rounds, "round_launched", 1)
 	assert_eq(weapon.ammo_in_magazine, weapon.data.magazine_size, "no round is used")
 	Combat.rounds.clear()
 

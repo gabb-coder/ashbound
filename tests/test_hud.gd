@@ -16,6 +16,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	GameState.menu_open = false
+	GameState.arcade_feedback = false
 	GameState.reset()
 
 
@@ -181,7 +182,20 @@ func test_squad_list_names_tags_and_measures_the_roster() -> void:
 	GameState.clear_player_position(_local_id())
 
 
+func test_damage_numbers_are_off_unless_arcade_feedback_is_on() -> void:
+	var numbers: HudDamageNumbers = _part("DamageNumbers")
+	var dummy: Node3D = DUMMY_SCENE.instantiate()
+	add_child_autofree(dummy)
+	var target_id: int = (dummy.get_node("Damageable") as Damageable).target_id
+	EventBus.damage_dealt.emit(target_id, 20.0, &"body", _local_id())
+	assert_eq(numbers.get_active_count(), 0, "off by default")
+	GameState.arcade_feedback = true
+	EventBus.damage_dealt.emit(target_id, 20.0, &"body", _local_id())
+	assert_eq(numbers.get_active_count(), 1)
+
+
 func test_damage_numbers_rise_for_own_hits_and_expire() -> void:
+	GameState.arcade_feedback = true
 	var numbers: HudDamageNumbers = _part("DamageNumbers")
 	var dummy: Node3D = DUMMY_SCENE.instantiate()
 	add_child_autofree(dummy)
@@ -203,6 +217,7 @@ func test_damage_numbers_rise_for_own_hits_and_expire() -> void:
 
 
 func test_damage_numbers_drop_the_oldest_beyond_the_limit() -> void:
+	GameState.arcade_feedback = true
 	var numbers: HudDamageNumbers = _part("DamageNumbers")
 	var dummy: Node3D = DUMMY_SCENE.instantiate()
 	add_child_autofree(dummy)
@@ -212,7 +227,16 @@ func test_damage_numbers_drop_the_oldest_beyond_the_limit() -> void:
 	assert_eq(numbers.get_active_count(), numbers.max_numbers)
 
 
+func test_kill_feed_lists_own_kills_without_a_banner_by_default() -> void:
+	var feed: HudKillFeed = _part("KillFeed")
+	GameState.add_player(_local_id())
+	EventBus.enemy_killed.emit(1, _local_id(), Vector3.ZERO)
+	assert_false(feed.is_showing_banner(), "the banner is arcade feedback")
+	assert_eq(feed.get_line_texts(), PackedStringArray([HudKillFeed.OWN_LINE]))
+
+
 func test_kill_feed_banners_own_kills_and_lists_everyones() -> void:
+	GameState.arcade_feedback = true
 	var feed: HudKillFeed = _part("KillFeed")
 	var other: int = _local_id() + 41
 	GameState.add_player(_local_id())

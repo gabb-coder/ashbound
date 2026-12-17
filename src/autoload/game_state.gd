@@ -20,6 +20,17 @@ var menu_open: bool = false:
 		menu_open = value
 		EventBus.menu_visibility_changed.emit(value)
 
+## Whether this peer shows arcade hit feedback: damage numbers, the health
+## number over targets and the kill banner. Off by default, so that the
+## world tells the player what a hit did. A player's own choice: not part of
+## the session, and reset() leaves it alone.
+var arcade_feedback: bool = false:
+	set(value):
+		if arcade_feedback == value:
+			return
+		arcade_feedback = value
+		EventBus.arcade_feedback_changed.emit(value)
+
 var _player_ids: Array[int] = []
 ## Last known canonical position of each player, by peer id. Kept apart from
 ## the roster because the solo player has a position without a session.

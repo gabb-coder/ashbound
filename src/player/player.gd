@@ -185,8 +185,10 @@ func _announce_ammo() -> void:
 	EventBus.local_ammo_changed.emit(_weapon.ammo_in_magazine, _weapon.ammo_in_reserve)
 
 
-## Other peers are told of the round, so that they can fly it too.
+## The shot jolts the camera, and other peers are told of the round so that
+## they can fly it too.
 func _on_weapon_fired(shot: Shot) -> void:
+	_head.add_shake(_weapon.get_last_shot_shake())
 	EventBus.local_shot_fired.emit(shot.origin, shot.direction, shot.fire_time)
 
 

@@ -3,6 +3,8 @@ extends Control
 ## Numbers that rise from a target when the host confirms one of the local
 ## player's hits. Each stays pinned to the place in the world where the hit
 ## landed while it drifts up the screen and fades.
+##
+## Arcade feedback: nothing is shown unless GameState.arcade_feedback is on.
 
 const HEAD_ZONE: StringName = &"head"
 
@@ -72,7 +74,7 @@ func _remove(index: int) -> void:
 func _on_damage_dealt(
 	target_id: int, amount: float, hit_zone: StringName, attacker_peer_id: int
 ) -> void:
-	if attacker_peer_id != NetManager.local_peer_id():
+	if not GameState.arcade_feedback or attacker_peer_id != NetManager.local_peer_id():
 		return
 	var target: Damageable = Combat.get_target(target_id)
 	if target == null:

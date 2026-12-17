@@ -75,3 +75,15 @@ func test_reset_announces_each_player_and_clears_seed() -> void:
 	assert_eq(GameState.player_count(), 0)
 	assert_eq(GameState.world_seed, 0)
 	assert_signal_emit_count(EventBus, "player_left", 2)
+
+
+func test_arcade_feedback_is_off_by_default_and_announces_changes() -> void:
+	assert_false(GameState.arcade_feedback)
+	watch_signals(EventBus)
+	GameState.arcade_feedback = true
+	assert_signal_emitted_with_parameters(EventBus, "arcade_feedback_changed", [true])
+	GameState.arcade_feedback = true
+	assert_signal_emit_count(EventBus, "arcade_feedback_changed", 1, "no repeat for no change")
+	GameState.reset()
+	assert_true(GameState.arcade_feedback, "a player's own choice outlives the session")
+	GameState.arcade_feedback = false

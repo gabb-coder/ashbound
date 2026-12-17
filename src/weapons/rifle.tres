@@ -30,6 +30,7 @@ recovery = 0.5
 recovery_speed = 6.0
 aimed_scale = 0.85
 crouch_scale = 0.8
+camera_shake = 0.45
 model_back = 0.05
 model_up_degrees = 3.0
 model_roll_degrees = 1.5

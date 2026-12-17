@@ -45,6 +45,7 @@ func _ready() -> void:
 	EventBus.damage_dealt.connect(_on_damage_dealt)
 	EventBus.enemy_killed.connect(_on_enemy_killed)
 	Combat.claim_rejected.connect(_on_claim_rejected)
+	_damageable.hit_taken.connect(_on_hit_taken)
 
 	var error: Error = OK
 	if options.has("host"):
@@ -126,6 +127,14 @@ func _on_session_ended(reason: StringName) -> void:
 func _on_damage_dealt(_target_id: int, amount: float, zone: StringName, attacker: int) -> void:
 	var mine: bool = attacker == NetManager.local_peer_id()
 	_log("damage_dealt:%s:%d:%s" % [zone, roundi(amount), "mine" if mine else "theirs"])
+
+
+## The hit as the target itself reports it on this peer, which is what its
+## figure reacts to. Whether the round came in along -Z (towards the target
+## from the shooter's side) is logged with it.
+func _on_hit_taken(amount: float, zone: StringName, direction: Vector3) -> void:
+	var heading: String = "away" if direction.z < 0.0 else "towards"
+	_log("hit_taken:%s:%d:%s" % [zone, roundi(amount), heading])
 
 
 func _on_enemy_killed(_enemy_id: int, _killer: int, _position: Vector3) -> void:

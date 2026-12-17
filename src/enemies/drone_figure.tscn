@@ -1,7 +1,8 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://src/enemies/drone_figure.gd" id="1_drone_figure"]
 [ext_resource type="Shader" path="res://src/enemies/shaders/health_bar.gdshader" id="2_health_bar"]
+[ext_resource type="Resource" path="res://src/enemies/drone_reaction.tres" id="3_reaction"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_plate"]
 albedo_color = Color(0.26, 0.25, 0.26, 1)
@@ -101,6 +102,7 @@ size = Vector2(0.8, 0.08)
 
 [node name="DroneFigure" type="Node3D"]
 script = ExtResource("1_drone_figure")
+reaction_settings = ExtResource("3_reaction")
 
 [node name="Base" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)

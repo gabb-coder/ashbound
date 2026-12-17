@@ -4,7 +4,8 @@ extends CanvasLayer
 ## closes it, and so does a click beside the panel. While it is open the
 ## game keeps running but ignores gameplay input (GameState.menu_open).
 ##
-## It only drives NetManager and shows what the session signals report.
+## It only drives NetManager and shows what the session signals report,
+## plus one switch for the player's own display: arcade hit feedback.
 
 const STATUS_SOLO: String = "Playing solo"
 const STATUS_HOSTING: String = "Hosting on port %d  -  %d / %d players"
@@ -18,6 +19,9 @@ const MESSAGE_HOST_DISCONNECTED: String = "The host ended the session."
 const LEAVE_TEXT: String = "LEAVE SESSION"
 const CANCEL_TEXT: String = "CANCEL"
 const BACKDROP_AMOUNT: StringName = &"amount"
+const ARCADE_TEXT: String = "ARCADE HIT FEEDBACK  -  %s"
+const ON_TEXT: String = "ON"
+const OFF_TEXT: String = "OFF"
 
 ## Whether the menu is showing when the game starts.
 @export var open_on_start: bool = true
@@ -43,6 +47,7 @@ var _intro: Tween
 @onready var _join_button: Button = %Join
 @onready var _leave_button: Button = %Leave
 @onready var _close_button: Button = %Close
+@onready var _arcade_switch: CheckButton = %ArcadeFeedback
 
 
 func _ready() -> void:
@@ -53,6 +58,9 @@ func _ready() -> void:
 	_join_button.pressed.connect(_on_join_pressed)
 	_leave_button.pressed.connect(NetManager.leave_game)
 	_close_button.pressed.connect(set_open.bind(false))
+	_arcade_switch.button_pressed = GameState.arcade_feedback
+	_arcade_switch.toggled.connect(_on_arcade_toggled)
+	_on_arcade_toggled(GameState.arcade_feedback)
 	EventBus.session_started.connect(_refresh)
 	EventBus.session_ended.connect(_on_session_ended)
 	EventBus.player_joined.connect(_refresh.unbind(1))
@@ -106,6 +114,11 @@ func _on_backdrop_gui_input(event: InputEvent) -> void:
 	var click: InputEventMouseButton = event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 		set_open(false)
+
+
+func _on_arcade_toggled(on: bool) -> void:
+	GameState.arcade_feedback = on
+	_arcade_switch.text = ARCADE_TEXT % (ON_TEXT if on else OFF_TEXT)
 
 
 func _on_host_pressed() -> void:

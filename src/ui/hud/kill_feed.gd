@@ -1,7 +1,8 @@
 class_name HudKillFeed
 extends Control
-## Announces kills: a banner under the crosshair for the local player's own,
-## and a line in the corner list for everyone's.
+## Announces kills: a line in the corner list for everyone's and, when the
+## player has arcade feedback on (GameState.arcade_feedback), a banner under
+## the crosshair for their own.
 
 const BANNER_TEXT: String = "TARGET DOWN"
 const OWN_LINE: String = "YOU  ›  TARGET"
@@ -82,7 +83,8 @@ func _add_line(text: String, tint: Color) -> void:
 
 func _on_enemy_killed(_enemy_id: int, killer_peer_id: int, _world_position: Vector3) -> void:
 	if killer_peer_id == NetManager.local_peer_id():
-		_show_banner()
+		if GameState.arcade_feedback:
+			_show_banner()
 		_add_line(OWN_LINE, own_color)
 	else:
 		_add_line(OTHER_LINE_FORMAT % SquadNames.name_of(killer_peer_id), other_color)

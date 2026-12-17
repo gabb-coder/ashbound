@@ -147,6 +147,11 @@ func try_fire(origin: Vector3, direction: Vector3, exclude: Array[RID] = []) -> 
 	return true
 
 
+## How hard the last shot fired jolts the wielder's camera, 0 to 1.
+func get_last_shot_shake() -> float:
+	return data.recoil.camera_shake * _recoil.get_last_weight()
+
+
 ## Draws and flies a shot another peer reported for this weapon.
 func show_remote_shot(shot: Shot) -> void:
 	_show_firing(1.0, 0.0)
