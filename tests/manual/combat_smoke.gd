@@ -9,8 +9,12 @@ extends Node
 ## if this peer's reading of the host's clock is good to about a tenth of a
 ## second.
 ##
+## A third dummy is dropped by a host started with --drop-after, and stands
+## back up on its own a little later. Every noise a peer hears is logged, so
+## the log shows who heard the drones rock, drop and start up again.
+##
 ## User arguments (after `--`): --host or --join, --label=NAME, --port=N,
-## --lifetime=SECONDS, --shoot.
+## --lifetime=SECONDS, --shoot, --drop-after=SECONDS.
 
 const TICK_SECONDS: float = 0.5
 const DEFAULT_LIFETIME_SECONDS: float = 5.0
@@ -32,6 +36,7 @@ var _label: String = "peer"
 
 @onready var _damageable: Damageable = $TargetDummy/Damageable
 @onready var _hidden: Damageable = $HiddenDummy/Damageable
+@onready var _downed: Damageable = $DownedDummy/Damageable
 
 
 func _ready() -> void:
@@ -46,6 +51,7 @@ func _ready() -> void:
 	EventBus.enemy_killed.connect(_on_enemy_killed)
 	Combat.claim_rejected.connect(_on_claim_rejected)
 	_damageable.hit_taken.connect(_on_hit_taken)
+	EventBus.noise_made.connect(_on_noise_made)
 
 	var error: Error = OK
 	if options.has("host"):
@@ -61,6 +67,14 @@ func _ready() -> void:
 	_start_timer(lifetime, true, _on_lifetime_elapsed)
 	if options.has("shoot"):
 		_start_timer(SHOOT_DELAY_SECONDS, true, _send_claims)
+	if options.has("drop-after") and options.has("host"):
+		_start_timer(float(options["drop-after"]), true, _drop_dummy)
+
+
+## Host only: the third dummy's health runs out on every peer.
+func _drop_dummy() -> void:
+	Combat._set_target_health.rpc(_downed.target_id, 0.0)
+	_log("dropped_dummy")
 
 
 func _send_claims() -> void:
@@ -115,13 +129,13 @@ func _on_tick() -> void:
 func _on_lifetime_elapsed() -> void:
 	_log("closing")
 	NetManager.leave_game()
-	get_tree().quit()
+	SmokeExit.quit(get_tree())
 
 
 func _on_session_ended(reason: StringName) -> void:
 	_log("session_ended:%s" % reason)
 	if reason != NetManager.END_LEFT:
-		get_tree().quit()
+		SmokeExit.quit(get_tree())
 
 
 func _on_damage_dealt(_target_id: int, amount: float, zone: StringName, attacker: int) -> void:
@@ -137,6 +151,10 @@ func _on_hit_taken(amount: float, zone: StringName, direction: Vector3) -> void:
 	_log("hit_taken:%s:%d:%s" % [zone, roundi(amount), heading])
 
 
+func _on_noise_made(sound: SoundSet, _at: Vector3, _loudness: float, _maker: int) -> void:
+	_log("noise:%s" % sound.id)
+
+
 func _on_enemy_killed(_enemy_id: int, _killer: int, _position: Vector3) -> void:
 	_log("enemy_killed")
 
@@ -146,8 +164,9 @@ func _on_claim_rejected(_peer_id: int, verdict: HitValidator.Verdict) -> void:
 
 
 func _log(event: String) -> void:
-	print("SMOKE label=%s event=%s health=%d hidden=%d host=%s clock=%s" % [
-		_label, event, roundi(_damageable.health), roundi(_hidden.health), NetManager.is_host(),
+	print("SMOKE label=%s event=%s health=%d hidden=%d downed=%d host=%s clock=%s" % [
+		_label, event, roundi(_damageable.health), roundi(_hidden.health),
+		roundi(_downed.health), NetManager.is_host(),
 		"host" if NetManager.is_host() else str(NetManager.clock.is_synced()),
 	])
 

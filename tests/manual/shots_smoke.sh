@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Multi-process shot check: every round a client fires is also flown on the
 # host and on the other client, the host's rounds are flown on both clients,
-# and a late joiner flies only the rounds fired after it joined.
+# and a late joiner flies only the rounds fired after it joined. Each of
+# those rounds is heard once on every peer that flew it, as the shooter's
+# own or as another player's, and every round that strikes is heard to.
 #
 # Usage: tests/manual/shots_smoke.sh      (set GODOT to the Godot 4 binary)
 #
@@ -89,6 +91,17 @@ check "late joiner had flown nothing when it joined" \
 check "host and shooter agree on how many rounds struck something" \
 	"$(field "$(event_line host closing 1)" impacts)" \
 	"$(field "$(event_line shooter closing 1)" impacts)"
+check "host heard each of the shooter's rounds once, and its own as its own" \
+	"$(field "$(event_line host closing 1)" fire_theirs) $(field "$(event_line host closing 1)" fire_mine)" \
+	"$SHOOTER_OWN $HOST_OWN"
+check "shooter heard its own rounds as its own, and each of the host's" \
+	"$(field "$(event_line shooter closing 1)" fire_mine) $(field "$(event_line shooter closing 1)" fire_theirs)" \
+	"$SHOOTER_OWN $HOST_OWN"
+check "late joiner heard only the rounds fired after it joined" \
+	"$(field "$(event_line late closing 1)" fire_theirs) $(field "$(event_line late closing 1)" fire_mine)" \
+	"$((HOST_OWN + SECOND)) 0"
+check "host heard every round that struck something strike" \
+	"$(field "$(event_line host closing 1)" struck)" "$(field "$(event_line host closing 1)" impacts)"
 check "no errors or warnings logged" "$(cat "$LOGS"/*.log | grep -c -E 'ERROR|WARNING')" "0"
 
 if [ "$FAILURES" -gt 0 ]; then

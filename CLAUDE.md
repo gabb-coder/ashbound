@@ -18,7 +18,9 @@ project/
 │   ├── enemies/        # Monster state machines, AI sensors, nav, archetypes, loot tables
 │   ├── world/          # ChunkManager, terrain/POI streaming, NavRegion baking, interactables
 │   ├── net/            # Lobby, RPC schemas, authority validation, interpolation buffers
+│   ├── audio/          # AudioDirector, SoundSet/SoundPool, occlusion, reverb zones, foley; sets/ (.tres)
 │   └── ui/             # HUD, hitmarkers, world-space healthbars, lobby/inventory screens
+├── tools/              # Offline scripts that build assets (e.g. audio/build_sounds.py); not loaded by the game
 └── tests/              # Headless GUT unit/integration tests
 ```
 
@@ -83,7 +85,7 @@ The target is grounded realism: believable weight, ballistics, light and sound. 
    - Every sound event is a set: layered, at least three variations, random pitch and volume, no immediate repeat.
    - Sounds are triggered by the same simulation state as the visuals (stride phase, surface material, impact speed), never by a separate timer.
    - World sounds are positional with distance attenuation, occlusion (low-pass and level) through geometry, and reverb from the zone the listener is in.
-   - Noise that enemies can hear goes through one `EventBus` noise event, so what AI hears and what players hear cannot drift apart.
+   - Noise that enemies can hear goes through one `EventBus` noise event, so what AI hears and what players hear cannot drift apart. Nothing plays a sound directly: call `Sounds.make()`, which raises `EventBus.noise_made`; the `AudioDirector` plays it.
    - Audio assets live under `assets/audio/` with their licence recorded next to them.
 
 5. **Enemies**

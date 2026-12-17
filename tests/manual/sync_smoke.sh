@@ -2,7 +2,9 @@
 # Multi-process movement check: every peer gets one player per peer, a
 # joining client starts at its own spawn slot, its movement and its crouch
 # show up on the host and on a late joiner, players are removed when their
-# peer leaves, and leaving a session does not move your own player.
+# peer leaves, and leaving a session does not move your own player. Its
+# footfalls and its kit shifting as it crouches are heard on the host, and a
+# late joiner hears none of what happened before it joined.
 #
 # Usage: tests/manual/sync_smoke.sh       (set GODOT to the Godot 4 binary)
 #
@@ -103,6 +105,21 @@ check "host sees the walker stand up again" \
 	"$STAND 1.62"
 check "walker sees the host standing" \
 	"$(field "$(last_event walker closing)" "s1") $(field "$(last_event walker closing)" "e1")" "$STAND 1.62"
+
+SOLO_STEPS="$(field "$(last_event walker joining)" steps_mine)"
+SESSION_STEPS=$(($(field "$(last_event walker closing)" steps_mine) - SOLO_STEPS))
+HOST_HEARD="$(field "$(last_event host closing)" steps_theirs)"
+check_true "walker heard its own footfalls, solo and in the session" \
+	"$SOLO_STEPS >= 2 && $SESSION_STEPS >= 2"
+# The host counts strides from where the walker joined, so it can be one out.
+check_true "host heard the walker's footfalls, and none that were not taken" \
+	"$HOST_HEARD >= 2 && $HOST_HEARD <= $SESSION_STEPS + 1"
+check "host heard the walker's kit shift as it crouched and as it stood" \
+	"$(field "$(last_event host closing)" gear_theirs)" "2"
+check "nobody standing still was heard walking" \
+	"$(field "$(last_event host closing)" steps_mine) $(field "$(last_event walker closing)" steps_theirs)" "0 0"
+check "late joiner heard none of the steps taken before it joined" \
+	"$(field "$LATE_CLOSING" steps_theirs) $(field "$LATE_CLOSING" steps_mine)" "0 0"
 
 check "host had three players at the peak" \
 	"$(grep -o 'count=[0-9]*' "$LOGS/host.log" | sort -u | tail -1)" "count=3"

@@ -28,7 +28,7 @@ func _ready() -> void:
 	EventBus.session_started.connect(_on_session_started.bind(options), CONNECT_ONE_SHOT)
 	EventBus.session_ended.connect(func(reason: StringName) -> void: _log("ended:%s" % reason))
 	_start_timer(TICK_SECONDS, false, _log.bind("tick"))
-	_start_timer(lifetime, true, get_tree().quit)
+	_start_timer(lifetime, true, SmokeExit.quit.bind(get_tree()))
 
 	Input.action_press(&"move_forward")
 	_log("start")

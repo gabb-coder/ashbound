@@ -11,6 +11,10 @@ extends Node
 ## the given times after its session starts. Every peer counts the rounds it
 ## flies and the ones that strike something, its own and other players'.
 ##
+## Every peer also counts the noises it hears (EventBus.noise_made): its own
+## and other players' footfalls and shots, others' kit shifting, and rounds
+## striking the world.
+##
 ## A peer started with --crouch-after holds crouch from that many seconds
 ## after its session starts, for --crouch-for seconds.
 ##
@@ -30,11 +34,17 @@ const FIRE_SECONDS: float = 0.5
 const DEFAULT_CROUCH_SECONDS: float = 2.0
 const MILLISECONDS_PER_SECOND: float = 1000.0
 const PERCENT: float = 100.0
+## Noises counted, by the start of their sound's id.
+const NOISE_KINDS: Dictionary[String, String] = {
+	"footstep_": "steps", "rifle_fire": "fire", "gear_": "gear", "impact_": "struck",
+}
 
 var _label: String = "peer"
 var _port: int = 0
 var _shots: int = 0
 var _impacts: int = 0
+## Noises heard so far: "<kind>_<mine, theirs or world>" to how many.
+var _noises: Dictionary[String, int] = {}
 ## Seconds after the session starts at which to fire a burst.
 var _fire_times: PackedFloat64Array = []
 ## Seconds after the session starts at which to crouch; negative for never.
@@ -53,6 +63,7 @@ func _ready() -> void:
 
 	Combat.rounds.round_launched.connect(_on_round_launched)
 	Combat.rounds.round_landed.connect(_on_round_landed)
+	EventBus.noise_made.connect(_on_noise_made)
 	EventBus.session_started.connect(_on_session_started.bind(options.has("walk")))
 	_fire_times = options.get("fire-after", "").split_floats(",", false)
 	_crouch_after = float(options.get("crouch-after", "-1"))
@@ -130,6 +141,18 @@ func _on_round_landed(
 	_impacts += 1
 
 
+func _on_noise_made(sound: SoundSet, _at: Vector3, _loudness: float, maker: int) -> void:
+	var whose: String = "world"
+	if maker == NetManager.local_player_id():
+		whose = "mine"
+	elif maker != 0:
+		whose = "theirs"
+	for start: String in NOISE_KINDS:
+		if String(sound.id).begins_with(start):
+			var key: String = "%s_%s" % [NOISE_KINDS[start], whose]
+			_noises[key] = _noises.get(key, 0) + 1
+
+
 func _start_timer(seconds: float, one_shot: bool, callback: Callable) -> void:
 	var timer: Timer = Timer.new()
 	timer.wait_time = seconds
@@ -148,13 +171,16 @@ func _on_lifetime_elapsed() -> void:
 
 func _quit() -> void:
 	_log("solo_again")
-	get_tree().quit()
+	SmokeExit.quit(get_tree())
 
 
 ## Logs every player this peer has: `x<peer id>` and `z<peer id>` are that
 ## player's canonical position, `s<peer id>` its stance and `e<peer id>` its
 ## eye height above its feet, and `locals` counts the players this peer
 ## controls. `shots` and `impacts` count the rounds flown and landed so far.
+## The rest count noises heard: `steps_mine` and `steps_theirs` footfalls,
+## `fire_mine` and `fire_theirs` shots, `gear_theirs` other players' kit
+## shifting, and `struck` rounds striking the world.
 func _log(event: String) -> void:
 	var positions: String = ""
 	var locals: int = 0
@@ -171,9 +197,13 @@ func _log(event: String) -> void:
 			player.name, player.get_movement_state().stance,
 			player.name, player.get_eye_position().y - player.global_position.y,
 		]
-	print("SMOKE label=%s event=%s id=%d count=%d locals=%d shots=%d impacts=%d%s end" % [
+	var noises: String = ""
+	for key: String in ["steps_mine", "steps_theirs", "fire_mine", "fire_theirs", "gear_theirs"]:
+		noises += " %s=%d" % [key, _noises.get(key, 0)]
+	noises += " struck=%d" % _noises.get("struck_world", 0)
+	print("SMOKE label=%s event=%s id=%d count=%d locals=%d shots=%d impacts=%d%s%s end" % [
 		_label, event, NetManager.local_peer_id(), _spawner.player_count(), locals,
-		_shots, _impacts, positions,
+		_shots, _impacts, noises, positions,
 	])
 
 

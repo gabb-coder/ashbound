@@ -37,3 +37,7 @@ shape = SubResource("BoxShape3D_wall")
 [node name="HiddenDummy" parent="." instance=ExtResource("2_dummy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -20)
 respawn_seconds = 60.0
+
+[node name="DownedDummy" parent="." instance=ExtResource("2_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -10)
+respawn_seconds = 2.5

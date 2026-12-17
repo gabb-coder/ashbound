@@ -30,6 +30,17 @@ A target shows what a hit did to it: it rocks away from the shot, further
 for a hit to the head, and sparks or debris fly from where the round struck.
 Firing and rounds landing close by rattle the camera a little.
 
+Everything that moves, fires or lands is heard. Footfalls follow your
+stride and the ground under you (dirt, stone, wood, metal), and are quieter
+at a crouch and louder at a sprint; kit shifts as you change stance or raise
+the rifle. The rifle has its shot, a tail that carries, a click on an empty
+magazine and the three stages of a reload. Rounds crack as they pass close
+by, and what they strike sounds like what it is. The drones hum while they
+stand. Distant sounds arrive late, at the speed of sound; anything with
+the world between it and you is quieter and duller; and under the arch or
+close behind a wall the space rings differently from the open plain. Other
+players make the same sounds for you that they make for themselves.
+
 The HUD shows a compass, the squad with distances to the other players, your
 ammo with a reload bar, a hit marker for confirmed hits and a line for each
 kill. Damage numbers, a health number over each target and a banner for your
@@ -72,7 +83,9 @@ tests/manual/net_smoke.sh
 
 Multi-process combat check (a client's hit claims judged by the host, which
 flies each claimed round again; dishonest claims, including one stamped
-with a time that has not come yet, are turned down):
+with a time that has not come yet, are turned down; who hears a drone
+rock, drop and start up again, and a late joiner finding one already down
+without hearing it fall):
 
 ```bash
 tests/manual/combat_smoke.sh
@@ -86,7 +99,8 @@ tests/manual/lobby_smoke.sh
 ```
 
 Multi-process movement check (spawn slots, a client's movement and crouch
-seen by the host and a late joiner, cleanup when peers leave):
+seen by the host and a late joiner, its footfalls and shifting kit heard
+by the host, cleanup when peers leave):
 
 ```bash
 tests/manual/sync_smoke.sh
@@ -100,8 +114,8 @@ percent):
 LAG=120 JITTER=40 LOSS=10 tests/manual/sync_smoke.sh
 ```
 
-Multi-process shot check (each player's shots drawn on the other peers,
-and a late joiner shown only the shots fired after it joined):
+Multi-process shot check (each player's shots drawn and heard on the other
+peers, and a late joiner shown only the shots fired after it joined):
 
 ```bash
 tests/manual/shots_smoke.sh
@@ -111,6 +125,21 @@ It takes `LAG` and `JITTER` the same way. Shots are sent unreliably, so its
 exact counts cannot hold with loss.
 
 Set `GODOT` to the Godot binary if it is not on your `PATH` as `godot`.
+
+## Sound
+
+Sounds are never played directly. Whatever makes one raises
+`EventBus.noise_made` through `Sounds.make()`, and the `AudioDirector` in
+the main scene plays it: in the listener's head for their own body and
+weapon, from its place in the world for everything else. Enemies will hear
+the same events. Each sound is a `SoundSet` resource (`src/audio/sets/`):
+layers of at least three recordings each, picked without immediate repeats
+and varied in pitch and level.
+
+The recordings are in `assets/audio/`, all CC0; `assets/audio/README.md`
+lists where each came from. They are cut, levelled and in part synthesised
+by `tools/audio/build_sounds.py`, which rebuilds them from the source packs.
+Levels were set by measuring a recording of the game's output, not by ear.
 
 ## Art and fonts
 

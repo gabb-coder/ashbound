@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Multi-process combat check: a client's honest hit claim damages the target
 # on every peer, dishonest claims are refused by the host, and a late joiner
-# sees the target's current health.
+# sees the target's current health. The drones are heard rocking, dropping
+# and starting up by the peers that were there, and a late joiner finds a
+# dropped drone down without hearing it fall.
 #
 # Usage: tests/manual/combat_smoke.sh     (set GODOT to the Godot 4 binary)
 set -u
@@ -42,10 +44,11 @@ check() { # description, actual, expected
 }
 
 # t=0 host; t=1 "shooter" joins and sends its claims a second later;
+# t=2.5 the host drops the third dummy, which stands up again at t=5;
 # t=4 "late" joins after the damage is done. The clients leave a second apart
 # (t=6 and t=7): two leaving in the same instant makes Godot's ENet relay log
 # an error on the host, which would trip the last check.
-run_peer host host 9
+run_peer host host 9 --drop-after=2.5
 sleep 1
 run_peer shooter join 6 --shoot
 sleep 3
@@ -63,6 +66,21 @@ check "late joiner did not replay the hit" "$(count_event late damage_dealt)" "0
 check "host's target felt the hit, from the shooter's side" "$(count_event host 'hit_taken:head:40:away')" "1"
 check "shooter's copy of the target felt the same hit" "$(count_event shooter 'hit_taken:head:40:away')" "1"
 check "late joiner's target felt nothing" "$(count_event late hit_taken)" "0"
+
+check "host and shooter each heard the hit dummy rock, once" \
+	"$(count_event host 'noise:drone_stagger') $(count_event shooter 'noise:drone_stagger')" "1 1"
+check "host and shooter each heard the third dummy drop, once" \
+	"$(count_event host 'noise:drone_down') $(count_event shooter 'noise:drone_down')" "1 1"
+check "late joiner found it down" \
+	"$(field "$(grep 'event=tick ' "$LOGS/late.log" | head -1)" downed)" "0"
+check "late joiner did not hear it rock or fall" \
+	"$(count_event late 'noise:drone_stagger') $(count_event late 'noise:drone_down')" "0 0"
+check "every peer heard it start up again, once" \
+	"$(count_event host 'noise:drone_up') $(count_event shooter 'noise:drone_up') $(count_event late 'noise:drone_up')" \
+	"1 1 1"
+check "and saw it standing at full health" \
+	"$(field "$(last_event host closing)" downed) $(field "$(last_event shooter closing)" downed) $(field "$(last_event late closing)" downed)" \
+	"100 100 100"
 
 check "shot through a wall refused" "$(count_event host rejected:NO_LINE_OF_SIGHT)" "1"
 check "dummy behind the wall untouched" "$(field "$(last_event host closing)" hidden)" "100"
