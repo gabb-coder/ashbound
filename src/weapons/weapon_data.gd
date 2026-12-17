@@ -1,6 +1,7 @@
 class_name WeaponData
 extends Resource
-## Tuning for one weapon. Angles are in degrees, times in seconds.
+## Tuning for one weapon. Angles are in degrees, times in seconds, distances
+## in metres.
 
 ## Stable name used to refer to this weapon over the network.
 @export var id: StringName = &""
@@ -12,9 +13,23 @@ extends Resource
 @export var rounds_per_minute: float = 600.0
 ## Fires for as long as the trigger is held.
 @export var automatic: bool = true
-@export var max_range: float = 200.0
-## Half-angle of the cone shots scatter within.
-@export var spread_degrees: float = 0.3
+## How steadily the weapon is held: what scatters its shots.
+@export var spread: SpreadSettings
+
+@export_group("Ballistics")
+## Speed of the round as it leaves the barrel, m/s.
+@export var muzzle_velocity: float = 880.0
+## Air drag: the share of its speed a round loses per metre flown, 1/m.
+@export var drag: float = 0.0015
+## Downward pull on the round, m/s^2.
+@export var gravity: float = 9.81
+## Distance at which a round crosses the line of sight again, m. The barrel
+## is tilted up to suit; 0 leaves it level with the sights.
+@export var zero_range: float = 100.0
+## Distance flown after which a round is spent, m.
+@export var max_range: float = 400.0
+## Mass of the round, g. With its speed, how hard it pushes what it hits.
+@export var round_mass_grams: float = 4.0
 
 @export_group("Ammo")
 @export var magazine_size: int = 30
@@ -31,17 +46,14 @@ extends Resource
 @export var ready_seconds: float = 0.2
 
 @export_group("Recoil")
-## How far each shot pushes the view upward.
-@export var recoil_pitch_degrees: float = 0.6
-## Largest sideways push per shot; the direction is random.
-@export var recoil_yaw_degrees: float = 0.25
-## How fast a kick is applied to the view, in degrees per second.
-@export var recoil_snap_speed: float = 40.0
-## Share of each kick the view settles back by afterwards (0 to 1).
-@export_range(0.0, 1.0) var recoil_recovery: float = 0.5
-## How fast the view settles back, in degrees per second.
-@export var recoil_recovery_speed: float = 6.0
+## The weapon's recoil, shot by shot.
+@export var recoil: RecoilPattern
 
 
 func seconds_per_shot() -> float:
 	return 60.0 / rounds_per_minute
+
+
+## Momentum of a round at `speed` m/s, in kg m/s.
+func round_momentum(speed: float) -> float:
+	return round_mass_grams * 0.001 * speed

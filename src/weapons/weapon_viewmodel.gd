@@ -17,10 +17,14 @@ extends Node3D
 
 ## What the wielder's body is doing. Set by the weapon; may be null.
 var movement_state: MovementState
+## How far a shot moves the model. Set by the weapon.
+var recoil: RecoilPattern
 
 var _rest: Transform3D
 var _sway: Vector2 = Vector2.ZERO
 var _kick: float = 0.0
+## Which way the latest shot rolled the model: -1 left, 1 right.
+var _kick_side: float = 0.0
 var _bob_weight: float = 0.0
 var _reload_weight: float = 0.0
 var _reloading: bool = false
@@ -42,8 +46,11 @@ func _ready() -> void:
 	_lag_z = DampedSpring.new(settings.lag_frequency)
 
 
-func kick() -> void:
-	_kick = 1.0
+## A shot was fired. `weight` is how heavy it was next to the heaviest of the
+## weapon's recoil pattern, and `side` the way it drifted.
+func kick(weight: float = 1.0, side: float = 0.0) -> void:
+	_kick = weight
+	_kick_side = side
 
 
 func set_reloading(reloading: bool) -> void:
@@ -78,18 +85,18 @@ func _process(delta: float) -> void:
 	var loose: float = lerpf(1.0, settings.aim_motion_scale, aim)
 
 	_step_sway(holder, delta)
-	_kick = lerpf(_kick, 0.0, _blend(settings.kick_recover_rate, delta))
+	_kick = lerpf(_kick, 0.0, _blend(recoil.model_recover_rate, delta))
 	_reload_weight = lerpf(
 		_reload_weight, 1.0 if _reloading else 0.0, _blend(settings.reload_blend_rate, delta)
 	)
 	var offset: Vector3 = (_bob(fraction, delta) + _lag(holder, delta)) * loose
 	offset.y -= settings.reload_drop * _reload_weight
-	offset.z += settings.kick_back * _kick * loose
+	offset.z += recoil.model_back * _kick * loose
 	var tilt: Vector3 = Vector3(
-		(_sway.y + deg_to_rad(settings.kick_up_degrees) * _kick) * loose
+		(_sway.y + deg_to_rad(recoil.model_up_degrees) * _kick) * loose
 		- deg_to_rad(settings.reload_tilt_degrees) * _reload_weight,
 		_sway.x * loose,
-		_sway.x * 0.5 * loose,
+		(_sway.x * 0.5 - deg_to_rad(recoil.model_roll_degrees) * _kick * _kick_side) * loose,
 	)
 	transform = _held(holder, aim, lowered) * Transform3D(Basis.from_euler(tilt), offset)
 

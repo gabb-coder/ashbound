@@ -6,9 +6,9 @@ const FOLLOWER_SCRIPT: GDScript = preload("res://src/world/origin_shift_follower
 const FLOOR_SIZE: Vector3 = Vector3(200.0, 1.0, 200.0)
 const REMOTE_PEER_ID: int = 2
 const SETTLE_FRAMES: int = 10
-const WEAPON_RANGE: float = 200.0
+const WEAPON_RANGE: float = 400.0
 ## How far spread can carry a shot sideways by the end of its range.
-const SPREAD_ALLOWANCE: float = 3.0
+const SPREAD_ALLOWANCE: float = 12.0
 const ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"move_left", &"move_right", &"jump", &"sprint",
 	&"fire", &"reload", &"crouch",
@@ -229,6 +229,27 @@ func test_firing_kicks_the_view_upward() -> void:
 	Input.action_release(&"fire")
 	await wait_process_frames(5)
 	assert_gt(player.get_pitch(), 0.0)
+
+
+func test_player_tells_the_hud_how_accurate_the_next_shot_is() -> void:
+	watch_signals(EventBus)
+	var player: Player = await _spawn_grounded_player()
+	var weapon: Weapon = player.get_node("Head/Camera3D/Weapon")
+	await wait_physics_frames(2)
+	assert_signal_emitted(EventBus, "local_spread_changed")
+	var at_rest: float = weapon.get_spread_degrees()
+	assert_almost_eq(at_rest, weapon.data.spread.hip_degrees, 0.0001)
+
+	Input.action_press(&"fire")
+	await wait_physics_frames(2)
+	Input.action_release(&"fire")
+	var count: int = get_signal_emit_count(EventBus, "local_spread_changed")
+	var announced: float = get_signal_parameters(EventBus, "local_spread_changed", count - 1)[0]
+	assert_gt(announced, at_rest, "a shot opens it")
+	# The weapon steadies after the player's step, so the HUD's number is at
+	# most one step of recovery old.
+	var one_step: float = weapon.data.spread.recovery_degrees_per_second / 60.0
+	assert_almost_eq(announced, weapon.get_spread_degrees(), one_step + 0.0001)
 
 
 func test_firing_announces_where_the_shot_went_in_world_coordinates() -> void:

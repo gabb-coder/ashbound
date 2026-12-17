@@ -33,14 +33,6 @@ extends Resource
 ## Downward shove on the weapon per m/s of landing speed, m/s.
 @export var landing_push_per_speed: float = 0.2
 
-@export_group("Kick")
-## How far a shot pushes the model back, m.
-@export var kick_back: float = 0.05
-## How far a shot tips the muzzle up, degrees.
-@export var kick_up_degrees: float = 3.0
-## How fast the kick recovers, per second.
-@export var kick_recover_rate: float = 16.0
-
 @export_group("Reload")
 ## How far the model drops during a reload, m.
 @export var reload_drop: float = 0.12

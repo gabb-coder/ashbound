@@ -35,6 +35,7 @@ func after_each() -> void:
 	Input.action_release(&"move_forward")
 	Input.action_release(&"jump")
 	Input.action_release(&"fire")
+	Input.action_release(&"aim")
 	Combat.forget_peer(NetManager.HOST_PEER_ID)
 	WorldOrigin.reset()
 
@@ -50,6 +51,12 @@ func _aim_player_at(point: Vector3) -> void:
 	var yaw: float = atan2(to_point.x, -to_point.z)
 	var pitch: float = atan2(to_point.y, Vector2(to_point.x, to_point.z).length())
 	_player.apply_look(Vector2(yaw, -pitch))
+
+
+## Brings the sights up to the eye, where the rifle shoots straight.
+func _raise_sights() -> void:
+	Input.action_press(&"aim")
+	await wait_physics_frames(ceili(RIFLE.aim_seconds * 60.0) + 2)
 
 
 func _fire_for(frames: int) -> void:
@@ -75,6 +82,7 @@ func test_shooting_a_dummy_in_the_body_damages_it() -> void:
 	watch_signals(EventBus)
 	await _place_player(Vector3(0.0, 0.1, 0.0))
 	_aim_player_at(_dummy_point("DummyNear", BODY_HEIGHT))
+	await _raise_sights()
 	await _fire_for(2)
 	assert_eq(_dummy_health("DummyNear"), 100.0 - RIFLE.damage)
 	assert_signal_emitted(EventBus, "damage_dealt")
@@ -83,6 +91,7 @@ func test_shooting_a_dummy_in_the_body_damages_it() -> void:
 func test_headshot_does_double_damage() -> void:
 	await _place_player(Vector3(0.0, 0.1, 0.0))
 	_aim_player_at(_dummy_point("DummyNear", HEAD_HEIGHT))
+	await _raise_sights()
 	await _fire_for(2)
 	assert_eq(_dummy_health("DummyNear"), 100.0 - RIFLE.damage * 2.0)
 
@@ -91,6 +100,7 @@ func test_sustained_fire_kills_the_dummy() -> void:
 	watch_signals(EventBus)
 	await _place_player(Vector3(0.0, 0.1, 0.0))
 	_aim_player_at(_dummy_point("DummyNear", BODY_HEIGHT))
+	await _raise_sights()
 	await _fire_for(45)
 	assert_eq(_dummy_health("DummyNear"), 0.0)
 	assert_signal_emit_count(EventBus, "enemy_killed", 1)
@@ -99,6 +109,7 @@ func test_sustained_fire_kills_the_dummy() -> void:
 func test_wall_protects_the_dummy_behind_it() -> void:
 	await _place_player(Vector3(-4.0, 0.1, -15.0))
 	_aim_player_at(_dummy_point("DummyBehindWall", BODY_HEIGHT))
+	await _raise_sights()
 	await _fire_for(10)
 	assert_eq(_dummy_health("DummyBehindWall"), 100.0)
 

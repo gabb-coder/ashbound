@@ -99,17 +99,42 @@ func test_hitmarker_shows_for_own_hits_only() -> void:
 	assert_false(_hud.is_showing_hitmarker())
 
 
-func test_crosshair_opens_when_firing_and_closes_again() -> void:
+func test_crosshair_ticks_sit_on_the_edge_of_the_shot_cone() -> void:
 	var crosshair: HudCrosshair = _part("Crosshair")
-	assert_eq(crosshair.get_spread(), 0.0)
-	EventBus.local_shot_fired.emit(Vector3.ZERO, false)
-	EventBus.local_shot_fired.emit(Vector3.ZERO, false)
-	assert_almost_eq(crosshair.get_spread(), crosshair.shot_kick * 2.0, 0.001)
-	for _shot: int in 20:
-		EventBus.local_shot_fired.emit(Vector3.ZERO, false)
-	assert_eq(crosshair.get_spread(), crosshair.max_spread)
-	await wait_seconds(crosshair.max_spread / crosshair.recover_speed + 0.2)
-	assert_eq(crosshair.get_spread(), 0.0)
+	var camera: Camera3D = Camera3D.new()
+	add_child_autofree(camera)
+	camera.make_current()
+	camera.fov = 90.0
+	var half_height: float = crosshair.get_viewport_rect().size.y * 0.5
+
+	EventBus.local_spread_changed.emit(2.0)
+	await wait_physics_frames(2)
+	# At 90 degrees of view, half the screen height is 45 degrees off axis.
+	assert_almost_eq(crosshair.get_gap(), tan(deg_to_rad(2.0)) * half_height, 0.01)
+
+	camera.fov = 45.0
+	var zoomed: float = tan(deg_to_rad(2.0)) / tan(deg_to_rad(22.5)) * half_height
+	assert_almost_eq(crosshair.get_gap(), zoomed, 0.01, "the same cone looks wider zoomed in")
+
+
+func test_crosshair_ticks_never_close_past_their_smallest_gap() -> void:
+	var crosshair: HudCrosshair = _part("Crosshair")
+	var camera: Camera3D = Camera3D.new()
+	add_child_autofree(camera)
+	camera.make_current()
+	EventBus.local_spread_changed.emit(0.0)
+	await wait_physics_frames(2)
+	assert_eq(crosshair.get_gap(), crosshair.min_gap)
+
+
+func test_crosshair_moves_smoothly_between_the_steps_spread_changes_on() -> void:
+	var crosshair: HudCrosshair = _part("Crosshair")
+	EventBus.local_spread_changed.emit(1.0)
+	await wait_physics_frames(2)
+	EventBus.local_spread_changed.emit(2.0)
+	assert_between(crosshair.get_shown_spread_degrees(), 1.0, 2.0)
+	await wait_physics_frames(2)
+	assert_eq(crosshair.get_shown_spread_degrees(), 2.0)
 
 
 func test_compass_heading_follows_the_view_direction() -> void:

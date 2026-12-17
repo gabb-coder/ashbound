@@ -30,6 +30,9 @@ var _cooldown_left: float = 0.0
 var _reload_left: float = 0.0
 var _recoil: WeaponRecoil
 var _handling: WeaponHandling
+var _spread: SpreadModel
+## What the wielder's body is doing; a body at rest until follow() is called.
+var _wielder: MovementState = MovementState.new()
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 @onready var _muzzle: Marker3D = $Viewmodel/Muzzle
@@ -41,14 +44,17 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 func _ready() -> void:
 	_muzzle_flash.visible = false
 	_flash_timer.timeout.connect(_muzzle_flash.hide)
-	_recoil = WeaponRecoil.new(data)
+	_recoil = WeaponRecoil.new(data.recoil)
 	_handling = WeaponHandling.new(data)
+	_spread = SpreadModel.new(data.spread)
+	_viewmodel.recoil = data.recoil
 	ammo_in_magazine = data.magazine_size
 	ammo_in_reserve = data.reserve_ammo
 
 
 func _physics_process(delta: float) -> void:
 	_tick_cooldown(delta)
+	_spread.update(delta)
 	if is_reloading():
 		_reload_left -= delta
 		if not is_reloading():
@@ -70,6 +76,7 @@ func can_fire() -> bool:
 
 ## Tells the model what the wielder's body is doing, so it can move with it.
 func follow(state: MovementState) -> void:
+	_wielder = state
 	_viewmodel.movement_state = state
 
 
@@ -106,6 +113,11 @@ func get_lowered_amount() -> float:
 	return _handling.get_lowered_amount()
 
 
+## Half-angle of the cone the next shot scatters within, degrees.
+func get_spread_degrees() -> float:
+	return _spread.get_degrees(_wielder)
+
+
 ## Fires along the given ray if the weapon is ready. Pulling the trigger on an
 ## empty magazine starts a reload instead. Returns whether a shot was fired.
 func try_fire(origin: Vector3, direction: Vector3, exclude: Array[RID] = []) -> bool:
@@ -115,16 +127,17 @@ func try_fire(origin: Vector3, direction: Vector3, exclude: Array[RID] = []) -> 
 		return false
 	ammo_in_magazine -= 1
 	_cooldown_left += data.seconds_per_shot()
-	_recoil.add_kick(_rng)
 	ammo_changed.emit(ammo_in_magazine, ammo_in_reserve)
 
 	var shot: HitscanResult = Hitscan.cast(
 		get_world_3d().direct_space_state,
 		origin,
-		Hitscan.apply_spread(direction, data.spread_degrees, _rng),
+		Hitscan.apply_spread(direction, get_spread_degrees(), _rng),
 		data.max_range,
 		exclude,
 	)
+	_spread.add_shot()
+	_recoil.add_kick(_rng, _hold_scale())
 	show_shot(shot.end_position, shot.did_hit)
 	fired.emit(shot)
 	return true
@@ -136,7 +149,7 @@ func show_shot(end_position: Vector3, did_hit: bool) -> void:
 	_muzzle_flash.visible = true
 	_muzzle_flash.rotation.z = _rng.randf_range(0.0, TAU)
 	_flash_timer.start(muzzle_flash_seconds)
-	_viewmodel.kick()
+	_viewmodel.kick(_recoil.get_last_weight(), _recoil.get_last_side())
 	if tracer_scene != null:
 		var tracer: Tracer = tracer_scene.instantiate()
 		get_tree().root.add_child(tracer)
@@ -165,6 +178,16 @@ func start_reload() -> bool:
 ## Look rotation from recoil to apply to the wielder's view this frame.
 func step_recoil(delta: float) -> Vector2:
 	return _recoil.step(delta)
+
+
+## Share of the recoil the wielder's hold lets through: less with the sights
+## at the eye, and less crouched.
+func _hold_scale() -> float:
+	var pattern: RecoilPattern = data.recoil
+	return (
+		lerpf(1.0, pattern.aimed_scale, _wielder.aim_amount)
+		* lerpf(1.0, pattern.crouch_scale, _wielder.crouch_amount)
+	)
 
 
 ## Counts the cooldown down and lets it run slightly negative on the frame it

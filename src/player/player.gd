@@ -25,6 +25,8 @@ var _remote: PlayerRemote
 var _aiming: bool = false
 ## Weapon pose last sent to the HUD: x is aim amount, y is lowered amount.
 var _announced_view: Vector2 = Vector2.ZERO
+## Shot spread last sent to the HUD, degrees.
+var _announced_spread: float = -1.0
 
 @onready var _collider: CollisionShape3D = $CollisionShape3D
 @onready var _figure: PlayerFigure = $Body
@@ -169,6 +171,10 @@ func _update_weapon(wants_fire: bool, delta: float) -> void:
 	if view != _announced_view:
 		_announced_view = view
 		EventBus.local_view_changed.emit(view.x, view.y)
+	var spread: float = _weapon.get_spread_degrees()
+	if not is_equal_approx(spread, _announced_spread):
+		_announced_spread = spread
+		EventBus.local_spread_changed.emit(spread)
 	if _input.is_reload_just_pressed():
 		_weapon.start_reload()
 	if wants_fire:

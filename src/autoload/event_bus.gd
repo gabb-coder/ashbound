@@ -48,6 +48,11 @@ signal local_reload_changed(is_reloading: bool)
 @warning_ignore("unused_signal")
 signal local_view_changed(aim_amount: float, lowered_amount: float)
 
+## How accurate the local player's next shot is: the half-angle of the cone
+## it scatters within, degrees. From the weapon's spread model, for the HUD.
+@warning_ignore("unused_signal")
+signal local_spread_changed(spread_degrees: float)
+
 ## The local player's weapon fired. `end_world_position` is where the shot
 ## stopped. For showing the shot to other peers.
 @warning_ignore("unused_signal")

@@ -1,8 +1,58 @@
-[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="WeaponData" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://src/weapons/weapon_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://src/weapons/spread_settings.gd" id="2_spread"]
+[ext_resource type="Script" path="res://src/weapons/recoil_pattern.gd" id="3_recoil"]
+
+[sub_resource type="Resource" id="Spread_rifle"]
+script = ExtResource("2_spread")
+hip_degrees = 1.4
+aimed_degrees = 0.08
+crouch_scale = 0.7
+move_degrees_per_speed = 0.35
+move_speed_limit = 6.5
+aimed_move_share = 0.35
+airborne_degrees = 3.0
+per_shot_degrees = 0.22
+sustained_limit_degrees = 1.6
+recovery_degrees_per_second = 5.0
+aimed_sustained_share = 0.3
+
+[sub_resource type="Resource" id="Recoil_rifle"]
+script = ExtResource("3_recoil")
+climb_degrees = PackedFloat32Array(0.5, 0.58, 0.66, 0.7, 0.68, 0.62, 0.55, 0.48, 0.44, 0.4, 0.38, 0.36, 0.36, 0.34, 0.36, 0.34)
+drift_degrees = PackedFloat32Array(0, 0.05, 0.11, 0.16, 0.18, 0.12, 0.04, -0.08, -0.17, -0.22, -0.16, -0.06, 0.07, 0.15, 0.09, -0.1)
+sustain_shots = 6
+variation = 0.12
+reset_seconds = 0.3
+kick_speed = 40.0
+recovery = 0.5
+recovery_speed = 6.0
+aimed_scale = 0.85
+crouch_scale = 0.8
+model_back = 0.05
+model_up_degrees = 3.0
+model_roll_degrees = 1.5
+model_recover_rate = 16.0
 
 [resource]
 script = ExtResource("1_data")
 id = &"rifle"
 display_name = "Rifle"
+damage = 20.0
+rounds_per_minute = 600.0
+automatic = true
+spread = SubResource("Spread_rifle")
+muzzle_velocity = 880.0
+drag = 0.0015
+gravity = 9.81
+zero_range = 100.0
+max_range = 400.0
+round_mass_grams = 4.0
+magazine_size = 30
+reserve_ammo = 90
+reload_seconds = 1.8
+aim_seconds = 0.22
+aim_zoom = 1.25
+ready_seconds = 0.2
+recoil = SubResource("Recoil_rifle")

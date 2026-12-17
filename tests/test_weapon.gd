@@ -14,13 +14,12 @@ var _weapon: Weapon
 
 
 func before_each() -> void:
-	_data = WeaponData.new()
+	_data = WeaponFixtures.steady(1.0)
 	_data.rounds_per_minute = 600.0
 	_data.magazine_size = 3
 	_data.reserve_ammo = 4
 	_data.reload_seconds = 0.5
 	_data.max_range = 50.0
-	_data.spread_degrees = 0.0
 	_weapon = WEAPON_SCENE.instantiate()
 	_weapon.data = _data
 	add_child_autofree(_weapon)
@@ -247,7 +246,7 @@ func test_firing_kicks_the_weapon_model_and_it_settles() -> void:
 	var viewmodel: WeaponViewmodel = _weapon.get_node("Viewmodel")
 	var rest: Vector3 = viewmodel.position
 	_fire()
-	assert_eq(viewmodel.get_kick(), 1.0)
+	assert_almost_eq(viewmodel.get_kick(), 1.0, 0.0001)
 	await wait_process_frames(2)
 	assert_gt(viewmodel.position.z, rest.z, "pushed back toward the wielder")
 	await wait_seconds(0.6)
@@ -308,6 +307,29 @@ func test_showing_a_reported_shot_draws_it_without_firing() -> void:
 	assert_almost_eq(_impact_markers()[0].global_position, end_position, Vector3.ONE * 0.001)
 	assert_eq(_weapon.ammo_in_magazine, _data.magazine_size, "no round is used")
 	assert_signal_not_emitted(_weapon, "fired")
+
+
+func test_firing_opens_the_weapons_spread_and_it_closes_again() -> void:
+	_data.spread.hip_degrees = 1.0
+	_data.spread.per_shot_degrees = 0.5
+	_data.spread.recovery_degrees_per_second = 5.0
+	assert_almost_eq(_weapon.get_spread_degrees(), 1.0, 0.0001)
+	_fire()
+	assert_almost_eq(_weapon.get_spread_degrees(), 1.5, 0.0001)
+	_advance(0.2)
+	assert_almost_eq(_weapon.get_spread_degrees(), 1.0, 0.0001)
+
+
+func test_spread_follows_what_the_wielders_body_is_doing() -> void:
+	_data.spread.hip_degrees = 1.0
+	_data.spread.aimed_degrees = 0.1
+	_data.spread.airborne_degrees = 2.0
+	var state: MovementState = MovementState.new()
+	_weapon.follow(state)
+	state.aim_amount = 1.0
+	assert_almost_eq(_weapon.get_spread_degrees(), 0.1, 0.0001)
+	state.on_floor = false
+	assert_almost_eq(_weapon.get_spread_degrees(), 2.1, 0.0001)
 
 
 func test_spread_stays_within_the_cone() -> void:
