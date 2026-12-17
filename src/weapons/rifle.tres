@@ -1,8 +1,16 @@
-[gd_resource type="Resource" script_class="WeaponData" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="WeaponData" load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://src/weapons/weapon_data.gd" id="1_data"]
 [ext_resource type="Script" path="res://src/weapons/spread_settings.gd" id="2_spread"]
 [ext_resource type="Script" path="res://src/weapons/recoil_pattern.gd" id="3_recoil"]
+[ext_resource type="Script" path="res://src/weapons/weapon_sounds.gd" id="4_sounds"]
+[ext_resource type="Script" path="res://src/weapons/reload_cue.gd" id="5_cue"]
+[ext_resource type="Resource" path="res://src/audio/sets/rifle_fire.tres" id="6_fire"]
+[ext_resource type="Resource" path="res://src/audio/sets/rifle_dry.tres" id="7_dry"]
+[ext_resource type="Resource" path="res://src/audio/sets/rifle_mag_out.tres" id="8_mag_out"]
+[ext_resource type="Resource" path="res://src/audio/sets/rifle_mag_in.tres" id="9_mag_in"]
+[ext_resource type="Resource" path="res://src/audio/sets/rifle_bolt.tres" id="10_bolt"]
+[ext_resource type="Resource" path="res://src/audio/sets/round_fly_by.tres" id="11_fly_by"]
 
 [sub_resource type="Resource" id="Spread_rifle"]
 script = ExtResource("2_spread")
@@ -36,6 +44,29 @@ model_up_degrees = 3.0
 model_roll_degrees = 1.5
 model_recover_rate = 16.0
 
+[sub_resource type="Resource" id="Cue_mag_out"]
+script = ExtResource("5_cue")
+at = 0.18
+sound = ExtResource("8_mag_out")
+
+[sub_resource type="Resource" id="Cue_mag_in"]
+script = ExtResource("5_cue")
+at = 0.58
+sound = ExtResource("9_mag_in")
+
+[sub_resource type="Resource" id="Cue_bolt"]
+script = ExtResource("5_cue")
+at = 0.84
+sound = ExtResource("10_bolt")
+
+[sub_resource type="Resource" id="Sounds_rifle"]
+script = ExtResource("4_sounds")
+fire = ExtResource("6_fire")
+dry_fire = ExtResource("7_dry")
+reload_cues = Array[ExtResource("5_cue")]([SubResource("Cue_mag_out"), SubResource("Cue_mag_in"), SubResource("Cue_bolt")])
+fly_by = ExtResource("11_fly_by")
+fly_by_distance = 6.0
+
 [resource]
 script = ExtResource("1_data")
 id = &"rifle"
@@ -58,3 +89,4 @@ aim_seconds = 0.22
 aim_zoom = 1.25
 ready_seconds = 0.2
 recoil = SubResource("Recoil_rifle")
+sounds = SubResource("Sounds_rifle")

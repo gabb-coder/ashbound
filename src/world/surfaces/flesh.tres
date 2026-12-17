@@ -2,10 +2,11 @@
 
 [ext_resource type="Script" path="res://src/world/surface_material.gd" id="1_surface"]
 [ext_resource type="PackedScene" path="res://src/weapons/impacts/flesh_impact.tscn" id="2_impact"]
+[ext_resource type="Resource" path="res://src/audio/sets/impact_flesh.tres" id="3_sound"]
 
 [resource]
 script = ExtResource("1_surface")
 id = &"flesh"
 impact_scene = ExtResource("2_impact")
-impact_sound = &"impact_flesh"
+impact_sound = ExtResource("3_sound")
 impulse_share = 1.0

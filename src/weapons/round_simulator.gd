@@ -14,6 +14,9 @@ signal round_launched(shot: Shot, owned: bool)
 ## A round struck something. `velocity` is the round's at that moment and
 ## `owned` is true when this peer fired it.
 signal round_landed(shot: Shot, hit: HitscanResult, velocity: Vector3, owned: bool)
+## A round flew the straight piece from `from` to `to` (local scene space).
+## For what it passes on the way.
+signal round_flew(shot: Shot, from: Vector3, to: Vector3, owned: bool)
 
 ## Distance over which a tracer that starts at the muzzle joins the round's
 ## true path from the eye, m.
@@ -83,8 +86,10 @@ func _advance(live: LiveRound, delta: float) -> bool:
 			var share: float = flown / total if total > 0.0 else 0.0
 			var hit_time: float = lerpf(from_time, live.age, share)
 			_draw(live, hit.end_position, origin, true)
+			round_flew.emit(live.shot, from, hit.end_position, live.owned)
 			round_landed.emit(live.shot, hit, live.flight.velocity_at(hit_time), live.owned)
 			return false
+		round_flew.emit(live.shot, from, to, live.owned)
 		flown += from.distance_to(to)
 	var head: Vector3 = origin + points[points.size() - 1]
 	var spent: bool = live.flight.is_spent(live.age)

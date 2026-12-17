@@ -1,7 +1,7 @@
 class_name ImpactEffects
 extends Node
-## Shows what a round does to the surface it strikes: the burst, the mark and
-## the push all come from that surface's material. Cosmetic, and the same on
+## Shows what a round does to the surface it strikes: the burst, the mark,
+## the sound and the push all come from that surface's material. Cosmetic, and the same on
 ## every peer, since every peer flies every round.
 
 ## Marks kept at once; the oldest goes when another is made.
@@ -11,7 +11,7 @@ extends Node
 ## How far into the surface a mark reaches, m.
 @export var decal_depth: float = 0.08
 ## A round at or below this share of its muzzle velocity throws the least
-## debris.
+## debris and makes the least noise.
 @export_range(0.0, 1.0) var weakest_burst: float = 0.35
 
 var _decals: Array[Decal] = []
@@ -25,9 +25,10 @@ func show_impact(hit: HitscanResult, velocity: Vector3, weapon: WeaponData) -> v
 		return
 	var facing: Basis = basis_facing(hit.normal)
 	var speed: float = velocity.length()
+	var strength: float = clampf(speed / weapon.muzzle_velocity, weakest_burst, 1.0)
 	if surface.impact_scene != null:
 		var burst: ImpactBurst = surface.impact_scene.instantiate()
-		burst.strength = clampf(speed / weapon.muzzle_velocity, weakest_burst, 1.0)
+		burst.strength = strength
 		get_tree().root.add_child(burst)
 		burst.global_transform = Transform3D(facing, hit.end_position)
 	if surface.decal_texture != null:
@@ -36,7 +37,9 @@ func show_impact(hit: HitscanResult, velocity: Vector3, weapon: WeaponData) -> v
 	if body != null:
 		var push: Vector3 = velocity.normalized() * weapon.round_momentum(speed)
 		body.apply_impulse(push * surface.impulse_share, hit.end_position - body.global_position)
-	EventBus.surface_struck.emit(WorldOrigin.to_world(hit.end_position), surface.id, speed)
+	var struck_at: Vector3 = WorldOrigin.to_world(hit.end_position)
+	EventBus.surface_struck.emit(struck_at, surface.id, speed)
+	Sounds.make(surface.impact_sound, struck_at, strength, 0, "a round striking %s" % surface.id)
 
 
 func get_decal_count() -> int:

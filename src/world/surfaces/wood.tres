@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://src/world/surface_material.gd" id="1_surface"]
 [ext_resource type="PackedScene" path="res://src/weapons/impacts/wood_impact.tscn" id="2_impact"]
+[ext_resource type="Resource" path="res://src/audio/sets/impact_wood.tres" id="3_sound"]
+[ext_resource type="Resource" path="res://src/audio/sets/footstep_wood.tres" id="4_step"]
 
 [sub_resource type="Gradient" id="Gradient_mark"]
 offsets = PackedFloat32Array(0, 0.2, 0.5, 1)
@@ -20,5 +22,6 @@ impact_scene = ExtResource("2_impact")
 decal_texture = SubResource("Mark")
 decal_size = 0.09
 decal_seconds = 30.0
-impact_sound = &"impact_wood"
+impact_sound = ExtResource("3_sound")
 impulse_share = 0.7
+footstep_sound = ExtResource("4_step")

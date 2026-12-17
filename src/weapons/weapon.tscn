@@ -1,10 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://src/weapons/weapon.gd" id="1_weapon"]
 [ext_resource type="Resource" path="res://src/weapons/rifle.tres" id="2_rifle"]
 [ext_resource type="PackedScene" path="res://src/weapons/tracer.tscn" id="4_tracer"]
 [ext_resource type="PackedScene" path="res://src/weapons/rifle_viewmodel.tscn" id="5_viewmodel"]
 [ext_resource type="PackedScene" path="res://src/weapons/muzzle_flash.tscn" id="6_flash"]
+[ext_resource type="Script" path="res://src/audio/weapon_audio.gd" id="7_audio"]
 
 [node name="Weapon" type="Node3D"]
 script = ExtResource("1_weapon")
@@ -21,3 +22,6 @@ visible = false
 
 [node name="FlashTimer" type="Timer" parent="."]
 one_shot = true
+
+[node name="Audio" type="Node" parent="."]
+script = ExtResource("7_audio")

@@ -13,6 +13,11 @@ extends Node3D
 signal fired(shot: Shot)
 signal ammo_changed(in_magazine: int, in_reserve: int)
 signal reload_changed(is_reloading: bool)
+## What the weapon was seen to do, whoever holds it: fire, click on empty
+## with nothing to load, and start or stop being reloaded. For sound.
+signal shot_shown(shot: Shot)
+signal dry_fired
+signal reload_shown(is_reloading: bool)
 
 ## Timers at or below this count as elapsed, so rounding never costs a frame.
 const TIME_EPSILON: float = 0.00001
@@ -35,6 +40,10 @@ var _wielder: MovementState = MovementState.new()
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 ## Rounds this weapon has sent off, for picking out the tracers.
 var _rounds_launched: int = 0
+## Whether the trigger was down on the last physics step, and on this one.
+var _trigger_held: bool = false
+var _trigger_seen: bool = false
+var _shown_reloading: bool = false
 
 @onready var _muzzle: Marker3D = $Viewmodel/Muzzle
 @onready var _muzzle_flash: Node3D = $Viewmodel/Muzzle/Flash
@@ -56,6 +65,8 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_tick_cooldown(delta)
 	_spread.update(delta)
+	_trigger_held = _trigger_seen
+	_trigger_seen = false
 	if is_reloading():
 		_reload_left -= delta
 		if not is_reloading():
@@ -92,10 +103,14 @@ func update_handling(
 		_viewmodel.land(landing_speed)
 
 
-## Shows or ends the reload pose without touching the ammunition. For a
-## weapon whose wielder is another peer's player.
+## Shows or ends the reload pose without touching the ammunition: all there
+## is to a reload of a weapon whose wielder is another peer's player.
 func show_reloading(reloading: bool) -> void:
+	if reloading == _shown_reloading:
+		return
+	_shown_reloading = reloading
 	_viewmodel.set_reloading(reloading)
+	reload_shown.emit(reloading)
 
 
 ## Where the hands hold the weapon: the trigger hand, then the supporting
@@ -120,12 +135,16 @@ func get_spread_degrees() -> float:
 
 
 ## Fires along the given line of sight if the weapon is ready. Pulling the
-## trigger on an empty magazine starts a reload instead. Returns whether a
-## round was fired. `origin` is in local (scene) space.
+## trigger on an empty magazine starts a reload instead, or only clicks when
+## there is nothing to load. Returns whether a round was fired. `origin` is
+## in local (scene) space.
 func try_fire(origin: Vector3, direction: Vector3, exclude: Array[RID] = []) -> bool:
+	var fresh_pull: bool = not _trigger_held
+	_trigger_held = true
+	_trigger_seen = true
 	if not can_fire():
-		if ammo_in_magazine == 0:
-			start_reload()
+		if ammo_in_magazine == 0 and not is_reloading() and not start_reload() and fresh_pull:
+			dry_fired.emit()
 		return false
 	ammo_in_magazine -= 1
 	_cooldown_left += data.seconds_per_shot()
@@ -178,6 +197,7 @@ func _launch(shot: Shot, exclude: Array[RID], owned: bool) -> void:
 		tracer.start(_muzzle.global_position)
 	var muzzle_offset: Vector3 = _muzzle.global_position - WorldOrigin.to_local(shot.origin)
 	Combat.rounds.launch(shot, exclude, owned, tracer, muzzle_offset)
+	shot_shown.emit(shot)
 
 
 func is_showing_muzzle_flash() -> bool:
@@ -190,7 +210,7 @@ func start_reload() -> bool:
 	if is_reloading() or ammo_in_magazine >= data.magazine_size or ammo_in_reserve <= 0:
 		return false
 	_reload_left = data.reload_seconds
-	_viewmodel.set_reloading(true)
+	show_reloading(true)
 	reload_changed.emit(true)
 	return true
 
@@ -210,10 +230,9 @@ func _hold_scale() -> float:
 	)
 
 
-## Counts the cooldown down and lets it run slightly negative on the frame it
-## elapses. try_fire() adds the next interval to that remainder, so sustained
-## fire averages the weapon's true rate even when the interval is not a whole
-## number of physics frames. A remainder that goes unused is dropped.
+## Counts the cooldown down, letting it run slightly negative on the frame it
+## elapses: try_fire() adds the next interval to that remainder, so sustained
+## fire keeps the weapon's true rate. An unused remainder is dropped.
 func _tick_cooldown(delta: float) -> void:
 	if _cooldown_left <= 0.0:
 		_cooldown_left = 0.0
@@ -227,6 +246,6 @@ func _finish_reload() -> void:
 	ammo_in_magazine += moved
 	ammo_in_reserve -= moved
 	ammo_changed.emit(ammo_in_magazine, ammo_in_reserve)
-	_viewmodel.set_reloading(false)
+	show_reloading(false)
 	reload_changed.emit(false)
 

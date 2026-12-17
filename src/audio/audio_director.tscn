@@ -1,0 +1,33 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/audio/audio_director.gd" id="1_director"]
+[ext_resource type="Script" path="res://src/audio/sound_pool.gd" id="2_pool"]
+[ext_resource type="Resource" path="res://src/audio/default_sound_propagation.tres" id="3_propagation"]
+[ext_resource type="Script" path="res://src/audio/listener_reverb.gd" id="4_reverb"]
+[ext_resource type="Script" path="res://src/audio/reverb_settings.gd" id="5_settings"]
+[ext_resource type="Script" path="res://src/audio/fly_by_audio.gd" id="6_fly_by"]
+
+[sub_resource type="Resource" id="OpenAir"]
+script = ExtResource("5_settings")
+room_size = 0.9
+damping = 0.7
+wet = 0.02
+spread = 1.0
+predelay_ms = 60.0
+
+[node name="AudioDirector" type="Node"]
+script = ExtResource("1_director")
+
+[node name="Pool" type="Node3D" parent="."]
+script = ExtResource("2_pool")
+world_voices = 48
+body_voices = 16
+propagation = ExtResource("3_propagation")
+
+[node name="Reverb" type="Node" parent="."]
+script = ExtResource("4_reverb")
+open_air = SubResource("OpenAir")
+change_rate = 3.0
+
+[node name="FlyBy" type="Node" parent="."]
+script = ExtResource("6_fly_by")

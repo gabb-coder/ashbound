@@ -40,7 +40,7 @@ func test_every_surface_has_its_own_burst_sound_and_share_of_the_blow() -> void:
 		var surface: SurfaceMaterial = _load(id)
 		assert_eq(surface.id, id)
 		assert_not_null(surface.impact_scene, "%s throws something" % id)
-		assert_ne(surface.impact_sound, &"", "%s names a sound" % id)
+		assert_not_null(surface.impact_sound, "%s has a sound" % id)
 		assert_between(surface.impulse_share, 0.0, 1.0)
 		bursts[surface.impact_scene.resource_path] = true
 		var burst: ImpactBurst = surface.impact_scene.instantiate()

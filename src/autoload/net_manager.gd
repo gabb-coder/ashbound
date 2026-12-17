@@ -119,6 +119,13 @@ func local_peer_id() -> int:
 	return HOST_PEER_ID
 
 
+## The id this peer's own player carries. A client that is still connecting
+## goes on playing as its solo player, which carries the host id until the
+## session starts.
+func local_player_id() -> int:
+	return multiplayer.get_unique_id() if is_connected_to_host() else HOST_PEER_ID
+
+
 ## Seconds on this peer's own clock.
 func local_time() -> float:
 	return Time.get_ticks_msec() / MILLISECONDS_PER_SECOND

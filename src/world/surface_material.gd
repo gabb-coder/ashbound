@@ -26,11 +26,15 @@ static var _reported: Dictionary[int, bool] = {}
 @export var decal_size: float = 0.1
 ## How long the mark stays, s.
 @export var decal_seconds: float = 30.0
-## Name of the sound set to play at the impact.
-@export var impact_sound: StringName = &""
+## The sound of the impact.
+@export var impact_sound: SoundSet
 ## Share of the round's momentum passed on to what it hit (0 to 1). The rest
 ## goes into breaking the surface or leaves with the fragments.
 @export_range(0.0, 1.0) var impulse_share: float = 0.5
+
+@export_group("Walked on")
+## The sound of a footfall on it. None for a surface nobody can stand on.
+@export var footstep_sound: SoundSet
 
 
 ## The surface of `collider`: its own if it carries one, otherwise the
@@ -44,9 +48,8 @@ static func of(collider: Object) -> SurfaceMaterial:
 		return own
 	var node: Node = collider as Node
 	while node != null:
-		var tagged: SurfaceMaterial = node.get_meta(META_KEY, null) as SurfaceMaterial
-		if tagged != null:
-			return tagged
+		if node.has_meta(META_KEY) and node.get_meta(META_KEY) is SurfaceMaterial:
+			return node.get_meta(META_KEY)
 		node = node.get_parent()
 	_report_untagged(collider)
 	return null
@@ -57,4 +60,4 @@ static func _report_untagged(collider: Object) -> void:
 		return
 	_reported[collider.get_instance_id()] = true
 	var named: String = String((collider as Node).get_path()) if collider is Node else str(collider)
-	push_warning("No surface material on %s: impacts on it show nothing" % named)
+	push_warning("No surface material on %s: nothing shows or sounds on it" % named)

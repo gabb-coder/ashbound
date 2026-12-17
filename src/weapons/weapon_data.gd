@@ -51,6 +51,9 @@ extends Resource
 ## The weapon's recoil, shot by shot.
 @export var recoil: RecoilPattern
 
+@export_group("Sound")
+@export var sounds: WeaponSounds
+
 
 func seconds_per_shot() -> float:
 	return 60.0 / rounds_per_minute

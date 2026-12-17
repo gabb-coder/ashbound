@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://src/world/surface_material.gd" id="1_surface"]
 [ext_resource type="PackedScene" path="res://src/weapons/impacts/armor_impact.tscn" id="2_impact"]
+[ext_resource type="Resource" path="res://src/audio/sets/impact_armor.tres" id="3_sound"]
 
 [sub_resource type="Gradient" id="Gradient_mark"]
 offsets = PackedFloat32Array(0, 0.4, 1)
@@ -20,5 +21,5 @@ impact_scene = ExtResource("2_impact")
 decal_texture = SubResource("Mark")
 decal_size = 0.08
 decal_seconds = 12.0
-impact_sound = &"impact_armor"
+impact_sound = ExtResource("3_sound")
 impulse_share = 0.6
