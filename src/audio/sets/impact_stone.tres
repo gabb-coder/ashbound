@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SoundSet" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/audio/sound_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://src/audio/sound_layer.gd" id="2_layer"]
+[ext_resource type="AudioStream" path="res://assets/audio/impacts/stone_01.wav" id="3_stone1"]
+[ext_resource type="AudioStream" path="res://assets/audio/impacts/stone_02.wav" id="4_stone2"]
+[ext_resource type="AudioStream" path="res://assets/audio/impacts/stone_03.wav" id="5_stone3"]
+[ext_resource type="AudioStream" path="res://assets/audio/impacts/stone_04.wav" id="6_stone4"]
+
+[sub_resource type="Resource" id="Layer_stone"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("3_stone1"), ExtResource("4_stone2"), ExtResource("5_stone3"), ExtResource("6_stone4")])
+volume_db = -5.0
+volume_variation_db = 1.5
+pitch_variation_semitones = 1.5
+full_volume_distance = 4.0
+max_distance = 90.0
+
+[resource]
+script = ExtResource("1_set")
+id = &"impact_stone"
+layers = Array[ExtResource("2_layer")]([SubResource("Layer_stone")])
+quietest_db = -8.0
+hearing_radius = 30.0

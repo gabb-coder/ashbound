@@ -64,9 +64,20 @@ signal local_spread_changed(spread_degrees: float)
 signal local_shot_fired(origin: Vector3, direction: Vector3, fire_time: float)
 
 ## A round struck a surface at `world_position` (canonical) at `speed` m/s.
-## `surface_id` is the SurfaceMaterial's id. For sound.
+## `surface_id` is the SurfaceMaterial's id. For what the blow shakes; its
+## sound is a noise_made of its own.
 @warning_ignore("unused_signal")
 signal surface_struck(world_position: Vector3, surface_id: StringName, speed: float)
+
+## Something made a sound at `world_position` (canonical). Every peer raises
+## the same ones from the same simulation state: the audio director plays
+## them, and on the host enemies hear them, so the two cannot differ.
+## `loudness` is 0 to 1 and scales both how loud `sound` plays and how far
+## it carries (SoundSet.hearing_distance). `maker_peer_id` is the player
+## whose body or weapon made it, 0 for anything else. Raise it through
+## Sounds.make().
+@warning_ignore("unused_signal")
+signal noise_made(sound: SoundSet, world_position: Vector3, loudness: float, maker_peer_id: int)
 
 @warning_ignore("unused_signal")
 signal chunk_loaded(chunk_coord: Vector2i)

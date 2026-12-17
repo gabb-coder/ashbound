@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="SoundSet" load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://src/audio/sound_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://src/audio/sound_layer.gd" id="2_layer"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/land_01.wav" id="3_land1"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/land_02.wav" id="4_land2"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/land_03.wav" id="5_land3"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/rattle_01.wav" id="6_rattle1"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/rattle_02.wav" id="7_rattle2"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/rattle_03.wav" id="8_rattle3"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/rattle_04.wav" id="9_rattle4"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/cloth_01.wav" id="10_cloth1"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/cloth_02.wav" id="11_cloth2"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/cloth_03.wav" id="12_cloth3"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/cloth_04.wav" id="13_cloth4"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/cloth_05.wav" id="14_cloth5"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/cloth_06.wav" id="15_cloth6"]
+
+[sub_resource type="Resource" id="Layer_land"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("3_land1"), ExtResource("4_land2"), ExtResource("5_land3")])
+volume_db = -11.0
+volume_variation_db = 1.5
+pitch_variation_semitones = 1.5
+full_volume_distance = 1.5
+max_distance = 35.0
+
+[sub_resource type="Resource" id="Layer_rattle"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("6_rattle1"), ExtResource("7_rattle2"), ExtResource("8_rattle3"), ExtResource("9_rattle4")])
+volume_db = -18.0
+volume_variation_db = 2.0
+pitch_variation_semitones = 2.0
+min_loudness = 0.3
+full_volume_distance = 1.5
+max_distance = 25.0
+
+[sub_resource type="Resource" id="Layer_cloth"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("10_cloth1"), ExtResource("11_cloth2"), ExtResource("12_cloth3"), ExtResource("13_cloth4"), ExtResource("14_cloth5"), ExtResource("15_cloth6")])
+volume_db = -20.0
+volume_variation_db = 2.0
+pitch_variation_semitones = 1.5
+full_volume_distance = 1.0
+max_distance = 12.0
+
+[resource]
+script = ExtResource("1_set")
+id = &"body_land"
+layers = Array[ExtResource("2_layer")]([SubResource("Layer_land"), SubResource("Layer_rattle"), SubResource("Layer_cloth")])
+quietest_db = -14.0
+hearing_radius = 16.0

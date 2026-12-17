@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SoundSet" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/audio/sound_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://src/audio/sound_layer.gd" id="2_layer"]
+[ext_resource type="AudioStream" path="res://assets/audio/weapons/rifle/dry_01.wav" id="3_dry1"]
+[ext_resource type="AudioStream" path="res://assets/audio/weapons/rifle/dry_02.wav" id="4_dry2"]
+[ext_resource type="AudioStream" path="res://assets/audio/weapons/rifle/dry_03.wav" id="5_dry3"]
+
+[sub_resource type="Resource" id="Layer_dry"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("3_dry1"), ExtResource("4_dry2"), ExtResource("5_dry3")])
+volume_db = -13.0
+volume_variation_db = 1.0
+pitch_variation_semitones = 0.5
+full_volume_distance = 1.5
+max_distance = 25.0
+
+[resource]
+script = ExtResource("1_set")
+id = &"rifle_dry"
+layers = Array[ExtResource("2_layer")]([SubResource("Layer_dry")])
+quietest_db = -6.0
+hearing_radius = 6.0

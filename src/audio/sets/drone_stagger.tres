@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="SoundSet" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://src/audio/sound_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://src/audio/sound_layer.gd" id="2_layer"]
+[ext_resource type="AudioStream" path="res://assets/audio/drone/servo_01.wav" id="3_servo1"]
+[ext_resource type="AudioStream" path="res://assets/audio/drone/servo_02.wav" id="4_servo2"]
+[ext_resource type="AudioStream" path="res://assets/audio/drone/servo_03.wav" id="5_servo3"]
+[ext_resource type="AudioStream" path="res://assets/audio/drone/servo_04.wav" id="6_servo4"]
+[ext_resource type="AudioStream" path="res://assets/audio/drone/clatter_01.wav" id="7_clatter1"]
+[ext_resource type="AudioStream" path="res://assets/audio/drone/clatter_02.wav" id="8_clatter2"]
+[ext_resource type="AudioStream" path="res://assets/audio/drone/clatter_03.wav" id="9_clatter3"]
+
+[sub_resource type="Resource" id="Layer_servo"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("3_servo1"), ExtResource("4_servo2"), ExtResource("5_servo3"), ExtResource("6_servo4")])
+volume_db = -12.0
+volume_variation_db = 1.5
+pitch_variation_semitones = 1.5
+full_volume_distance = 3.0
+max_distance = 60.0
+
+[sub_resource type="Resource" id="Layer_clatter"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("7_clatter1"), ExtResource("8_clatter2"), ExtResource("9_clatter3")])
+volume_db = -10.0
+volume_variation_db = 1.5
+pitch_variation_semitones = 1.5
+min_loudness = 0.6
+full_volume_distance = 3.0
+max_distance = 70.0
+
+[resource]
+script = ExtResource("1_set")
+id = &"drone_stagger"
+layers = Array[ExtResource("2_layer")]([SubResource("Layer_servo"), SubResource("Layer_clatter")])
+quietest_db = -8.0
+hearing_radius = 20.0

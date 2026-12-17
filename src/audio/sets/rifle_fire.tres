@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="SoundSet" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://src/audio/sound_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://src/audio/sound_layer.gd" id="2_layer"]
+[ext_resource type="AudioStream" path="res://assets/audio/weapons/rifle/shot_01.wav" id="3_shot1"]
+[ext_resource type="AudioStream" path="res://assets/audio/weapons/rifle/shot_02.wav" id="4_shot2"]
+[ext_resource type="AudioStream" path="res://assets/audio/weapons/rifle/shot_03.wav" id="5_shot3"]
+[ext_resource type="AudioStream" path="res://assets/audio/weapons/rifle/shot_04.wav" id="6_shot4"]
+[ext_resource type="AudioStream" path="res://assets/audio/weapons/rifle/shot_05.wav" id="7_shot5"]
+[ext_resource type="AudioStream" path="res://assets/audio/weapons/rifle/tail_01.wav" id="8_tail1"]
+[ext_resource type="AudioStream" path="res://assets/audio/weapons/rifle/tail_02.wav" id="9_tail2"]
+[ext_resource type="AudioStream" path="res://assets/audio/weapons/rifle/tail_03.wav" id="10_tail3"]
+
+[sub_resource type="Resource" id="Layer_shot"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("3_shot1"), ExtResource("4_shot2"), ExtResource("5_shot3"), ExtResource("6_shot4"), ExtResource("7_shot5")])
+volume_db = -5.0
+volume_variation_db = 1.0
+pitch_variation_semitones = 0.4
+full_volume_distance = 14.0
+max_distance = 500.0
+
+[sub_resource type="Resource" id="Layer_tail"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("8_tail1"), ExtResource("9_tail2"), ExtResource("10_tail3")])
+volume_db = -10.0
+volume_variation_db = 1.0
+pitch_variation_semitones = 0.6
+max_voices = 3
+full_volume_distance = 40.0
+max_distance = 1200.0
+
+[resource]
+script = ExtResource("1_set")
+id = &"rifle_fire"
+layers = Array[ExtResource("2_layer")]([SubResource("Layer_shot"), SubResource("Layer_tail")])
+quietest_db = 0.0
+hearing_radius = 150.0

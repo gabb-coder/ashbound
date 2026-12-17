@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SoundSet" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/audio/sound_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://src/audio/sound_layer.gd" id="2_layer"]
+[ext_resource type="AudioStream" path="res://assets/audio/weapons/rifle/bolt_01.wav" id="3_bolt1"]
+[ext_resource type="AudioStream" path="res://assets/audio/weapons/rifle/bolt_02.wav" id="4_bolt2"]
+[ext_resource type="AudioStream" path="res://assets/audio/weapons/rifle/bolt_03.wav" id="5_bolt3"]
+
+[sub_resource type="Resource" id="Layer_bolt"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("3_bolt1"), ExtResource("4_bolt2"), ExtResource("5_bolt3")])
+volume_db = -12.0
+volume_variation_db = 1.0
+pitch_variation_semitones = 0.7
+full_volume_distance = 1.5
+max_distance = 35.0
+
+[resource]
+script = ExtResource("1_set")
+id = &"rifle_bolt"
+layers = Array[ExtResource("2_layer")]([SubResource("Layer_bolt")])
+quietest_db = -6.0
+hearing_radius = 10.0

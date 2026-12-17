@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SoundSet" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/audio/sound_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://src/audio/sound_layer.gd" id="2_layer"]
+[ext_resource type="AudioStream" path="res://assets/audio/impacts/dirt_01.wav" id="3_dirt1"]
+[ext_resource type="AudioStream" path="res://assets/audio/impacts/dirt_02.wav" id="4_dirt2"]
+[ext_resource type="AudioStream" path="res://assets/audio/impacts/dirt_03.wav" id="5_dirt3"]
+[ext_resource type="AudioStream" path="res://assets/audio/impacts/dirt_04.wav" id="6_dirt4"]
+
+[sub_resource type="Resource" id="Layer_dirt"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("3_dirt1"), ExtResource("4_dirt2"), ExtResource("5_dirt3"), ExtResource("6_dirt4")])
+volume_db = -7.0
+volume_variation_db = 1.5
+pitch_variation_semitones = 1.5
+full_volume_distance = 4.0
+max_distance = 90.0
+
+[resource]
+script = ExtResource("1_set")
+id = &"impact_dirt"
+layers = Array[ExtResource("2_layer")]([SubResource("Layer_dirt")])
+quietest_db = -8.0
+hearing_radius = 25.0

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SoundPropagation" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/audio/sound_propagation.gd" id="1_propagation"]
+
+[resource]
+script = ExtResource("1_propagation")
+speed_of_sound = 343.0
+shortest_delay = 0.02
+blocked_db = -9.0
+muffle_share = 0.5
+side_reach = 0.7
+direct_weight = 0.5
+source_clearance = 0.2

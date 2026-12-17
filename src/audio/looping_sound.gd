@@ -1,0 +1,43 @@
+class_name LoopingSound
+extends AudioStreamPlayer3D
+## A sound that lasts as long as its source does: a hum, a fire, running
+## water. Its recording must loop. Like every other world sound it is
+## quieter and duller when the world is between it and the listener.
+
+@export var propagation: SoundPropagation
+## Level with nothing in the way, dB.
+@export var level_db: float = -20.0
+## How quickly its level follows what is in the way, 1/s.
+@export var change_rate: float = 6.0
+
+## Share of the way to the listener that is blocked, 0 to 1.
+var _blocked: float = 0.0
+
+
+func _ready() -> void:
+	bus = SoundPool.BUS_WORLD
+	volume_db = level_db
+
+
+func _process(delta: float) -> void:
+	var listener: Camera3D = get_viewport().get_camera_3d()
+	if not playing or listener == null:
+		return
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	_blocked = Occlusion.measure(space, global_position, listener.global_position, propagation)
+	var target: float = level_db + propagation.level_db(_blocked)
+	volume_db = lerpf(volume_db, target, 1.0 - exp(-change_rate * delta))
+	bus = SoundPool.BUS_MUFFLED if propagation.is_muffled(_blocked) else SoundPool.BUS_WORLD
+
+
+## Starts or stops the sound. It starts part-way through its recording, so
+## that several of the same do not sound in step.
+func set_running(running: bool) -> void:
+	if running and not playing and stream != null:
+		play(randf() * stream.get_length())
+	elif not running:
+		stop()
+
+
+func get_blocked() -> float:
+	return _blocked

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SoundSet" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/audio/sound_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://src/audio/sound_layer.gd" id="2_layer"]
+[ext_resource type="AudioStream" path="res://assets/audio/drone/up_01.wav" id="3_up1"]
+[ext_resource type="AudioStream" path="res://assets/audio/drone/up_02.wav" id="4_up2"]
+[ext_resource type="AudioStream" path="res://assets/audio/drone/up_03.wav" id="5_up3"]
+
+[sub_resource type="Resource" id="Layer_up"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("3_up1"), ExtResource("4_up2"), ExtResource("5_up3")])
+volume_db = -10.0
+volume_variation_db = 1.0
+pitch_variation_semitones = 1.0
+full_volume_distance = 3.0
+max_distance = 60.0
+
+[resource]
+script = ExtResource("1_set")
+id = &"drone_up"
+layers = Array[ExtResource("2_layer")]([SubResource("Layer_up")])
+quietest_db = -6.0
+hearing_radius = 15.0
