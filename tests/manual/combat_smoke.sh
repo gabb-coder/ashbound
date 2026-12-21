@@ -6,10 +6,29 @@
 # dropped drone down without hearing it fall.
 #
 # Usage: tests/manual/combat_smoke.sh     (set GODOT to the Godot 4 binary)
+#
+# Set LAG and JITTER (milliseconds) and LOSS (percent) to run the same checks
+# with every peer receiving everything through a poor connection:
+#   LAG=120 JITTER=40 LOSS=10 tests/manual/combat_smoke.sh
 set -u
 
 GODOT="${GODOT:-godot}"
 PORT="${PORT:-47781}"
+LAG="${LAG:-0}"
+JITTER="${JITTER:-0}"
+LOSS="${LOSS:-0}"
+LINK=()
+if [ "$LAG" != 0 ] || [ "$JITTER" != 0 ] || [ "$LOSS" != 0 ]; then
+	LINK=("--lag=$LAG" "--jitter=$JITTER" "--loss=$LOSS")
+	echo "link: ${LAG} ms delay, up to ${JITTER} ms jitter, ${LOSS}% loss"
+fi
+# What a reliable message can take on that link beyond a clean one, ms: the
+# worst delay plus three resends, each a further round trip. Every peer
+# stays that much longer so what it is waiting for still gets through.
+RELIABLE_SLACK=$(((LAG + JITTER) + 3 * (2 * LAG + JITTER)))
+lifetime() { # seconds on a clean link
+	awk "BEGIN { print $1 + $RELIABLE_SLACK / 1000 }"
+}
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 LOGS="$(mktemp -d)"
 FAILURES=0
@@ -18,7 +37,8 @@ run_peer() { # label, mode, lifetime, extra args...
 	local label="$1" mode="$2" lifetime="$3"
 	shift 3
 	"$GODOT" --headless --path "$ROOT" res://tests/manual/combat_smoke.tscn -- \
-		"--$mode" "--label=$label" "--port=$PORT" "--lifetime=$lifetime" "$@" \
+		"--$mode" "--label=$label" "--port=$PORT" "--lifetime=$lifetime" \
+		${LINK[@]+"${LINK[@]}"} "$@" \
 		>"$LOGS/$label.log" 2>&1 &
 }
 
@@ -47,12 +67,13 @@ check() { # description, actual, expected
 # t=2.5 the host drops the third dummy, which stands up again at t=5;
 # t=4 "late" joins after the damage is done. The clients leave a second apart
 # (t=6 and t=7): two leaving in the same instant makes Godot's ENet relay log
-# an error on the host, which would trip the last check.
-run_peer host host 9 --drop-after=2.5
+# an error on the host, which would trip the last check. On a conditioned
+# link every peer leaves RELIABLE_SLACK later, still a second apart.
+run_peer host host "$(lifetime 9)" --drop-after=2.5
 sleep 1
-run_peer shooter join 6 --shoot
+run_peer shooter join "$(lifetime 6)" --shoot
 sleep 3
-run_peer late join 2
+run_peer late join "$(lifetime 2)"
 wait
 
 # One rifle headshot: 20 damage x 2 = 40, leaving 60 of 100.
@@ -71,8 +92,7 @@ check "host and shooter each heard the hit dummy rock, once" \
 	"$(count_event host 'noise:drone_stagger') $(count_event shooter 'noise:drone_stagger')" "1 1"
 check "host and shooter each heard the third dummy drop, once" \
 	"$(count_event host 'noise:drone_down') $(count_event shooter 'noise:drone_down')" "1 1"
-check "late joiner found it down" \
-	"$(field "$(grep 'event=tick ' "$LOGS/late.log" | head -1)" downed)" "0"
+check "late joiner found it down" "$(field "$(last_event late caught_up)" downed)" "0"
 check "late joiner did not hear it rock or fall" \
 	"$(count_event late 'noise:drone_stagger') $(count_event late 'noise:drone_down')" "0 0"
 check "every peer heard it start up again, once" \

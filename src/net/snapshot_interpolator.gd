@@ -12,12 +12,20 @@ const MAX_SNAPSHOTS: int = 32
 ## How long past the newest update the body keeps moving at its last speed,
 ## in seconds. Covers an update or two going missing; after that it stops.
 var max_extrapolation: float = 0.1
+## An update more than this far from the one before it is a jump (a teleport
+## or a correction), in metres. The body is never blended or carried across a
+## jump: it holds where it was until the jump's moment, then appears at the
+## new place. INF (the default) treats nothing as a jump.
+var snap_distance: float = INF
 
 var _times: Array[float] = []
 var _positions: Array[Vector3] = []
 var _yaws: Array[float] = []
 var _pitches: Array[float] = []
 var _flags: Array[int] = []
+var _snaps: Array[bool] = []
+# Time of the newest jump just_snapped() has already reported, in seconds.
+var _reported_snap: float = -INF
 
 ## Results of the last sample() call.
 var position: Vector3 = Vector3.ZERO
@@ -43,6 +51,7 @@ func push(
 ) -> void:
 	if not _times.is_empty() and time <= _times[-1]:
 		return
+	_snaps.append(not _times.is_empty() and new_position.distance_to(_positions[-1]) > snap_distance)
 	_times.append(time)
 	_positions.append(new_position)
 	_yaws.append(new_yaw)
@@ -54,11 +63,14 @@ func push(
 		_yaws.pop_front()
 		_pitches.pop_front()
 		_flags.pop_front()
+		_snaps.pop_front()
 
 
 ## Fills position, yaw, pitch, velocity and flags for the given moment.
 ## Before the oldest update it holds the oldest. After the newest it carries
 ## on at the last speed for up to `max_extrapolation` seconds, then stops.
+## Just before a jump it holds the update before it, still; from the jump's
+## moment it shows the update after it, and a jump is never carried on.
 ## Returns false when nothing has arrived yet.
 func sample(time: float) -> bool:
 	if _times.is_empty():
@@ -68,6 +80,9 @@ func sample(time: float) -> bool:
 		later += 1
 	var earlier: int = clampi(later - 1, 0, _times.size() - 1)
 	later = clampi(later, 0, _times.size() - 1)
+	if later != earlier and _snaps[later]:
+		_hold(earlier)
+		return true
 
 	var span: float = _times[later] - _times[earlier]
 	var weight: float = clampf((time - _times[earlier]) / span, 0.0, 1.0) if span > 0.0 else 0.0
@@ -77,9 +92,30 @@ func sample(time: float) -> bool:
 	flags = _flags[earlier]
 	var between: bool = span > 0.0 and time >= _times[earlier] and time <= _times[later]
 	velocity = (_positions[later] - _positions[earlier]) / span if between else Vector3.ZERO
-	if time > _times[-1] and _times.size() > 1:
+	if time > _times[-1] and _times.size() > 1 and not _snaps[-1]:
 		_carry_on(time - _times[-1])
 	return true
+
+
+## True the first time it is asked at a `time` at or after a jump it has not
+## reported yet, so a figure can restart its stride when it reappears.
+func just_snapped(time: float) -> bool:
+	var index: int = _times.size() - 1
+	while index >= 0 and (_times[index] > time or not _snaps[index]):
+		index -= 1
+	if index < 0 or _times[index] <= _reported_snap:
+		return false
+	_reported_snap = _times[index]
+	return true
+
+
+## Shows the update at `index` exactly, standing still.
+func _hold(index: int) -> void:
+	position = _positions[index]
+	yaw = _yaws[index]
+	pitch = _pitches[index]
+	flags = _flags[index]
+	velocity = Vector3.ZERO
 
 
 ## Moves the sampled position past the newest update, `overdue` seconds

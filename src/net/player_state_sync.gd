@@ -12,9 +12,6 @@ var send_rate_hz: float = 20.0
 ## How far a reported shot may start from where its player was last heard to
 ## be, in metres. Covers eye height plus movement since that update.
 var shot_origin_tolerance: float = 4.0
-## Makes what this peer receives late, uneven or lossy. Only for checks; null
-## in a real session.
-var link: LinkConditioner
 
 var _send_wait: float = 0.0
 var _shot_limiter: ClaimRateLimiter = ClaimRateLimiter.new()
@@ -23,11 +20,6 @@ var _shot_limiter: ClaimRateLimiter = ClaimRateLimiter.new()
 func _ready() -> void:
 	EventBus.player_left.connect(_shot_limiter.forget)
 	EventBus.local_shot_fired.connect(_on_local_shot_fired)
-
-
-func _process(_delta: float) -> void:
-	if link != null:
-		link.release_due(_now())
 
 
 func _physics_process(delta: float) -> void:
@@ -50,7 +42,8 @@ func _physics_process(delta: float) -> void:
 ## Applies movement reported by `peer_id` for its own player. `sent_at` is
 ## that peer's reading of the session clock in seconds, `world_position` is canonical and `flags`
 ## are PlayerStateFlags. Reports for players this peer does not know, or for
-## its own player, are ignored.
+## its own player, are ignored. The host also keeps them as that player's
+## trail, for judging where they fired from.
 func apply_player_state(
 	peer_id: int, sent_at: float, world_position: Vector3, yaw: float, pitch: float, flags: int
 ) -> void:
@@ -62,6 +55,10 @@ func apply_player_state(
 	if not is_finite(sent_at):
 		return
 	player.push_remote_state(sent_at, _now(), world_position, yaw, pitch, flags)
+	if NetManager.is_host():
+		var stance: PlayerStance.Kind = PlayerStateFlags.stance_of(flags)
+		var height: float = PlayerStance.height_for(stance, player.movement_settings)
+		Combat.lag_compensation.record_player(peer_id, sent_at, world_position, height)
 
 
 ## Flies a round `peer_id` reported for its own player: from `origin`
@@ -95,7 +92,8 @@ func _receive_player_state(
 	sent_at: float, world_position: Vector3, yaw: float, pitch: float, flags: int
 ) -> void:
 	var sender: int = multiplayer.get_remote_sender_id()
-	_deliver(apply_player_state.bind(sender, sent_at, world_position, yaw, pitch, flags))
+	var state: Callable = apply_player_state.bind(sender, sent_at, world_position, yaw, pitch, flags)
+	NetManager.links.deliver(sender, state, false)
 
 
 ## `origin` is canonical and `fire_time` is on the session clock. The sender
@@ -103,16 +101,8 @@ func _receive_player_state(
 @rpc("any_peer", "call_remote", "unreliable")
 func _receive_shot(origin: Vector3, direction: Vector3, fire_time: float) -> void:
 	var sender: int = multiplayer.get_remote_sender_id()
-	_deliver(apply_remote_shot.bind(sender, origin, direction, fire_time))
-
-
-## Applies something received now, or hands it to the link conditioner to
-## apply late or never.
-func _deliver(action: Callable) -> void:
-	if link == null:
-		action.call()
-	else:
-		link.submit(_now(), action)
+	var shot: Callable = apply_remote_shot.bind(sender, origin, direction, fire_time)
+	NetManager.links.deliver(sender, shot, false)
 
 
 func _on_local_shot_fired(origin: Vector3, direction: Vector3, fire_time: float) -> void:

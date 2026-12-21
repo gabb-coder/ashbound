@@ -96,6 +96,11 @@ func sync_players(desired: Dictionary[int, bool]) -> void:
 ## canonical.
 @rpc("authority", "call_remote", "reliable")
 func _receive_spawn_point(world_position: Vector3) -> void:
+	var sender: int = multiplayer.get_remote_sender_id()
+	NetManager.links.deliver(sender, _take_spawn_point.bind(world_position), true)
+
+
+func _take_spawn_point(world_position: Vector3) -> void:
 	if not world_position.is_finite():
 		return
 	_assigned_spawn_point = world_position

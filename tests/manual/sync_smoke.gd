@@ -19,7 +19,7 @@ extends Node
 ## after its session starts, for --crouch-for seconds.
 ##
 ## --lag, --jitter (milliseconds) and --loss (percent) put a stand-in for a
-## poor connection on what this peer receives about other players.
+## poor connection on everything this peer receives (NetManager.links).
 ##
 ## User arguments (after `--`): --host or --join, --label=NAME, --port=N,
 ## --lifetime=SECONDS, --walk, --join-delay=SECONDS,
@@ -82,15 +82,16 @@ func _ready() -> void:
 		_join()
 
 
-## Makes what this peer receives about other players late, uneven or lossy.
+## Makes what this peer receives late, uneven or lossy.
 func _degrade_link(options: Dictionary[String, String]) -> void:
 	if not (options.has("lag") or options.has("jitter") or options.has("loss")):
 		return
-	var link: LinkConditioner = LinkConditioner.new(_label.hash())
-	link.delay = float(options.get("lag", "0")) / MILLISECONDS_PER_SECOND
-	link.jitter = float(options.get("jitter", "0")) / MILLISECONDS_PER_SECOND
-	link.loss = float(options.get("loss", "0")) / PERCENT
-	_spawner.get_state_sync().link = link
+	NetManager.links.configure(
+		float(options.get("lag", "0")) / MILLISECONDS_PER_SECOND,
+		float(options.get("jitter", "0")) / MILLISECONDS_PER_SECOND,
+		float(options.get("loss", "0")) / PERCENT,
+		_label.hash(),
+	)
 
 
 func _join() -> void:

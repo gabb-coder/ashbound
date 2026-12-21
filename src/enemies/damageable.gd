@@ -21,6 +21,9 @@ signal hit_taken(amount: float, hit_zone: StringName, direction: Vector3)
 ## at zero it is derived from the node's scene path, which works for targets
 ## placed in a scene that every peer loads.
 @export var target_id: int = 0
+## Whether Combat sends this target's health to a peer that joins late. Off
+## for targets whose spawn record already carries their health.
+@export var catch_up_on_join: bool = true
 
 var health: float = 0.0
 
@@ -71,12 +74,20 @@ func take_hit(
 	set_health(health_after)
 
 
+## Adds `hitbox` and gives it the next channel: its index in add order, and
+## so its slot in this target's PositionHistory.
 func add_hitbox(hitbox: Hitbox) -> void:
+	hitbox.channel = _hitboxes.size()
 	_hitboxes.append(hitbox)
 
 
 func get_hitboxes(zone: StringName) -> Array[Hitbox]:
 	return _hitboxes.filter(func(hitbox: Hitbox) -> bool: return hitbox.zone == zone)
+
+
+## Every hitbox in add order, which is channel order.
+func get_all_hitboxes() -> Array[Hitbox]:
+	return _hitboxes.duplicate()
 
 
 ## Canonical position of the parent Node3D, the same on every peer.

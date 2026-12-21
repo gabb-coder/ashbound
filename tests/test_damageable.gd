@@ -96,3 +96,31 @@ func test_catching_up_takes_on_the_health_without_dying_or_reviving() -> void:
 	_damageable.catch_up(60.0)
 	assert_true(_damageable.is_alive())
 	assert_signal_not_emitted(_damageable, "revived")
+
+
+func test_late_joiners_are_caught_up_by_default() -> void:
+	assert_true(_damageable.catch_up_on_join)
+
+
+func test_all_hitboxes_come_in_add_order_with_their_channels() -> void:
+	var hitboxes: Array[Hitbox] = _damageable.get_all_hitboxes()
+	assert_eq(hitboxes.size(), 2)
+	assert_eq(hitboxes[0], _dummy.get_node("BodyHitbox"))
+	assert_eq(hitboxes[1], _dummy.get_node("HeadHitbox"))
+	for channel: int in hitboxes.size():
+		assert_eq(hitboxes[channel].channel, channel)
+	hitboxes.clear()
+	assert_eq(_damageable.get_all_hitboxes().size(), 2, "a copy, not the list itself")
+
+
+func test_a_target_found_down_cannot_be_struck_until_it_is_up() -> void:
+	var head: Hitbox = _damageable.get_hitboxes(&"head")[0]
+	_damageable.catch_up(0.0)
+	assert_eq(head.collision_layer, 0, "found down")
+	_damageable.catch_up(30.0)
+	assert_eq(head.collision_layer, PhysicsLayers.HITBOX, "found up again")
+	_damageable.set_health(0.0)
+	_damageable.catch_up(0.0)
+	assert_eq(head.collision_layer, 0)
+	_damageable.set_health(100.0)
+	assert_eq(head.collision_layer, PhysicsLayers.HITBOX, "revived as before")

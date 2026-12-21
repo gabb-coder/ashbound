@@ -48,6 +48,15 @@ func get_height() -> float:
 	return lerpf(settings.stand_height, settings.crouch_height, get_crouch_amount())
 
 
+## Collider height in metres of a body settled in posture `of_kind`: the
+## crouched height for the low postures, the standing height otherwise. For
+## peers that know only the reported posture, not how far through a change
+## the body is.
+static func height_for(of_kind: Kind, movement_settings: PlayerMovementSettings) -> float:
+	var low: bool = of_kind == Kind.CROUCH or of_kind == Kind.SLIDE
+	return movement_settings.crouch_height if low else movement_settings.stand_height
+
+
 ## Eye height above the feet in metres.
 func get_eye_height() -> float:
 	return lerpf(settings.stand_eye_height, settings.crouch_eye_height, get_crouch_amount())

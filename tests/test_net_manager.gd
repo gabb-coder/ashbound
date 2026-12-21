@@ -7,6 +7,11 @@ const TEST_ADDRESS: String = "127.0.0.1"
 const SHORT_TIMEOUT: float = 0.2
 const LONG_TIMEOUT: float = 30.0
 const TIMEOUT_MARGIN: float = 0.3
+## A conditioned link's delay, and long enough to be sure it has passed, s.
+const LINK_DELAY: float = 0.05
+const PAST_LINK_DELAY: float = 0.25
+## A peer other than this one, as a delivery's sender.
+const OTHER_PEER: int = 5
 
 var _default_timeout: float
 
@@ -17,6 +22,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	NetManager.leave_game()
+	NetManager.links.configure(0.0, 0.0, 0.0, 0)
 	NetManager.connect_timeout_seconds = _default_timeout
 
 
@@ -95,3 +101,19 @@ func test_connect_timeout_leaves_a_hosted_session_alone() -> void:
 	await wait_seconds(SHORT_TIMEOUT + TIMEOUT_MARGIN)
 	assert_true(NetManager.is_online())
 	assert_true(NetManager.is_host())
+
+
+func test_conditioned_deliveries_are_released_here_and_dropped_when_the_session_ends() -> void:
+	var ran: Array[String] = []
+	NetManager.links.configure(LINK_DELAY, 0.0, 0.0, 1)
+	NetManager.links.deliver(NetManager.HOST_PEER_ID, func() -> void: ran.append("own"), true)
+	assert_eq(ran, ["own"], "this peer's own deliveries are never held back")
+	NetManager.links.deliver(OTHER_PEER, func() -> void: ran.append("late"), true)
+	assert_eq(ran, ["own"])
+	await wait_seconds(PAST_LINK_DELAY)
+	assert_eq(ran, ["own", "late"], "released by NetManager's own pump")
+	NetManager.host_game(TEST_PORT)
+	NetManager.links.deliver(OTHER_PEER, func() -> void: ran.append("left over"), true)
+	NetManager.leave_game()
+	await wait_seconds(PAST_LINK_DELAY)
+	assert_eq(ran, ["own", "late"], "a session's leftovers go with it")

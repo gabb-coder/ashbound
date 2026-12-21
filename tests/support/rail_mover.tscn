@@ -1,0 +1,59 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://tests/support/rail_mover.gd" id="1_rail"]
+[ext_resource type="Script" path="res://src/enemies/damageable.gd" id="2_damageable"]
+[ext_resource type="Script" path="res://src/enemies/hitbox.gd" id="3_hitbox"]
+[ext_resource type="Script" path="res://src/net/replicated_motion.gd" id="4_motion"]
+[ext_resource type="Resource" path="res://src/world/surfaces/metal.tres" id="5_metal"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_body"]
+radius = 0.5
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_head"]
+radius = 0.2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rail"]
+albedo_color = Color(0.4, 0.4, 0.4, 1)
+roughness = 0.6
+
+[sub_resource type="SphereMesh" id="SphereMesh_rail"]
+material = SubResource("StandardMaterial3D_rail")
+radius = 0.5
+height = 1.0
+
+[node name="RailMover" type="Node3D"]
+script = ExtResource("1_rail")
+
+[node name="Damageable" type="Node" parent="."]
+script = ExtResource("2_damageable")
+max_health = 100000.0
+
+[node name="Body" type="Area3D" parent="." node_paths=PackedStringArray("damageable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+script = ExtResource("3_hitbox")
+damageable = NodePath("../Damageable")
+radius = 0.5
+surface = ExtResource("5_metal")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+shape = SubResource("SphereShape3D_body")
+
+[node name="Head" type="Area3D" parent="." node_paths=PackedStringArray("damageable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+script = ExtResource("3_hitbox")
+damageable = NodePath("../Damageable")
+zone = &"head"
+damage_multiplier = 2.0
+radius = 0.2
+surface = ExtResource("5_metal")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Head"]
+shape = SubResource("SphereShape3D_head")
+
+[node name="ReplicatedMotion" type="Node" parent="." node_paths=PackedStringArray("damageable")]
+script = ExtResource("4_motion")
+damageable = NodePath("../Damageable")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+mesh = SubResource("SphereMesh_rail")

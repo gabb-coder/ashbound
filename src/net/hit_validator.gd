@@ -19,6 +19,9 @@ enum Verdict {
 	NO_LINE_OF_SIGHT,
 	BAD_TIME,
 	TOO_EARLY,
+	REWIND_TOO_FAR,
+	WRONG_ZONE,
+	SHIELDED,
 }
 
 ## How far outside the hitbox the claimed round may pass, in metres. Covers
@@ -37,6 +40,19 @@ const CLOCK_TOLERANCE: float = 0.1
 const MAX_CLAIM_DELAY: float = 1.0
 
 
+## The outcome of judging one claim.
+class Judgement:
+	extends RefCounted
+	var verdict: Verdict = Verdict.ACCEPTED
+	## The hitbox the round met, when ACCEPTED; otherwise null. Its
+	## damage_multiplier is the one that applies.
+	var hitbox: Hitbox
+
+	func _init(with_verdict: Verdict, with_hitbox: Hitbox = null) -> void:
+		verdict = with_verdict
+		hitbox = with_hitbox
+
+
 ## Whether a round fired `since_fired` seconds ago is one a claim can still
 ## be made for: not from the future, and not long since landed.
 static func is_fire_time_plausible(since_fired: float) -> bool:
@@ -45,6 +61,48 @@ static func is_fire_time_plausible(since_fired: float) -> bool:
 		and since_fired >= -CLOCK_TOLERANCE
 		and since_fired <= Ballistics.MAX_FLIGHT_SECONDS + MAX_CLAIM_DELAY
 	)
+
+
+## Judges one claim from everything in `context`. The cheap checks come
+## first, in a fixed order, and the rate budget is spent before any geometry.
+## A target with a history is judged where the shooter saw it (RewindCheck);
+## one without is judged where it stands now.
+static func judge(context: ClaimContext) -> Judgement:
+	var shot: Shot = context.shot
+	if shot == null or shot.weapon == null:
+		return Judgement.new(Verdict.UNKNOWN_WEAPON)
+	if context.target == null:
+		return Judgement.new(Verdict.UNKNOWN_TARGET)
+	if not context.target.is_alive():
+		return Judgement.new(Verdict.TARGET_DEAD)
+	var hitboxes: Array[Hitbox] = context.target.get_hitboxes(context.zone)
+	if hitboxes.is_empty():
+		return Judgement.new(Verdict.UNKNOWN_ZONE)
+	if not context.has_shooter:
+		return Judgement.new(Verdict.UNKNOWN_SHOOTER)
+	if not Shot.is_plausible(shot.origin, shot.direction, shot.fire_time):
+		return Judgement.new(Verdict.BAD_VECTOR)
+	if shot.origin.distance_to(context.shooter_position) > ORIGIN_TOLERANCE:
+		return Judgement.new(Verdict.ORIGIN_MISMATCH)
+	var since_fired: float = context.since_fired
+	if not is_fire_time_plausible(since_fired):
+		return Judgement.new(Verdict.BAD_TIME)
+	var per_shot: float = shot.weapon.seconds_per_shot()
+	if context.limiter != null and not context.limiter.allow(
+		context.peer_id, per_shot, shot.fire_time
+	):
+		return Judgement.new(Verdict.TOO_FAST)
+
+	var local_origin: Vector3 = WorldOrigin.to_local(shot.origin)
+	if context.history != null and not context.history.is_empty():
+		return RewindCheck.check(context, local_origin)
+	# A zone can have several hitboxes (two arms); any one of them will do.
+	var verdict: Verdict = Verdict.UNKNOWN_ZONE
+	for hitbox: Hitbox in hitboxes:
+		verdict = validate(hitbox, local_origin, shot.direction, shot.weapon, since_fired)
+		if verdict == Verdict.ACCEPTED:
+			return Judgement.new(verdict, hitbox)
+	return Judgement.new(verdict)
 
 
 ## Flies the claimed round through the host's own world. `origin` is in the

@@ -234,3 +234,15 @@ func test_another_peers_round_is_drawn_but_never_claimed_here() -> void:
 	Combat.rounds.launch(shot, [], false)
 	assert_signal_emitted(Combat.rounds, "round_landed")
 	assert_eq(_damageable.health, _damageable.max_health)
+
+
+## A scene loaded at startup enters the tree before any autoload is ready,
+## and the movers in it register with Combat's children as they enter: so
+## those children must exist from the moment Combat is made.
+func test_combat_has_its_children_before_it_is_ready() -> void:
+	var fresh: Node = load("res://src/autoload/combat.gd").new()
+	assert_not_null(fresh.lag_compensation)
+	assert_not_null(fresh.motion)
+	var names: Array = fresh.get_children().map(func(child: Node) -> StringName: return child.name)
+	assert_eq(names, [&"LagCompensation", &"Motion", &"Rounds", &"Impacts"], "in tick order")
+	fresh.free()

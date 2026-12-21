@@ -65,6 +65,19 @@ the game twice and join `127.0.0.1`.
 The session uses UDP on the chosen port (7777 by default). Across the
 internet the host has to forward that port; there is no relay or matchmaking.
 
+The host has the last word on hits. Your shot, its tracer and where it lands
+show on your screen at once; your game then tells the host what your round
+struck, and the host flies that round again before any damage is done.
+Moving targets are drawn on your screen a moment in the past, as late as
+their updates have lately been arriving (0.06 s at the least, 0.35 s at the
+most), and your game tells the host how far behind that is. To judge a hit
+on something that moves, the host puts it back where your screen showed it
+when your round got there, from a record of where it has been, so a hit on
+what you saw counts. It rewinds at most one second; a claim that arrives
+later than that is turned down. Targets that stand still, like the practice
+drones, are judged where they stand. So far the only moving target is a test
+target used by the checks below.
+
 ## Running the checks
 
 After a fresh clone, import the project once so Godot builds its `.godot/` cache:
@@ -95,6 +108,29 @@ without hearing it fall):
 tests/manual/combat_smoke.sh
 ```
 
+It takes `LAG`, `JITTER` and `LOSS` too (see the movement check below);
+then every message a peer receives, hit claims and the host's clock
+included, comes through the poor connection.
+
+Multi-process lag compensation check (a target sliding to and fro on a
+rail: the host's shots at it and a client's shots at where its screen draws
+it are accepted, and so are a late joiner's; claims aimed a metre above the
+head, or stamped too long ago to rewind, are turned down; the host forgets
+a client that leaves):
+
+```bash
+tests/manual/lagcomp_smoke.sh
+LAG=120 JITTER=40 LOSS=10 tests/manual/lagcomp_smoke.sh
+```
+
+On a clean link every honest claim must be accepted; at 120/40/10, at least
+95 % of the client's and 90 % of the late joiner's, and it also checks that
+judging them where the target was when they arrived would have turned at
+least half of them down. Past that profile (for instance
+`LAG=250 JITTER=80 LOSS=5`) the view delay reaches its 0.35 s limit, so it
+only checks that no dishonest claim is accepted and that nothing logs an
+error, and reports how many honest claims got through.
+
 Multi-process lobby check (the real main scene driven through the menu:
 host, join, leave, host leaving, nobody hosting):
 
@@ -110,8 +146,8 @@ by the host, cleanup when peers leave):
 tests/manual/sync_smoke.sh
 ```
 
-The same check with every peer receiving the others' movement through a
-stand-in for a poor connection (delay and jitter in milliseconds, loss in
+The same check with every peer receiving everything from the others through
+a stand-in for a poor connection (delay and jitter in milliseconds, loss in
 percent):
 
 ```bash

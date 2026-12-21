@@ -1,0 +1,29 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://tests/manual/lagcomp_smoke.gd" id="1_smoke"]
+[ext_resource type="PackedScene" path="res://tests/support/rail_mover.tscn" id="2_rail"]
+[ext_resource type="PackedScene" path="res://src/player/player.tscn" id="3_player"]
+[ext_resource type="Script" path="res://src/net/player_spawner.gd" id="4_spawner"]
+[ext_resource type="Resource" path="res://src/world/surfaces/stone.tres" id="5_stone"]
+
+[node name="LagcompSmoke" type="Node3D"]
+script = ExtResource("1_smoke")
+
+[node name="Floor" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+use_collision = true
+size = Vector3(60, 1, 60)
+metadata/surface = ExtResource("5_stone")
+
+[node name="Players" type="Node" parent="."]
+script = ExtResource("4_spawner")
+player_scene = ExtResource("3_player")
+
+[node name="RailMover" parent="." instance=ExtResource("2_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12)
+
+[node name="Blocker" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1.5, -10)
+use_collision = true
+size = Vector3(1, 3, 1)
+metadata/surface = ExtResource("5_stone")

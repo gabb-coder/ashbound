@@ -83,6 +83,20 @@ func _wait_past_interpolation(player: Player) -> void:
 	await wait_seconds(player.remote_interpolation_delay + 0.1)
 
 
+func test_the_host_keeps_reported_positions_as_a_trail_with_the_stance_height() -> void:
+	await _host_with_remote_player()
+	var sent_at: float = _now()
+	var crouched_at: Vector3 = REPORTED_POSITION + Vector3.RIGHT
+	_sync.apply_player_state(OTHER, sent_at, REPORTED_POSITION, 0.0, 0.0, _flags(STAND))
+	_sync.apply_player_state(OTHER, sent_at + 0.05, crouched_at, 0.0, 0.0, _flags(CROUCH))
+	var standing: Dictionary = Combat.lag_compensation.trails.sample(OTHER, sent_at)
+	var crouched: Dictionary = Combat.lag_compensation.trails.sample(OTHER, sent_at + 0.05)
+	assert_eq(standing[PlayerTrails.FEET], REPORTED_POSITION)
+	assert_almost_eq(standing[PlayerTrails.HEIGHT], _settings.stand_height, 1e-4)
+	assert_eq(crouched[PlayerTrails.FEET], crouched_at)
+	assert_almost_eq(crouched[PlayerTrails.HEIGHT], _settings.crouch_height, 1e-4)
+
+
 func test_reported_state_moves_the_remote_player() -> void:
 	var remote: Player = await _host_with_remote_player()
 	_sync.apply_player_state(OTHER, _now(), REPORTED_POSITION, 1.2, -0.3, _flags(STAND))

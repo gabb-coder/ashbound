@@ -11,10 +11,17 @@ extends Node
 ##
 ## A third dummy is dropped by a host started with --drop-after, and stands
 ## back up on its own a little later. Every noise a peer hears is logged, so
-## the log shows who heard the drones rock, drop and start up again.
+## the log shows who heard the drones rock, drop and start up again, and a
+## late joiner logs what it learnt the third dummy's health was on joining.
+##
+## --lag, --jitter (milliseconds) and --loss (percent) put a stand-in for a
+## poor connection on everything this peer receives (NetManager.links). The
+## round stamped in the future is then stamped further ahead, so that it is
+## still in the future when it gets through.
 ##
 ## User arguments (after `--`): --host or --join, --label=NAME, --port=N,
-## --lifetime=SECONDS, --shoot, --drop-after=SECONDS.
+## --lifetime=SECONDS, --shoot, --drop-after=SECONDS, --lag=MS, --jitter=MS,
+## --loss=PERCENT.
 
 const TICK_SECONDS: float = 0.5
 const DEFAULT_LIFETIME_SECONDS: float = 5.0
@@ -29,10 +36,18 @@ const FAKE_ORIGIN: Vector3 = Vector3(0.0, 1.6, -9.0)
 const UNKNOWN_TARGET_ID: int = 424242
 ## How long ago the claimed rounds were fired, s: time enough to fly 10 m.
 const SINCE_FIRED: float = 0.05
-## How far in the future the impossible round is stamped, s.
-const AHEAD: float = 0.25
+## How far in the future the impossible round is stamped on a clean link, s.
+const AHEAD_CLEAN: float = 0.25
+## Resends of one claim the future stamp still covers on a conditioned link:
+## the host holds claims in order, so this one can wait behind another's.
+const RESENDS_COVERED: float = 3.0
+const MILLISECONDS_PER_SECOND: float = 1000.0
+const PERCENT: float = 100.0
 
 var _label: String = "peer"
+## How far in the future the impossible round is stamped, s: AHEAD_CLEAN,
+## plus the link's worst delay and RESENDS_COVERED resends when conditioned.
+var _ahead: float = AHEAD_CLEAN
 
 @onready var _damageable: Damageable = $TargetDummy/Damageable
 @onready var _hidden: Damageable = $HiddenDummy/Damageable
@@ -52,6 +67,8 @@ func _ready() -> void:
 	Combat.claim_rejected.connect(_on_claim_rejected)
 	_damageable.hit_taken.connect(_on_hit_taken)
 	EventBus.noise_made.connect(_on_noise_made)
+	_downed.caught_up.connect(_log.bind("caught_up"))
+	_degrade_link(options)
 
 	var error: Error = OK
 	if options.has("host"):
@@ -69,6 +86,20 @@ func _ready() -> void:
 		_start_timer(SHOOT_DELAY_SECONDS, true, _send_claims)
 	if options.has("drop-after") and options.has("host"):
 		_start_timer(float(options["drop-after"]), true, _drop_dummy)
+
+
+## Makes what this peer receives late, uneven or lossy, and moves the
+## future stamp out of the reach of that lateness.
+func _degrade_link(options: Dictionary[String, String]) -> void:
+	if not (options.has("lag") or options.has("jitter") or options.has("loss")):
+		return
+	var lag: float = float(options.get("lag", "0")) / MILLISECONDS_PER_SECOND
+	var jitter: float = float(options.get("jitter", "0")) / MILLISECONDS_PER_SECOND
+	NetManager.links.configure(
+		lag, jitter, float(options.get("loss", "0")) / PERCENT, _label.hash()
+	)
+	var resend: float = LinkConditioner.RESEND_DELAYS * lag + jitter
+	_ahead = AHEAD_CLEAN + lag + jitter + RESENDS_COVERED * resend
 
 
 ## Host only: the third dummy's health runs out on every peer.
@@ -95,7 +126,7 @@ func _send_claims() -> void:
 	_send_raw(UNKNOWN_TARGET_ID, HEAD, CLEAR_ORIGIN, honest, fired, RIFLE.id)
 	_send_raw(target_id, &"tail", CLEAR_ORIGIN, honest, fired, RIFLE.id)
 	_send_raw(target_id, HEAD, CLEAR_ORIGIN, honest, fired, &"made_up_cannon")
-	_send_raw(target_id, HEAD, CLEAR_ORIGIN, honest, fired + SINCE_FIRED + AHEAD, RIFLE.id)
+	_send_raw(target_id, HEAD, CLEAR_ORIGIN, honest, fired + SINCE_FIRED + _ahead, RIFLE.id)
 	_log("sent_dishonest_claims")
 
 

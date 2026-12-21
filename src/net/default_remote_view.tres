@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="RemoteViewSettings" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/net/remote_view_settings.gd" id="1_settings"]
+
+[resource]
+script = ExtResource("1_settings")
+send_rate_hz = 20.0
+movers_per_packet = 24
+lateness_window_seconds = 2.0
+lateness_floor = -0.5
+lateness_ceiling = 2.0
+view_margin_seconds = 0.02
+min_view_delay = 0.06
+max_view_delay = 0.35
+slew_up = 0.25
+slew_down = 0.02
+seed_samples = 3
+report_min_change = 0.005
+report_min_interval = 0.1
+report_max_interval = 0.25
+max_extrapolation = 0.1
+mover_snap_distance = 4.0
+player_snap_distance = 5.0

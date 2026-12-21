@@ -13,6 +13,11 @@ signal claim_rejected(peer_id: int, verdict: HitValidator.Verdict)
 ## host uses its own copy of the data, never numbers sent by a client.
 const WEAPON_CATALOG: Array[WeaponData] = [preload("res://src/weapons/rifle.tres")]
 
+## Stamps every physics tick and remembers where movers and players were, so
+## claims are judged where the shooter saw the target. Runs first each tick.
+var lag_compensation: LagCompensation
+## Carries host-driven movers to clients. Runs second each tick.
+var motion: MotionStream
 ## Flies the rounds of every weapon in the scene.
 var rounds: RoundSimulator
 ## Draws what those rounds do to the surfaces they strike.
@@ -23,19 +28,33 @@ var _weapons: Dictionary[StringName, WeaponData] = {}
 var _rate_limiter: ClaimRateLimiter = ClaimRateLimiter.new()
 
 
-func _ready() -> void:
-	for weapon: WeaponData in WEAPON_CATALOG:
-		_weapons[weapon.id] = weapon
+## Made here, not in _ready: a scene loaded at startup enters the tree before
+## any autoload is ready, and the movers in it register here as they enter.
+func _init() -> void:
+	# Children run their physics in this order, before any scene node.
+	lag_compensation = LagCompensation.new()
+	lag_compensation.name = "LagCompensation"
+	add_child(lag_compensation)
+	motion = MotionStream.new()
+	motion.name = "Motion"
+	motion.lag_compensation = lag_compensation
+	add_child(motion)
 	rounds = RoundSimulator.new()
 	rounds.name = "Rounds"
 	add_child(rounds)
 	impacts = ImpactEffects.new()
 	impacts.name = "Impacts"
 	add_child(impacts)
+
+
+func _ready() -> void:
+	for weapon: WeaponData in WEAPON_CATALOG:
+		_weapons[weapon.id] = weapon
 	rounds.round_landed.connect(_on_round_landed)
 	EventBus.player_joined.connect(_on_player_joined)
 	EventBus.player_left.connect(forget_peer)
 	EventBus.session_ended.connect(rounds.clear.unbind(1))
+	EventBus.session_ended.connect(lag_compensation.clear.unbind(1))
 
 
 func register_target(target: Damageable) -> void:
@@ -107,6 +126,8 @@ func restore_target(target_id: int) -> void:
 
 func forget_peer(peer_id: int) -> void:
 	_rate_limiter.forget(peer_id)
+	lag_compensation.forget_peer(peer_id)
+	motion.forget_peer(peer_id)
 
 
 ## The round the claim is for: `origin` is a canonical world position,
@@ -120,13 +141,31 @@ func _submit_hit_claim(
 	fire_time: float,
 	weapon_id: StringName,
 ) -> void:
+	var sender: int = multiplayer.get_remote_sender_id()
 	if NetManager.is_host():
-		var sender: int = multiplayer.get_remote_sender_id()
-		_process_claim(sender, target_id, hit_zone, origin, direction, fire_time, weapon_id)
+		var claim: Callable = _process_claim.bind(
+			sender, target_id, hit_zone, origin, direction, fire_time, weapon_id
+		)
+		NetManager.links.deliver(sender, claim, true)
 
 
 @rpc("authority", "call_local", "reliable")
 func _apply_damage_result(
+	target_id: int,
+	amount: float,
+	hit_zone: StringName,
+	attacker_peer_id: int,
+	health_after: float,
+	direction: Vector3,
+) -> void:
+	var sender: int = multiplayer.get_remote_sender_id()
+	var result: Callable = _take_damage_result.bind(
+		target_id, amount, hit_zone, attacker_peer_id, health_after, direction
+	)
+	NetManager.links.deliver(sender, result, true)
+
+
+func _take_damage_result(
 	target_id: int,
 	amount: float,
 	hit_zone: StringName,
@@ -145,17 +184,24 @@ func _apply_damage_result(
 
 @rpc("authority", "call_local", "reliable")
 func _set_target_health(target_id: int, health: float) -> void:
-	var target: Damageable = get_target(target_id)
-	if target != null:
-		target.set_health(health)
+	var sender: int = multiplayer.get_remote_sender_id()
+	NetManager.links.deliver(sender, _take_target_health.bind(target_id, health, false), true)
 
 
 ## What a target's health already was when this peer joined.
 @rpc("authority", "call_remote", "reliable")
 func _catch_up_target_health(target_id: int, health: float) -> void:
+	var sender: int = multiplayer.get_remote_sender_id()
+	NetManager.links.deliver(sender, _take_target_health.bind(target_id, health, true), true)
+
+
+## `caught_up`: learnt on joining late, so nothing dies or revives for it.
+func _take_target_health(target_id: int, health: float, caught_up: bool) -> void:
 	var target: Damageable = get_target(target_id)
-	if target != null:
+	if target != null and caught_up:
 		target.catch_up(health)
+	elif target != null:
+		target.set_health(health)
 
 
 func _process_claim(
@@ -170,48 +216,15 @@ func _process_claim(
 	var weapon: WeaponData = _weapons.get(weapon_id)
 	var target: Damageable = get_target(target_id)
 	var shot: Shot = Shot.create(origin, direction, fire_time, weapon, peer_id)
-	var verdict: HitValidator.Verdict = _judge(target, hit_zone, shot)
-	if verdict != HitValidator.Verdict.ACCEPTED:
-		claim_rejected.emit(peer_id, verdict)
+	var context: ClaimContext = lag_compensation.context_for(peer_id, target, hit_zone, shot)
+	context.limiter = _rate_limiter
+	var judgement: HitValidator.Judgement = HitValidator.judge(context)
+	if judgement.verdict != HitValidator.Verdict.ACCEPTED:
+		claim_rejected.emit(peer_id, judgement.verdict)
 		return
-	var multiplier: float = target.get_hitboxes(hit_zone)[0].damage_multiplier
+	# The hitbox the round met, not just any of the claimed zone's.
+	var multiplier: float = judgement.hitbox.damage_multiplier
 	damage_target(target_id, weapon.damage * multiplier, hit_zone, peer_id, direction)
-
-
-func _judge(target: Damageable, hit_zone: StringName, shot: Shot) -> HitValidator.Verdict:
-	if shot.weapon == null:
-		return HitValidator.Verdict.UNKNOWN_WEAPON
-	if target == null:
-		return HitValidator.Verdict.UNKNOWN_TARGET
-	if not target.is_alive():
-		return HitValidator.Verdict.TARGET_DEAD
-	var hitboxes: Array[Hitbox] = target.get_hitboxes(hit_zone)
-	if hitboxes.is_empty():
-		return HitValidator.Verdict.UNKNOWN_ZONE
-	if not GameState.has_player_position(shot.shooter_peer_id):
-		return HitValidator.Verdict.UNKNOWN_SHOOTER
-	if not Shot.is_plausible(shot.origin, shot.direction, shot.fire_time):
-		return HitValidator.Verdict.BAD_VECTOR
-	var shooter_position: Vector3 = GameState.get_player_position(shot.shooter_peer_id)
-	if shot.origin.distance_to(shooter_position) > HitValidator.ORIGIN_TOLERANCE:
-		return HitValidator.Verdict.ORIGIN_MISMATCH
-	var since_fired: float = NetManager.session_time() - shot.fire_time
-	if not HitValidator.is_fire_time_plausible(since_fired):
-		return HitValidator.Verdict.BAD_TIME
-	var per_shot: float = shot.weapon.seconds_per_shot()
-	if not _rate_limiter.allow(shot.shooter_peer_id, per_shot, shot.fire_time):
-		return HitValidator.Verdict.TOO_FAST
-
-	# A zone can have several hitboxes (two arms); any one of them will do.
-	var verdict: HitValidator.Verdict = HitValidator.Verdict.UNKNOWN_ZONE
-	var local_origin: Vector3 = WorldOrigin.to_local(shot.origin)
-	for hitbox: Hitbox in hitboxes:
-		verdict = HitValidator.validate(
-			hitbox, local_origin, shot.direction, shot.weapon, since_fired
-		)
-		if verdict == HitValidator.Verdict.ACCEPTED:
-			break
-	return verdict
 
 
 ## Every landing is drawn; one of this peer's own on a hitbox is also
@@ -224,8 +237,14 @@ func _on_round_landed(shot: Shot, hit: HitscanResult, velocity: Vector3, owned: 
 
 
 ## Brings a late joiner up to date with every target's current health.
+## Targets whose spawn record carries their health are left out. The roster
+## can name a peer just before or after its connection exists.
 func _on_player_joined(peer_id: int) -> void:
 	if not NetManager.is_host() or peer_id == NetManager.local_peer_id():
 		return
+	if not multiplayer.get_peers().has(peer_id):
+		return
 	for target_id: int in _targets:
-		_catch_up_target_health.rpc_id(peer_id, target_id, _targets[target_id].health)
+		var target: Damageable = _targets[target_id]
+		if target.catch_up_on_join:
+			_catch_up_target_health.rpc_id(peer_id, target_id, target.health)
