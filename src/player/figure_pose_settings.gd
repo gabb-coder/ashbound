@@ -57,6 +57,28 @@ extends Resource
 ## How quickly the pose eases between sliding, airborne and running.
 @export var pose_rate: float = 12.0
 
+@export_group("Downed")
+## Forward pitch of the back when down on the ground, propped on the arms:
+## 90 would be lying flat. The hips settle where this and the downed eye
+## height put them.
+@export var downed_torso_pitch_degrees: float = 70.0
+## How far ahead of the shoulders the hands are planted when down.
+@export var downed_arm_reach: float = 0.35
+## How far behind the hips the feet lie when down; a little under the leg's
+## full length, so the knees rest just off the ground.
+@export var downed_foot_trail: float = 0.8
+
+@export_group("Hurt")
+## How far a blow at full strength (PlayerHealthSettings.hurt_share 1) rocks
+## the back away from where it came from, degrees: back for a blow from
+## ahead, forward from behind.
+@export var hurt_lean_degrees: float = 6.0
+## The same sideways, for a blow from the side, degrees.
+@export var hurt_roll_degrees: float = 4.0
+## Stiffness of the recovery, radians per second (critically damped: the
+## rock peaks 1 / hurt_frequency seconds after the blow, then settles).
+@export var hurt_frequency: float = 12.0
+
 @export_group("Arms")
 ## Where the hands rest relative to the shoulders with nothing to hold.
 @export var idle_hand_offset: Vector3 = Vector3(0.04, -0.55, -0.08)

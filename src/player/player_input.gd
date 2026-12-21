@@ -5,11 +5,18 @@ extends Node
 ##
 ## An active instance holds the mouse for looking. While a menu is open
 ## (GameState.menu_open) it lets the mouse go and reports no input either.
+##
+## `condition` gates what the player may do, as the host decides it: a
+## downed player can only look and crawl, a dead one only look. Physics keeps
+## running behind the gate, as it does behind the menu.
 
 ## Radians of rotation per pixel of mouse travel, measured on the screen so
 ## it does not change with the size of the window.
 @export var mouse_sensitivity: float = 0.0025
 
+## The player's condition as the host last reported it. Set by the owner
+## (PlayerVitalsLink).
+var condition: PlayerCondition.Kind = PlayerCondition.Kind.ALIVE
 var _active: bool = false
 ## Set when a menu closes so the click that closed it does not also fire.
 var _fire_blocked: bool = false
@@ -40,22 +47,22 @@ func is_active() -> bool:
 
 ## X is strafe (right positive), Y is forward/back (forward negative).
 func get_move_vector() -> Vector2:
-	if not _has_focus():
+	if not _has_focus() or condition == PlayerCondition.Kind.DEAD:
 		return Vector2.ZERO
 	return Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
 
 
 ## Sprint only applies while moving forward.
 func wants_sprint() -> bool:
-	return _has_focus() and Input.is_action_pressed(&"sprint") and get_move_vector().y < 0.0
+	return _can_act() and Input.is_action_pressed(&"sprint") and get_move_vector().y < 0.0
 
 
 func wants_crouch() -> bool:
-	return _has_focus() and Input.is_action_pressed(&"crouch")
+	return _can_act() and Input.is_action_pressed(&"crouch")
 
 
 func is_jump_just_pressed() -> bool:
-	return _has_focus() and Input.is_action_just_pressed(&"jump")
+	return _can_act() and Input.is_action_just_pressed(&"jump")
 
 
 func is_fire_held() -> bool:
@@ -67,11 +74,17 @@ func is_fire_just_pressed() -> bool:
 
 
 func is_aim_held() -> bool:
-	return _has_focus() and Input.is_action_pressed(&"aim")
+	return _can_act() and Input.is_action_pressed(&"aim")
 
 
 func is_reload_just_pressed() -> bool:
-	return _has_focus() and Input.is_action_just_pressed(&"reload")
+	return _can_act() and Input.is_action_just_pressed(&"reload")
+
+
+## True while the interact key is held by a player who is up: reviving a
+## downed teammate is held, not pressed.
+func interact_held() -> bool:
+	return _can_act() and Input.is_action_pressed(&"interact")
 
 
 ## Look rotation in radians gathered since the last call: X is yaw to the
@@ -87,10 +100,16 @@ func _has_focus() -> bool:
 	return _active and not GameState.menu_open
 
 
+## True when this instance has focus and the player is up, so may do more
+## than look and crawl.
+func _can_act() -> bool:
+	return _has_focus() and condition == PlayerCondition.Kind.ALIVE
+
+
 func _can_fire() -> bool:
 	if not Input.is_action_pressed(&"fire"):
 		_fire_blocked = false
-	return _has_focus() and not _fire_blocked
+	return _can_act() and not _fire_blocked
 
 
 func _apply_mouse_mode() -> void:

@@ -1,9 +1,10 @@
-[gd_resource type="Resource" script_class="FoleySettings" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="FoleySettings" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://src/audio/foley_settings.gd" id="1_foley"]
 [ext_resource type="Resource" path="res://src/audio/sets/body_land.tres" id="2_land"]
 [ext_resource type="Resource" path="res://src/audio/sets/body_slide.tres" id="3_slide"]
 [ext_resource type="Resource" path="res://src/audio/sets/gear_shift.tres" id="4_gear"]
+[ext_resource type="Resource" path="res://src/audio/sets/player_downed.tres" id="5_fall"]
 
 [resource]
 script = ExtResource("1_foley")
@@ -19,6 +20,11 @@ soft_landing_loudness = 0.35
 hard_landing_speed = 7.0
 slide = ExtResource("3_slide")
 slide_full_speed = 7.0
+crawl = ExtResource("3_slide")
+crawl_loudness = 0.35
+fall = ExtResource("5_fall")
+fall_loudness = 1.0
+downed_contact_share = 0.85
 gear_shift = ExtResource("4_gear")
 crouch_shift = 0.5
 sprint_shift = 0.3

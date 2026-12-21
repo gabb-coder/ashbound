@@ -12,6 +12,8 @@ var on_floor: bool = true
 var stance: PlayerStance.Kind = PlayerStance.Kind.STAND
 ## 0 standing to 1 fully crouched, eased.
 var crouch_amount: float = 0.0
+## 0 up to 1 fully down on the ground, eased (PlayerStance.get_downed_amount).
+var downed_amount: float = 0.0
 ## 0 weapon at the hip to 1 at the eye.
 var aim_amount: float = 0.0
 ## Aim amount one physics step earlier, for drawing between steps.

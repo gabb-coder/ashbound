@@ -88,16 +88,20 @@ func test_camera_motion_setting_removes_every_cosmetic_layer() -> void:
 	Input.action_press(&"move_right")
 	Input.action_press(&"sprint")
 	Input.action_press(&"jump")
+	_head.add_hurt(1.0, Vector3(-1.0, 0.0, 1.0))
 	var largest: float = 0.0
 	var widest: float = 0.0
 	var most_roll: float = 0.0
+	var most_pitch: float = 0.0
 	for _frame: int in 150:
 		await wait_process_frames(1)
 		largest = maxf(largest, _head.get_cosmetic_offset().length())
 		widest = maxf(widest, _camera.fov)
 		most_roll = maxf(most_roll, absf(_camera.rotation.z))
+		most_pitch = maxf(most_pitch, absf(_camera.rotation.x))
 	assert_eq(largest, 0.0)
 	assert_eq(most_roll, 0.0)
+	assert_eq(most_pitch, 0.0, "not even a blow tips it")
 	assert_almost_eq(widest, _rig_settings.base_fov, 0.001)
 
 

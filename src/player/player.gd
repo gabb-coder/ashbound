@@ -20,6 +20,9 @@ var _is_local: bool = false
 var _locomotion: PlayerLocomotion
 ## Runs another peer's player; null on this peer's own.
 var _remote: PlayerRemote
+## This player's health as the host reports it: input gate, posture, weapon,
+## hurt, respawn and revive.
+var _vitals: PlayerVitalsLink
 var _aiming: bool = false
 ## Weapon pose last sent to the HUD: x is aim amount, y is lowered amount.
 var _announced_view: Vector2 = Vector2.ZERO
@@ -56,6 +59,9 @@ func _ready() -> void:
 			self, _collider, _head, _weapon, movement_settings, remote_interpolation_delay
 		)
 		_figure.follow(_remote.movement.state, _head, _weapon.get_grip_points())
+		EventBus.player_hurt.connect(_on_remote_hurt)
+	_vitals = PlayerVitalsLink.new(self, _input, _head, _locomotion, _remote)
+	add_child(_vitals)
 
 
 func _exit_tree() -> void:
@@ -77,7 +83,7 @@ func _physics_process(delta: float) -> void:
 	_locomotion.sprint_blocked = aim_held or wants_fire
 	_locomotion.aim_amount = _weapon.get_aim_amount()
 	_locomotion.tick(delta)
-	_aiming = aim_held and not _locomotion.motor.is_vaulting()
+	_aiming = aim_held and not _locomotion.motor.is_vaulting() and _vitals.allows_weapon()
 	_head.physics_update(global_position, _locomotion.get_eye_height(), delta)
 	WorldOrigin.update_origin(global_position)
 	GameState.set_player_position(get_multiplayer_authority(), get_world_position())
@@ -133,6 +139,10 @@ func is_local() -> bool:
 	return _is_local
 
 
+func get_vitals_link() -> PlayerVitalsLink:
+	return _vitals
+
+
 ## Records state received from the peer that owns this player. `sent_at` is
 ## on that peer's clock and `arrived_at` on this one's, in seconds;
 ## `world_position` is canonical; `flags` are PlayerStateFlags.
@@ -160,13 +170,15 @@ func get_world_position() -> Vector3:
 	return WorldOrigin.to_world(global_position)
 
 
-## Aiming and firing give way to running and climbing: the weapon is lowered
-## then, and has to come back up before it can fire.
+## Aiming and firing give way to running and climbing, and to being down or
+## reviving someone: the weapon is lowered then, and has to come back up
+## before it can fire.
 func _update_weapon(wants_fire: bool, delta: float) -> void:
 	var state: MovementState = _locomotion.get_state()
 	var climbing: bool = state.stance == PlayerStance.Kind.VAULT
 	var running: bool = state.stance == PlayerStance.Kind.SPRINT and state.sprint_share > 0.0
-	_weapon.update_handling(_aiming, climbing or running, state.landing_speed, delta)
+	var lowered: bool = climbing or running or not _vitals.allows_weapon()
+	_weapon.update_handling(_aiming, lowered, state.landing_speed, delta)
 	var view: Vector2 = Vector2(_weapon.get_aim_amount(), _weapon.get_lowered_amount())
 	if view != _announced_view:
 		_announced_view = view
@@ -192,6 +204,18 @@ func _announce_ammo() -> void:
 func _on_weapon_fired(shot: Shot) -> void:
 	_head.add_shake(_weapon.get_last_shot_shake())
 	EventBus.local_shot_fired.emit(shot.origin, shot.direction, shot.fire_time)
+
+
+## Another peer's player is seen to rock away from a blow the host reports,
+## harder the harder it lands; its owner feels it through the camera.
+func _on_remote_hurt(
+	peer_id: int, amount: float, source_position: Vector3, _kind: StringName
+) -> void:
+	if peer_id != get_multiplayer_authority():
+		return
+	var away: Vector3 = get_eye_position() - WorldOrigin.to_local(source_position)
+	var strength: float = Combat.player_health.settings.hurt_share(amount)
+	_figure.flinch(strength, _figure.global_basis.inverse() * away)
 
 
 func _on_weapon_ammo_changed(in_magazine: int, in_reserve: int) -> void:

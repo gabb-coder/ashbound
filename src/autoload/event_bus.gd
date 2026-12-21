@@ -85,11 +85,62 @@ signal chunk_loaded(chunk_coord: Vector2i)
 @warning_ignore("unused_signal")
 signal chunk_unloaded(chunk_coord: Vector2i)
 
+# Player health. The host decides every change (PlayerHealth) and tells
+# every peer, which then fires these, in the order PlayerHealth documents.
+# Players have no Damageable: their hits are never a damage_dealt or an
+# enemy_killed. Times are on the session clock, health is in hit points.
+
+## Player `peer_id`'s health changed, or this peer first learnt it.
+@warning_ignore("unused_signal")
+signal player_health_changed(peer_id: int, health: float, max_health: float)
+
+## Player `peer_id` was hit for `amount` hp from `source_position`
+## (canonical). `kind` names what did it (an attack's id), for logs and the
+## HUD. Fires after player_health_changed for the same hit.
+@warning_ignore("unused_signal")
+signal player_hurt(peer_id: int, amount: float, source_position: Vector3, kind: StringName)
+
+## Player `peer_id`'s condition is now `condition` (PlayerCondition.Kind),
+## or this peer first learnt it. `timer_ends_at`: when a DOWNED player
+## bleeds out, a DEAD one respawns, or an ALIVE one's protection ends. Also
+## fires, with the same condition, when the host shortens that timer.
+@warning_ignore("unused_signal")
+signal player_condition_changed(peer_id: int, condition: int, timer_ends_at: float)
+
+## Player `peer_id` went down: their health reached 0. Fires after
+## player_condition_changed for it. Not fired for a player who was already
+## down when this peer joined.
 @warning_ignore("unused_signal")
 signal player_downed(peer_id: int)
 
+## A downed player `peer_id` was revived. Fires after
+## player_condition_changed for it.
 @warning_ignore("unused_signal")
 signal player_revived(peer_id: int)
+
+## Player `peer_id` bled out and is dead until they respawn. Fires after
+## player_condition_changed for it.
+@warning_ignore("unused_signal")
+signal player_died(peer_id: int)
+
+## Dead player `peer_id` came back at `world_position` (canonical). Their own
+## peer moves them there; the others see them snap. Fires before the
+## player_condition_changed that makes them ALIVE.
+@warning_ignore("unused_signal")
+signal player_respawned(peer_id: int, world_position: Vector3)
+
+## Player `reviver_peer_id` started reviving downed player `target_peer_id`
+## at `started_at`, to be done at `ends_at`; reviver 0 (and times 0) means
+## the revive stopped, finished or was refused to go on.
+@warning_ignore("unused_signal")
+signal revive_progress_changed(
+	target_peer_id: int, reviver_peer_id: int, started_at: float, ends_at: float
+)
+
+## The downed player the local player could revive from where they stand
+## changed: 0 for none. Local only, for the HUD's prompt.
+@warning_ignore("unused_signal")
+signal local_revive_target_changed(target_peer_id: int)
 
 ## The host confirmed a hit. Fires on every peer.
 @warning_ignore("unused_signal")

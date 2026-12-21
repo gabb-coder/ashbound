@@ -9,9 +9,15 @@ var motor: PlayerMotor
 var aim_amount: float = 0.0
 ## True while something else the player is doing rules out sprinting.
 var sprint_blocked: bool = false
+## Share of the usual target speed, 0 to 1. Set by the owner while the body
+## flinches from a hit; the motor still accelerates toward the lower target.
+var speed_scale: float = 1.0
 
 var _body: CharacterBody3D
 var _collider: CollisionShape3D
+## The capsule's radius as authored, m: a posture lower than its width
+## narrows it only while it lasts.
+var _radius: float
 var _input: PlayerInput
 var _settings: PlayerMovementSettings
 var _motor_input: MotorInput = MotorInput.new()
@@ -27,6 +33,7 @@ func _init(
 ) -> void:
 	_body = body
 	_collider = collider
+	_radius = (collider.shape as CapsuleShape3D).radius
 	_input = input
 	_settings = settings
 	motor = PlayerMotor.new(settings)
@@ -58,15 +65,33 @@ func get_eye_height() -> float:
 	return motor.stance.get_eye_height()
 
 
+## Puts the body down on the ground (the host's verdict), or lets it get up.
+func set_downed(downed: bool) -> void:
+	motor.stance.set_downed(downed)
+
+
+## Places the body at `local_position` (feet, local space) at rest. For
+## respawns: one of the few direct position writes. The ground under the old
+## place is forgotten, so the next step finds the ground under the new one.
+func teleport(local_position: Vector3) -> void:
+	_body.global_position = local_position
+	_body.velocity = Vector3.ZERO
+	_ground.reset()
+
+
 ## Fits the collider to the current posture. The feet stay where they are.
 func fit_collider() -> void:
-	fit_collider_to(_collider, motor.stance.get_height())
+	fit_collider_to(_collider, motor.stance.get_height(), _radius)
 
 
-## Makes `collider`'s capsule `height` metres tall, standing on the feet.
-static func fit_collider_to(collider: CollisionShape3D, height: float) -> void:
+## Makes `collider`'s capsule `height` metres tall, standing on the feet, and
+## `radius` metres wide, or as wide as so low a capsule can be (half its
+## height). The engine narrows a capsule set lower than its width and never
+## widens it again, so the radius is set every time.
+static func fit_collider_to(collider: CollisionShape3D, height: float, radius: float) -> void:
 	var capsule: CapsuleShape3D = collider.shape
 	capsule.height = height
+	capsule.radius = minf(radius, height / 2.0)
 	collider.position.y = height / 2.0
 
 
@@ -77,6 +102,7 @@ func _read_input() -> void:
 	_motor_input.wants_sprint = _input.wants_sprint() and not sprint_blocked
 	_motor_input.wants_crouch = _input.wants_crouch()
 	_motor_input.aim_amount = aim_amount
+	_motor_input.speed_scale = speed_scale
 	_motor_input.on_floor = _ground.grounded
 	_motor_input.floor_normal = _ground.floor_normal
 	_motor_input.can_stand = _can_stand()

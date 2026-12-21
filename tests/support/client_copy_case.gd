@@ -4,9 +4,9 @@ extends GutTest
 ## one process. The host is this process's own session (NetManager,
 ## /root/Combat). A client is a node with a MultiplayerAPI of its own,
 ## connected to the host, holding stand-ins for /root/NetManager and
-## /root/Combat (tests/support) with real LagCompensation and Motion copies
-## under the latter, so RPCs sent to those paths reach it as they would
-## another process.
+## /root/Combat (tests/support) with real LagCompensation, Motion and
+## PlayerHealth copies under the latter, so RPCs sent to those paths reach
+## it as they would another process.
 
 const TEST_PORT: int = 47796
 const HOST: int = NetManager.HOST_PEER_ID
@@ -38,7 +38,7 @@ class RecordingStream:
 
 func before_each() -> void:
 	WorldOrigin.reset()
-	assert_eq(NetManager.host_game(TEST_PORT), OK)
+	assert_eq(NetManager.host_game(_port()), OK)
 	_client_root = await _join("ClientPeer")
 	_client_combat = _client_root.get_node("Combat")
 	_client_lag = _client_combat.get_node("LagCompensation")
@@ -74,16 +74,28 @@ func _join(label: String) -> Node:
 	motion.lag_compensation = lag
 	combat.add_child(motion)
 	var peer: ENetMultiplayerPeer = ENetMultiplayerPeer.new()
-	assert_eq(peer.create_client("127.0.0.1", TEST_PORT), OK)
+	assert_eq(peer.create_client("127.0.0.1", _port()), OK)
 	var api: SceneMultiplayer = SceneMultiplayer.new()
 	get_tree().set_multiplayer(api, root.get_path())
 	api.multiplayer_peer = peer
+	# Added once the client's own API is in place, so it starts as a client.
+	# Every peer judges and feels health by the same settings.
+	var health: PlayerHealth = PlayerHealth.new()
+	health.name = "PlayerHealth"
+	health.settings = Combat.player_health.settings
+	combat.add_child(health)
 	var peers_before: int = multiplayer.get_peers().size()
 	for frame: int in CONNECT_FRAMES:
 		if multiplayer.get_peers().size() > peers_before and api.get_peers().has(HOST):
 			break
 		await wait_process_frames(1)
 	return root
+
+
+## The port the host listens on. A test file with a port of its own
+## overrides this.
+func _port() -> int:
+	return TEST_PORT
 
 
 func _client_id() -> int:

@@ -37,6 +37,20 @@ extends Resource
 ## Speed from which a slide starts at full loudness, m/s.
 @export var slide_full_speed: float = 7.0
 
+@export_group("Down on the ground")
+## A downed body dragging itself along, once a stride's length.
+@export var crawl: SoundSet
+## Loudness of that drag.
+@export_range(0.0, 1.0) var crawl_loudness: float = 0.35
+## A body going down meeting the ground: knees, torso, kit.
+@export var fall: SoundSet
+## Loudness of that fall.
+@export_range(0.0, 1.0) var fall_loudness: float = 1.0
+## How far through going down (PlayerStance downed amount, 0 to 1) the body
+## meets the ground and the fall is heard. At 0.85 the eye is within about
+## 10 cm of where it settles; the sound's own thuds follow over 0.15 s.
+@export_range(0.0, 1.0) var downed_contact_share: float = 0.85
+
 @export_group("Gear")
 ## Clothing and kit shifting as the body changes what it is doing.
 @export var gear_shift: SoundSet

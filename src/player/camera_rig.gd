@@ -7,6 +7,9 @@ extends Node3D
 ## Every layer is driven by what the body did (MovementState), never by a
 ## clock of its own. The layers move only the Camera3D below this node; this
 ## node's own position and rotation are the true eye, which shots use.
+## A blow to the player (add_hurt) also rolls and pushes the Camera3D for a
+## moment, through its own springs, without turning the view; that too is
+## cosmetic.
 
 @export var settings: CameraRigSettings
 ## How much the view magnifies when fully aimed. Set from the held weapon.
@@ -26,6 +29,7 @@ var _bob_weight: float = 0.0
 var _lean: float = 0.0
 var _sprint_fov: float = 0.0
 var _shake: CameraShake
+var _hurt: HurtCameraLayer = HurtCameraLayer.new()
 
 @onready var _camera: Camera3D = $Camera3D
 
@@ -73,6 +77,15 @@ func add_shake(jolt: float) -> void:
 	_shake.add(jolt)
 
 
+## Knocks the camera back from a blow of `strength` 0 to 1 (how hard it
+## lands: PlayerHealthSettings.hurt_share). `source_direction` is from where
+## the blow came toward the eye, in camera space. Cosmetic; only the local
+## player's rig runs, so any other is left alone.
+func add_hurt(strength: float, source_direction: Vector3) -> void:
+	if is_processing():
+		_hurt.kick(strength, source_direction, settings)
+
+
 ## Where the camera is drawn relative to the true eye, in metres.
 func get_cosmetic_offset() -> Vector3:
 	return _camera.position
@@ -94,8 +107,9 @@ func _process(delta: float) -> void:
 	var shake: Vector3 = _shake.step(delta)
 	var thrown: Vector3 = Vector3(shake.x, shake.y, 0.0) * settings.shake_offset
 	var rolled: float = shake.z * deg_to_rad(settings.shake_roll_degrees)
-	_camera.position = (Vector3(bob.x, bob.y + dip, 0.0) + thrown) * motion
-	_camera.rotation.z = (bob.z + _lean + rolled) * motion
+	_hurt.step(delta, settings)
+	_camera.position = (Vector3(bob.x, bob.y + dip, 0.0) + thrown + _hurt.offset) * motion
+	_camera.rotation.z = (bob.z + _lean + rolled + _hurt.roll) * motion
 
 	var sprint_target: float = _state.sprint_share * settings.sprint_fov
 	_sprint_fov = lerpf(_sprint_fov, sprint_target, _blend(settings.fov_rate, delta))

@@ -2,17 +2,26 @@ class_name FootstepFoley
 extends RefCounted
 ## Works out what a body's feet did on a step, and how loudly, from its
 ## MovementState: the same record the camera's bob and the figure's legs
-## read, so a footfall is heard on the step it is seen.
+## read, so a footfall is heard on the step it is seen. A downed body drags
+## itself along instead of stepping, and is heard meeting the ground as its
+## posture reaches it: on the ground, or, for a body put down in the air,
+## when it lands, which is then that fall rather than a landing on its feet.
 ##
 ## Holds no reference to the scene.
 
-enum Kind { FOOTFALL, JUMP, LANDING, SLIDE }
+enum Kind { FOOTFALL, JUMP, LANDING, SLIDE, CRAWL, FALL }
 
 var _settings: FoleySettings
 ## Footfalls the body had made when last looked at; -1 before the first look.
 var _steps_seen: int = -1
 var _was_on_floor: bool = true
 var _stance: PlayerStance.Kind = PlayerStance.Kind.STAND
+## How far down the body was when last looked at; -1 before the first look,
+## so a body already down when first seen makes no sound of falling.
+var _downed_seen: float = -1.0
+## A fall whose posture has reached the ground while the body was in the
+## air, heard when it lands.
+var _fall_pending: bool = false
 
 
 func _init(settings: FoleySettings) -> void:
@@ -24,10 +33,26 @@ func _init(settings: FoleySettings) -> void:
 func update(state: MovementState) -> Array[Footwork]:
 	var done: Array[Footwork] = []
 	var arrived: bool = _stance == PlayerStance.Kind.VAULT and state.stance != _stance
+	# A fall under way, not a body put straight down (a spawn or one seen
+	# already lying there).
+	var contact: float = _settings.downed_contact_share
+	if _downed_seen > 0.0 and _downed_seen < contact and state.downed_amount >= contact:
+		_fall_pending = true
+	_downed_seen = state.downed_amount
+	var lying: bool = state.downed_amount >= contact
 	if state.landing_speed >= _settings.quiet_landing_speed:
-		done.append(Footwork.new(Kind.LANDING, landing_loudness(state.landing_speed)))
+		if lying and not _fall_pending:
+			done.append(Footwork.new(Kind.FALL, landing_loudness(state.landing_speed)))
+		elif not lying:
+			done.append(Footwork.new(Kind.LANDING, landing_loudness(state.landing_speed)))
 	elif _steps_seen >= 0 and state.on_floor and (state.step_count > _steps_seen or arrived):
-		done.append(Footwork.new(Kind.FOOTFALL, footfall_loudness(state)))
+		if state.stance == PlayerStance.Kind.DOWNED:
+			done.append(Footwork.new(Kind.CRAWL, _settings.crawl_loudness))
+		else:
+			done.append(Footwork.new(Kind.FOOTFALL, footfall_loudness(state)))
+	if _fall_pending and state.on_floor:
+		_fall_pending = false
+		done.append(Footwork.new(Kind.FALL, _settings.fall_loudness))
 	if _was_on_floor and not state.on_floor and state.velocity.y >= _settings.jump_min_speed:
 		done.append(Footwork.new(Kind.JUMP, _settings.jump_loudness))
 	if state.stance == PlayerStance.Kind.SLIDE and _stance != PlayerStance.Kind.SLIDE:

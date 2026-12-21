@@ -80,6 +80,16 @@ extends Resource
 ## Seconds to go from standing to crouched, or back.
 @export var crouch_seconds: float = 0.28
 
+@export_group("Downed")
+## Collider height of a downed body, propped on its arms, m.
+@export var downed_height: float = 0.6
+## Eye height above the feet of a downed body, m.
+@export var downed_eye_height: float = 0.45
+## Seconds to go down, or to get back up to a crouch.
+@export var downed_seconds: float = 0.6
+## Fastest a downed body drags itself along, m/s.
+@export var crawl_speed: float = 0.6
+
 @export_group("Slide")
 ## Slowest sprint that can drop into a slide, m/s.
 @export var slide_min_speed: float = 5.2

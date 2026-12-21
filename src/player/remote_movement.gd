@@ -29,6 +29,7 @@ func update(velocity: Vector3, flags: int, delta: float) -> void:
 	state.on_floor = on_floor
 	state.stance = stance.kind
 	state.crouch_amount = stance.get_crouch_amount()
+	state.downed_amount = stance.get_downed_amount()
 	var speed: float = state.get_horizontal_speed()
 	state.sprint_share = clampf(
 		inverse_lerp(_settings.walk_speed, _settings.sprint_speed, speed), 0.0, 1.0
@@ -45,11 +46,26 @@ func update(velocity: Vector3, flags: int, delta: float) -> void:
 	state.hold_stride()
 
 
+## Starts the stride afresh and forgets any fall under way, for a body that
+## has just reappeared somewhere else (a respawn or a correction): the jump
+## makes no footfall and no landing.
+func reset_stride() -> void:
+	state.stride_phase = 0.0
+	state.previous_stride_phase = 0.0
+	state.step_count = 0
+	state.landing_speed = 0.0
+	_fall_speed = 0.0
+	_was_on_floor = true
+
+
 ## True while the body is sprinting fast enough to have lowered its weapon,
-## or is climbing. The same rule the local player uses.
+## climbing, or down. The same rule the local player uses.
 func is_weapon_lowered() -> bool:
 	var running: bool = stance.kind == PlayerStance.Kind.SPRINT and state.sprint_share > 0.0
-	return running or stance.kind == PlayerStance.Kind.VAULT
+	var not_upright: bool = (
+		stance.kind == PlayerStance.Kind.VAULT or stance.kind == PlayerStance.Kind.DOWNED
+	)
+	return running or not_upright
 
 
 ## Sliding and climbing move the body without steps.

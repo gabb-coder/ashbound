@@ -1,7 +1,8 @@
 class_name PlayerFoley
 extends Node
 ## The sounds of a player's body: footfalls on whatever is underfoot,
-## landings, slides, and clothing and kit shifting. It works from the
+## landings, slides, a downed body dragging itself and meeting the ground,
+## and clothing and kit shifting. It works from the
 ## body's MovementState alone, so it is the same for this peer's player and
 ## for one another peer controls, and every peer makes the same noises.
 
@@ -24,6 +25,10 @@ func step(state: MovementState, body: CollisionObject3D) -> void:
 		match done.kind:
 			FootstepFoley.Kind.SLIDE:
 				Sounds.make(settings.slide, at, done.loudness, maker, "a slide")
+			FootstepFoley.Kind.CRAWL:
+				Sounds.make(settings.crawl, at, done.loudness, maker, "a body dragging itself")
+			FootstepFoley.Kind.FALL:
+				Sounds.make(settings.fall, at, done.loudness, maker, "a player going down")
 			FootstepFoley.Kind.LANDING:
 				_make_footfall(body, at, done.loudness, maker)
 				Sounds.make(settings.land, at, done.loudness, maker, "a landing")

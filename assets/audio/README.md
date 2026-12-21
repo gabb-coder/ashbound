@@ -9,8 +9,13 @@ can be traced.
 All files are 44.1 kHz 16-bit mono WAV, built by
 `tools/audio/build_sounds.py` from the packs below. To rebuild, download and
 unpack each pack into the folder the script names for it and run the script.
+The files under `player/` are derived from files already in this folder, by
+`tools/audio/creature_sounds.py` (which `build_sounds.py` runs last), with
+numpy pitch shifts, filters, envelopes and mixes and some synthesis: no
+download is needed to rebuild them, and they are CC0 like their sources.
 Nothing here has been mixed by ear yet: levels were set by measuring a
-recording of the game's output (`--write-movie`), not by listening.
+recording of the game's output (`--write-movie`), not by listening. The
+`player/` files have so far only been measured as files (peak, RMS, length).
 
 ## Packs
 
@@ -57,6 +62,14 @@ Each page was checked on 2026-12-17 and showed CC0 as its only licence.
 | `drone/clatter` | owlish: `Impacts/clamour7`, `9`, `10` |
 | `drone/down` | synthesised wind-down over owlish: `Impacts/clamour2` |
 | `drone/up` | synthesised |
+| `player/hurt_blow` | derived: `impacts/flesh_01` to `03`, lowered six semitones, low-passed 1.2 to 1.6 kHz |
+| `player/hurt_cloth` | derived: the loudest 0.2 s of `foley/cloth_02`, `04`, `06`, raised two semitones, band-limited 250 Hz to 9 kHz |
+| `player/hurt_exhale` | synthesised: a falling voiced grunt and breath through the formants of three open vowels |
+| `player/downed_fall` | derived: `foley/land_01` to `03`, lowered seven semitones, low-passed 900 Hz, with a softer second thud lowered two more |
+| `player/downed_rattle` | derived: `foley/rattle_01`, `03`, `04` lowered two semitones, each followed by a quieter `foley/rattle` settling |
+| `player/downed_cloth` | derived: `foley/cloth_01`, `03`, `05`, lowered two semitones, band-limited 120 Hz to 3 kHz |
+| `player/revive_cloth` | derived: pairs of `foley/cloth` cross-faded, lowered one semitone, band-limited 120 Hz to 4 kHz |
+| `player/revive_gear` | derived: `foley/rattle_02` to `04`, lowered four semitones, band-limited 150 Hz to 1.6 kHz |
 
 ## Not used
 

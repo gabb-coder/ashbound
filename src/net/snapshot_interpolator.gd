@@ -45,13 +45,16 @@ func is_empty() -> bool:
 
 ## `time` is the moment the update belongs to, in seconds on a steadily
 ## increasing clock. Updates that are not newer than the latest one are
-## dropped.
+## dropped, and false returned. `jump` marks the update as a jump however
+## near it is (a teleport the owner of the updates knows of).
 func push(
-	time: float, new_position: Vector3, new_yaw: float, new_pitch: float, new_flags: int = 0
-) -> void:
+	time: float, new_position: Vector3, new_yaw: float, new_pitch: float, new_flags: int = 0,
+	jump: bool = false,
+) -> bool:
 	if not _times.is_empty() and time <= _times[-1]:
-		return
-	_snaps.append(not _times.is_empty() and new_position.distance_to(_positions[-1]) > snap_distance)
+		return false
+	var far: bool = not _times.is_empty() and new_position.distance_to(_positions[-1]) > snap_distance
+	_snaps.append(not _times.is_empty() and (jump or far))
 	_times.append(time)
 	_positions.append(new_position)
 	_yaws.append(new_yaw)
@@ -64,6 +67,7 @@ func push(
 		_pitches.pop_front()
 		_flags.pop_front()
 		_snaps.pop_front()
+	return true
 
 
 ## Fills position, yaw, pitch, velocity and flags for the given moment.

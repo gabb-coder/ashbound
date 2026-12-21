@@ -2,9 +2,11 @@
 """Builds the game's sound files under assets/audio/.
 
 Recorded sounds are cut from CC0 packs (see assets/audio/README.md for where
-each file comes from); the rest are synthesised here. Everything is written
-as 44.1 kHz 16-bit mono WAV, trimmed, faded and levelled so that the mix is
-decided in the game's SoundSet resources and not by the files.
+each file comes from); the rest are synthesised here. Last, creature_sounds.py
+derives the sounds of bodies being hurt from the files just written.
+Everything is written as 44.1 kHz 16-bit mono WAV, trimmed, faded and
+levelled so that the mix is decided in the game's SoundSet resources and not
+by the files.
 
 Usage:  python3 tools/audio/build_sounds.py <downloads> <output>
 
@@ -18,6 +20,8 @@ import sys
 import wave
 
 import numpy as np
+
+import creature_sounds
 
 RATE = 44100
 SOURCES = sys.argv[1] if len(sys.argv) > 1 else "downloads"
@@ -319,4 +323,5 @@ if __name__ == "__main__":
     footsteps()
     foley()
     drone()
+    creature_sounds.build(OUT)
     print("built", sum(len(files) for _, _, files in os.walk(OUT)), "files in", OUT)

@@ -100,3 +100,23 @@ func test_weapon_is_lowered_when_running_or_climbing_only() -> void:
 	assert_false(_remote.is_weapon_lowered())
 	_run(0.1, Vector3.ZERO, _flags(VAULT))
 	assert_true(_remote.is_weapon_lowered())
+
+
+func test_a_downed_body_lowers_its_weapon_and_reports_how_far_down_it_is() -> void:
+	_run(_settings.downed_seconds + DELTA, Vector3.ZERO, _flags(PlayerStance.Kind.DOWNED))
+	assert_true(_remote.is_weapon_lowered())
+	assert_almost_eq(_remote.state.downed_amount, 1.0, 0.0001)
+	_run(_settings.downed_seconds + DELTA, Vector3.ZERO, _flags(STAND))
+	assert_almost_eq(_remote.state.downed_amount, 0.0, 0.0001)
+
+
+func test_reset_stride_starts_afresh_and_forgets_a_fall() -> void:
+	_run(1.0, Vector3.FORWARD * _settings.walk_speed, _flags(STAND))
+	assert_gt(_remote.state.step_count, 0)
+	_run(0.2, Vector3.DOWN * 5.0, _flags(STAND, false))
+	_remote.reset_stride()
+	assert_eq(_remote.state.stride_phase, 0.0)
+	assert_eq(_remote.state.previous_stride_phase, 0.0)
+	assert_eq(_remote.state.step_count, 0)
+	_remote.update(Vector3.ZERO, _flags(STAND), DELTA)
+	assert_eq(_remote.state.landing_speed, 0.0, "reappearing on the ground is no landing")

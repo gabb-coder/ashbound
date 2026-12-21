@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://src/ui/hud.gd" id="1_hud"]
 [ext_resource type="FontFile" path="res://assets/fonts/rajdhani/Rajdhani-Medium.ttf" id="2_medium"]
@@ -11,6 +11,9 @@
 [ext_resource type="Script" path="res://src/ui/hud/squad_list.gd" id="9_squad"]
 [ext_resource type="Script" path="res://src/ui/hud/kill_feed.gd" id="10_feed"]
 [ext_resource type="Script" path="res://src/ui/hud/ammo_panel.gd" id="11_ammo"]
+[ext_resource type="Script" path="res://src/ui/hud/health_panel.gd" id="12_health"]
+[ext_resource type="Script" path="res://src/ui/hud/damage_direction.gd" id="13_direction"]
+[ext_resource type="Script" path="res://src/ui/hud/downed_overlay.gd" id="14_downed"]
 
 [sub_resource type="ShaderMaterial" id="mat_vignette"]
 shader = ExtResource("5_vignette")
@@ -258,3 +261,50 @@ theme_override_constants/outline_size = 5
 theme_override_fonts/font = ExtResource("2_medium")
 theme_override_font_sizes/font_size = 38
 vertical_alignment = 1
+
+[node name="Vitals" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="DamageDirection" type="Control" parent="Vitals"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("13_direction")
+
+[node name="DownedOverlay" type="Control" parent="Vitals"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("14_downed")
+font = ExtResource("4_bold")
+detail_font = SubResource("font_spaced")
+
+[node name="HealthPanel" type="Control" parent="Vitals"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = -128.0
+offset_right = 408.0
+offset_bottom = -48.0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("12_health")
+font = ExtResource("4_bold")
+label_font = SubResource("font_spaced")

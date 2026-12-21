@@ -1,11 +1,14 @@
 class_name HudSquadList
 extends Control
 ## List of the players in the session: a colour bar and name for each, with
-## tags for this peer and the host, and how far away the others are.
+## tags for this peer and the host, how far away the others are, and which of
+## them are down (with their bleed-out clock) or dead.
 
 const HEADER_SOLO: String = "SOLO"
 const HEADER_FORMAT: String = "SQUAD  %d / %d"
 const DISTANCE_FORMAT: String = "%d M"
+const DOWN_FORMAT: String = "DOWN %s"
+const DEAD_TEXT: String = "DEAD"
 
 @export var font: Font
 @export var header_font: Font
@@ -13,6 +16,7 @@ const DISTANCE_FORMAT: String = "%d M"
 @export var dim_color: Color = UiPalette.ASH
 @export var plate_color: Color = UiPalette.SOOT
 @export var outline_color: Color = UiPalette.OUTLINE
+@export var status_color: Color = UiPalette.DANGER
 
 @export_group("Layout")
 @export var header_font_size: int = 20
@@ -25,15 +29,24 @@ const DISTANCE_FORMAT: String = "%d M"
 @export var bar_width: float = 5.0
 @export var text_inset: float = 20.0
 @export var tag_inset: float = 76.0
+@export var distance_inset: float = 140.0
+@export var status_inset: float = 196.0
 ## How often the distances are refreshed, in seconds.
 @export var refresh_seconds: float = 0.25
 
 var _since_refresh: float = 0.0
+## Each teammate's PlayerCondition.Kind, and when its timer ends (session
+## clock), as the host last announced them.
+var _conditions: Dictionary[int, int] = {}
+var _timers_end_at: Dictionary[int, float] = {}
 
 
 func _ready() -> void:
 	EventBus.player_joined.connect(_on_roster_changed)
-	EventBus.player_left.connect(_on_roster_changed)
+	EventBus.player_left.connect(_on_player_left)
+	EventBus.player_condition_changed.connect(_on_player_condition_changed)
+	EventBus.session_started.connect(_clear_conditions)
+	EventBus.session_ended.connect(_clear_conditions.unbind(1))
 
 
 func _process(delta: float) -> void:
@@ -55,13 +68,27 @@ func get_header() -> String:
 
 ## Distance to another player in whole metres, or -1 when it is not known.
 func get_distance(peer_id: int) -> int:
-	var local_id: int = NetManager.local_peer_id()
+	var local_id: int = NetManager.local_player_id()
 	if peer_id == local_id:
 		return -1
 	if not GameState.has_player_position(peer_id) or not GameState.has_player_position(local_id):
 		return -1
 	var own: Vector3 = GameState.get_player_position(local_id)
 	return roundi(own.distance_to(GameState.get_player_position(peer_id)))
+
+
+## "DOWN 0:24" for a downed teammate, "DEAD" for a dead one, otherwise empty.
+## The local player's own state is shown by HudDownedOverlay instead.
+func get_status(peer_id: int) -> String:
+	if peer_id == NetManager.local_player_id():
+		return ""
+	match _conditions.get(peer_id, PlayerCondition.Kind.ALIVE):
+		PlayerCondition.Kind.DOWNED:
+			var left: float = _timers_end_at[peer_id] - NetManager.session_time()
+			return DOWN_FORMAT % HudDownedOverlay.format_clock(left)
+		PlayerCondition.Kind.DEAD:
+			return DEAD_TEXT
+	return ""
 
 
 func _draw() -> void:
@@ -92,10 +119,12 @@ func _draw_row(peer_id: int, top: float) -> void:
 	_draw_text(header_font, Vector2(tag_inset, baseline - 2.0), tag, tag_font_size, slot_color)
 	var distance: int = get_distance(peer_id)
 	if distance >= 0:
-		var x: float = tag_inset + (64.0 if not tag.is_empty() else 0.0)
+		var x: float = distance_inset if not tag.is_empty() else tag_inset
 		_draw_text(
 			header_font, Vector2(x, baseline - 2.0), DISTANCE_FORMAT % distance, tag_font_size, dim_color
 		)
+	var status: String = get_status(peer_id)
+	_draw_text(header_font, Vector2(status_inset, baseline - 2.0), status, tag_font_size, status_color)
 
 
 func _draw_text(text_font: Font, at: Vector2, text: String, font_size: int, tint: Color) -> void:
@@ -106,4 +135,22 @@ func _draw_text(text_font: Font, at: Vector2, text: String, font_size: int, tint
 
 
 func _on_roster_changed(_peer_id: int) -> void:
+	queue_redraw()
+
+
+func _on_player_left(peer_id: int) -> void:
+	_conditions.erase(peer_id)
+	_timers_end_at.erase(peer_id)
+	queue_redraw()
+
+
+func _on_player_condition_changed(peer_id: int, condition: int, timer_ends_at: float) -> void:
+	_conditions[peer_id] = condition
+	_timers_end_at[peer_id] = timer_ends_at
+	queue_redraw()
+
+
+func _clear_conditions() -> void:
+	_conditions.clear()
+	_timers_end_at.clear()
 	queue_redraw()

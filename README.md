@@ -30,6 +30,20 @@ A target shows what a hit did to it: it rocks away from the shot, further
 for a hit to the head, and sparks or debris fly from where the round struck.
 Firing and rounds landing close by rattle the camera a little.
 
+You have 100 health, and it does not come back on its own. A hit knocks
+your view away from where it came from and slows you for a moment. At 0 you
+go down: your view drops to the ground, the rifle is lowered, you can only
+crawl, and you bleed out in 30 s, or in 8 s if you are playing alone or the
+whole squad is down. A teammate revives you by holding interact (E) within
+2 m of you for 4 s; moving away or letting go stops it. One teammate
+revives you at a time: a second one holding E takes over if the first lets
+go. You get up with 30 health. If you bleed out you are dead, and 8 s later
+you respawn at the start with full health, on a spot nobody is standing on.
+After a revive or a respawn nothing can hurt you for 1.5 s. The host keeps
+everyone's health and runs every timer. Rounds do not hurt other players
+(there is no friendly fire), and nothing in the sandbox hurts you yet; only
+the health check below does.
+
 Everything that moves, fires or lands is heard. Footfalls follow your
 stride and the ground under you (dirt, stone, wood, metal), and are quieter
 at a crouch and louder at a sprint; kit shifts as you change stance or raise
@@ -43,9 +57,18 @@ players make the same sounds for you that they make for themselves.
 
 The HUD shows a compass, the squad with distances to the other players, your
 ammo with a reload bar, a hit marker for confirmed hits and a line for each
-kill. Damage numbers, a health number over each target and a banner for your
-own kills are off by default; **Arcade hit feedback** in the menu turns them
-on (the choice lasts until the game is closed).
+kill. Your health is a bar in the lower left: a pale strip shows what the
+last hit took before it drains away, and the bar turns red below 30. Red
+arcs around the middle of the screen point to where hits came from and
+fade. While you are down the middle of the screen counts down your
+bleed-out, and a ring fills while a teammate revives you; while you are
+dead it counts down to your respawn. Next to a downed teammate it says
+HOLD [E] TO REVIVE, naming the key interact is bound to, and the ring fills
+while you hold it. The squad list shows DOWN with the time left, or DEAD,
+beside a teammate who has fallen. Damage numbers, a health number over each
+target and a banner for your own kills are off by default; **Arcade hit
+feedback** in the menu turns them on (the choice lasts until the game is
+closed).
 
 The plain lies under a low afternoon sun seen through ash haze. Shadows are
 long and soften away from what casts them, the light in them comes from the
@@ -163,6 +186,22 @@ tests/manual/shots_smoke.sh
 
 It takes `LAG` and `JITTER` the same way. Shots are sent unreliably, so its
 exact counts cannot hold with loss.
+
+Multi-process player health check (the host puts a client down and every
+peer shows the same bleed-out deadline; a teammate walks over and revives
+it; put down again with nobody coming, it bleeds out, dies and respawns,
+and the others see it jump to the respawn point with no footfalls on the
+way; a late joiner, arriving while it is down, is told the same health,
+condition and deadline as the host holds; a reviver who leaves in the
+middle of a revive ends it on every peer):
+
+```bash
+tests/manual/health_smoke.sh
+LAG=120 JITTER=40 LOSS=10 tests/manual/health_smoke.sh
+```
+
+It uses shorter timers than the game (`tests/manual/fast_player_health.tres`)
+and spaces its steps out further on a poor connection.
 
 Set `GODOT` to the Godot binary if it is not on your `PATH` as `godot`.
 

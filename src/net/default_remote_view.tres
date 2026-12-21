@@ -21,3 +21,4 @@ report_max_interval = 0.25
 max_extrapolation = 0.1
 mover_snap_distance = 4.0
 player_snap_distance = 5.0
+player_condition_wait = 1.5

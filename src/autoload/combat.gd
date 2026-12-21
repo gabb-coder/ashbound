@@ -22,6 +22,8 @@ var motion: MotionStream
 var rounds: RoundSimulator
 ## Draws what those rounds do to the surfaces they strike.
 var impacts: ImpactEffects
+## Every player's health and condition, decided by the host. Runs fifth.
+var player_health: PlayerHealth
 
 var _targets: Dictionary[int, Damageable] = {}
 var _weapons: Dictionary[StringName, WeaponData] = {}
@@ -31,6 +33,9 @@ var _rate_limiter: ClaimRateLimiter = ClaimRateLimiter.new()
 ## Made here, not in _ready: a scene loaded at startup enters the tree before
 ## any autoload is ready, and the movers in it register here as they enter.
 func _init() -> void:
+	# Ahead of the children's own, so a joiner hears of targets first.
+	EventBus.player_joined.connect(_on_player_joined)
+	EventBus.player_left.connect(forget_peer)
 	# Children run their physics in this order, before any scene node.
 	lag_compensation = LagCompensation.new()
 	lag_compensation.name = "LagCompensation"
@@ -45,14 +50,15 @@ func _init() -> void:
 	impacts = ImpactEffects.new()
 	impacts.name = "Impacts"
 	add_child(impacts)
+	player_health = PlayerHealth.new()
+	player_health.name = "PlayerHealth"
+	add_child(player_health)
 
 
 func _ready() -> void:
 	for weapon: WeaponData in WEAPON_CATALOG:
 		_weapons[weapon.id] = weapon
 	rounds.round_landed.connect(_on_round_landed)
-	EventBus.player_joined.connect(_on_player_joined)
-	EventBus.player_left.connect(forget_peer)
 	EventBus.session_ended.connect(rounds.clear.unbind(1))
 	EventBus.session_ended.connect(lag_compensation.clear.unbind(1))
 
@@ -79,23 +85,13 @@ func claim_hit(hitbox: Hitbox, shot: Shot) -> void:
 	var target_id: int = hitbox.damageable.target_id
 	if NetManager.is_host():
 		_process_claim(
-			NetManager.local_peer_id(),
-			target_id,
-			hitbox.zone,
-			shot.origin,
-			shot.direction,
-			shot.fire_time,
-			shot.weapon.id,
+			NetManager.local_peer_id(), target_id, hitbox.zone, shot.origin, shot.direction,
+			shot.fire_time, shot.weapon.id,
 		)
 	elif NetManager.is_connected_to_host():
 		_submit_hit_claim.rpc_id(
-			NetManager.HOST_PEER_ID,
-			target_id,
-			hitbox.zone,
-			shot.origin,
-			shot.direction,
-			shot.fire_time,
-			shot.weapon.id,
+			NetManager.HOST_PEER_ID, target_id, hitbox.zone, shot.origin, shot.direction,
+			shot.fire_time, shot.weapon.id,
 		)
 
 
@@ -219,8 +215,12 @@ func _process_claim(
 	var context: ClaimContext = lag_compensation.context_for(peer_id, target, hit_zone, shot)
 	context.limiter = _rate_limiter
 	var judgement: HitValidator.Judgement = HitValidator.judge(context)
-	if judgement.verdict != HitValidator.Verdict.ACCEPTED:
-		claim_rejected.emit(peer_id, judgement.verdict)
+	var verdict: HitValidator.Verdict = judgement.verdict
+	var shooter: PlayerVitals = player_health.get_vitals(peer_id)
+	if verdict == HitValidator.Verdict.ACCEPTED and shooter != null:
+		verdict = verdict if shooter.was_up_at(fire_time) else HitValidator.Verdict.SHOOTER_DOWN
+	if verdict != HitValidator.Verdict.ACCEPTED:
+		claim_rejected.emit(peer_id, verdict)
 		return
 	# The hitbox the round met, not just any of the claimed zone's.
 	var multiplier: float = judgement.hitbox.damage_multiplier

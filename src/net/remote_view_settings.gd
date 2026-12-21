@@ -60,3 +60,8 @@ extends Resource
 @export var mover_snap_distance: float = 4.0
 ## The same for other players' replicas, m (used from sub-step 5b).
 @export var player_snap_distance: float = 5.0
+## How long another player's own updates may disagree with the host about
+## whether it is down before the host's word is drawn anyway, s. The body
+## is drawn falling, getting up and respawning when its updates show it,
+## which is a moment after the host's word reaches this peer.
+@export var player_condition_wait: float = 1.5

@@ -19,6 +19,9 @@ var on_floor: bool = true
 var floor_normal: Vector3 = Vector3.UP
 ## False when something overhead stops the body standing up.
 var can_stand: bool = true
+## Share of the usual target speed, 0 to 1: below 1 for a moment after the
+## body is hurt (the flinch).
+var speed_scale: float = 1.0
 
 
 ## Share of `wish_direction` that points along `facing`: 1 forward, -1 back.

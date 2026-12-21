@@ -65,18 +65,23 @@ func is_vaulting() -> bool:
 
 
 ## Speed in m/s the body is trying to reach with this input, before the
-## input's own strength scales it.
+## input's own strength scales it. A downed body crawls; getting up, the
+## crawl gives way to the usual pace as the body rises.
 func get_target_speed(input: MotorInput) -> float:
 	var speed: float = settings.walk_speed
 	if stance.kind == PlayerStance.Kind.SPRINT:
 		speed = settings.sprint_speed
 	speed = lerpf(speed, settings.crouch_speed, stance.get_crouch_amount())
+	if stance.kind == PlayerStance.Kind.DOWNED:
+		speed = settings.crawl_speed
+	else:
+		speed = lerpf(speed, settings.crawl_speed, stance.get_downed_amount())
 
 	var forward: float = input.get_forward_share()
 	var straight_scale: float = 1.0 if forward >= 0.0 else settings.backward_speed_scale
 	speed *= lerpf(settings.strafe_speed_scale, straight_scale, absf(forward))
 	speed *= lerpf(1.0, settings.aim_speed_scale, input.aim_amount)
-	return speed * _slope_scale(input)
+	return speed * clampf(input.speed_scale, 0.0, 1.0) * _slope_scale(input)
 
 
 ## Slower uphill, a little faster downhill.
@@ -166,7 +171,9 @@ func _step_vertical(vertical: float, input: MotorInput, delta: float) -> float:
 		_jump_buffer_left = maxf(_jump_buffer_left - delta, 0.0)
 
 	var has_footing: bool = input.on_floor or _coyote_left > 0.0
-	if _jump_buffer_left > 0.0 and has_footing and input.can_stand:
+	# A jump pressed just before going down must not fire from the buffer.
+	var can_jump: bool = input.can_stand and stance.kind != PlayerStance.Kind.DOWNED
+	if _jump_buffer_left > 0.0 and has_footing and can_jump:
 		_coyote_left = 0.0
 		_jump_buffer_left = 0.0
 		return settings.get_jump_speed()
@@ -197,6 +204,7 @@ func _record(velocity: Vector3, input: MotorInput, landing_speed: float, delta: 
 	state.on_floor = input.on_floor
 	state.stance = stance.kind
 	state.crouch_amount = stance.get_crouch_amount()
+	state.downed_amount = stance.get_downed_amount()
 	state.previous_aim_amount = state.aim_amount
 	state.aim_amount = input.aim_amount
 	state.sprint_share = clampf(

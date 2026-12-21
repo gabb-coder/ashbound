@@ -70,3 +70,16 @@ extends Resource
 @export_range(0.0, 1.0) var impact_shake: float = 0.6
 ## Rounds striking further away than this do not shake the camera, m.
 @export var impact_shake_range: float = 5.0
+
+@export_group("Hurt")
+## Stiffness of the head's recovery from a blow, radians per second
+## (critically damped: it peaks 1 / hurt_frequency seconds after the blow).
+@export var hurt_frequency: float = 14.0
+## How far a full blow (PlayerHealthSettings.hurt_full_damage) from straight
+## ahead lifts the camera, or one from behind drops it, m. A lift, not a
+## tip: the view never turns off the line shots go.
+@export var hurt_max_lift: float = 0.04
+## How far a full blow from the side rolls the view, degrees.
+@export var hurt_max_roll_degrees: float = 2.0
+## How far a full blow pushes the camera away from it, m.
+@export var hurt_max_offset: float = 0.03

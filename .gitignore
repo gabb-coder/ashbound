@@ -7,3 +7,6 @@ export_presets.cfg
 
 # GUT results
 *.xml.tmp
+
+# Python bytecode left by the offline asset tools (tools/)
+__pycache__/

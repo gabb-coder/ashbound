@@ -22,6 +22,9 @@ enum Verdict {
 	REWIND_TOO_FAR,
 	WRONG_ZONE,
 	SHIELDED,
+	## The shooter was down or dead when it fired (judged by Combat, which
+	## knows players' conditions).
+	SHOOTER_DOWN,
 }
 
 ## How far outside the hitbox the claimed round may pass, in metres. Covers
