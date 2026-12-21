@@ -1,68 +1,109 @@
 shader_type sky;
-// Smoke-filled dusk: a dark zenith, a burning horizon around the sun, and a
-// still layer of smoke lit from underneath.
+// Smoke-hazed low-sun sky. Radiance is in Godot light units: a sky of radiance 1
+// lights a white surface like a directional light of energy 1 at normal
+// incidence (1 unit = 4403 cd/m2 at the design point, the horizontal global
+// illuminance over pi). The fitted sky above the horizon scales with the sun's
+// normal irradiance Ls = LIGHT0_ENERGY * luminance(LIGHT0_COLOR), so its ratio to
+// the sun is fixed by the haze model. The haze at the horizon is not: it is the
+// Environment's fog colour, an absolute radiance (as the depth fog is), and it
+// matches the fitted sky only at the design sun. Change the sun's energy and the
+// fog's light energy together.
+// The haze terms are a per-channel Perez model fitted to a Monte Carlo run:
+// brown-carbon smoke, AOD 0.25 at 550 nm, Angstrom 1.8, sun 11.55 degrees up.
+// The haze group is written by Atmosphere (src/world/atmosphere.gd) from the
+// Environment's fog, so the horizon matches the depth fog with no seam.
 
-uniform vec3 zenith_color : source_color = vec3(0.03, 0.04, 0.08);
-uniform vec3 horizon_color : source_color = vec3(0.36, 0.15, 0.08);
-uniform vec3 sun_glow_color : source_color = vec3(1.0, 0.42, 0.12);
-uniform vec3 smoke_color : source_color = vec3(0.03, 0.028, 0.035);
-uniform vec3 ground_color : source_color = vec3(0.03, 0.025, 0.025);
-uniform float horizon_sharpness = 3.2;
-uniform float smoke_cover : hint_range(0.0, 1.0) = 0.55;
-uniform float sun_disc_size = 0.035;
-uniform float energy = 1.0;
+group_uniforms fitted_sky;
+/** Perez horizon term A per channel (dimensionless; negative brightens the horizon). */
+uniform vec3 perez_a = vec3(-1.0997, -1.3422, -3.1747);
+/** Perez horizon falloff B per channel (dimensionless). */
+uniform vec3 perez_b = vec3(-0.3392, -0.6771, -1.9012);
+/** Perez circumsolar term C per channel (dimensionless). */
+uniform vec3 perez_c = vec3(15.2061, 11.0567, 6.0484);
+/** Perez circumsolar falloff D (per radian), shared by the channels. */
+uniform float perez_d = -2.4824;
+/** Perez backscatter term E per channel (dimensionless). */
+uniform vec3 perez_e = vec3(0.2457, 0.2898, 0.2612);
+/** Sky radiance per unit of the sun's normal irradiance (linear RGB, light units). */
+uniform vec3 perez_scale = vec3(0.47701, 0.40682, 0.38189);
 
-float hash1(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
+group_uniforms haze;
+/** Linear haze colour away from the sun, light units: Environment fog_light_color (linear) x fog_light_energy. Set by Atmosphere. */
+uniform vec3 fog_color_linear = vec3(0.9497, 0.7524, 0.5998);
+/** Environment.fog_sun_scatter (sunlight scattered forward by the haze). Set by Atmosphere. */
+uniform float fog_sun_scatter = 0.9408;
+/** Environment.fog_density: haze extinction at the viewer's height, 1/m. Set by Atmosphere. */
+uniform float haze_extinction = 0.0013;
+/** Elevation over which the sky hands over from the haze to the fitted sky, radians (0.07 = 4 deg). */
+uniform float horizon_band = 0.07;
 
-float value_noise(vec2 p) {
-	vec2 cell = floor(p);
-	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(
-		mix(hash1(cell), hash1(cell + vec2(1.0, 0.0)), f.x),
-		mix(hash1(cell + vec2(0.0, 1.0)), hash1(cell + vec2(1.0, 1.0)), f.x),
-		f.y
-	);
-}
+group_uniforms ground;
+/** Mean linear albedo of the terrain seen below the horizon. */
+uniform vec3 ground_albedo = vec3(0.09, 0.08, 0.07);
+/** Eye height above the terrain for the ground below the horizon in the radiance
+    cubemap (ambient light and reflections), metres. */
+uniform float ground_view_height = 1.7;
+/** Haze height used for the visible background below the horizon, metres: large
+    enough that the band just under the horizon is all haze from up to ~60 m high,
+    so the edge of the loaded ground never shows as a dark line. */
+uniform float background_haze_height = 30.0;
+/** Sky irradiance on flat ground per unit sun normal irradiance (from the same fit). */
+uniform vec3 sky_irradiance_ratio = vec3(0.4291, 0.4406, 0.4639);
 
-float fbm(vec2 p) {
-	float total = 0.0;
-	float amplitude = 0.5;
-	for (int octave = 0; octave < 5; octave++) {
-		total += value_noise(p) * amplitude;
-		p = p * 2.07 + vec2(11.7, 5.3);
-		amplitude *= 0.5;
-	}
-	return total;
+group_uniforms sun_disc;
+/** Linear limb darkening coefficient of the disc (dimensionless). */
+uniform float limb_darkening = 0.6;
+/** Upper limit on the disc radiance, light units (stays below half-float overflow). */
+uniform float disc_radiance_max = 4000.0;
+
+const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
+
+vec3 perez(float cos_theta, float gamma, float cos_gamma) {
+	vec3 horizon = 1.0 + perez_a * exp(perez_b / max(cos_theta, 0.01));
+	vec3 circumsolar = 1.0 + perez_c * exp(perez_d * gamma) + perez_e * cos_gamma * cos_gamma;
+	return horizon * circumsolar;
 }
 
 void sky() {
-	float height = EYEDIR.y;
-	float upward = clamp(height, 0.0, 1.0);
-	vec3 color = mix(horizon_color, zenith_color, 1.0 - pow(1.0 - upward, horizon_sharpness));
-
-	float toward_sun = 0.0;
+	vec3 sun_irradiance = vec3(0.0);
+	vec3 sun_dir = vec3(0.0, 1.0, 0.0);
 	if (LIGHT0_ENABLED) {
-		toward_sun = max(dot(EYEDIR, LIGHT0_DIRECTION), 0.0);
+		sun_irradiance = LIGHT0_ENERGY * LIGHT0_COLOR;
+		sun_dir = LIGHT0_DIRECTION;
 	}
-	// Wide wash, tighter bloom and the disc itself.
-	color += sun_glow_color * pow(toward_sun, 6.0) * 0.3 * (1.0 - upward * 0.6);
-	color += sun_glow_color * pow(toward_sun, 80.0) * 0.9;
-	color += vec3(1.0, 0.75, 0.5) * smoothstep(1.0 - sun_disc_size * 0.03, 1.0, toward_sun) * 5.0;
-
-	if (height > 0.0) {
-		vec2 uv = EYEDIR.xz / (height + 0.12);
-		float density = fbm(uv * 0.55 + vec2(3.0, 1.0));
-		float wisps = fbm(uv * 1.9 + vec2(40.0, 7.0));
-		float cover = smoothstep(1.0 - smoke_cover, 1.0 - smoke_cover + 0.35, density * 0.75 + wisps * 0.3);
-		// Underlit near the horizon and toward the sun.
-		vec3 lit = smoke_color + horizon_color * 0.9 * pow(1.0 - upward, 3.0);
-		lit += sun_glow_color * pow(toward_sun, 6.0) * 0.5;
-		color = mix(color, lit, cover * smoothstep(0.0, 0.12, height));
+	float ls = dot(sun_irradiance, LUMA);
+	float cos_gamma = clamp(dot(EYEDIR, sun_dir), -1.0, 1.0);
+	float gamma = atan(length(cross(EYEDIR, sun_dir)), cos_gamma);
+	// The scene's fog colour: fog_light_color plus sun scatter (the engine gives
+	// directional energy to geometry with a factor of pi).
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	// Compatibility leaves a shadow-casting sun out of the fog's sun scatter
+	// (rasterizer_scene_gles3.cpp:1482), so its fog colour is fog_light_color only.
+	vec3 haze = fog_color_linear;
+#else
+	vec3 haze = fog_color_linear + sun_irradiance * PI * pow(max(cos_gamma, 0.0), 8.0) * fog_sun_scatter;
+#endif
+	vec3 color;
+	if (EYEDIR.y >= 0.0) {
+		vec3 fitted = ls * perez_scale * perez(EYEDIR.y, gamma, cos_gamma);
+		color = mix(fitted, haze, exp(-EYEDIR.y / horizon_band));
 	} else {
-		color = mix(horizon_color * 0.6, ground_color, smoothstep(0.0, -0.25, height));
+		// Flat terrain lit by sun and sky, seen through the haze from ground_view_height.
+		float haze_height = AT_CUBEMAP_PASS ? ground_view_height : background_haze_height;
+		float t_ground = exp(-haze_extinction * haze_height / max(-EYEDIR.y, 1e-5));
+		vec3 ground_irradiance = sun_irradiance * max(sun_dir.y, 0.0) + ls * sky_irradiance_ratio;
+		color = mix(haze, ground_albedo * ground_irradiance, t_ground);
 	}
-	COLOR = color * energy;
+	if (!AT_CUBEMAP_PASS && LIGHT0_ENABLED && LIGHT0_SIZE > 0.0) {
+		// LIGHT0_SIZE is tan(angular diameter); the disc carries the sun's own irradiance.
+		float radius = 0.5 * LIGHT0_SIZE;
+		if (gamma < radius * 1.1) {
+			float r = min(gamma / radius, 1.0);
+			float limb = 1.0 - limb_darkening * (1.0 - sqrt(1.0 - r * r));
+			float peak = max(max(sun_irradiance.r, sun_irradiance.g), max(sun_irradiance.b, 1e-4));
+			float gain = min(PI / (PI * radius * radius), disc_radiance_max / peak);
+			color += sun_irradiance * gain * limb * (1.0 - smoothstep(radius * 0.9, radius * 1.1, gamma));
+		}
+	}
+	COLOR = color;
 }

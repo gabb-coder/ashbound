@@ -1,11 +1,10 @@
-[gd_scene load_steps=40 format=3]
+[gd_scene load_steps=50 format=3]
 
 [ext_resource type="Script" path="res://src/world/origin_shift_follower.gd" id="1_follower"]
 [ext_resource type="Shader" path="res://src/world/shaders/ash_ground.gdshader" id="2_ground"]
 [ext_resource type="PackedScene" path="res://src/enemies/target_dummy.tscn" id="3_dummy"]
 [ext_resource type="Shader" path="res://src/world/shaders/panel_block.gdshader" id="4_panel"]
 [ext_resource type="Shader" path="res://src/world/shaders/ash_sky.gdshader" id="5_sky"]
-[ext_resource type="Shader" path="res://src/world/shaders/ember_vent.gdshader" id="6_vent"]
 [ext_resource type="Script" path="res://src/world/ambient_embers.gd" id="7_embers"]
 [ext_resource type="Resource" path="res://src/world/surfaces/dirt.tres" id="8_dirt"]
 [ext_resource type="Resource" path="res://src/world/surfaces/stone.tres" id="9_stone"]
@@ -13,6 +12,26 @@
 [ext_resource type="Resource" path="res://src/world/surfaces/metal.tres" id="11_metal"]
 [ext_resource type="Script" path="res://src/audio/reverb_zone.gd" id="12_zone"]
 [ext_resource type="Script" path="res://src/audio/reverb_settings.gd" id="13_reverb"]
+[ext_resource type="Texture2D" path="res://assets/textures/forest_ground_04/forest_ground_04_diff_1k.jpg" id="14_ash_alb"]
+[ext_resource type="Texture2D" path="res://assets/textures/forest_ground_04/forest_ground_04_nor_gl_1k.jpg" id="15_ash_nrm"]
+[ext_resource type="Texture2D" path="res://assets/textures/forest_ground_04/forest_ground_04_arm_1k.jpg" id="16_ash_arm"]
+[ext_resource type="Texture2D" path="res://assets/textures/gravel_024/Gravel024_1K-JPG_Color.jpg" id="17_grit_alb"]
+[ext_resource type="Texture2D" path="res://assets/textures/gravel_024/Gravel024_1K-JPG_NormalGL.jpg" id="18_grit_nrm"]
+[ext_resource type="Texture2D" path="res://assets/textures/gravel_024/Gravel024_1K-JPG_Roughness.jpg" id="19_grit_rgh"]
+[ext_resource type="Texture2D" path="res://assets/textures/brushed_concrete/brushed_concrete_diff_1k.jpg" id="20_conc_alb"]
+[ext_resource type="Texture2D" path="res://assets/textures/brushed_concrete/brushed_concrete_nor_gl_1k.jpg" id="21_conc_nrm"]
+[ext_resource type="Texture2D" path="res://assets/textures/brushed_concrete/brushed_concrete_arm_1k.jpg" id="22_conc_arm"]
+[ext_resource type="Texture2D" path="res://assets/textures/dark_rock/dark_rock_diff_1k.jpg" id="23_rock_alb"]
+[ext_resource type="Texture2D" path="res://assets/textures/dark_rock/dark_rock_nor_gl_1k.jpg" id="24_rock_nrm"]
+[ext_resource type="Texture2D" path="res://assets/textures/dark_rock/dark_rock_arm_1k.jpg" id="25_rock_arm"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood_planks_grey/wood_planks_grey_diff_1k.jpg" id="26_wood_alb"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood_planks_grey/wood_planks_grey_nor_gl_1k.jpg" id="27_wood_nrm"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood_planks_grey/wood_planks_grey_arm_1k.jpg" id="28_wood_arm"]
+[ext_resource type="Texture2D" path="res://assets/textures/metal_053c/Metal053C_1K-JPG_Color.jpg" id="29_plate_alb"]
+[ext_resource type="Texture2D" path="res://assets/textures/metal_053c/Metal053C_1K-JPG_NormalGL.jpg" id="30_plate_nrm"]
+[ext_resource type="Texture2D" path="res://assets/textures/metal_053c/Metal053C_1K-JPG_Roughness.jpg" id="31_plate_rgh"]
+[ext_resource type="Texture2D" path="res://assets/textures/metal_053c/Metal053C_1K-JPG_Metalness.jpg" id="32_plate_mtl"]
+[ext_resource type="Script" path="res://src/world/atmosphere.gd" id="33_atmosphere"]
 
 [sub_resource type="Resource" id="Reverb_arch"]
 script = ExtResource("13_reverb")
@@ -40,61 +59,65 @@ sky_material = SubResource("ShaderMaterial_sky")
 background_mode = 2
 sky = SubResource("Sky_sandbox")
 ambient_light_source = 3
-ambient_light_color = Color(0.5, 0.52, 0.66, 1)
-ambient_light_sky_contribution = 0.35
-ambient_light_energy = 2.0
-tonemap_mode = 3
-tonemap_exposure = 1.3
-tonemap_white = 6.0
+ambient_light_sky_contribution = 1.0
+reflected_light_source = 2
+tonemap_mode = 4
+tonemap_exposure = 1.0
 ssao_enabled = true
-ssao_radius = 1.2
-ssao_intensity = 2.5
+ssao_radius = 1.0
+ssao_intensity = 1.5
+ssao_power = 1.5
+ssao_detail = 0.5
+ssao_horizon = 0.06
+ssao_sharpness = 0.98
+ssao_light_affect = 0.0
 glow_enabled = true
-glow_intensity = 0.42
-glow_strength = 1.1
-glow_bloom = 0.06
+glow_intensity = 0.3
+glow_bloom = 0.0
 glow_blend_mode = 0
+glow_hdr_threshold = 8.0
+glow_hdr_luminance_cap = 12.0
 fog_enabled = true
-fog_light_color = Color(0.3, 0.16, 0.11, 1)
-fog_light_energy = 0.9
-fog_sun_scatter = 0.12
-fog_density = 0.004
-fog_aerial_perspective = 0.25
-fog_sky_affect = 0.08
-volumetric_fog_enabled = true
-volumetric_fog_density = 0.0035
-volumetric_fog_albedo = Color(0.9, 0.78, 0.7, 1)
-volumetric_fog_emission = Color(0.02, 0.008, 0.004, 1)
-volumetric_fog_anisotropy = 0.6
-volumetric_fog_length = 96.0
-volumetric_fog_sky_affect = 0.1
-adjustment_enabled = true
-adjustment_contrast = 1.08
-adjustment_saturation = 1.1
+fog_mode = 0
+fog_light_color = Color(0.9775, 0.8821, 0.7976, 1)
+fog_light_energy = 1.0
+fog_sun_scatter = 0.9408
+fog_density = 0.0013
+fog_aerial_perspective = 0.0
+fog_sky_affect = 0.0
+adjustment_enabled = false
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ground"]
 shader = ExtResource("2_ground")
+shader_parameter/ash_albedo = ExtResource("14_ash_alb")
+shader_parameter/ash_normal = ExtResource("15_ash_nrm")
+shader_parameter/ash_arm = ExtResource("16_ash_arm")
+shader_parameter/grit_albedo = ExtResource("17_grit_alb")
+shader_parameter/grit_normal = ExtResource("18_grit_nrm")
+shader_parameter/grit_roughness = ExtResource("19_grit_rgh")
+shader_parameter/hot_spots = PackedVector4Array(6.5, -17, 1.8, 1.9, -7, -20, 1.8, 1.9, 15, -3, 1.8, 1.9, -15, 3, 1.8, 1.9, 1, 11, 1.8, 1.9, -20, -38, 1.8, 1.9, 24, -44, 1.8, 1.9, 0, 0, 0, 0)
+shader_parameter/hot_spot_count = 7
+shader_parameter/ash_saturation = 0.15
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_arena"]
 shader = ExtResource("4_panel")
-shader_parameter/strip_color = Color(0.1, 0.85, 0.95, 1)
-shader_parameter/strip_chance = 0.14
+shader_parameter/surface_albedo = ExtResource("20_conc_alb")
+shader_parameter/surface_normal = ExtResource("21_conc_nrm")
+shader_parameter/surface_arm = ExtResource("22_conc_arm")
+shader_parameter/tile_m = 2.5
+shader_parameter/albedo_gain = Vector3(1.3, 1.3, 1.3)
+shader_parameter/saturation = 0.45
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_monolith"]
 shader = ExtResource("4_panel")
+shader_parameter/surface_albedo = ExtResource("23_rock_alb")
+shader_parameter/surface_normal = ExtResource("24_rock_nrm")
+shader_parameter/surface_arm = ExtResource("25_rock_arm")
+shader_parameter/tile_m = 2.42
+shader_parameter/albedo_gain = Vector3(6.0, 6.0, 6.0)
+shader_parameter/saturation = 0.6
 shader_parameter/panel_size = 2.0
 shader_parameter/seam_width = 0.03
-shader_parameter/strip_chance = 0.2
-shader_parameter/detail_fade_start = 120.0
-shader_parameter/detail_fade_end = 260.0
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_vent"]
-shader = ExtResource("6_vent")
-
-[sub_resource type="QuadMesh" id="QuadMesh_vent"]
-material = SubResource("ShaderMaterial_vent")
-size = Vector2(3.6, 3.6)
-orientation = 1
 
 [sub_resource type="Gradient" id="Gradient_ember_fade"]
 offsets = PackedFloat32Array(0, 0.15, 0.7, 1)
@@ -137,12 +160,13 @@ transparency = 1
 blend_mode = 1
 shading_mode = 0
 vertex_color_use_as_albedo = true
-albedo_color = Color(2.2, 0.9, 0.25, 1)
+albedo_color = Color(0.55, 0.05, 0, 1)
 proximity_fade_enabled = true
 proximity_fade_distance = 0.3
 distance_fade_mode = 1
 distance_fade_min_distance = 2.0
 distance_fade_max_distance = 6.0
+disable_fog = true
 billboard_mode = 3
 particles_anim_h_frames = 1
 particles_anim_v_frames = 1
@@ -152,40 +176,22 @@ particles_anim_loop = false
 material = SubResource("StandardMaterial3D_ember")
 size = Vector2(0.055, 0.055)
 
-[sub_resource type="FastNoiseLite" id="FastNoiseLite_grain"]
-frequency = 0.04
-
-[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_grain"]
-width = 256
-height = 256
-seamless = true
-noise = SubResource("FastNoiseLite_grain")
-
-[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_grain_normal"]
-width = 256
-height = 256
-seamless = true
-as_normal_map = true
-bump_strength = 4.0
-noise = SubResource("FastNoiseLite_grain")
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_planks"]
-albedo_color = Color(0.36, 0.27, 0.18, 1)
-roughness = 0.95
-roughness_texture = SubResource("NoiseTexture2D_grain")
+[sub_resource type="ORMMaterial3D" id="ORMMaterial3D_planks"]
+albedo_color = Color(1.49, 1.49, 1.49, 1)
+albedo_texture = ExtResource("26_wood_alb")
+orm_texture = ExtResource("28_wood_arm")
 normal_enabled = true
-normal_texture = SubResource("NoiseTexture2D_grain_normal")
-uv1_scale = Vector3(1, 6, 1)
+normal_texture = ExtResource("27_wood_nrm")
+uv1_scale = Vector3(0.6667, 0.6667, 0.6667)
 uv1_triplanar = true
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_plate"]
-albedo_color = Color(0.4, 0.41, 0.43, 1)
-metallic = 0.9
-roughness = 0.75
-roughness_texture = SubResource("NoiseTexture2D_grain")
+albedo_texture = ExtResource("29_plate_alb")
+metallic = 1.0
+metallic_texture = ExtResource("32_plate_mtl")
+roughness_texture = ExtResource("31_plate_rgh")
 normal_enabled = true
-normal_scale = 0.3
-normal_texture = SubResource("NoiseTexture2D_grain_normal")
+normal_texture = ExtResource("30_plate_nrm")
 uv1_triplanar = true
 
 [node name="Sandbox" type="Node3D"]
@@ -195,21 +201,21 @@ script = ExtResource("1_follower")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_sandbox")
+script = ExtResource("33_atmosphere")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(-0.827306, 0.112429, -0.550385, 0, 0.979767, 0.20014, 0.561751, 0.165577, -0.810568, 0, 10, 0)
-light_color = Color(1, 0.6, 0.36, 1)
-light_energy = 2.4
-light_volumetric_fog_energy = 0.6
+light_color = Color(1.0000, 0.7479, 0.4264, 1)
+light_energy = 2.626
+light_angular_distance = 0.5
+light_volumetric_fog_energy = 1.0
 shadow_enabled = true
-shadow_blur = 1.5
-directional_shadow_max_distance = 140.0
-
-[node name="FillLight" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.778413, -0.377711, 0.501406, 0, 0.798732, 0.601687, -0.627752, -0.468361, 0.621743, 0, 10, 0)
-light_color = Color(0.4, 0.55, 0.85, 1)
-light_energy = 1.0
-light_volumetric_fog_energy = 0.0
+shadow_blur = 1.0
+directional_shadow_split_1 = 0.06
+directional_shadow_split_2 = 0.16
+directional_shadow_split_3 = 0.4
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 250.0
 
 [node name="AmbientEmbers" type="GPUParticles3D" parent="."]
 amount = 420
@@ -224,7 +230,7 @@ script = ExtResource("7_embers")
 [node name="Ground" type="CSGBox3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 use_collision = true
-size = Vector3(2048, 1, 2048)
+size = Vector3(8192, 1, 8192)
 material = SubResource("ShaderMaterial_ground")
 metadata/surface = ExtResource("8_dirt")
 
@@ -274,7 +280,7 @@ metadata/surface = ExtResource("9_stone")
 transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -7, 0.6, -15)
 use_collision = true
 size = Vector3(3, 1.2, 0.12)
-material = SubResource("StandardMaterial3D_planks")
+material = SubResource("ORMMaterial3D_planks")
 metadata/surface = ExtResource("10_wood")
 
 [node name="SteelPlate" type="CSGBox3D" parent="."]
@@ -356,89 +362,93 @@ use_collision = true
 size = Vector3(9, 1.8, 3)
 material = SubResource("ShaderMaterial_monolith")
 
-[node name="Vent1" type="MeshInstance3D" parent="Scenery"]
+[node name="Vent1" type="Node3D" parent="Scenery"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0.02, -17)
-cast_shadow = 0
-mesh = SubResource("QuadMesh_vent")
 
 [node name="Light" type="OmniLight3D" parent="Scenery/Vent1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
-light_color = Color(1, 0.42, 0.12, 1)
-light_energy = 3.0
-light_volumetric_fog_energy = 0.8
+light_color = Color(1, 0.36, 0, 1)
+light_energy = 0.8
+light_specular = 1.0
+light_volumetric_fog_energy = 1.0
+shadow_enabled = true
+light_size = 1.0
 omni_range = 9.0
+omni_attenuation = 2.0
 
-[node name="Vent2" type="MeshInstance3D" parent="Scenery"]
+[node name="Vent2" type="Node3D" parent="Scenery"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.02, -20)
-cast_shadow = 0
-mesh = SubResource("QuadMesh_vent")
 
 [node name="Light" type="OmniLight3D" parent="Scenery/Vent2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
-light_color = Color(1, 0.42, 0.12, 1)
-light_energy = 3.0
-light_volumetric_fog_energy = 0.8
+light_color = Color(1, 0.36, 0, 1)
+light_energy = 0.8
+light_specular = 1.0
+light_volumetric_fog_energy = 1.0
+shadow_enabled = true
+light_size = 1.0
 omni_range = 9.0
+omni_attenuation = 2.0
 
-[node name="Vent3" type="MeshInstance3D" parent="Scenery"]
+[node name="Vent3" type="Node3D" parent="Scenery"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.02, -3)
-cast_shadow = 0
-mesh = SubResource("QuadMesh_vent")
 
 [node name="Light" type="OmniLight3D" parent="Scenery/Vent3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
-light_color = Color(1, 0.42, 0.12, 1)
-light_energy = 3.0
-light_volumetric_fog_energy = 0.8
+light_color = Color(1, 0.36, 0, 1)
+light_energy = 0.8
+light_specular = 1.0
+light_volumetric_fog_energy = 1.0
 omni_range = 9.0
+omni_attenuation = 2.0
 
-[node name="Vent4" type="MeshInstance3D" parent="Scenery"]
+[node name="Vent4" type="Node3D" parent="Scenery"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0.02, 3)
-cast_shadow = 0
-mesh = SubResource("QuadMesh_vent")
 
 [node name="Light" type="OmniLight3D" parent="Scenery/Vent4"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
-light_color = Color(1, 0.42, 0.12, 1)
-light_energy = 3.0
-light_volumetric_fog_energy = 0.8
+light_color = Color(1, 0.36, 0, 1)
+light_energy = 0.8
+light_specular = 1.0
+light_volumetric_fog_energy = 1.0
 omni_range = 9.0
+omni_attenuation = 2.0
 
-[node name="Vent5" type="MeshInstance3D" parent="Scenery"]
+[node name="Vent5" type="Node3D" parent="Scenery"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.02, 11)
-cast_shadow = 0
-mesh = SubResource("QuadMesh_vent")
 
 [node name="Light" type="OmniLight3D" parent="Scenery/Vent5"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
-light_color = Color(1, 0.42, 0.12, 1)
-light_energy = 3.0
-light_volumetric_fog_energy = 0.8
+light_color = Color(1, 0.36, 0, 1)
+light_energy = 0.8
+light_specular = 1.0
+light_volumetric_fog_energy = 1.0
 omni_range = 9.0
+omni_attenuation = 2.0
 
-[node name="Vent6" type="MeshInstance3D" parent="Scenery"]
+[node name="Vent6" type="Node3D" parent="Scenery"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0.02, -38)
-cast_shadow = 0
-mesh = SubResource("QuadMesh_vent")
 
 [node name="Light" type="OmniLight3D" parent="Scenery/Vent6"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
-light_color = Color(1, 0.42, 0.12, 1)
-light_energy = 3.0
-light_volumetric_fog_energy = 0.8
+light_color = Color(1, 0.36, 0, 1)
+light_energy = 0.8
+light_specular = 1.0
+light_volumetric_fog_energy = 1.0
 omni_range = 9.0
+omni_attenuation = 2.0
 
-[node name="Vent7" type="MeshInstance3D" parent="Scenery"]
+[node name="Vent7" type="Node3D" parent="Scenery"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0.02, -44)
-cast_shadow = 0
-mesh = SubResource("QuadMesh_vent")
 
 [node name="Light" type="OmniLight3D" parent="Scenery/Vent7"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
-light_color = Color(1, 0.42, 0.12, 1)
-light_energy = 3.0
-light_volumetric_fog_energy = 0.8
+light_color = Color(1, 0.36, 0, 1)
+light_energy = 0.8
+light_specular = 1.0
+light_volumetric_fog_energy = 1.0
 omni_range = 9.0
+omni_attenuation = 2.0
 
 [node name="ReverbZones" type="Node3D" parent="."]
 
