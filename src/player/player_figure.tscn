@@ -1,29 +1,81 @@
-[gd_scene load_steps=35 format=3]
+[gd_scene load_steps=44 format=3]
 
 [ext_resource type="Script" path="res://src/player/player_figure.gd" id="1_player_figure"]
 [ext_resource type="Resource" path="res://src/player/default_figure_pose_settings.tres" id="2_default_figure_pose_settings"]
 
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_wear"]
+frequency = 0.03
+fractal_octaves = 4
+
+[sub_resource type="Gradient" id="Gradient_armor_roughness"]
+colors = PackedColorArray(0.45, 0.45, 0.45, 1, 0.75, 0.75, 0.75, 1)
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_armor_roughness"]
+width = 256
+height = 256
+seamless = true
+color_ramp = SubResource("Gradient_armor_roughness")
+noise = SubResource("FastNoiseLite_wear")
+
+[sub_resource type="Gradient" id="Gradient_suit_roughness"]
+colors = PackedColorArray(0.75, 0.75, 0.75, 1, 0.95, 0.95, 0.95, 1)
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_suit_roughness"]
+width = 256
+height = 256
+seamless = true
+color_ramp = SubResource("Gradient_suit_roughness")
+noise = SubResource("FastNoiseLite_wear")
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_weave"]
+noise_type = 2
+frequency = 0.2
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_weave_normal"]
+width = 256
+height = 256
+seamless = true
+as_normal_map = true
+bump_strength = 3.0
+noise = SubResource("FastNoiseLite_weave")
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_grain"]
+frequency = 0.12
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_grain_normal"]
+width = 256
+height = 256
+seamless = true
+as_normal_map = true
+bump_strength = 2.0
+noise = SubResource("FastNoiseLite_grain")
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_armor"]
-albedo_color = Color(0.3, 0.32, 0.37, 1)
-metallic = 0.5
-roughness = 0.38
+albedo_color = Color(0.33, 0.35, 0.39, 1)
+roughness_texture = SubResource("NoiseTexture2D_armor_roughness")
+normal_enabled = true
+normal_scale = 0.3
+normal_texture = SubResource("NoiseTexture2D_grain_normal")
+uv1_scale = Vector3(2.5, 2.5, 2.5)
+uv1_triplanar = true
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_suit"]
-albedo_color = Color(0.11, 0.115, 0.135, 1)
-metallic = 0.1
-roughness = 0.8
+albedo_color = Color(0.21, 0.215, 0.235, 1)
+roughness_texture = SubResource("NoiseTexture2D_suit_roughness")
+normal_enabled = true
+normal_scale = 0.5
+normal_texture = SubResource("NoiseTexture2D_weave_normal")
+uv1_scale = Vector3(2.5, 2.5, 2.5)
+uv1_triplanar = true
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_accent"]
-albedo_color = Color(0.1, 0.85, 1.0, 1)
-emission_enabled = true
-emission = Color(0.1, 0.85, 1.0, 1)
-emission_energy_multiplier = 2.2
+albedo_color = Color(0.25, 0.5, 0.55, 1)
+roughness = 0.6
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_visor"]
-albedo_color = Color(0.25, 0.95, 1.0, 1)
-emission_enabled = true
-emission = Color(0.25, 0.95, 1.0, 1)
-emission_energy_multiplier = 2.0
+albedo_color = Color(0.12, 0.12, 0.13, 1)
+roughness = 0.06
 
 [sub_resource type="BoxMesh" id="BoxMesh_Hips"]
 material = SubResource("StandardMaterial3D_armor")
@@ -180,7 +232,6 @@ mesh = SubResource("BoxMesh_ChestPlate")
 
 [node name="ChestLight" type="MeshInstance3D" parent="Pelvis/Spine"]
 transform = Transform3D(1, 0, 0, 0, 0.990268, 0.139173, 0, -0.139173, 0.990268, 0, 0.36, -0.212)
-cast_shadow = 0
 mesh = SubResource("BoxMesh_ChestLight")
 
 [node name="Backpack" type="MeshInstance3D" parent="Pelvis/Spine"]
@@ -189,7 +240,6 @@ mesh = SubResource("BoxMesh_Backpack")
 
 [node name="BackLight" type="MeshInstance3D" parent="Pelvis/Spine"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0.295)
-cast_shadow = 0
 mesh = SubResource("BoxMesh_BackLight")
 
 [node name="ShoulderLeft" type="MeshInstance3D" parent="Pelvis/Spine"]
@@ -213,7 +263,6 @@ mesh = SubResource("SphereMesh_Helmet")
 
 [node name="Visor" type="MeshInstance3D" parent="Pelvis/Spine/Head"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, -0.115)
-cast_shadow = 0
 mesh = SubResource("BoxMesh_Visor")
 
 [node name="Crest" type="MeshInstance3D" parent="Pelvis/Spine/Head"]

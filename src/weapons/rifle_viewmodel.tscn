@@ -1,29 +1,88 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=33 format=3]
 
 [ext_resource type="Script" path="res://src/weapons/weapon_viewmodel.gd" id="1_weapon_viewmodel"]
 [ext_resource type="Resource" path="res://src/weapons/default_viewmodel_settings.tres" id="2_viewmodel_settings"]
 
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_wear"]
+frequency = 0.03
+fractal_octaves = 4
+
+[sub_resource type="Gradient" id="Gradient_coating_roughness"]
+colors = PackedColorArray(0.45, 0.45, 0.45, 1, 0.7, 0.7, 0.7, 1)
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_coating_roughness"]
+width = 256
+height = 256
+seamless = true
+color_ramp = SubResource("Gradient_coating_roughness")
+noise = SubResource("FastNoiseLite_wear")
+
+[sub_resource type="Gradient" id="Gradient_polymer_roughness"]
+colors = PackedColorArray(0.6, 0.6, 0.6, 1, 0.85, 0.85, 0.85, 1)
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_polymer_roughness"]
+width = 256
+height = 256
+seamless = true
+color_ramp = SubResource("Gradient_polymer_roughness")
+noise = SubResource("FastNoiseLite_wear")
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_grain"]
+frequency = 0.12
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_grain_normal"]
+width = 256
+height = 256
+seamless = true
+as_normal_map = true
+bump_strength = 2.0
+noise = SubResource("FastNoiseLite_grain")
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_stipple"]
+noise_type = 2
+frequency = 0.25
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_stipple_normal"]
+width = 256
+height = 256
+seamless = true
+as_normal_map = true
+bump_strength = 4.0
+noise = SubResource("FastNoiseLite_stipple")
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gunmetal"]
-albedo_color = Color(0.2, 0.21, 0.24, 1)
-metallic = 0.6
-roughness = 0.34
+albedo_color = Color(0.24, 0.25, 0.27, 1)
+roughness_texture = SubResource("NoiseTexture2D_coating_roughness")
+normal_enabled = true
+normal_scale = 0.25
+normal_texture = SubResource("NoiseTexture2D_grain_normal")
+uv1_scale = Vector3(4, 4, 4)
+uv1_triplanar = true
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_polymer"]
-albedo_color = Color(0.08, 0.08, 0.09, 1)
-metallic = 0.05
-roughness = 0.75
+albedo_color = Color(0.19, 0.19, 0.2, 1)
+roughness_texture = SubResource("NoiseTexture2D_polymer_roughness")
+normal_enabled = true
+normal_scale = 0.6
+normal_texture = SubResource("NoiseTexture2D_stipple_normal")
+uv1_scale = Vector3(6, 6, 6)
+uv1_triplanar = true
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ember"]
-albedo_color = Color(1.0, 0.42, 0.1, 1)
-emission_enabled = true
-emission = Color(1.0, 0.42, 0.1, 1)
-emission_energy_multiplier = 3.5
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_inlay"]
+albedo_color = Color(0.3, 0.29, 0.27, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_brass"]
+albedo_color = Color(0.86, 0.68, 0.38, 1)
+metallic = 1.0
+roughness = 0.35
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sight"]
-albedo_color = Color(0.2, 0.95, 1.0, 1)
+albedo_color = Color(1, 0.12, 0.05, 1)
 emission_enabled = true
-emission = Color(0.2, 0.95, 1.0, 1)
-emission_energy_multiplier = 5.0
+emission = Color(1, 0.12, 0.05, 1)
+emission_energy_multiplier = 1.5
 
 [sub_resource type="BoxMesh" id="BoxMesh_Receiver"]
 material = SubResource("StandardMaterial3D_gunmetal")
@@ -90,15 +149,15 @@ material = SubResource("StandardMaterial3D_gunmetal")
 size = Vector3(0.008, 0.03, 0.012)
 
 [sub_resource type="BoxMesh" id="BoxMesh_StripLeft"]
-material = SubResource("StandardMaterial3D_ember")
+material = SubResource("StandardMaterial3D_inlay")
 size = Vector3(0.003, 0.012, 0.22)
 
 [sub_resource type="BoxMesh" id="BoxMesh_StripRight"]
-material = SubResource("StandardMaterial3D_ember")
+material = SubResource("StandardMaterial3D_inlay")
 size = Vector3(0.003, 0.012, 0.22)
 
 [sub_resource type="BoxMesh" id="BoxMesh_AmmoWindow"]
-material = SubResource("StandardMaterial3D_ember")
+material = SubResource("StandardMaterial3D_brass")
 size = Vector3(0.003, 0.08, 0.02)
 
 [node name="Viewmodel" type="Node3D" node_paths=PackedStringArray("aim_point", "grip_point", "support_point")]
