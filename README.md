@@ -47,9 +47,13 @@ kill. Damage numbers, a health number over each target and a banner for your
 own kills are off by default; **Arcade hit feedback** in the menu turns them
 on (the choice lasts until the game is closed).
 
-The look is tuned for the Forward+ renderer (the project default). The
-Compatibility renderer has no volumetric fog or ambient occlusion, so the
-scene is flatter there.
+The plain lies under a low afternoon sun seen through ash haze. Shadows are
+long and soften away from what casts them, the light in them comes from the
+sky, and distant things fade into the haze. Nothing else glows unless it is
+hot or lit: the ground round the vents, a drone's core and the rifle's sight
+dot. The look is tuned for the Forward+ renderer (the project default). The
+Compatibility renderer has no ambient occlusion and no glow in the haze
+toward the sun, so the scene is harsher and flatter there.
 
 ### Playing together
 
@@ -141,9 +145,79 @@ lists where each came from. They are cut, levelled and in part synthesised
 by `tools/audio/build_sounds.py`, which rebuilds them from the source packs.
 Levels were set by measuring a recording of the game's output, not by ear.
 
+## Light and atmosphere
+
+The sandbox is lit the way an outdoor scene is: one shadow-casting sun,
+11.5° above the horizon, and the sky. There is no fill light and no flat
+ambient colour. Shade is lit by the sky alone, darkened by screen-space
+ambient occlusion where surfaces close in. Exposure is fixed (AgX
+tonemapping at exposure 1.0, no auto exposure), and every light value is in
+one unit: 1 = 4403 cd/m², the sky's light on open ground divided by π.
+Anything else that glows is hot or lit from inside. The vents are hot
+ground at about 1400 K, each lighting its surroundings with an omni light
+that falls off with the square of distance. Embers glow in some cracks and
+drift on the air, at about 1300 K and too small to light anything; a drone's
+core lights the drone, and the rifle's sight dot is an LED.
+
+- **Sky** (`src/world/shaders/ash_sky.gdshader`): a per-channel Perez sky
+  fitted to a Monte Carlo simulation of smoke haze (optical depth 0.25) with
+  the sun at its current height. Its brightness follows the sun's, except
+  for the haze at the horizon, which takes the fog's colour; a change to the
+  sun's energy needs the same change to the fog's. The sky is the only
+  source of ambient and reflected light.
+- **Haze** (`src/world/atmosphere.gd`): exponential distance fog with 3 km
+  visibility (0.0013 per metre). A wall at 50 m keeps 94 % of its contrast,
+  one at 500 m about half, and the horizon fades into the sky. The
+  `Atmosphere` script on the WorldEnvironment thins the haze with the
+  viewer's canonical altitude (by a factor of e every 190 m) and copies it
+  into the sky, so the horizon has no seam. Godot's own height fog is not
+  used: it is set in engine space, so it would move with every
+  floating-origin shift.
+- **Shadows**: four cascades out to 250 m. The sun's 0.5° disc softens a
+  shadow's edge with its distance from the caster.
+- **Bounce light**: the sky's lower half holds the ground's reflection of
+  sun and sky, so ambient light reaches surfaces facing down too. SDFGI was
+  tried and left out: it stalled for two frames on every floating-origin
+  shift and added 60-75 % to the frame time in this session's renderer.
+- **Surfaces**: photographed CC0 PBR sets (`assets/textures/`) with
+  roughness and normal maps. The ground (`ash_ground.gdshader`) mixes two
+  sets with aperiodic noise and adds soot cracks and the vents' hot ground,
+  all placed in canonical coordinates so nothing jumps when the origin
+  shifts. The player figures, drones and rifle get roughness and normal
+  variation from noise. The hot ground's positions are listed in the ground
+  material and must match the vent nodes; `tests/test_sandbox_lighting.gd`
+  checks that they do.
+
+### Frame budget
+
+Not measured on a real GPU: this was built in a session that had only a
+software renderer (llvmpipe). The estimate for a GTX 1060 at 1920×1080 in
+Forward+ is about 4.2 ms of a 16.7 ms frame for lighting, haze and the
+post-processing chain. In milliseconds:
+- sun shadows: 1.5
+- ground shader: 0.8
+- SSAO: 0.7
+- vent lights: 0.4
+- glow: 0.3
+- panel textures: 0.3
+- sky, fog, tonemapping and debanding: about 0.2
+
+These numbers are scaled from published benchmarks of each effect, not
+measured; measure them before relying on them. MSAA (4×, unchanged) is not
+included.
+
+Measured in that session, as a relative check only: on llvmpipe at
+1280×720, the median frame over four views went from 170-245 ms to
+405-615 ms, 2.0-2.5 times slower. More than half of that increase (120-200
+ms a frame) is the 8× anisotropic filtering of the ground textures, which
+llvmpipe does in software and a GPU does in hardware, so these figures say
+little about GPU cost.
+
 ## Art and fonts
 
-Everything on screen is made in the project from shaders, primitive meshes
-and particles; there are no imported models or textures. The UI font is
-Rajdhani (Indian Type Foundry), under the SIL Open Font License; the licence
-is in `assets/fonts/rajdhani/OFL.txt`.
+Everything on screen is made in the project from shaders, primitive meshes,
+particles and photographed textures; there are no imported models. The
+textures are CC0 PBR sets from Poly Haven and ambientCG, listed with their
+sources in `assets/textures/README.md`. The UI font is Rajdhani (Indian Type
+Foundry), under the SIL Open Font License; the licence is in
+`assets/fonts/rajdhani/OFL.txt`.
