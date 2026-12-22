@@ -77,6 +77,7 @@ func set_downed(downed: bool) -> void:
 ## one, and whatever the body was in the middle of there ends.
 func teleport(local_position: Vector3) -> void:
 	_body.global_position = local_position
+	BodyPlacement.settle(_body)
 	_body.velocity = Vector3.ZERO
 	_ground.reset()
 	motor.reset()
