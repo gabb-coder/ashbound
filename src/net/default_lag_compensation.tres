@@ -8,6 +8,7 @@ max_rewind_seconds = 1.0
 rewind_window_seconds = 0.05
 rewound_aim_tolerance = 0.25
 zone_slack = 0.3
+zone_order_tolerance = 0.02
 history_margin_seconds = 0.1
 min_pose_age = 0.06
 max_pose_age = 0.37

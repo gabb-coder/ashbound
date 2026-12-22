@@ -21,10 +21,17 @@ const ROUNDING_SLACK: float = 0.000001
 ## Added to a hitbox's radius when judging a rewound target, m. The static
 ## path (targets with no history) keeps HitValidator.AIM_TOLERANCE.
 @export var rewound_aim_tolerance: float = 0.25
-## How much earlier along the round's path a weaker zone of the same target,
-## or another target's hitbox, must be truly crossed before a claim is
-## refused as WRONG_ZONE or SHIELDED, m.
+## How much earlier along the round's path another target's hitbox must be
+## truly crossed before a claim is refused as SHIELDED, m.
 @export var zone_slack: float = 0.3
+## How far across the round's line the shooter's view of a target may have
+## stood from its rewound pose when the host judges which of its zones the
+## round went into first, m. A claimed zone the round met after a weaker one,
+## or missed beside one it went into, still stands if shifting the whole
+## pose this far (plus the zone's velocity slack) would have put it first.
+## More forgives more pose error, but lets a forged weak-point claim stand
+## anywhere within that band of one.
+@export var zone_order_tolerance: float = 0.02
 ## Extra history kept beyond `max_rewind_seconds + rewind_window_seconds`, s.
 @export var history_margin_seconds: float = 0.1
 

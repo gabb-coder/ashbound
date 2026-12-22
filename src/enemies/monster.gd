@@ -12,9 +12,9 @@ extends CharacterBody3D
 ## states started by then (MonsterStateQueue) and poses its hitboxes there.
 ## Only MonsterPose poses hitboxes, so a round the host rewinds meets the
 ## body its shooter saw. A replica is hidden, and nothing can strike it,
-## until it is first drawn. Dead, it stops colliding on every peer; the
-## host's corpse lies corpse_seconds, sinks sink_depth over sink_seconds and
-## is despawned.
+## until it is first drawn. Dead, it stops colliding on every peer and meets
+## only the world, so the living cannot shove it; the host's corpse lies
+## corpse_seconds, sinks sink_depth over sink_seconds and is despawned.
 
 ## Host: once each physics tick, before it moves. Its brain decides here and
 ## moves it with drive() or travel(); left unmoved it brakes to a stand.
@@ -202,9 +202,8 @@ func _on_posed(view_time: float) -> void:
 	pose_hitboxes(view_time)
 
 
-## The corpse lies where it fell, sinks, and goes. Sinking passes through the
-## ground, so it is placed rather than driven: its depth is a smoothstep of
-## the time since it began, the same at any tick rate.
+## The corpse lies where it fell, then sinks through the ground, placed (not
+## driven) by a smoothstep of the time since it began, at any tick rate.
 func _lie_dead(delta: float) -> void:
 	var sinking_for: float = _pose_stamp() - state_started_at - archetype.corpse_seconds
 	if sinking_for < 0.0:
@@ -231,6 +230,8 @@ func _update_collision() -> void:
 	var living: bool = damageable.is_alive() and state != MonsterStateId.Id.DEAD
 	var solid: bool = living and (visible or not is_replica)
 	collision_layer = PhysicsLayers.ENEMY_BODY if solid else 0
+	if not living:
+		collision_mask &= ~PhysicsLayers.ENEMY_BODY
 	hitboxes.set_enabled(solid)
 
 

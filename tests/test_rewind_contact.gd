@@ -29,12 +29,18 @@ func test_5_a_stronger_zone_behind_a_weaker_one_is_refused() -> void:
 		PackedVector3Array([head + Vector3.BACK * 0.5, head]), radii
 	)
 	_assert_verdict(_context(body_first, head, fired), HitValidator.Verdict.WRONG_ZONE)
-	var body_just_before: PositionHistory = _still(
-		PackedVector3Array([head + Vector3.BACK * 0.2, head]), radii
+	var tolerance: float = SETTINGS.zone_order_tolerance
+	var in_front: Vector3 = head + Vector3.BACK * 0.5
+	var grazed: PositionHistory = _still(
+		PackedVector3Array([in_front + Vector3.DOWN * (BODY_RADIUS - tolerance * 0.5), head]), radii
 	)
 	_assert_verdict(
-		_context(body_just_before, head, fired), HitValidator.Verdict.ACCEPTED, "within zone_slack"
+		_context(grazed, head, fired), HitValidator.Verdict.ACCEPTED, "grazed within the tolerance"
 	)
+	var gone_into: PositionHistory = _still(
+		PackedVector3Array([in_front + Vector3.DOWN * (BODY_RADIUS - tolerance * 2.0), head]), radii
+	)
+	_assert_verdict(_context(gone_into, head, fired), HitValidator.Verdict.WRONG_ZONE, "gone into")
 
 
 func test_5_claiming_a_weaker_zone_behind_a_stronger_one_is_accepted() -> void:
@@ -109,10 +115,10 @@ func test_the_contact_is_the_claimed_zone_hitbox_the_round_passed_nearest() -> v
 
 
 ## A claimed zone the round only came within reach of gives way to a weaker
-## one the round went into beside it, or went into first with its centre
-## further on: a body hit is not a head hit, as on a monster a head or chest
-## hit is not a throat hit. A near miss that met nothing else, or a weaker
-## zone the round only goes into well after, leaves the claim standing.
+## one the round went into beside it, went into first with its centre
+## further on, or went into well after: a body hit is not a head hit, as on
+## a monster a head or chest hit is not a throat hit. A near miss that met
+## nothing else leaves the claim standing.
 func test_a_weaker_zone_truly_crossed_beside_a_claimed_one_only_reached_is_refused() -> void:
 	var line: Vector3 = Vector3(0.0, 1.6, -DISTANCE)
 	var head: Vector3 = line + Vector3.UP * NEAR_MISS
@@ -129,7 +135,9 @@ func test_a_weaker_zone_truly_crossed_beside_a_claimed_one_only_reached_is_refus
 	_assert_verdict(_context(body_deeper, line, fired), HitValidator.Verdict.WRONG_ZONE, "gone in")
 	var behind: Vector3 = grazed + Vector3.FORWARD * (SETTINGS.zone_slack + NEAR_MISS)
 	var body_behind: PositionHistory = _still(PackedVector3Array([behind, head]), radii)
-	_assert_verdict(_context(body_behind, line, fired), HitValidator.Verdict.ACCEPTED, "well behind")
+	_assert_verdict(
+		_context(body_behind, line, fired), HitValidator.Verdict.WRONG_ZONE, "gone into well after"
+	)
 	var met: Vector3 = line + Vector3.UP * (HEAD_RADIUS * 0.5)
 	var both: PositionHistory = _still(PackedVector3Array([grazed, met]), radii)
 	var judgement: HitValidator.Judgement = _assert_verdict(
