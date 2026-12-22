@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="TerrainSettings" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/world/terrain_settings.gd" id="1_settings"]
+[ext_resource type="Resource" path="res://src/world/surfaces/dirt.tres" id="2_soil"]
+[ext_resource type="Resource" path="res://src/world/surfaces/stone.tres" id="3_rock"]
+
+[resource]
+script = ExtResource("1_settings")
+pad = Rect2(-128, -192, 256, 320)
+blend = 320.0
+hill_height = 34.0
+hill_wavelength = 620.0
+hill_octaves = 3
+ridge_height = 34.0
+ridge_wavelength = 640.0
+ridge_octaves = 3
+bump_height = 0.8
+bump_wavelength = 38.0
+bump_octaves = 3
+rim_start = 7680.0
+rim_end = 8192.0
+rim_height = 600.0
+steepest_rise = 3.0
+soil = ExtResource("2_soil")
+rock = ExtResource("3_rock")
+rock_slope_start = 32.0
+rock_slope_full = 40.0
