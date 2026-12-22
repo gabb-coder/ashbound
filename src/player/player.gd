@@ -4,6 +4,10 @@ extends CharacterBody3D
 ## node drives it from local input; on every other peer it follows the state
 ## that peer sends.
 
+## Every player body is in this group, on every peer: what sees players
+## (a monster's Perception) finds them through it.
+const GROUP: StringName = &"players"
+
 @export var movement_settings: PlayerMovementSettings
 @export_range(0.0, 90.0, 0.1, "degrees") var max_pitch_degrees: float = 89.0
 ## How far in the past other peers' players are shown, in seconds. Enough to
@@ -39,6 +43,7 @@ var _announced_spread: float = -1.0
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	_is_local = is_multiplayer_authority()
 	_camera.current = _is_local
 	_input.set_active(_is_local)

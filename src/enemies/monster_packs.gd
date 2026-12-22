@@ -12,6 +12,9 @@ extends Node3D
 ## space when the local origin moves; it is ready before any monster under
 ## it, so it moves them first.
 ##
+## Its Minds hold what its monsters share: the Hearing every sound reaches
+## them through, and one PackCoordinator per den (PackMinds).
+##
 ## The host owns world spawning, so only it (offline too) bakes and spawns.
 ## bake_delay_seconds after it enters the tree it bakes the ground under
 ## nav_source (NavBaker); once that is ready it spawns each den's pack,
@@ -61,6 +64,9 @@ extends Node3D
 var sync: EnemySync
 ## Bakes the ground under nav_source. Host only.
 var baker: NavBaker
+## What its monsters share on the host: their Hearing and each den's
+## PackCoordinator.
+var minds: PackMinds
 
 ## Host: one per den, in den order, once the dens have been spawned.
 var _packs: Array[DenPack] = []
@@ -76,6 +82,9 @@ func _init() -> void:
 	baker.name = "NavBaker"
 	add_child(baker)
 	baker.ready_for_queries.connect(_spawn_dens)
+	minds = PackMinds.new()
+	minds.name = "Minds"
+	add_child(minds)
 
 
 func _enter_tree() -> void:
@@ -224,7 +233,6 @@ func _on_session_started() -> void:
 func _on_session_ended() -> void:
 	if _packs.is_empty():
 		_bake_in = bake_delay_seconds
-
 
 
 func _sync() -> EnemySync:

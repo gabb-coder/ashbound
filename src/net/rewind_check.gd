@@ -81,7 +81,9 @@ static func check(context: ClaimContext, local_origin: Vector3) -> HitValidator.
 		return _judged(HitValidator.Verdict.NO_LINE_OF_SIGHT)
 	if context.since_fired + HitValidator.CLOCK_TOLERANCE < sweep.contact_time:
 		return _judged(HitValidator.Verdict.TOO_EARLY)
-	return _judged(HitValidator.Verdict.ACCEPTED, contact)
+	var accepted: HitValidator.Judgement = _judged(HitValidator.Verdict.ACCEPTED, contact)
+	accepted.met_at = rewound_to
+	return accepted
 
 
 static func _judged(verdict: HitValidator.Verdict, hitbox: Hitbox = null) -> HitValidator.Judgement:

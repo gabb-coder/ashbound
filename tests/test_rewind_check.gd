@@ -1,6 +1,7 @@
 extends RewindCase
 ## RewindCheck against a target moving through its history: where and when
-## the round met it, how far back it may look, and what the history holds.
+## the round met it (its accepted judgement says when, met_at), how far back
+## it may look, and what the history holds.
 
 
 func test_1_a_claim_on_the_pose_the_shooter_saw_is_accepted_with_its_hitbox() -> void:
@@ -11,6 +12,9 @@ func test_1_a_claim_on_the_pose_the_shooter_saw_is_accepted_with_its_hitbox() ->
 	)
 	assert_eq(judgement.hitbox, _head)
 	assert_gt(aim.distance_to(_root_at(NOW, WALK_SPEED) + HEAD_OFFSET), 2.0, "far from it now")
+	# When the round met the pose: fired, plus its flight, less the pose age.
+	var met: float = fired + DISTANCE / RIFLE.muzzle_velocity - POSE_AGE
+	assert_almost_eq(judgement.met_at, met, TICK, "met the pose the shooter saw then")
 
 
 func test_2_the_same_claim_with_a_shorter_pose_age_misses() -> void:

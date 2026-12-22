@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BrainSettings" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/enemies/ai/brain_settings.gd" id="1_settings"]
+
+[resource]
+script = ExtResource("1_settings")
+reach_point_distance = 2.0
+head_turn_rate = 6.0
+hit_look_seconds = 1.0
+separation_seconds = 0.5
+face_travel_speed = 0.3
+slot_cover_margin = 0.5
+search_point_tries = 8
+attack_front_angle = 30.0
+decide_hz = 10.0
+hunt_refresh_hz = 5.0
+token_ask_hz = 5.0

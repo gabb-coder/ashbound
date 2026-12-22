@@ -15,8 +15,10 @@ extends Resource
 @export var damage: float = 25.0
 
 @export_group("Range")
-## The attack may start only with the victim at least this far away, m:
-## horizontal, from the monster's root to the victim's capsule.
+## Where the attack's range starts, m: horizontal, from the monster's root
+## to the victim's capsule. Closer in, a closer-reaching attack is used if
+## its range holds the victim; failing that, this one still is
+## (AttackReach.pick).
 @export var min_range: float = 1.8
 ## The attack may start only with the victim at most this far away, m,
 ## measured like `min_range`.

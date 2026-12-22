@@ -138,8 +138,9 @@ func test_get_attack_answers_null_out_of_range() -> void:
 func test_script_defaults_are_the_ashmaw() -> void:
 	# The classes say their defaults are the Ashmaw's: hold them to it, so a
 	# monster built in code and the shipped file cannot drift apart.
-	_assert_same_values(MonsterArchetype.new(), _ashmaw, [&"pose", &"attacks"])
+	_assert_same_values(MonsterArchetype.new(), _ashmaw, [&"pose", &"attacks", &"perception"])
 	_assert_same_values(MonsterPoseSettings.new(), _ashmaw.pose, [])
+	_assert_same_values(PerceptionSettings.new(), _ashmaw.perception, [])
 	_assert_same_values(MonsterAttack.new(), _ashmaw.attacks[MonsterFixtures.LUNGE], [])
 
 

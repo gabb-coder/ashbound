@@ -10,6 +10,7 @@ extends RefCounted
 static func is_host(node: Node) -> bool:
 	if not node.is_inside_tree():
 		return false
-	var peer: MultiplayerPeer = node.multiplayer.multiplayer_peer
+	var api: MultiplayerAPI = node.multiplayer
+	var peer: MultiplayerPeer = api.multiplayer_peer
 	var live: bool = peer != null and peer.get_connection_status() == peer.CONNECTION_CONNECTED
-	return live and node.multiplayer.is_server()
+	return live and api.is_server()

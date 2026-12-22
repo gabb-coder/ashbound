@@ -19,4 +19,4 @@ max_shield_candidates = 8
 trail_seconds = 3.0
 trail_lead_allowance = 0.1
 trail_restart_seconds = 0.25
-strike_trail_wait = 0.65
+strike_trail_wait = 0.45

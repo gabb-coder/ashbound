@@ -5,8 +5,9 @@ extends EnemySyncCase
 ## aimed at the copy's throat as drawn. The host judges it by rewinding the
 ## monster to where the client saw it, and the throat's ×2.5 reaches both
 ## peers' Damageables; judged where the monster has run on to, the same claim
-## would be refused. A round through the drawn head claimed as a throat hit
-## is refused, and so is a claim on a corpse.
+## would be refused; the host's hit carries when the round met the pose it
+## was judged on. A round through the drawn head claimed as a throat hit is
+## refused, and so is a claim on a corpse.
 ##
 ## Both peers share this process's Combat and physics world. So the copy's
 ## Damageable is let into Combat's register just while it enters and the
@@ -112,12 +113,23 @@ func _verdict_name(verdict: HitValidator.Verdict) -> String:
 
 
 func test_a_claim_on_the_throat_where_the_client_drew_it_is_judged_there() -> void:
+	var met: Array[float] = []
+	var note: Callable = func(_a: float, _z: StringName, _d: Vector3) -> void:
+		met.append(_monster.damageable.hit_met_at)
+	_monster.damageable.hit_taken.connect(note)
 	var shot: Shot = _round_at_the_drawn()
 	await _claim(shot)
 	var health: float = _monster.archetype.max_health
 	var hurt: Callable = func() -> bool: return _monster.damageable.health < health
 	assert_true(await _until(hurt), "the claim was accepted")
 	assert_signal_not_emitted(Combat, "claim_rejected")
+	# The host's hit says when the round met the pose it was judged on: the
+	# client's view, not the tick the claim came in.
+	var age: float = Combat.lag_compensation.pose_age_for(_client_id(), shot.fire_time)
+	assert_eq(met.size(), 1, "one hit taken on the host")
+	if met.size() == 1:
+		assert_almost_eq(met[0], shot.fire_time - age, 2.0 / Engine.physics_ticks_per_second)
+	assert_true(is_nan(_monster.damageable.hit_met_at), "and only while it is taken")
 	var after: float = health - RIFLE.damage * 2.5
 	assert_eq(_monster.damageable.health, after, "the throat's ×2.5, on the host")
 	var told: Callable = func() -> bool: return _copy.damageable.health == after

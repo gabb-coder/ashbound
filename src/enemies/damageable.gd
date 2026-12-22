@@ -29,6 +29,10 @@ signal hit_taken(amount: float, hit_zone: StringName, direction: Vector3)
 @export var display_name: String = "TARGET"
 
 var health: float = 0.0
+## Host, while the hit it is taking is announced (hit_taken): when that
+## round met the pose it was judged against, session s (a claim's rewound
+## moment, HitValidator.Judgement.met_at); NAN otherwise.
+var hit_met_at: float = NAN
 
 var _hitboxes: Array[Hitbox] = []
 

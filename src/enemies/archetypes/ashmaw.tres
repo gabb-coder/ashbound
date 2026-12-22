@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="MonsterArchetype" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="MonsterArchetype" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://src/enemies/monster_archetype.gd" id="1_archetype"]
 [ext_resource type="Script" path="res://src/enemies/monster_attack.gd" id="2_attack"]
 [ext_resource type="Script" path="res://src/enemies/monster_pose_settings.gd" id="3_pose"]
+[ext_resource type="Script" path="res://src/enemies/ai/perception_settings.gd" id="4_perception"]
 
 [sub_resource type="Resource" id="Pose_ashmaw"]
 script = ExtResource("3_pose")
@@ -31,6 +32,51 @@ light_head_push = 0.1
 light_push_seconds = 0.15
 heavy_chest_drop = 0.25
 heavy_head_drop = 0.2
+
+[sub_resource type="Resource" id="Perception_ashmaw"]
+script = ExtResource("4_perception")
+sight_range = 28.0
+near_sight_range = 5.0
+sight_half_angle = 70.0
+near_half_angle = 110.0
+focus_half_angle = 25.0
+periphery_factor = 0.35
+sight_rate_hz = 10.0
+sight_gain = 2.5
+awareness_decay = 0.25
+suspicious_awareness = 0.35
+spotted_awareness = 1.0
+crouch_factor = 0.6
+downed_factor = 0.3
+sprint_factor = 1.3
+still_motion_factor = 0.5
+motion_full_speed = 4.0
+chest_height_stand = 1.1
+chest_height_crouch = 0.7
+chest_height_downed = 0.3
+hearing_scale = 1.4
+occluded_hearing_factor = 0.45
+hearing_rays_per_tick = 24
+coalesce_distance = 3.0
+coalesce_seconds = 0.25
+localization_error_fraction = 0.08
+localization_error_min = 2.0
+noise_ray_offset = 0.05
+threat_prefixes = PackedStringArray("rifle_fire", "impact_")
+call_ids = PackedStringArray("ashmaw_howl")
+ignore_prefixes = PackedStringArray("ashmaw_")
+threat_certainty = 0.8
+presence_certainty = 0.4
+call_certainty = 0.6
+memory_seconds = 12.0
+lost_sight_seconds = 3.0
+search_seconds = 10.0
+search_radius = 10.0
+search_points = 3
+hit_bearing_distance = 15.0
+hit_certainty = 0.5
+hit_awareness = 0.5
+hit_bearing_cone = 20.0
 
 [sub_resource type="Resource" id="Attack_lunge"]
 script = ExtResource("2_attack")
@@ -97,6 +143,7 @@ zone_poise_scale = Dictionary[StringName, float]({
 &"head": 1.0,
 &"throat": 2.0
 })
+light_stagger_zone = &"throat"
 light_stagger_seconds = 0.4
 heavy_stagger_seconds = 0.9
 heavy_stagger_slide = 0.4
@@ -114,6 +161,7 @@ turn_rate_fast = 110.0
 fast_turn_speed = 3.0
 max_side_slip = 35.0
 recover_turn_rate = 60.0
+windup_turn_rate = 180.0
 gravity = 9.81
 corner_advance = 0.6
 arrive_distance = 0.8
@@ -147,6 +195,7 @@ flank_angle = 60.0
 howl_seconds = 1.1
 howl_cooldown = 20.0
 notice_seconds = 0.6
+perception = SubResource("Perception_ashmaw")
 collapse_seconds = 0.8
 corpse_seconds = 20.0
 sink_seconds = 3.0
@@ -160,3 +209,4 @@ late_sound_tolerance = 0.25
 timed_sound_tolerance = 0.05
 strides_per_huff_search = 6
 attacks = Array[ExtResource("2_attack")]([SubResource("Attack_lunge"), SubResource("Attack_rake")])
+called_off_recover_seconds = 0.3

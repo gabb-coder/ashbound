@@ -220,9 +220,11 @@ func _process_claim(
 	if judgement.verdict != HitValidator.Verdict.ACCEPTED:
 		claim_rejected.emit(peer_id, judgement.verdict)
 		return
-	# The hitbox the round met, not just any of the claimed zone's.
+	# The hitbox the round met, not just any of the claimed zone's, and when.
 	var multiplier: float = judgement.hitbox.damage_multiplier
+	target.hit_met_at = judgement.met_at
 	damage_target(target_id, weapon.damage * multiplier, hit_zone, peer_id, direction)
+	target.hit_met_at = NAN
 
 
 ## Every landing is drawn; one of this peer's own on a hitbox is also

@@ -67,9 +67,12 @@ const ROUNDING_SLACK: float = 0.000001
 ## above how far out of order states arrive, and short enough that a smaller
 ## step holds the trail only briefly.
 @export var trail_restart_seconds: float = 0.25
-## 5c: the longest a monster's bite waits for the victim's trail to reach
-## the moment of contact, s.
-@export var strike_trail_wait: float = 0.65
+## 5c: how long past the moment a victim saw a monster's jaws close (its
+## view time: the contact plus its pose age) the host waits for that
+## victim's trail to reach it before judging the bite at their newest
+## report, s. It covers the report's own trip back: one way on a lagged,
+## jittered link (250 + 80 ms) plus a report or two lost at 20 a second.
+@export var strike_trail_wait: float = 0.45
 
 
 ## Entries a target's PositionHistory needs when the host records it

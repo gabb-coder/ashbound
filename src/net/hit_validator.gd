@@ -50,6 +50,10 @@ class Judgement:
 	## The hitbox the round met, when ACCEPTED; otherwise null. Its
 	## damage_multiplier is the one that applies.
 	var hitbox: Hitbox
+	## When ACCEPTED against a target's history (RewindCheck): the moment
+	## whose pose the round met, session s (fire time + flight − pose age).
+	## NAN for a target judged where it stands now.
+	var met_at: float = NAN
 
 	func _init(with_verdict: Verdict, with_hitbox: Hitbox = null) -> void:
 		verdict = with_verdict

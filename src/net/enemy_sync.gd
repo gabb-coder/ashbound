@@ -37,6 +37,10 @@ const ID_BASE: int = 1 << 40
 ## adding this node; a test running a client copy sets that copy's.
 var motion: MotionStream
 var lag_compensation: LagCompensation
+## Judges the host's monsters' bites: its child "StrikeJudge", made at ready.
+var strike_judge: StrikeJudge
+## Prints what the AI forgets and judges, as event= lines (the monsters smoke).
+static var debug: bool = false
 
 ## The last serial handed out in this process.
 static var _serial: int = 0
@@ -47,6 +51,9 @@ var _held: Dictionary[int, HeldSpawn] = {}
 
 
 func _ready() -> void:
+	strike_judge = StrikeJudge.new()
+	strike_judge.name = "StrikeJudge"
+	add_child(strike_judge)
 	EventBus.player_joined.connect(catch_up_peer)
 	EventBus.session_started.connect(_on_session_started)
 	EventBus.session_ended.connect(_on_session_ended.unbind(1))
@@ -223,12 +230,7 @@ func _make_replica(target_id: int, held: HeldSpawn) -> void:
 	if not _roster.has_container():
 		_held[target_id] = held
 		return
-	var monster: Monster = KINDS[held.kind].instantiate()
-	monster.prepare(target_id, held.kind, held.den_index, true, self)
-	_roster.add(monster, held.world_position, held.yaw)
-	monster.damageable.catch_up(held.health)
-	for entry: MonsterStateQueue.Entry in held.states.take_due(INF):
-		monster.queue_state(entry.state, entry.started_at, entry.param, entry.aux)
+	_roster.add_replica(target_id, held, self)
 	EventBus.enemy_spawned.emit(target_id, held.kind, held.world_position)
 
 

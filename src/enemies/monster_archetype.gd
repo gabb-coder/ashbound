@@ -6,8 +6,8 @@ extends Resource
 ## (hp), times seconds, distances metres, speeds m/s, accelerations m/s² and
 ## angles degrees. The defaults are the Ashmaw's (archetypes/ashmaw.tres).
 ##
-## Its perception settings arrive with the brain, and its sound sets with
-## the monster's sounds.
+## How it senses players is its perception (PerceptionSettings). Its sound
+## sets arrive with the monster's sounds.
 
 @export_group("Identity")
 ## Stable name, for logs, spawning and the damage its attacks deal.
@@ -29,6 +29,9 @@ extends Resource
 @export var zone_poise_scale: Dictionary[StringName, float] = {
 	&"throat": 2.0, &"head": 1.0, &"body": 0.6,
 }
+## A hit on this zone during a windup, before its commit, staggers it
+## lightly (unless it is immune).
+@export var light_stagger_zone: StringName = &"throat"
 ## How long a light stagger (a throat hit during the windup) lasts, s.
 @export var light_stagger_seconds: float = 0.4
 ## How long a heavy stagger (poise broken) lasts, s.
@@ -68,6 +71,9 @@ extends Resource
 ## How fast the body turns while it skids out of a strike, degrees per
 ## second.
 @export var recover_turn_rate: float = 60.0
+## How fast the body turns towards its victim during a windup, until the
+## commit, degrees per second.
+@export var windup_turn_rate: float = 180.0
 ## Downward pull on the body, m/s². The body applies it; the motor leaves
 ## vertical speed alone.
 @export var gravity: float = 9.81
@@ -147,6 +153,8 @@ extends Resource
 ## How long it stands still, head up, when it first notices something
 ## before it moves, s.
 @export var notice_seconds: float = 0.6
+## What it sees and hears, how fast it notices and how long it remembers.
+@export var perception: PerceptionSettings = PerceptionSettings.new()
 
 @export_group("Death")
 ## How long the body takes to fold to the ground, s.
@@ -186,6 +194,9 @@ extends Resource
 @export_group("Attacks")
 ## What it can do to a victim in reach, by index (WINDUP's and STRIKE's aux).
 @export var attacks: Array[MonsterAttack] = []
+## How long it gathers itself after calling a windup off before its commit
+## because its victim is no longer up, s.
+@export var called_off_recover_seconds: float = 0.3
 
 
 ## The attack at `index`, or null when there is none.

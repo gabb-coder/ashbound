@@ -1,0 +1,25 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://tests/manual/monsters_smoke.gd" id="1_smoke"]
+[ext_resource type="PackedScene" path="res://src/world/sandbox.tscn" id="2_sandbox"]
+[ext_resource type="PackedScene" path="res://src/player/player.tscn" id="3_player"]
+[ext_resource type="Script" path="res://src/net/player_spawner.gd" id="4_spawner"]
+[ext_resource type="Script" path="res://src/enemies/monster_packs.gd" id="5_packs"]
+
+[node name="MonstersSmoke" type="Node3D"]
+script = ExtResource("1_smoke")
+
+[node name="Sandbox" parent="." instance=ExtResource("2_sandbox")]
+
+[node name="Players" type="Node" parent="."]
+script = ExtResource("4_spawner")
+player_scene = ExtResource("3_player")
+
+[node name="MonsterPacks" type="Node3D" parent="."]
+script = ExtResource("5_packs")
+den_group = &"smoke_dens"
+pack_size_override = 2
+nav_source = NodePath("../Sandbox")
+
+[node name="SmokeDen" type="Marker3D" parent="." groups=["smoke_dens"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -30)

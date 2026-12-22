@@ -5,9 +5,13 @@ extends RefCounted
 ## direction, as the state needs) and an aux. Sent over the network as an
 ## int, so new states go at the end.
 ##
-## Aux: HUNT carries the focus peer, WINDUP and STRIKE the index of the
-## attack in the archetype's `attacks`, STAGGER how hard (STAGGER_LIGHT or
-## STAGGER_HEAVY).
+## Aux: HUNT carries the focus peer, INVESTIGATE the Percept.Kind it looks
+## into, WINDUP and STRIKE the index of the attack in the archetype's
+## `attacks`, RECOVER that index after a strike (RECOVER_CALLED_OFF after a
+## windup called off), STAGGER how hard (STAGGER_LIGHT or STAGGER_HEAVY).
+## Param: WINDUP the way to the victim as it began, STRIKE and RECOVER the
+## way it struck (flat unit vectors, canonical), STAGGER the way the round
+## that staggered it was going, in the root's space.
 
 enum Id { ROAM, INVESTIGATE, SEARCH, HOWL, HUNT, WINDUP, STRIKE, RECOVER, STAGGER, DEAD }
 
@@ -15,5 +19,7 @@ enum Id { ROAM, INVESTIGATE, SEARCH, HOWL, HUNT, WINDUP, STRIKE, RECOVER, STAGGE
 const STAGGER_LIGHT: int = 0
 ## STAGGER's aux for a poise break that knocks the whole body down.
 const STAGGER_HEAVY: int = 1
+## RECOVER's aux after a windup called off before its strike.
+const RECOVER_CALLED_OFF: int = -1
 ## ROAM's param.y while the monster stands with its head down, sniffing.
 const SNIFF_PAUSE: float = 1.0
