@@ -5,6 +5,7 @@
 // Uses the browser named by CHROMIUM, or else Playwright's. Pages can only link
 // to each other where there is a network interface besides loopback.
 import { execFileSync, spawn } from 'node:child_process';
+import { rmSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -31,9 +32,10 @@ const FLAGS = [
 ];
 
 /**
- * Resolves to { openTab(url), openApart(url), close() }. A tab opened apart
- * shares neither process nor storage with the others, like another player's
- * browser. Always close the browser, or it stays running.
+ * Resolves to { openTab(url, early), openApart(url, early), close() }. A tab
+ * opened apart shares neither window, process nor storage with the others, like
+ * another player's browser. `early` is script to run in the page before its own.
+ * Always close the browser, or it stays running.
  */
 export async function launchBrowser(extraFlags = []) {
 	const profile = await mkdtemp(path.join(tmpdir(), 'ashbound_browser_'));
@@ -50,13 +52,17 @@ export async function launchBrowser(extraFlags = []) {
 		}
 	};
 	const quit = () => process.exit(1);
-	process.once('exit', stop);
+	const stopAtExit = () => {
+		stop();
+		rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+	};
+	process.once('exit', stopAtExit);
 	process.once('SIGTERM', quit); // skips the exit event unless it is handled
 
 	async function close() {
 		stop();
 		await exited;
-		process.off('exit', stop);
+		process.off('exit', stopAtExit);
 		process.off('SIGTERM', quit);
 		await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 	}
@@ -64,10 +70,10 @@ export async function launchBrowser(extraFlags = []) {
 	try {
 		const devtools = await connect(await devtoolsAddress(browser));
 		return {
-			openTab: (url) => openTab(devtools, url),
-			async openApart(url) {
+			openTab: (url, early) => openTab(devtools, url, early),
+			async openApart(url, early) {
 				const { browserContextId } = await devtools.send('Target.createBrowserContext');
-				return openTab(devtools, url, browserContextId);
+				return openTab(devtools, url, early, browserContextId);
 			},
 			close,
 		};
@@ -118,9 +124,19 @@ async function connect(address) {
 		if (message.error) reject(new Error(message.error.message));
 		else resolve(message.result);
 	};
+	let isGone = false;
+	socket.onclose = () => {
+		isGone = true;
+		for (const { reject, timer } of replies.values()) {
+			clearTimeout(timer);
+			reject(new Error('the browser is gone'));
+		}
+		replies.clear();
+	};
 	return {
 		send(method, params = {}, sessionId = undefined) {
 			return new Promise((resolve, reject) => {
+				if (isGone) return reject(new Error('the browser is gone'));
 				const id = ++lastId;
 				const giveUp = () => {
 					replies.delete(id);
@@ -135,19 +151,21 @@ async function connect(address) {
 }
 
 /**
- * tab.log collects { level, text } of the page's console and uncaught errors.
+ * tab.log collects { at, level, text } of the page's console and uncaught
+ * errors, `at` in ms since 1970.
  * tab.show() brings it to the front, which hides the tab that was there.
  */
-async function openTab({ send, onEvent }, url, browserContextId = undefined) {
+async function openTab({ send, onEvent }, url, early = '', browserContextId = undefined) {
 	const { targetId } = await send('Target.createTarget', { url: BLANK, browserContextId });
 	const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
 	const log = [];
 	onEvent(sessionId, ({ method, params }) => {
+		const at = params.timestamp;
 		if (method === 'Runtime.consoleAPICalled') {
-			log.push({ level: params.type, text: params.args.map((arg) => arg.value ?? arg.description ?? '').join(' ') });
+			log.push({ at, level: params.type, text: params.args.map((arg) => arg.value ?? arg.description ?? '').join(' ') });
 		} else if (method === 'Runtime.exceptionThrown') {
 			const { exception, text } = params.exceptionDetails;
-			log.push({ level: 'exception', text: exception?.description ?? text });
+			log.push({ at, level: 'exception', text: exception?.description ?? text });
 		}
 	});
 	const call = (method, params) => send(method, params, sessionId);
@@ -176,6 +194,7 @@ async function openTab({ send, onEvent }, url, browserContextId = undefined) {
 	};
 	await call('Page.enable');
 	await call('Runtime.enable');
+	if (early) await call('Page.addScriptToEvaluateOnNewDocument', { source: early });
 	if (url !== BLANK) {
 		await call('Page.navigate', { url });
 		await tab.waitFor(`location.href !== '${BLANK}' && document.readyState === 'complete'`, START_TIMEOUT_MS);
