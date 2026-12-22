@@ -47,7 +47,9 @@ var is_in_trouble: bool = false
 var page: BrowserPage
 var mailbox: RoomMailbox
 ## Makes each WebRTCPeerConnection.
-var make_connection: Callable = WebRTCPeerConnection.new
+var make_connection: Callable = func() -> WebRTCPeerConnection:
+	# Not WebRTCPeerConnection.new itself: a release build refuses that.
+	return WebRTCPeerConnection.new()
 
 ## The two sides of a room. One is kept after its use is over, since it may
 ## be what is telling that it is over; `state` says which one counts.
@@ -64,6 +66,7 @@ func _ready() -> void:
 	mailbox.use_url(page.signal_url())
 	mailbox.arrived.connect(_on_message_arrived)
 	mailbox.locked_out.connect(_on_locked_out)
+	mailbox.goodbyes_said.connect(_keep_page_running)
 	# This is in the tree before any scene, so by the time the menu hears that
 	# a session ended, `problem` says why.
 	EventBus.session_started.connect(_on_session_started)
@@ -156,8 +159,13 @@ func _enter(new_state: State, new_problem: Problem = Problem.NONE) -> void:
 	state = new_state
 	problem = new_problem
 	is_in_trouble = false
-	page.keep_running(state != State.IDLE)
+	_keep_page_running()
 	EventBus.room_changed.emit(state, code)
+
+
+## A page that stopped before the last goodbye went out would never send it.
+func _keep_page_running() -> void:
+	page.keep_running(state != State.IDLE or mailbox.is_saying_goodbye())
 
 
 func _stop_joining(why: Problem) -> void:

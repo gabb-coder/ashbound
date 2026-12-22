@@ -11,7 +11,9 @@ signal told(to: String, kind: String, data: Dictionary)
 ## New links use the latest.
 var ice_servers: Array = []
 ## Makes each new connection; a check can put its own here.
-var make_connection: Callable = WebRTCPeerConnection.new
+var make_connection: Callable = func() -> WebRTCPeerConnection:
+	# Not WebRTCPeerConnection.new itself: a release build refuses that.
+	return WebRTCPeerConnection.new()
 
 var _rtc: WebRTCMultiplayerPeer
 var _settings: RoomSettings
