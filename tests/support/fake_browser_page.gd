@@ -9,6 +9,9 @@ var search: String = ""
 var keeps_running: bool = false
 ## What the page would post on its way out.
 var on_leave: Dictionary = {}
+## What was put on the clipboard last, unless this browser refuses that.
+var copied: String = ""
+var refuses_copying: bool = false
 
 
 func has_hooks() -> bool:
@@ -29,6 +32,12 @@ func room_link(code: String) -> String:
 
 func room_in_link() -> String:
 	return RoomCode.from_query(search)
+
+
+func copy(text: String, done: Callable) -> void:
+	if not refuses_copying:
+		copied = text
+	done.call(not refuses_copying)
 
 
 func keep_running(on: bool) -> void:

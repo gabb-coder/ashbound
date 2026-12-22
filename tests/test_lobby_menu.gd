@@ -1,7 +1,8 @@
 extends GutTest
 ## The lobby menu on one peer: what it shows and what its buttons do. A
 ## client really connecting through it is covered by
-## tests/manual/lobby_smoke.sh.
+## tests/manual/lobby_smoke.sh, and rooms in the browser by
+## test_room_entry.gd.
 
 const MENU_SCENE: PackedScene = preload("res://src/ui/lobby_menu.tscn")
 const TEST_PORT: int = 47791
@@ -265,14 +266,8 @@ func _make_browser_menu() -> void:
 func test_the_desktop_menu_offers_a_session() -> void:
 	for node_name: String in ["Host", "Join", "Leave", "AddressRow", "PortRow", "Roster"]:
 		assert_true(_menu.get_node("%" + node_name).visible, node_name)
-
-
-func test_the_browser_menu_offers_no_session() -> void:
-	_make_browser_menu()
-	for node_name: String in ["Host", "Join", "Leave", "AddressRow", "PortRow", "Roster"]:
+	for node_name: String in ["RoomRow", "RoomCard"]:
 		assert_false(_menu.get_node("%" + node_name).visible, node_name)
-	assert_true(_menu.get_node("%Close").visible)
-	assert_eq(_text_of("Tagline"), LobbyMenu.BROWSER_TAGLINE)
 
 
 func test_escape_only_opens_the_browser_menu() -> void:

@@ -50,3 +50,7 @@ func set_held(held: bool) -> void:
 
 func _on_pointer_lock_change(_event: Array) -> void:
 	set_held(_document.pointerLockElement != null)
+	# The browser takes a moment to hand the mouse over, and a menu that
+	# opened in that moment needs it back.
+	if _held and GameState.menu_open:
+		_document.exitPointerLock()

@@ -249,6 +249,46 @@ describe('leaving', () => {
 	});
 });
 
+describe('pasting', () => {
+	// As the engine does: it listens on its canvas, and cancels every key.
+	beforeEach(() => tab.evaluate(() => {
+		const canvas = document.body.appendChild(document.createElement('canvas'));
+		canvas.tabIndex = 0;
+		canvas.focus();
+		window.keys = [];
+		window.pasted = [];
+		canvas.addEventListener('keydown', (event) => {
+			keys.push(event.key);
+			event.preventDefault();
+		});
+		document.addEventListener('paste', (event) => pasted.push(event.clipboardData.getData('text')));
+	}));
+
+	async function press(key, code, windowsVirtualKeyCode, modifiers = 0) {
+		await tab.call('Input.dispatchKeyEvent', { type: 'rawKeyDown', key, code, windowsVirtualKeyCode, modifiers });
+		await tab.call('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode, modifiers });
+		await sleep(100);
+	}
+
+	const CTRL = 2;
+
+	test('the game is handed the clipboard on the first press', async () => {
+		await tab.call('Runtime.evaluate', {
+			expression: "navigator.clipboard.writeText('ABC234')", userGesture: true, awaitPromise: true,
+		});
+		await press('v', 'KeyV', 86, CTRL);
+		assert.deepEqual(await tab.evaluate(() => pasted), ['ABC234']);
+		assert.deepEqual(await tab.evaluate(() => keys), []);
+	});
+
+	test('every other key goes to the engine as before', async () => {
+		await press('v', 'KeyV', 86);
+		await press('c', 'KeyC', 67, CTRL);
+		assert.deepEqual(await tab.evaluate(() => keys), ['v', 'c']);
+		assert.deepEqual(await tab.evaluate(() => pasted), []);
+	});
+});
+
 test('the game can tell which hooks it has', async () => {
 	assert.equal(await tab.evaluate(() => ashboundPage.version), 1);
 });

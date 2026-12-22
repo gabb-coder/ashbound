@@ -20,6 +20,13 @@ static func clean(text: String) -> String:
 	return code
 
 
+## The code in what a player typed or pasted: the code itself, in any form
+## clean() takes, or a whole invite link. Not always a complete one.
+static func from_text(text: String) -> String:
+	var in_link: String = from_query(text.strip_edges().get_slice("?", 1))
+	return clean(text).left(LENGTH) if in_link.is_empty() else in_link
+
+
 static func is_valid(code: String) -> bool:
 	return code.length() == LENGTH and clean(code) == code
 

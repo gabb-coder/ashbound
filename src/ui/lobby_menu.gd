@@ -4,8 +4,10 @@ extends CanvasLayer
 ## closes it, and so does a click beside the panel. While it is open the
 ## game keeps running but ignores gameplay input (GameState.menu_open).
 ##
-## It only drives NetManager and shows what the session signals report,
-## plus one switch for the player's own display: arcade hit feedback.
+## How a session is started depends on the build: by address on the desktop
+## (AddressEntry), by room code in the browser (RoomEntry). The menu shows
+## what that reports, plus one switch for the player's own display: arcade
+## hit feedback.
 
 const STATUS_SOLO: String = "Playing solo"
 const STATUS_HOSTING: String = "Hosting on port %d  -  %d / %d players"
@@ -22,32 +24,26 @@ const BACKDROP_AMOUNT: StringName = &"amount"
 const ARCADE_TEXT: String = "ARCADE HIT FEEDBACK  -  %s"
 const ON_TEXT: String = "ON"
 const OFF_TEXT: String = "OFF"
-const BROWSER_TAGLINE: String = "SOLO IN THE BROWSER  //  CO-OP IN THE DESKTOP GAME"
 const BROWSER_HINT: String = "ESC opens this menu  //  crouch with C: CTRL + W can close the tab"
 
 ## Whether the menu is showing when the game starts.
 @export var open_on_start: bool = true
-## Whether this is the browser build, which can only be played solo: a browser
-## cannot open the connection a session needs.
+## Whether this is the browser build: sessions go by room code there, and the
+## browser has its own say about Esc and the mouse.
 @export var in_browser: bool = OS.has_feature("web")
 ## How long the menu takes to slide and fade in when it opens.
 @export var intro_seconds: float = 0.35
 ## How far to the left the menu starts its slide from, in pixels.
 @export var intro_slide: float = 56.0
 
-## The address and port of the session being hosted, joined or attempted.
-var _session_address: String = ""
-var _session_port: int = 0
-## Outcome of the last action that went wrong; empty when nothing did.
-var _message: String = ""
+## The way sessions are started in this build.
+var _entry: SessionEntry
 var _intro: Tween
 
 @onready var _backdrop: ColorRect = %Backdrop
 @onready var _content: Control = %Content
 @onready var _status_label: Label = %Status
 @onready var _message_label: Label = %Message
-@onready var _address_edit: LineEdit = %Address
-@onready var _port_spin: SpinBox = %Port
 @onready var _host_button: Button = %Host
 @onready var _join_button: Button = %Join
 @onready var _leave_button: Button = %Leave
@@ -56,12 +52,14 @@ var _intro: Tween
 
 
 func _ready() -> void:
-	_address_edit.text = NetManager.default_address
-	_port_spin.value = NetManager.default_port
+	_entry = %RoomEntry if in_browser else %AddressEntry
+	_entry.begin()
+	_entry.changed.connect(_refresh)
+	_entry.failed.connect(_on_entry_failed)
 	_backdrop.gui_input.connect(_on_backdrop_gui_input)
 	_host_button.pressed.connect(_on_host_pressed)
 	_join_button.pressed.connect(_on_join_pressed)
-	_leave_button.pressed.connect(NetManager.leave_game)
+	_leave_button.pressed.connect(_on_leave_pressed)
 	_close_button.pressed.connect(set_open.bind(false))
 	_arcade_switch.button_pressed = GameState.arcade_feedback
 	_arcade_switch.toggled.connect(_on_arcade_toggled)
@@ -95,18 +93,13 @@ func set_open(open: bool) -> void:
 	GameState.menu_open = open
 	if open:
 		_refresh()
-		_close_button.grab_focus()
+		var first: Control = _entry.first_control()
+		(first if first != null else _close_button).grab_focus()
 		_play_intro()
 
 
-## Leaves out what only a session needs, and opens the menu when the browser
-## takes the mouse away.
+## Opens the menu when the browser takes the mouse away.
 func _fit_to_browser() -> void:
-	for control: Control in [
-		%AddressRow, %PortRow, _host_button, _join_button, _leave_button, %Roster
-	]:
-		control.hide()
-	(%Tagline as Label).text = BROWSER_TAGLINE
 	(%Hint as Label).text = BROWSER_HINT
 	var pointer: BrowserPointer = BrowserPointer.new()
 	pointer.mouse_lost.connect(set_open.bind(true))
@@ -144,64 +137,41 @@ func _on_arcade_toggled(on: bool) -> void:
 
 
 func _on_host_pressed() -> void:
-	_session_port = int(_port_spin.value)
-	var error: Error = NetManager.host_game(_session_port)
-	_message = "" if error == OK else MESSAGE_HOST_FAILED % _session_port
+	_entry.host()
 	_refresh()
 
 
 func _on_join_pressed() -> void:
-	_session_address = _address_edit.text.strip_edges()
-	_session_port = int(_port_spin.value)
-	if _session_address.is_empty():
-		_message = MESSAGE_NO_ADDRESS
-	else:
-		var error: Error = NetManager.join_game(_session_address, _session_port)
-		_message = "" if error == OK else MESSAGE_JOIN_FAILED % [_session_address, _session_port]
+	_entry.join()
+	_refresh()
+
+
+func _on_leave_pressed() -> void:
+	_entry.leave()
 	_refresh()
 
 
 ## A session that ends without the player asking brings the menu back up, so
 ## the reason is seen.
 func _on_session_ended(reason: StringName) -> void:
-	match reason:
-		NetManager.END_CONNECTION_FAILED:
-			_message = MESSAGE_CONNECTION_FAILED % [_session_address, _session_port]
-		NetManager.END_HOST_DISCONNECTED:
-			_message = MESSAGE_HOST_DISCONNECTED
-		_:
-			_message = ""
+	_entry.take_session_end(reason)
 	if reason != NetManager.END_LEFT:
 		set_open(true)
 	_refresh()
 
 
-func _is_connecting() -> bool:
-	return (
-		NetManager.is_online()
-		and not NetManager.is_host()
-		and not NetManager.is_connected_to_host()
-	)
+## So does a try that comes to nothing after the player went back to playing.
+func _on_entry_failed() -> void:
+	if not is_open():
+		set_open(true)
 
 
 func _refresh() -> void:
-	var online: bool = NetManager.is_online()
-	_status_label.text = _status_text()
-	_message_label.text = _message
-	_address_edit.editable = not online
-	_port_spin.editable = not online
-	_host_button.disabled = online
-	_join_button.disabled = online
-	_leave_button.disabled = not online
-	_leave_button.text = CANCEL_TEXT if _is_connecting() else LEAVE_TEXT
-
-
-func _status_text() -> String:
-	var players: int = GameState.player_count()
-	if not NetManager.is_online():
-		return STATUS_SOLO
-	if NetManager.is_host():
-		return STATUS_HOSTING % [_session_port, players, GameState.MAX_PLAYERS]
-	if _is_connecting():
-		return STATUS_CONNECTING % [_session_address, _session_port]
-	return STATUS_CONNECTED % [_session_address, _session_port, players, GameState.MAX_PLAYERS]
+	var busy: bool = _entry.is_busy()
+	_status_label.text = _entry.status_text()
+	_message_label.text = _entry.message()
+	_host_button.disabled = busy
+	_join_button.disabled = busy
+	_leave_button.disabled = not busy
+	_leave_button.text = CANCEL_TEXT if _entry.is_connecting() else _entry.leave_text()
+	_entry.refresh()

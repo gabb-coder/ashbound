@@ -102,6 +102,22 @@
 	};
 	document.addEventListener('visibilitychange', askForFrame);
 
+	// ---- Pasting ----
+
+	// The engine cancels what a browser does with a key, and with it the paste
+	// event, the only way to be handed the clipboard without a permission prompt.
+	// So it never gets to see this one. The game listens for the event instead.
+	window.addEventListener(
+		'keydown',
+		(event) => {
+			const isPaste =
+				((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'v') ||
+				(event.shiftKey && event.key === 'Insert');
+			if (isPaste) event.stopImmediatePropagation();
+		},
+		true, // before it reaches the canvas, where the engine listens
+	);
+
 	// ---- What the game may call ----
 
 	window.ashboundPage = {

@@ -7,6 +7,12 @@ func test_takes_a_code_however_it_is_typed() -> void:
 		assert_eq(RoomCode.clean(typed), "ABC234", typed)
 
 
+func test_takes_a_code_or_a_link_as_pasted() -> void:
+	for pasted: String in ["abc 234", "https://game.example/?room=ABC234", "ABC234567"]:
+		assert_eq(RoomCode.from_text(pasted), "ABC234", pasted)
+	assert_eq(RoomCode.from_text("ab"), "AB", "as far as it is typed")
+
+
 func test_a_code_has_six_characters_of_the_alphabet() -> void:
 	assert_true(RoomCode.is_valid("ABC234"))
 	for wrong: String in ["", "ABC23", "ABC2345", "abc234", "ABC230", "ABC23I", "ABC 23"]:

@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://src/ui/lobby_menu.gd" id="1_lobby"]
 [ext_resource type="Shader" path="res://src/ui/shaders/menu_backdrop.gdshader" id="2_backdrop"]
@@ -6,6 +6,8 @@
 [ext_resource type="FontFile" path="res://assets/fonts/rajdhani/Rajdhani-SemiBold.ttf" id="4_semibold"]
 [ext_resource type="FontFile" path="res://assets/fonts/rajdhani/Rajdhani-Bold.ttf" id="5_bold"]
 [ext_resource type="Script" path="res://src/ui/lobby_roster.gd" id="6_roster"]
+[ext_resource type="Script" path="res://src/ui/address_entry.gd" id="7_address"]
+[ext_resource type="Script" path="res://src/ui/room_entry.gd" id="8_room"]
 
 [sub_resource type="ShaderMaterial" id="mat_backdrop"]
 shader = ExtResource("2_backdrop")
@@ -31,6 +33,23 @@ spacing_bottom = -34
 base_font = ExtResource("4_semibold")
 spacing_glyph = 4
 
+[sub_resource type="FontVariation" id="font_code"]
+base_font = ExtResource("5_bold")
+spacing_glyph = 8
+spacing_top = -10
+spacing_bottom = -14
+
+[sub_resource type="StyleBoxFlat" id="plate_room"]
+content_margin_left = 24.0
+content_margin_top = 14.0
+content_margin_right = 20.0
+content_margin_bottom = 14.0
+bg_color = Color(0.035, 0.035, 0.045, 0.78)
+border_width_left = 4
+border_color = Color(1, 0.48, 0.14, 1)
+corner_radius_bottom_right = 14
+corner_detail = 1
+
 [sub_resource type="Gradient" id="grad_dot"]
 offsets = PackedFloat32Array(0, 0.4, 1)
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.5, 1, 1, 1, 0)
@@ -46,6 +65,14 @@ fill_to = Vector2(1, 0.5)
 [node name="LobbyMenu" type="CanvasLayer"]
 layer = 10
 script = ExtResource("1_lobby")
+
+[node name="AddressEntry" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("7_address")
+
+[node name="RoomEntry" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("8_room")
 
 [node name="Backdrop" type="ColorRect" parent="."]
 unique_name_in_owner = true
@@ -201,11 +228,83 @@ layout_mode = 2
 text = "HOST SESSION"
 alignment = 0
 
+[node name="RoomRow" type="HBoxContainer" parent="Content/Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="RoomLabel" type="Label" parent="Content/Column/RoomRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.63, 0.6, 1)
+theme_override_fonts/font = SubResource("font_spaced")
+theme_override_font_sizes/font_size = 20
+text = "ROOM CODE"
+
+[node name="RoomCode" type="LineEdit" parent="Content/Column/RoomRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "from your friend"
+context_menu_enabled = false
+
 [node name="Join" type="Button" parent="Content/Column"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "JOIN SESSION"
 alignment = 0
+
+[node name="RoomCard" type="PanelContainer" parent="Content/Column"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 198)
+layout_mode = 2
+theme_override_styles/panel = SubResource("plate_room")
+
+[node name="Rows" type="VBoxContainer" parent="Content/Column/RoomCard"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="CodeRow" type="HBoxContainer" parent="Content/Column/RoomCard/Rows"]
+layout_mode = 2
+
+[node name="CodeColumn" type="VBoxContainer" parent="Content/Column/RoomCard/Rows/CodeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="CodeLabel" type="Label" parent="Content/Column/RoomCard/Rows/CodeRow/CodeColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.63, 0.6, 1)
+theme_override_fonts/font = SubResource("font_spaced")
+theme_override_font_sizes/font_size = 20
+text = "ROOM CODE"
+
+[node name="RoomCodeShown" type="Label" parent="Content/Column/RoomCard/Rows/CodeRow/CodeColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = SubResource("font_code")
+theme_override_font_sizes/font_size = 72
+
+[node name="CopyLink" type="Button" parent="Content/Column/RoomCard/Rows/CodeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+text = "COPY LINK"
+
+[node name="ReopenRoom" type="Button" parent="Content/Column/RoomCard/Rows/CodeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+text = "REOPEN ROOM"
+
+[node name="RoomNote" type="Label" parent="Content/Column/RoomCard/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.63, 0.6, 1)
+theme_override_font_sizes/font_size = 21
+autowrap_mode = 3
 
 [node name="Leave" type="Button" parent="Content/Column"]
 unique_name_in_owner = true
