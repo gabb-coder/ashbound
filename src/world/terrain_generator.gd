@@ -20,6 +20,10 @@ const RIDGE_SEED_OFFSET: int = 7919
 const BUMP_SEED_FACTOR: int = 17
 const BUMP_SEED_OFFSET: int = 104729
 const SEED_MASK: int = 0x7FFFFFFF
+## Each noise is moved by up to this far along x and z, whole m, by its seed.
+## At certain regular points a noise has the same value whatever its seed, so
+## without this all worlds would have summits in the same places.
+const LARGEST_MOVE: int = 4096
 
 var settings: TerrainSettings
 var ground_seed: int
@@ -53,6 +57,7 @@ func _init(with_settings: TerrainSettings, with_seed: int) -> void:
 		settings.ridge_wavelength, settings.ridge_octaves,
 		with_seed * RIDGE_SEED_FACTOR + RIDGE_SEED_OFFSET
 	)
+	_ridges.fractal_lacunarity = settings.ridge_layer_ratio
 	_bumps = _noise(
 		FastNoiseLite.TYPE_SIMPLEX, FastNoiseLite.FRACTAL_FBM,
 		settings.bump_wavelength, settings.bump_octaves,
@@ -174,4 +179,7 @@ static func _noise(
 	noise.fractal_octaves = octaves
 	noise.frequency = 1.0 / wavelength
 	noise.seed = noise_seed & SEED_MASK
+	var draw: RandomNumberGenerator = RandomNumberGenerator.new()
+	draw.seed = noise.seed
+	noise.offset = Vector3(draw.randi() % LARGEST_MOVE, draw.randi() % LARGEST_MOVE, 0.0)
 	return noise

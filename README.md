@@ -290,7 +290,7 @@ Set `GODOT` to the Godot binary if it is not on your `PATH` as `godot`.
 Everything outside the arena's level ground (256 × 320 m) is made from one
 number, the ground seed. The host picks it for each session and sends it to
 whoever joins; every peer works out the same hills from it, so no ground is
-ever sent. The land spans about 80 m from its lowest hollow to its highest
+ever sent. The land spans about 85 m from its lowest hollow to its highest
 ridge, with cliffs in between, and ends about 8 km out in a wall nobody can
 climb. Ground steeper than 42° cannot be walked on: you slide down it.
 

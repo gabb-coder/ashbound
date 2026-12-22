@@ -28,10 +28,14 @@ const CHUNK_SIZE: int = 64
 
 @export_group("Ridges")
 ## Height of the crests that stand on the hills, m.
-@export var ridge_height: float = 34.0
+@export var ridge_height: float = 42.0
 ## Distance from one crest to the next, m.
 @export var ridge_wavelength: float = 640.0
 @export var ridge_octaves: int = 3
+## How many times shorter the waves of each layer of crests are than those of
+## the last. Not a whole number: such layers would all have a crest at the
+## same regular points, and every one of those would be a summit.
+@export var ridge_layer_ratio: float = 1.77
 
 @export_group("Bumps")
 ## Unevenness underfoot: how far it rises and falls, m.

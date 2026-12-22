@@ -42,7 +42,7 @@ func test_the_ground_is_the_same_to_the_last_bit_on_every_build() -> void:
 			digest.update(_block(ground, block[0], block[1]).to_byte_array())
 	assert_eq(
 		digest.finish().hex_encode(),
-		"e02f22b035d17ece03e2ad0350d84b6d1fb2f0b6264b98d5cd3860dc2df16dbe"
+		"1f90ea66c61a49558625d5516c49985ca98296d97b5c3c64d06ed15aa56c6f1e"
 	)
 
 
@@ -50,6 +50,53 @@ func test_the_same_seed_gives_the_same_ground_and_another_gives_another() -> voi
 	var at: Vector2 = Vector2(900.0, 400.0)
 	assert_eq(_block(_ground(5), at, 1.0), _block(_ground(5), at, 1.0))
 	assert_ne(_block(_ground(5), at, 1.0), _block(_ground(6), at, 1.0))
+
+
+## Whether nothing 40 or 70 m from (x, z) is as high.
+func _is_summit(ground: TerrainGenerator, at: Vector2) -> bool:
+	var height: float = ground.height_at(at.x, at.y)
+	for bearing: int in 12:
+		var way: Vector2 = Vector2.from_angle(TAU * bearing / 12.0)
+		for out: float in [40.0, 70.0]:
+			if ground.height_at(at.x + way.x * out, at.y + way.y * out) >= height:
+				return false
+	return true
+
+
+func test_no_place_is_a_summit_in_every_world() -> void:
+	var left: PackedVector2Array = []
+	for x: int in range(-900, 901, 20):
+		for z: int in range(-900, 901, 20):
+			if not SETTINGS.pad.has_point(Vector2(x, z)):
+				left.append(Vector2(x, z))
+	for ground_seed: int in SEEDS:
+		var ground: TerrainGenerator = _ground(ground_seed)
+		var still: PackedVector2Array = []
+		for at: Vector2 in left:
+			if _is_summit(ground, at):
+				still.append(at)
+		left = still
+	assert_eq(left.size(), 0, "summits whatever the seed: %s" % left)
+
+
+## The points at which a noise is always 0, and so a crest, form a regular
+## grid. Most of them are nothing more than a place on a crest.
+func test_summits_do_not_stand_in_rows() -> void:
+	var points: int = 0
+	var summits: int = 0
+	for ground_seed: int in SEEDS:
+		var ground: TerrainGenerator = _ground(ground_seed)
+		var moved: Vector2 = Vector2(ground._ridges.offset.x, ground._ridges.offset.y)
+		for row: int in range(-9, 26):
+			for column: int in range(-9, 26):
+				var skew: float = (row + column) * (3.0 - sqrt(3.0)) / 6.0
+				var at: Vector2 = Vector2(row - skew, column - skew) * SETTINGS.ridge_wavelength - moved
+				if at.length() < 700.0 or at.length() > 6000.0:
+					continue
+				points += 1
+				summits += 1 if _is_summit(ground, at) else 0
+	assert_gt(points, 1000)
+	assert_lt(float(summits) / points, 0.35, "share of them that are summits")
 
 
 func test_the_pad_is_exactly_level_whatever_the_seed() -> void:

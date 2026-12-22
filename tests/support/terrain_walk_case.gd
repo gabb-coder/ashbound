@@ -10,8 +10,11 @@ const TICKS: int = 60
 const ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"move_left", &"move_right", &"jump", &"sprint", &"crouch",
 ]
-## The brow of a cliff of 53 degrees and 30 m, and the way down it, canonical.
-const BROW: Vector2 = Vector2(1536.0, -415.0)
+## The brow of a cliff of 54 degrees and 29 m, canonical. It falls toward -z.
+const BROW: Vector2 = Vector2(-2412.0, -546.0)
+## Hills with some ground too steep to stand on, canonical, and a way over them.
+const HILLS: Vector2 = Vector2(1000.0, -380.0)
+const OVER_HILLS: Vector2 = Vector2(0.4, -1.0)
 
 var player: Player
 ## Ids of the sounds made, with how often.

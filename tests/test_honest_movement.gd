@@ -4,7 +4,7 @@ extends MovementCase
 
 
 func test_running_and_jumping_over_hills_and_moves_of_the_origin() -> void:
-	arrive(Vector2(1450.0, -380.0), Vector2(1.0, -0.4))
+	arrive(HILLS, OVER_HILLS)
 	hold(&"move_forward")
 	hold(&"sprint")
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -47,7 +47,7 @@ func test_a_player_downed_on_a_cliff() -> void:
 
 
 func test_crawling_every_way_across_a_slope() -> void:
-	arrive(Vector2(1450.0, -380.0), Vector2(1.0, -0.4))
+	arrive(HILLS, OVER_HILLS)
 	await ticks(20)
 	hold(&"move_forward")
 	await record(TICKS)
@@ -72,7 +72,7 @@ func test_along_the_rim_of_the_world() -> void:
 	await assert_believed("rim")
 
 
-## The respawns are 1.6 km apart, and the player learns of them late.
+## The respawns are 2.5 km apart, and the player learns of them late.
 func test_downed_then_respawned_far_away() -> void:
 	arrive(BROW + Vector2(0.0, -40.0), Vector2(0.0, -1.0))
 	add_pad()

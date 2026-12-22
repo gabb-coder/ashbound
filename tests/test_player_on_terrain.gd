@@ -3,7 +3,7 @@ extends TerrainWalkCase
 
 
 func test_a_long_run_over_hills_and_cliffs_never_leaves_the_ground() -> void:
-	arrive(Vector2(1450.0, -380.0), Vector2(1.0, -0.4))
+	arrive(HILLS, OVER_HILLS)
 	hold(&"move_forward")
 	hold(&"sprint")
 	var settings: PlayerMovementSettings = player.movement_settings
