@@ -11,12 +11,22 @@ extends RefCounted
 
 var _streaming: GroundStreaming
 var _pad: Rect2
+## For each size, how near the viewer has to be for four smaller tiles to be
+## drawn in place of one, m. That is so from a little further off than the
+## smaller ones begin to show their own shape, by as far as the viewer may go
+## before anyone looks again: so they always take over unseen.
+var _splits_within: PackedFloat32Array = []
 
 
 ## `pad` is the level's own ground, canonical x and z.
 func _init(streaming: GroundStreaming, pad: Rect2) -> void:
 	_streaming = streaming
 	_pad = pad
+	# The smallest never splits.
+	_splits_within.append(-INF)
+	for size: int in range(1, streaming.tile_sizes):
+		var side: float = side_of(Vector3i(0, 0, size))
+		_splits_within.append(side * streaming.split_factor + streaming.reselect_distance)
 
 
 ## Side of a tile, m.
@@ -74,27 +84,30 @@ func _roots(eye: Vector2, reach: float) -> Array[Vector3i]:
 func _want(
 	key: Vector3i, eye: Vector2, is_needed: bool, found: Dictionary[Vector3i, bool]
 ) -> void:
-	var away: float = distance_to(key, eye)
+	var area: Rect2 = area_of(key)
+	var away: float = eye.distance_to(eye.clamp(area.position, area.end))
 	# The viewer may come nearer, or leave.
 	var nearer: float = away - _streaming.prefetch_distance
 	var further: float = away + _streaming.prefetch_distance
-	if nearer >= _streaming.view_distance or _is_on_pad(key):
+	if nearer >= _streaming.view_distance or _pad.encloses(area):
 		return
 	is_needed = is_needed and away < _streaming.view_distance
-	var splits: bool = _splits(key, away)
-	if not _splits(key, further):
+	var near: float = _splits_within[key.z]
+	var splits: bool = away < near
+	if further >= near:
 		found[key] = is_needed and not splits
-	if _splits(key, nearer):
+	if nearer < near:
 		for child: int in 4:
 			_want(_child(key, child), eye, is_needed and splits, found)
 
 
 ## Adds to `found` what covers tile `key`. Returns whether anything can.
 func _cover(key: Vector3i, eye: Vector2, ready: Dictionary, found: Array[Vector3i]) -> bool:
-	var away: float = distance_to(key, eye)
-	if away >= _streaming.view_distance or _is_on_pad(key):
+	var area: Rect2 = area_of(key)
+	var away: float = eye.distance_to(eye.clamp(area.position, area.end))
+	if away >= _streaming.view_distance or _pad.encloses(area):
 		return true
-	var splits: bool = _splits(key, away)
+	var splits: bool = away < _splits_within[key.z]
 	if splits and _cover_with_children(key, eye, ready, found):
 		return true
 	if ready.has(key):
@@ -122,25 +135,12 @@ func _cover_with_children(
 func _cover_partly(
 	key: Vector3i, eye: Vector2, ready: Dictionary, found: Array[Vector3i]
 ) -> void:
-	if not _splits(key, distance_to(key, eye)):
+	if distance_to(key, eye) >= _splits_within[key.z]:
 		return
 	for index: int in 4:
 		var child: Vector3i = _child(key, index)
 		if not _cover(child, eye, ready, found):
 			_cover_partly(child, eye, ready, found)
-
-
-## Whether a tile `away` metres off is to be drawn as four smaller ones. That
-## is so from a little further off than the smaller ones begin to show their
-## own shape, by as far as the viewer may go before anyone looks again: so
-## they always take over unseen.
-func _splits(key: Vector3i, away: float) -> bool:
-	var near: float = side_of(key) * _streaming.split_factor + _streaming.reselect_distance
-	return key.z > 0 and away < near
-
-
-func _is_on_pad(key: Vector3i) -> bool:
-	return _pad.encloses(area_of(key))
 
 
 static func _child(key: Vector3i, index: int) -> Vector3i:
