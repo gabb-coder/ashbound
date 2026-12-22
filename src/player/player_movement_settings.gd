@@ -151,6 +151,12 @@ func get_jump_speed() -> float:
 	return sqrt(2.0 * gravity * jump_height)
 
 
+## Fastest a body that makes for `speed` on the flat goes across any ground it
+## can stand on, m/s: straight down the steepest.
+func get_top_ground_speed(speed: float) -> float:
+	return speed * (1.0 + downhill_bonus * sin(deg_to_rad(max_floor_angle_degrees)))
+
+
 ## Share of its speed a body loses that meets the ground at `landing_speed`
 ## m/s.
 func get_landing_loss(landing_speed: float) -> float:

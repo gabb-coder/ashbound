@@ -85,6 +85,12 @@ signal noise_made(sound: SoundSet, world_position: Vector3, loudness: float, mak
 @warning_ignore("unused_signal")
 signal noise_cut(sound: SoundSet, world_position: Vector3)
 
+## Host only: a report of player `peer_id`'s movement was refused, the first
+## of those refused in a row. `reason` is a MovementJudge.Verdict. The player
+## is sent back only if it goes on (MovementWatch).
+@warning_ignore("unused_signal")
+signal movement_refused(peer_id: int, reason: int)
+
 ## The ground under this peer became another world's: it joined a session
 ## (GameState.ground_seed). A client hears of it before it is told where
 ## anyone is in that world.

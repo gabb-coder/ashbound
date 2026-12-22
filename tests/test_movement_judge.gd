@@ -1,0 +1,247 @@
+extends GutTest
+## Whether the host believes one report after another, on flat ground with no
+## scene: MovementJudge and, for sending back, WatchedPlayer. What real
+## players and cheats do over real ground is in test_honest_movement.gd and
+## test_cheated_movement.gd.
+
+const LIMITS: MovementLimits = preload("res://src/net/default_movement_limits.tres")
+const MOVEMENT: PlayerMovementSettings = preload("res://src/player/default_movement_settings.tres")
+const STAND: PlayerStance.Kind = PlayerStance.Kind.STAND
+const DOWNED: PlayerStance.Kind = PlayerStance.Kind.DOWNED
+const ACCEPTED: MovementJudge.Verdict = MovementJudge.Verdict.ACCEPTED
+const STALE: MovementJudge.Verdict = MovementJudge.Verdict.STALE
+const EVERY: float = 0.05
+const START: float = 50.0
+
+var _player: WatchedPlayer
+var _ground: FlatGround
+var _now: float
+
+
+class FlatGround:
+	extends MovementSurroundings
+	var has_monster: bool = false
+	var is_box_there: bool = false
+	var radius: float = INF
+
+	func is_in_world(at: Vector3) -> bool:
+		return at.length() < radius
+
+	func ground_height(_at: Vector3) -> float:
+		return 0.0
+
+	func is_held_up(_at: Vector3, _reach: float) -> bool:
+		return is_box_there
+
+	func is_near_monster(_at: Vector3) -> bool:
+		return has_monster
+
+
+func before_each() -> void:
+	_player = WatchedPlayer.new(LIMITS, MOVEMENT)
+	_ground = FlatGround.new()
+	_now = START
+
+
+## A report that arrives the moment it is sent.
+func _report(at: Vector3, stance: PlayerStance.Kind = STAND) -> MovementJudge.Verdict:
+	_player.take(_now, at, stance, _now, _ground)
+	return _player.verdict
+
+
+## Reports for `seconds` from `from` at `velocity`; returns the last verdict.
+func _go(
+	from: Vector3, velocity: Vector3, seconds: float, stance: PlayerStance.Kind = STAND
+) -> MovementJudge.Verdict:
+	for step: int in roundi(seconds / EVERY):
+		_now += EVERY
+		_report(from + velocity * EVERY * (step + 1), stance)
+	return _player.verdict
+
+
+func test_the_limits_follow_from_how_players_move() -> void:
+	assert_gt(LIMITS.run_speed(MOVEMENT), 7.0, "a run straight down the steepest ground")
+	assert_lt(LIMITS.run_speed(MOVEMENT), MOVEMENT.sprint_speed * 1.5)
+	assert_lt(LIMITS.crawl_speed(MOVEMENT), LIMITS.run_speed(MOVEMENT) * 0.2)
+	assert_gt(LIMITS.climb_speed(MOVEMENT), MOVEMENT.vault_rise_speed)
+	assert_gt(LIMITS.climb_slack, MOVEMENT.jump_height)
+
+
+func test_a_player_nothing_was_expected_of_starts_where_it_says() -> void:
+	assert_eq(_report(Vector3(2060.0, 0.0, -7.0)), ACCEPTED)
+	assert_eq(_player.judge.place, Vector3(2060.0, 0.0, -7.0))
+
+
+func test_a_refused_report_moves_nothing_and_what_is_earned_goes_on() -> void:
+	_report(Vector3.ZERO)
+	_now += EVERY
+	assert_eq(_report(Vector3.RIGHT * 6.0), MovementJudge.Verdict.TOO_FAST)
+	assert_true(_player.starts_refusals)
+	assert_eq(_player.judge.place, Vector3.ZERO)
+	_now += 0.7
+	assert_eq(_report(Vector3.RIGHT * 6.0), ACCEPTED)
+	assert_false(_player.must_go_back)
+
+
+func test_each_thing_no_body_can_do_has_its_verdict() -> void:
+	_ground.radius = 500.0
+	_report(Vector3.ZERO)
+	_now += EVERY
+	assert_eq(_report(Vector3.RIGHT * 40.0), MovementJudge.Verdict.TELEPORT)
+	assert_true(_player.must_go_back)
+	assert_eq(_report(Vector3.UP * 5.0 + Vector3.RIGHT * 0.01), MovementJudge.Verdict.TOO_HIGH)
+	assert_eq(_report(Vector3.DOWN), MovementJudge.Verdict.UNDERGROUND)
+	assert_eq(_report(Vector3.RIGHT * 501.0), MovementJudge.Verdict.OUTSIDE_THE_WORLD)
+	assert_eq(_go(Vector3.ZERO, Vector3.UP * 2.5, 3.0), MovementJudge.Verdict.HOVERING)
+
+
+func test_old_repeated_and_future_reports_are_dropped_without_blame() -> void:
+	_report(Vector3.ZERO)
+	_now += 5.0
+	for sent_at: float in [START, START - 1.0, _now - LIMITS.oldest_report - 0.1, _now + 1.0]:
+		assert_false(_player.take(sent_at, Vector3.RIGHT * 90.0, STAND, _now, _ground))
+		assert_eq(_player.verdict, STALE)
+		assert_false(_player.starts_refusals)
+	assert_eq(_report(Vector3.RIGHT * 2.0), ACCEPTED)
+
+
+## Its clock is put back 0.3 s by a better answer from the host.
+func test_a_step_of_the_players_clock_is_no_offence() -> void:
+	var refused: int = 0
+	for step: int in 100:
+		_now += EVERY
+		var stamp: float = _now + (0.3 if step < 40 else 0.0)
+		_player.take(stamp, Vector3.RIGHT * 6.9 * EVERY * step, STAND, _now, _ground)
+		refused += 1 if _player.starts_refusals else 0
+	assert_eq(refused, 0)
+	assert_eq(_player.verdict, ACCEPTED)
+
+
+func test_a_flood_of_reports_is_cut_off() -> void:
+	var taken: int = 0
+	for step: int in 1000:
+		_now += 0.001
+		taken += 1 if _player.take(_now, Vector3.ZERO, STAND, _now, _ground) else 0
+	assert_between(taken, 60, roundi(LIMITS.reports_per_second * 2.0) + 1)
+
+
+func test_sent_back_only_after_patience_and_not_again_at_once() -> void:
+	_go(Vector3.ZERO, Vector3.ZERO, 1.0)
+	var times: Array[float] = []
+	var cheating_since: float = _now
+	for step: int in 60:
+		_now += EVERY
+		_report(Vector3.RIGHT * (6.0 + 20.0 * EVERY * step))
+		if _player.must_go_back:
+			times.append(_now - cheating_since)
+	assert_gt(times.size(), 0)
+	assert_between(times[0], EVERY, LIMITS.patience + 2.0 * EVERY)
+	for index: int in range(1, times.size()):
+		assert_gt(times[index] - times[index - 1], LIMITS.send_back_interval - EVERY)
+
+
+func test_sent_back_to_the_ground_not_into_the_air() -> void:
+	_go(Vector3.ZERO, Vector3.ZERO, 1.0)
+	_go(Vector3.ZERO, Vector3.UP * 2.5, 3.0)
+	assert_almost_eq(_player.judge.footing.place.y, 0.0, 0.01)
+
+
+## The first report after a silence shows it 9 m up, still falling.
+func test_a_fall_of_which_the_beginning_was_missed() -> void:
+	_ground.is_box_there = true
+	_go(Vector3.UP * 30.0, Vector3.ZERO, 1.0)
+	_ground.is_box_there = false
+	var fell_at: float = _now
+	_now += 2.0
+	while _player.judge.place.y > 0.0:
+		_now += EVERY
+		var height: float = maxf(30.0 - 0.5 * MOVEMENT.gravity * pow(_now - fell_at, 2.0), 0.0)
+		assert_eq(_report(Vector3.UP * height), ACCEPTED, "%.1f m up" % height)
+
+
+func test_what_was_sent_before_a_move_was_known_is_not_held_against_it() -> void:
+	_go(Vector3.ZERO, Vector3.ZERO, 1.0)
+	_player.judge.expect(Vector3.RIGHT * 300.0, _now)
+	assert_eq(_go(Vector3.ZERO, Vector3.FORWARD, 2.0), STALE)
+	assert_eq(_player.judge.place, Vector3.RIGHT * 300.0)
+	_now += EVERY
+	assert_eq(_report(Vector3.RIGHT * 301.0), ACCEPTED)
+	_now += EVERY
+	assert_eq(_report(Vector3.ZERO), MovementJudge.Verdict.TELEPORT, "it knows by now")
+
+
+func test_a_player_that_never_goes_where_it_is_put_is_told_again() -> void:
+	_go(Vector3.ZERO, Vector3.ZERO, 1.0)
+	_player.judge.expect(Vector3.RIGHT * 300.0, _now)
+	var verdict: MovementJudge.Verdict = _go(
+		Vector3.ZERO, Vector3.ZERO, LIMITS.word_seconds + 1.0
+	)
+	assert_eq(verdict, MovementJudge.Verdict.TELEPORT)
+
+
+## It died a step from where it respawns, so its place tells nothing.
+func test_a_dead_player_is_not_up_before_it_says_so() -> void:
+	_go(Vector3.ZERO, Vector3.ZERO, 1.0, DOWNED)
+	_player.judge.expect(Vector3.RIGHT, _now, true)
+	assert_eq(_go(Vector3.ZERO, Vector3.ZERO, 1.0, DOWNED), STALE)
+	assert_eq(_player.judge.place, Vector3.RIGHT)
+	_now += EVERY
+	assert_eq(_report(Vector3.RIGHT), ACCEPTED)
+
+
+func test_a_downed_player_may_crawl_but_not_run() -> void:
+	_player.judge.set_down(true, _now)
+	_go(Vector3.ZERO, Vector3.RIGHT * MOVEMENT.crawl_speed, 5.0, DOWNED)
+	assert_eq(_player.verdict, ACCEPTED)
+	var at: Vector3 = _player.judge.place
+	assert_eq(_go(at, Vector3.RIGHT * 4.0, 1.5, DOWNED), MovementJudge.Verdict.TOO_FAST)
+
+
+func test_up_and_down_again_while_nothing_got_through() -> void:
+	_player.judge.set_down(true, _now)
+	_go(Vector3.ZERO, Vector3.ZERO, 5.0, DOWNED)
+	_player.judge.set_down(false, _now)
+	_player.judge.set_down(true, _now + 1.2)
+	_now += 1.5
+	assert_eq(_report(Vector3.RIGHT * MOVEMENT.sprint_speed * 1.4, DOWNED), ACCEPTED)
+
+
+## It respawned 9 m from where it died, and was downed before it heard of that.
+func test_down_again_before_it_knew_it_was_up() -> void:
+	_player.judge.set_down(true, _now)
+	_go(Vector3.ZERO, Vector3.ZERO, 5.0, DOWNED)
+	_player.judge.expect(Vector3.RIGHT * 9.0, _now, true)
+	_player.judge.set_down(false, _now)
+	_player.judge.set_down(true, _now + 0.5)
+	assert_eq(_go(Vector3.ZERO, Vector3.ZERO, 2.0, DOWNED), STALE)
+	for step: int in roundi((LIMITS.word_seconds + 1.0) / EVERY):
+		_now += EVERY
+		_report(Vector3.RIGHT * 10.0, DOWNED)
+		assert_false(_player.starts_refusals)
+	assert_eq(_player.judge.place, Vector3.RIGHT * 10.0)
+
+
+func test_the_host_waits_for_its_word_to_reach_a_downed_player() -> void:
+	_player.judge.set_down(true, _now)
+	assert_eq(_go(Vector3.ZERO, Vector3.ZERO, LIMITS.word_seconds - 0.5), ACCEPTED)
+	# Nothing gets through for a while, that word included.
+	_now += 3.0
+	assert_eq(_go(Vector3.ZERO, Vector3.ZERO, LIMITS.word_seconds - 0.5), ACCEPTED)
+	assert_eq(_go(Vector3.ZERO, Vector3.ZERO, 1.0), MovementJudge.Verdict.NOT_DOWN)
+	_player.judge.set_down(false, _now)
+	assert_eq(_go(Vector3.ZERO, Vector3.ZERO, 1.0), ACCEPTED)
+
+
+func test_a_monster_may_shove_a_player_along_and_hold_it_up() -> void:
+	_ground.has_monster = true
+	assert_eq(_go(Vector3.ZERO, Vector3.RIGHT * 12.0, 3.0), ACCEPTED)
+	assert_eq(_go(_player.judge.place, Vector3.UP * 0.8, 2.0), ACCEPTED)
+	assert_eq(_go(_player.judge.place, Vector3.ZERO, 3.0), ACCEPTED)
+	_ground.has_monster = false
+	assert_eq(_go(_player.judge.place, Vector3.ZERO, 3.0), MovementJudge.Verdict.HOVERING)
+
+
+func test_something_to_stand_on_holds_a_player_up() -> void:
+	_ground.is_box_there = true
+	assert_eq(_go(Vector3.UP * 1.0, Vector3.UP * 1.0, 3.0), ACCEPTED)
+	assert_eq(_go(_player.judge.place, Vector3.ZERO, 3.0), ACCEPTED)

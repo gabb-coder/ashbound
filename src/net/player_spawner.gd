@@ -32,6 +32,9 @@ var _slots: Dictionary[int, int] = {}
 ## Client only: the spawn point the host assigned, until the player for this
 ## session exists to be put there.
 var _assigned_spawn_point: Variant = null
+## Client only: whether the player for this session has been put where the
+## host said it starts.
+var _is_placed: bool = false
 
 
 func _ready() -> void:
@@ -73,6 +76,13 @@ func session_is_live() -> bool:
 	return NetManager.is_online() and (NetManager.is_host() or NetManager.is_connected_to_host())
 
 
+## Whether this peer's own player is where the host wants it, so that the
+## others can be told where it goes. A client's is not until the host's word
+## of its spawn point has come: until then it stands in some other place.
+func is_placed() -> bool:
+	return NetManager.is_host() or _is_placed
+
+
 ## The spawn slot the host gave `peer_id`, or NO_SLOT. Only the host knows.
 func get_spawn_slot(peer_id: int) -> int:
 	return _slots.get(peer_id, NO_SLOT)
@@ -112,7 +122,9 @@ func _on_player_joined(peer_id: int) -> void:
 		_slots[peer_id] = _lowest_free_slot()
 		# The roster can name a peer just before or after its connection exists.
 		if multiplayer.get_peers().has(peer_id):
-			_receive_spawn_point.rpc_id(peer_id, _slot_position(_slots[peer_id]))
+			var spawn_point: Vector3 = _slot_position(_slots[peer_id])
+			_receive_spawn_point.rpc_id(peer_id, spawn_point)
+			_state_sync.expect(peer_id, spawn_point)
 	_queue_refresh()
 
 
@@ -140,6 +152,7 @@ func _place_on_assigned_spawn_point() -> void:
 		return
 	local_player.place(_assigned_spawn_point)
 	_assigned_spawn_point = null
+	_is_placed = true
 
 
 ## Roster and session changes arrive in bursts while a session starts or
@@ -156,6 +169,7 @@ func _refresh() -> void:
 	if not session_is_live():
 		_slots.clear()
 		_assigned_spawn_point = null
+		_is_placed = false
 	sync_players(_desired_players())
 
 

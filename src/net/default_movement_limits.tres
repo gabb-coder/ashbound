@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="MovementLimits" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/net/movement_limits.gd" id="1_limits"]
+
+[resource]
+script = ExtResource("1_limits")
+oldest_report = 1.5
+furthest_ahead = 0.5
+reports_per_second = 60.0
+word_seconds = 6.0
+speed_margin = 1.15
+distance_slack = 1.5
+distance_per_drop = 1.6
+climb_slack = 2.0
+arrival_slack_seconds = 0.15
+teleport_distance = 10.0
+air_slack = 1.5
+support_reach = 0.4
+touchdown_speed = 5.0
+deepest = 0.6
+monster_reach = 5.0
+monster_speed = 7.0
+settle_seconds = 2.0
+patience = 0.5
+send_back_interval = 1.5

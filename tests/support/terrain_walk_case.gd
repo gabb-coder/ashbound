@@ -29,6 +29,8 @@ func before_each() -> void:
 func after_each() -> void:
 	Engine.time_scale = 1.0
 	Engine.physics_ticks_per_second = TICKS
+	# Its stamps ran ahead of the clock, and never go back by themselves.
+	Combat.lag_compensation._clock.reset()
 	EventBus.noise_made.disconnect(_on_noise_made)
 	for action: StringName in ACTIONS:
 		Input.action_release(action)
