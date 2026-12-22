@@ -153,8 +153,17 @@ sleep 1
 run_peer medic join 1 --medic="$D1-$MEDIC_UNTIL,$D3-$MEDIC_GIVES_UP" --leave-after-revives=2 \
 	--leave-at="$MEDIC_GIVES_UP"
 sleep 0.5
-run_peer target join 1.5 --walk-away=2.5 --leave-at="$TARGET_LEAVES"
-sleep "$(awk "BEGIN { print $LATE_START - 1.5 }")"
+# The host tells them apart by the order they join in, and a lossy link can
+# hold the medic up: wait for it, for 2 s at most.
+LATER=0
+until grep -q 'event=condition .*from=NONE to=ALIVE' <(grep -v 'peer=1 ' "$LOGS/host.log") ||
+	[ "$LATER" -ge 20 ]; do
+	sleep 0.1
+	LATER=$((LATER + 1))
+done
+TARGET_START="$(awk "BEGIN { print 1.5 + $LATER * 0.1 }")"
+run_peer target join "$TARGET_START" --walk-away=2.5 --leave-at="$TARGET_LEAVES"
+sleep "$(awk "BEGIN { print $LATE_START - $TARGET_START }")"
 run_peer late join "$LATE_START" --leave-at="$LATE_LEAVES"
 wait
 
