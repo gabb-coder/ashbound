@@ -105,5 +105,11 @@ void sky() {
 			color += sun_irradiance * gain * limb * (1.0 - smoothstep(radius * 0.9, radius * 1.1, gamma));
 		}
 	}
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	// Compatibility reads a sky's colour as sRGB and turns it into linear light
+	// itself (gles3/shaders/sky.glsl), for the radiance map too. Given linear
+	// light it draws the haze too red and the sky light too dark.
+	color = max(1.055 * pow(color, vec3(1.0 / 2.4)) - 0.055, vec3(0.0));
+#endif
 	COLOR = color;
 }
