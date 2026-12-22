@@ -28,14 +28,14 @@ const HOST_GROUND_SEED: int = 77
 const CLIENT_GROUND_SEED: int = 78
 ## Where the host stands and where it sends the others, canonical x and z.
 const HOST_AT: Vector2 = Vector2(-200.0, -60.0)
-const RUN_FROM: Vector2 = Vector2(-311.0, 311.0)
+const RUN_FROM: Vector2 = Vector2(16.0, 440.0)
 const LATE_AT: Vector2 = Vector2(400.0, -480.0)
 ## The run, m. It passes the 512 m at which the origin shifts after some 70 m.
-const RUN_WAY: Vector2 = Vector2(-0.7071068, 0.7071068)
+const RUN_WAY: Vector2 = Vector2(0.0, 1.0)
 const RUN_LENGTH: float = 120.0
 ## How far up the runner aims from the end of its run, radians: at a hillside
-## some 290 m off, ground that no peer has loaded.
-const AIM_UP: float = 0.02
+## some 360 m off, ground that no peer has loaded.
+const AIM_UP: float = 0.025
 const FIRE_SECONDS: float = 0.3
 ## How far above the ground a player is put down, m.
 const SET_DOWN_HEIGHT: float = 0.1
