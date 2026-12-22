@@ -6,6 +6,16 @@
 script = ExtResource("1_streaming")
 load_ring = 1
 unload_ring = 2
+view_distance = 4096.0
+smallest_tile = 32
+tile_sizes = 6
+split_factor = 2.0
+prefetch_distance = 16.0
+reselect_distance = 4.0
+morph_start_share = 0.89
+skirt_spacings = 2.0
+clear_distance = 3000.0
+pad_clearance = 0.5
 budget = 2.0
 web_budget = 1.0
 covered_budget = 12.0

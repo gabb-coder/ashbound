@@ -1,0 +1,72 @@
+class_name GroundVeil
+extends CanvasLayer
+## Darkness over the world while its ground is not there yet: when the game
+## starts, when joining a session brings another world, and when this peer's
+## player is put down somewhere far off. It drops at once and lifts slowly,
+## as soon as the ground round the player is solid and drawn. What the haze
+## would hide may still be missing then.
+##
+## The world goes on under it, and new ground is made much faster
+## (ChunkManager.is_covered). It lies under the HUD and the menus.
+
+## How long it takes to lift, s.
+@export var lift_seconds: float = 0.8
+## This peer's player has been put down somewhere else, rather than got there,
+## when it moves further than this between two frames, m.
+@export var put_down_distance: float = 40.0
+
+var _is_down: bool = true
+## Where the own player was last seen, canonical; INF before it ever was.
+var _last_seen_at: Vector3 = Vector3.INF
+
+@onready var _cover: ColorRect = $Cover
+
+
+func _ready() -> void:
+	EventBus.ground_seed_changed.connect(_on_ground_seed_changed)
+	_tell_ground()
+
+
+func _process(delta: float) -> void:
+	var player_at: Vector3 = _own_position()
+	# While a session starts or ends this peer has no player for a moment. What
+	# it saw last stays.
+	if player_at.is_finite():
+		if _is_down or player_at.distance_to(_last_seen_at) > put_down_distance:
+			_is_down = not _is_ground_there(player_at)
+		_last_seen_at = player_at
+	_cover.color.a = 1.0 if _is_down else move_toward(_cover.color.a, 0.0, delta / lift_seconds)
+	_cover.visible = _cover.color.a > 0.0
+	_tell_ground()
+
+
+## Whether the player cannot see the world at all.
+func is_down() -> bool:
+	return _is_down
+
+
+func _is_ground_there(player_at: Vector3) -> bool:
+	var solid: ChunkManager = ChunkManager.active
+	var drawn: TerrainView = TerrainView.active
+	return (
+		(solid == null or solid.is_ready_round(player_at))
+		and (drawn == null or drawn.is_ready_round(player_at))
+	)
+
+
+func _tell_ground() -> void:
+	if ChunkManager.active != null:
+		ChunkManager.active.is_covered = _is_down
+
+
+func _own_position() -> Vector3:
+	var peer_id: int = NetManager.local_player_id()
+	if not GameState.has_player_position(peer_id):
+		return Vector3.INF
+	return GameState.get_player_position(peer_id)
+
+
+func _on_ground_seed_changed(_ground_seed: int) -> void:
+	_is_down = true
+	_cover.color.a = 1.0
+	_cover.visible = true
