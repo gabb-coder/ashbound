@@ -3,14 +3,16 @@
 ## Project Overview
 A 3D co-op open-world first-person shooter where up to 4 friends explore streaming terrain chunks, fight monster packs/bosses, and share loot/progression.
 - **Engine:** Godot 4.x (GDScript, text-based `.tscn` / `.tres` scenes)
-- **Networking:** Host-authoritative peer-to-peer (`ENetMultiplayerPeer` / `MultiplayerSynchronizer` + RPCs)
+- **Networking:** Host-authoritative peer-to-peer (`ENetMultiplayerPeer` on the desktop, `WebRTCMultiplayerPeer` with room codes in the browser / `MultiplayerSynchronizer` + RPCs)
 - **World:** Deterministic procedural/heightmap chunks with floating-origin support
 
 ## Directory Structure
 ```text
 project/
 ├── addons/             # Third-party plugins (DO NOT modify unless explicitly asked)
+├── api/                # The browser build's one server function (POST /api/signal: room codes)
 ├── assets/             # Raw models, audio, textures, shaders (read-only unless asked)
+├── server/             # What api/ is made of: rooms, mailboxes, connection helpers (Node)
 ├── src/
 │   ├── autoload/       # Singletons: GameState, NetManager, EventBus, WorldOrigin, Combat
 │   ├── player/         # FPS controller, camera, input, client prediction, health/revive
@@ -18,6 +20,7 @@ project/
 │   ├── enemies/        # Monster state machines, AI sensors, nav, archetypes, loot tables
 │   ├── world/          # ChunkManager, terrain/POI streaming, NavRegion baking, interactables
 │   ├── net/            # Lobby, RPC schemas, authority validation, interpolation buffers
+│   │   └── rooms/      # Browser co-op: room codes, signalling, WebRTC links
 │   ├── audio/          # AudioDirector, SoundSet/SoundPool, occlusion, reverb zones, foley; sets/ (.tres)
 │   └── ui/             # HUD, hitmarkers, world-space healthbars, lobby/inventory screens
 ├── tools/              # Offline scripts that build assets (e.g. audio/build_sounds.py); not loaded by the game

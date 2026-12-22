@@ -105,6 +105,7 @@ the game twice and join `127.0.0.1`.
 
 The session uses UDP on the chosen port (7777 by default). Across the
 internet the host has to forward that port; there is no relay or matchmaking.
+In a browser it is simpler: see [Browser version](#browser-version).
 
 The host has the last word on hits. Your shot, its tracer and where it lands
 show on your screen at once; your game then tells the host what your round
@@ -125,16 +126,71 @@ as it starts, and draws it a moment late, as they do players.
 
 ## Browser version
 
-A solo version also runs in a desktop browser. It has no co-op, because a
-browser cannot open the ENet connection a session uses, and it is drawn with
-the simpler Compatibility renderer. Build it into `build/web/` on Linux with:
+The game also runs in a desktop browser, alone or with up to three friends,
+with nothing to install. It is drawn with the simpler Compatibility renderer.
+
+### Playing with friends in a browser
+
+1. One of you opens the game's page and presses **Host a room**. A room code
+   of six letters and numbers appears.
+2. Press **Copy link** and send the link to your friends, or tell them the code.
+3. Your friends open the link and press **Join room**. Without the link, they
+   open the same page and type the code in first. Finding the room can take up
+   to half a minute.
+
+Friends can join at any time while there is a free place. If someone drops
+out, they can join again with the same code.
+
+What to know before you start:
+
+- **The host's computer runs the game for everyone.** It has to stay awake and
+  online. The host may switch to another tab or window, but closing or
+  reloading the page ends the game for everybody, and the next room gets a new
+  code.
+- **Some networks do not let two players connect.** Office, school, hotel and
+  mobile networks are the likeliest. The game then says that it found the room
+  but could not connect; trying another network usually helps. Whoever runs
+  the site can add a relay, which gets around most of this (see below).
+- **Everyone needs the browser version.** The desktop version cannot join a
+  browser room, nor the other way round.
+- **Your friends' computers learn your network address**, and yours learns
+  theirs, because the game runs directly between you. The website and the
+  public servers that help you find each other see it too. Only share a code
+  with people you trust.
+- **A room stops taking new players** when nobody has joined for two hours, or
+  when the host has been alone with the page hidden for 20 minutes. The game
+  goes on, and **Reopen room** lets people in again, perhaps with a new code.
+
+### Building and running it
+
+Build it into `build/web/` on Linux, then play it on this machine:
 
 ```bash
 tools/web/build.sh
+node tools/web/serve.mjs build/web
 ```
 
-`vercel.json` has Vercel run the same script. Pushing does not publish
+`serve.mjs` (Node 22) prints the address to open, and runs the service that
+room codes need in the same process. Open the page in two windows to try
+co-op. It serves this machine only and contacts no outside server.
+`--port=` picks the port, and `--signal=https://...` uses the room service of
+a deployment instead of its own.
+
+`vercel.json` has Vercel run the same build. Pushing does not publish
 anything: automatic deployments are off, so each one is started by hand.
+
+A deployment also runs `api/signal.mjs`, which passes the players' connection
+details between them until they are linked; the game itself never goes through
+it. It waits for messages in Vercel Queues and reads these environment
+variables:
+
+| Variable | |
+| --- | --- |
+| `SIGNAL_SECRET` | **Required.** At least 32 random characters, for instance from `openssl rand -hex 32`. It signs the hosts' claims to their room codes. Without it nobody can open or join a room; solo play still works. |
+| `ICE_SERVERS` | Optional. A JSON array of STUN or TURN servers, to use instead of the public STUN servers of Cloudflare and Google. |
+| `TURN_KEY_ID`, `TURN_KEY_API_TOKEN` | Optional, and only together. A Cloudflare TURN key: players whose networks allow no direct connection then play through Cloudflare's relay, which is charged by traffic. |
+
+Set them in the Vercel project's settings, never in the repository.
 
 ## Running the checks
 
@@ -258,6 +314,30 @@ numpy, but no speakers:
 
 ```bash
 tests/manual/creature_audio_capture.sh
+```
+
+Browser co-op check (the real game in Chromium pages: friends join by code,
+walk and shoot; a full room, a wrong code and another version are turned
+away; requests that fail once, players who give up or close their tab, and a
+link that works only by the address found last; a host whose page is hidden
+for a minute while another friend joins, is closed, or crashes):
+
+```bash
+tests/manual/web_smoke.sh
+LAG=120 JITTER=40 LOSS=10 tests/manual/web_smoke.sh
+```
+
+It needs Node 22, Chromium and about 6 GB of free memory, and takes some four
+minutes, most of it waiting for pages to start. Nothing is drawn, so it says
+nothing about how the game looks. It first makes a debug build with the test
+scenes in `build/web_smoke/`; `BUILD=build/web_smoke` tests the one already
+there. Set `GODOT` and `TEMPLATES` (see `tools/web/build.sh`) so that this
+does not download Godot, and `CHROMIUM` to the browser if it is not
+Playwright's. The room service, the page's own script and the local server
+have quicker tests of their own:
+
+```bash
+node --test tests/web/*.test.mjs
 ```
 
 Set `GODOT` to the Godot binary if it is not on your `PATH` as `godot`.
