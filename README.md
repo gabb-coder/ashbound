@@ -6,8 +6,9 @@ Architecture rules and conventions are in [CLAUDE.md](CLAUDE.md).
 ## Playing
 
 Open the project in Godot 4.4 and run it; the main scene is a small arena on
-a scorched plain, with three practice drones to shoot and two packs of
-monsters further out. WASD to move, mouse to
+level ground, with three practice drones to shoot and two packs of
+monsters further out, in the middle of 16 km of burnt hills you can walk
+into on every side ([World](#world)). WASD to move, mouse to
 look, Space to jump (pressed while moving at a ledge up to chest height, it climbs
 onto it), Shift to sprint, Ctrl or C to crouch (at a sprint this
 drops into a slide), left mouse to fire, right mouse to aim down the sight, R to reload. Running
@@ -44,8 +45,8 @@ After a revive or a respawn nothing can hurt you for 1.5 s. The host keeps
 everyone's health and runs every timer. Rounds do not hurt other players
 (there is no friendly fire); the Ashmaws do.
 
-Ashmaws keep to dens past the arch to the north and out on the plain to the
-south-east, three to a pack. They know only what they see, hear and feel:
+Ashmaws keep to dens past the arch to the north and out on the level ground
+to the south-east, three to a pack. They know only what they see, hear and feel:
 they see ahead of them and not behind, are slower to notice you when you
 crouch or keep still, and cannot see through stone; a shot carries a long way, footfalls much less
 so, and a wall between you muffles both. One that hears something comes to
@@ -57,7 +58,7 @@ it is close). When the breath stops, it has picked its line and will not
 turn from it: that is the moment to step aside. The sac is its weak spot,
 and a round there before the breath stops breaks the attack off. Its skull is
 plated: a hit there is worth no more than one to the body. They will not
-follow you further out on the plain than about 130 m, nor for long to where they
+follow you off the level ground round the arena, some 130 m out, nor for long to where they
 cannot reach you: stay there three seconds or so and they give you up.
 
 Everything that moves, fires or lands is heard. Footfalls follow your
@@ -70,7 +71,7 @@ stand. A monster's paws, breath, howl and jaws are heard as they are seen,
 and its direction and distance can be told from them. Distant sounds arrive
 late, at the speed of sound; anything with the world between it and you is
 quieter and duller; and under the arch or close behind a wall the space
-rings differently from the open plain. Other players make the same sounds
+rings differently from open ground. Other players make the same sounds
 for you that they make for themselves.
 
 The HUD shows a compass, the squad with distances to the other players, your
@@ -88,7 +89,7 @@ target and a banner for your own kills are off by default; **Arcade hit
 feedback** in the menu turns them on (the choice lasts until the game is
 closed).
 
-The plain lies under a low afternoon sun seen through ash haze. Shadows are
+The land lies under a low afternoon sun seen through ash haze. Shadows are
 long and soften away from what casts them, the light in them comes from the
 sky, and distant things fade into the haze. Nothing else glows unless it is
 hot or lit: the ground round the vents, a drone's core and the rifle's sight
@@ -119,6 +120,11 @@ later than that is turned down. Targets that stand still, like the practice
 drones, are judged where they stand. A monster's bite is judged the same way
 round: against where you were when your screen showed its jaws close, so a
 dodge that worked for you worked.
+
+Your own player moves on your screen without waiting for anyone. The host
+believes where your game says it is as long as a body could have got there:
+not faster than anyone can run, not through the air or the ground. A player
+who does not keep to that is put back where they last were.
 
 The host runs every monster's mind. Everyone else is told each thing it does
 as it starts, and draws it a moment late, as they do players.
@@ -248,6 +254,23 @@ tests/manual/monsters_smoke.sh
 LAG=120 JITTER=40 LOSS=10 tests/manual/monsters_smoke.sh
 ```
 
+Multi-process open world check (the client is sent 440 m out and runs on over
+a shift of its origin, the late joiner 620 m out the other way: all have the
+same ground, the host keeps it solid round each of them and lets go of it
+once they are gone, nobody gets to ground that is not there yet, everyone
+sees the runner with its feet on the ground, and its rounds land in the same
+place on every peer, on a hill none of them has loaded):
+
+```bash
+tests/manual/world_smoke.sh
+LAG=120 JITTER=40 LOSS=10 tests/manual/world_smoke.sh
+CHEAT=speed tests/manual/world_smoke.sh
+```
+
+With `CHEAT` the client breaks the rules in the middle of its run, and has to
+be put back, once, where every peer then sees it, and be able to walk on:
+`speed`, `teleport`, `fly` or `under` (into the ground).
+
 The monsters' sounds, recorded as the game mixes them three metres off and
 measured: a breath, a walk, each attack, the huff, the howl, a stagger, a
 death and the corpse sinking are each heard, and each breath in before an
@@ -261,6 +284,50 @@ tests/manual/creature_audio_capture.sh
 ```
 
 Set `GODOT` to the Godot binary if it is not on your `PATH` as `godot`.
+
+## World
+
+Everything outside the arena's level ground (256 × 320 m) is made from one
+number, the ground seed. The host picks it for each session and sends it to
+whoever joins; every peer works out the same hills from it, so no ground is
+ever sent. The land spans about 80 m from its lowest hollow to its highest
+ridge, with cliffs in between, and ends about 8 km out in a wall nobody can
+climb. Ground steeper than 42° cannot be walked on: you slide down it.
+
+- **Heights** (`src/world/terrain_generator.gd`): a pure function of the seed
+  and a place, the same to the bit on every platform tried (x86-64, arm64,
+  browser). `default_terrain.tres` holds the shape of the land. Changing it
+  changes the world for everyone, so all players need the same version.
+- **Solid ground** (`chunk_manager.gd`): height maps of 64 × 64 m in a block of
+  three by three round each player: on the host round everyone, on a client
+  round its own player. `ChunkManager.require()` makes the ground under a
+  place at once, for spawns and teleports.
+- **Seen ground** (`terrain_view.gd`): tiles of 32 m near the camera, up to
+  1024 m at 4 km. A tile slides onto the next bigger one's surface before that
+  takes over, so the change does not show. Soil gives way to bare rock on
+  steep ground, in what you see and in what a foot or a round meets.
+- **Rays** (`world_ray.gd`): use `WorldRay` for sight, sound and rounds, not the
+  physics engine directly. It also meets ground nobody has loaded, and works
+  round an engine fault that lets long rays through height maps.
+- **Putting a character elsewhere** (`body_placement.gd`): call
+  `BodyPlacement.settle()` after moving one a long way in one go. The physics
+  engine otherwise sweeps it over all the ground between.
+- **Time**: new ground gets at most 2 ms a frame, 1 ms in a browser
+  (`default_ground_streaming.tres`). While there is none to stand on or see, at
+  the start or in a new world, the screen stays dark.
+
+In a browser, running 1 km took 0.29 ms a frame on average for new ground, and
+0.36 ms for a host with three others running far apart. 95 % of frames spent
+less than 1.3 ms on it; the worst spent 17 ms. The whole
+frame took 4 to 5 ms, and 7 ms or less in 95 % of them. That is processor time
+on the cloud machine this was made on, with the 3D view switched off. The first
+ground takes about 0.6 s of work before the screen clears. What drawing it
+costs has not been measured on a real GPU.
+
+What the world does not have yet: monsters, buildings or anything to find out
+there (the Ashmaws stay on the level ground), plants or loose rocks, and harm
+from falling. A cheat who runs up to about 1.3 times as fast as the game
+allows is not noticed.
 
 ## Sound
 
@@ -282,7 +349,7 @@ Levels were set by measuring a recording of the game's output, not by ear.
 
 ## Light and atmosphere
 
-The sandbox is lit the way an outdoor scene is: one shadow-casting sun,
+The world is lit the way an outdoor scene is: one shadow-casting sun,
 11.5° above the horizon, and the sky. There is no fill light and no flat
 ambient colour. Shade is lit by the sky alone, darkened by screen-space
 ambient occlusion where surfaces close in. Exposure is fixed (AgX

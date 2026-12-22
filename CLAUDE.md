@@ -16,7 +16,7 @@ project/
 │   ├── player/         # FPS controller, camera, input, client prediction, health/revive
 │   ├── weapons/        # BaseWeapon, hitscan/projectile logic, recoil, ammo, weapon data (.tres)
 │   ├── enemies/        # Monster state machines, AI sensors, nav, archetypes, loot tables
-│   ├── world/          # ChunkManager, terrain/POI streaming, NavRegion baking, interactables
+│   ├── world/          # ChunkManager, terrain generation and drawn tiles, WorldRay, surfaces, nav baking of the level
 │   ├── net/            # Lobby, RPC schemas, authority validation, interpolation buffers
 │   ├── audio/          # AudioDirector, SoundSet/SoundPool, occlusion, reverb zones, foley; sets/ (.tres)
 │   └── ui/             # HUD, hitmarkers, world-space healthbars, lobby/inventory screens
@@ -34,7 +34,7 @@ project/
 2. **Open-World & Floating Origin**
    - World coordinates shift via `WorldOrigin` whenever the local player moves > `512.0` units from `(0, 0, 0)`.
    - Never cache raw global positions across frames for network sync; convert to/from canonical world coordinates (`WorldOrigin.to_world(pos)` / `WorldOrigin.to_local(pos)`).
-   - `ChunkManager` loads/unloads chunks based on the union of all connected players' canonical positions.
+   - On the host, `ChunkManager` loads/unloads chunks based on the union of all connected players' canonical positions; a client keeps only those round its own player.
 
 3. **Physics Layers & Masks**
    - Layer 1: `World` (terrain, static geometry)
