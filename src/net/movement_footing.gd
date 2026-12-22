@@ -35,9 +35,10 @@ func _init(limits: MovementLimits, movement: PlayerMovementSettings) -> void:
 	_movement = movement
 
 
-## The player stands at `at`.
-func stand(at: Vector3) -> void:
-	place = at
+## The player stands at `at`, `clearance` over the ground. Where that is a
+## little under it, which is no offence, the ground above is what holds it up.
+func stand(at: Vector3, clearance: float = 0.0) -> void:
+	place = at + Vector3.DOWN * minf(clearance, 0.0)
 	_level = at.y
 	_stamp = NAN
 	_arrival = NAN
@@ -62,7 +63,7 @@ func allows(
 	note_aloft(sent_at, now)
 	var near: float = _limits.support_reach
 	if clearance <= near or surroundings.is_held_up(at, near) or surroundings.is_near_monster(at):
-		stand(at)
+		stand(at, clearance)
 		return true
 	var reach: float = near + _limits.touchdown_speed * unheard
 	if clearance <= reach:

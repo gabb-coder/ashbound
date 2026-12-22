@@ -123,7 +123,7 @@ func _check(
 	if not place.is_finite():
 		_by_stamp.fill(sent_at)
 		_by_arrival.fill(now)
-		footing.stand(at)
+		footing.stand(at, clearance)
 		return Verdict.ACCEPTED
 
 	var speed: float = (

@@ -146,6 +146,17 @@ func test_sent_back_to_the_ground_not_into_the_air() -> void:
 	assert_almost_eq(_player.judge.footing.place.y, 0.0, 0.01)
 
 
+## A body may seem a little under the ground without being refused, but nobody
+## is put down there.
+func test_sent_back_onto_the_ground_not_into_it() -> void:
+	_report(Vector3.DOWN * 0.3)
+	assert_almost_eq(_player.judge.footing.place.y, 0.0, 0.001, "from the first report")
+	_go(Vector3.ZERO, Vector3.DOWN * 0.5, 2.0)
+	assert_eq(_player.verdict, MovementJudge.Verdict.UNDERGROUND)
+	assert_lt(_player.judge.place.y, -0.4)
+	assert_almost_eq(_player.judge.footing.place.y, 0.0, 0.001)
+
+
 ## The first report after a silence shows it 9 m up, still falling.
 func test_a_fall_of_which_the_beginning_was_missed() -> void:
 	_ground.is_box_there = true
