@@ -21,6 +21,11 @@ signal session_started
 @warning_ignore("unused_signal")
 signal session_ended(reason: StringName)
 
+## Something changed about this peer's co-op room: `state` (RoomService.State),
+## `code`, or what NetManager.rooms says about them. Browser build only.
+@warning_ignore("unused_signal")
+signal room_changed(state: int, code: String)
+
 ## A menu started or stopped covering the game on this peer.
 @warning_ignore("unused_signal")
 signal menu_visibility_changed(is_open: bool)

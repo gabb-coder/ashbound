@@ -27,6 +27,8 @@ var clock: NetClock = NetClock.new()
 ## Every RPC handler hands its work to this, which runs it at once unless a
 ## check has made what this peer receives late, uneven or lossy (configure).
 var links: NetLinks = NetLinks.new()
+## Starts sessions between browser pages, by room code. It has no RPCs.
+var rooms: RoomService = RoomService.new()
 
 ## Set while connecting or connected to someone else's session.
 var _is_client: bool = false
@@ -36,6 +38,8 @@ var _session_clock: SessionClock = SessionClock.new()
 func _ready() -> void:
 	links.local_id_source = multiplayer.get_unique_id
 	links.time_source = local_time
+	rooms.name = "Rooms"
+	add_child(rooms)
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connected_to_server.connect(_on_connected_to_server)

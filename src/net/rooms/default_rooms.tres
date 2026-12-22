@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="RoomSettings" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/net/rooms/room_settings.gd" id="1_settings"]
+
+[resource]
+script = ExtResource("1_settings")
+request_timeout_seconds = 8.0
+retry_seconds = 0.5
+max_retry_seconds = 4.0
+reach_service_seconds = 15.0
+trouble_seconds = 5.0
+poll_seconds = 1.0
+busy_seconds = 300.0
+idle_poll_seconds = 5.0
+drowsy_poll_seconds = 15.0
+drowsy_seconds = 1800.0
+close_seconds = 7200.0
+hidden_alone_seconds = 1200.0
+renew_seconds = 3600.0
+renew_retry_seconds = 60.0
+hello_repeat_seconds = 4.0
+answer_wait_seconds = 30.0
+max_newcomers_per_minute = 20
+gather_seconds = 1.0
+late_address_seconds = 0.5
+link_seconds = 15.0
+seat_hold_seconds = 20.0
+unreliable_lifetime_ms = 100
+max_sdp_length = 8192
+max_candidates = 20
+max_candidates_per_link = 60
