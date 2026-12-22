@@ -6,7 +6,8 @@
 // 600 MB of memory.
 //   a hidden host   the host in another tab, and then crashed
 //   a session       from the first friend to the host leaving
-//   getting in      lost messages, seats that free up, and refusals
+//   getting in      lost messages, seats that free up, refusals, and a hostile
+//                   player
 //   late addresses  a link that only works by the address found last
 //
 //   LAG, JITTER (ms), LOSS (%)  a stand-in for a poor connection on every page
@@ -15,6 +16,7 @@
 import assert from 'node:assert/strict';
 import { describe } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { linkRawPeer } from './lib/raw_peer.mjs';
 import { inSteps, setStage, unavailable } from './lib/stage.mjs';
 
 const MONSTERS = 6;
@@ -130,10 +132,29 @@ describe('browser co-op', { concurrency: 2 }, () => {
 		let host, anna, ben, cyd, dan;
 		let code, stoodAt;
 
-		step('a friend joins by code and gets the same world', async () => {
+		step('a friend who cancels just before the link opens does not turn up', async () => {
 			host = await stage.player('host');
 			code = await host.host();
 			anna = await stage.player('anna');
+			// The host reads the answer once anna is gone, and never her goodbye.
+			let isGone = false;
+			stage.fault = ({ op, kind, isHost }) =>
+				kind === 'bye' || (op === 'pull' && isHost && !isGone && stage.requests.some((one) => one.kind === 'answer'))
+					? unavailable()
+					: undefined;
+			await anna.knock(code);
+			await anna.until('linking', ({ room }) => room === 'LINKING', 12_000);
+			while (!stage.requests.some(({ kind }) => kind === 'answer')) await sleep(20);
+			await anna.act('press', 'Leave');
+			isGone = true;
+			await sleep(6000); // the host tries again after four seconds at most
+			const joined = host.events().filter(({ event }) => event.startsWith('joined:'));
+			assert.deepEqual(joined.map(({ event }) => event), [`joined:${HOST_ID}`]);
+			assert.equal(count(await host.look()), 1);
+			stage.fault = () => undefined;
+		});
+
+		step('a friend joins by code and gets the same world', async () => {
 			await anna.join(code);
 			await allSee([host, anna], 2);
 			const { seed } = await host.look();
@@ -239,6 +260,24 @@ describe('browser co-op', { concurrency: 2 }, () => {
 			await allSee([host, anna], 1);
 		});
 
+		step('an answer that never reaches the host does not either', async () => {
+			let isLost = false;
+			stage.fault = async ({ op, isHost }, answer) => {
+				if (isLost || op !== 'pull' || !isHost) return undefined;
+				const reply = await answer();
+				const { messages } = await reply.clone().json();
+				isLost = messages.some(({ kind }) => kind === 'answer');
+				return isLost ? unavailable() : reply;
+			};
+			const since = Date.now();
+			await anna.join(code);
+			recover();
+			assert.ok(isLost);
+			assert.ok(stage.requests.filter(({ kind, at }) => kind === 'answer' && at >= since).length >= 2);
+			await anna.act('press', 'Leave');
+			await allSee([host, anna], 1);
+		});
+
 		step('another version of the game is turned away', async () => {
 			lost = await stage.player('lost', { args: ['--build=older'] });
 			await lost.knock(code);
@@ -310,7 +349,34 @@ describe('browser co-op', { concurrency: 2 }, () => {
 			assert.match(message, /No answer from that room/);
 		});
 
+		step('the host can change the code without ending the session', async () => {
+			await host.act('press', 'NewCode');
+			const changed = await host.until('a new code', (state) => state.room === 'OPEN' && state.code !== code, 10_000);
+			await allSee([host, cyd, ben], 3);
+			await ben.act('press', 'Leave');
+			await allSee([host, cyd], 2);
+			code = changed.code;
+			await ben.join(code);
+			await allSee([host, cyd, ben], 3);
+		});
+
 		step('no page complained', () => assertQuiet(stage.players));
+
+		step('a player who sends more than the engine has room for is cut off', async () => {
+			const { build } = await host.look();
+			const raw = await stage.browser.openApart('about:blank');
+			await linkRawPeer(raw, stage.post, code, build);
+			await allSee([host, cyd, ben], MAX_PLAYERS);
+			host.tab.log.length = 0;
+			await raw.evaluate(() => {
+				for (let i = 0; i < 20; i++) channels[0].send(new Uint8Array(200_000).fill(0xa5));
+			});
+			await allSee([host, cyd, ben], 3);
+			await seesAt(ben, HOST_ID, await walk(host, HOST_ID));
+			const cutOff = host.complaints();
+			assert.equal(cutOff.length, 1, cutOff.join('\n'));
+			assert.match(cutOff[0], /sent more than the game can take/);
+		});
 	});
 
 	describe('late addresses', { ...LIMIT, skip: process.env.SIGNAL ? 'the room service is a deployment' : false }, () => {

@@ -24,10 +24,11 @@ var pulls: SignalClient
 var sends: SignalClient
 var farewells: SignalClient
 
-var _inbox: SignalInbox = SignalInbox.new()
+var _inbox: SignalInbox
 
 
 func _ready() -> void:
+	_inbox = SignalInbox.new(settings.max_pulls_in_a_row)
 	pulls = _ready_line(pulls)
 	sends = _ready_line(sends)
 	farewells = _ready_line(farewells)
@@ -48,6 +49,11 @@ func request(body: Dictionary, keep_trying_seconds: float, done: Callable) -> vo
 ## joiner's messages all go to the host.
 func send(kind: String, data: Dictionary, to: String = "", done: Callable = Callable()) -> void:
 	sends.post(message_body(kind, data, to), settings.link_seconds, done)
+
+
+## Drops every request and message that has not been answered yet.
+func drop_sends() -> void:
+	sends.clear()
 
 
 ## Sends a last message, which close() does not stop.
@@ -89,7 +95,7 @@ func failing_seconds() -> float:
 func close() -> void:
 	pulls.clear()
 	sends.clear()
-	_inbox = SignalInbox.new()
+	_inbox = SignalInbox.new(settings.max_pulls_in_a_row)
 
 
 func _on_pulled(status: int, reply: Dictionary, acks: Array[String]) -> void:

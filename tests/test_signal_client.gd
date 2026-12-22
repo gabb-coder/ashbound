@@ -146,12 +146,22 @@ func test_reports_a_service_that_is_not_there() -> void:
 	assert_eq(_replies, [[SignalClient.NO_ANSWER, {}]])
 
 
-func test_a_reply_that_is_not_json_is_empty() -> void:
-	_answers = [[200, "<html>"], [200, "[1]"], [200, ""]]
-	for _i: int in 3:
+func test_a_success_that_cannot_be_read_is_none() -> void:
+	# The last is valid to the service's JSON, but not to the engine's.
+	_answers = [[200, "<html>"], [200, "[1]"], [200, ""], [200, '{"sdp": "\\ud800"}']]
+	for _i: int in 4:
 		_client.post({"op": "pull"}, 0.0, _note)
-	await _wait_for_replies(3)
-	assert_eq(_replies, [[200, {}], [200, {}], [200, {}]])
+	await _wait_for_replies(4)
+	var none: Array = [SignalClient.NO_ANSWER, {}]
+	assert_eq(_replies, [none, none, none, none])
+
+
+func test_tries_again_after_a_success_that_cannot_be_read() -> void:
+	_answers = [[200, "<html>"], [202, "{}"]]
+	_client.post({"op": "send"}, LONG, _note)
+	await _wait_for_replies(1)
+	assert_eq(_requests.size(), 2)
+	assert_eq(_replies, [[202, {}]])
 
 
 func test_nothing_comes_back_after_clear() -> void:

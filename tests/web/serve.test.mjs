@@ -78,6 +78,19 @@ describe('rooms', () => {
 		});
 	});
 
+	test('can have an answer lost on its way by a test', () => {
+		const lost = [];
+		const intercept = async (body, answer) => {
+			if (!body.includes('"open"')) return undefined;
+			lost.push(await (await answer()).json());
+			return Response.json({}, { status: 502 });
+		};
+		return withServer({ env: {}, intercept }, async (url) => {
+			assert.equal((await post(url, { op: 'open' })).status, 502);
+			assert.equal((await post(url, { op: 'pull', token: lost[0].token })).status, 200);
+		});
+	});
+
 	test('can be forwarded to a deployment, as if from its own page', async () => {
 		const seen = [];
 		const deployment = http.createServer(async (request, response) => {
@@ -95,6 +108,8 @@ describe('rooms', () => {
 			await withServer({ signal: `http://${host}/some/page`, env }, async (url) => {
 				const reply = await post(url, { op: 'join' });
 				assert.deepEqual([reply.status, await reply.json()], [202, { guest: 'g' }]);
+				assert.equal((await post(url, { op: 'join' }, 'https://evil.example')).status, 403);
+				assert.equal((await fetch(`${url}api/signal`, { method: 'POST', body: '{}' })).status, 403);
 			});
 		} finally {
 			deployment.closeAllConnections();

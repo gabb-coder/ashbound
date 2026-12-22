@@ -7,6 +7,7 @@ const HOST: String = "HOST A ROOM"
 const JOIN: String = "JOIN ROOM"
 const LEAVE: String = "LEAVE ROOM"
 const END: String = "END ROOM"
+const NEW_CODE: String = "CHANGE ROOM CODE"
 const COPY: String = "COPY LINK"
 const COPIED: String = "LINK COPIED"
 
@@ -25,8 +26,10 @@ const CLOSED: String = "Your room is closed to new players. The game goes on as 
 const IN_TROUBLE: String = "New players cannot join right now. This should clear up by itself."
 const HOST_SILENT: String = "The host is not responding. Waiting for them to come back ..."
 const HOST_GONE: String = (
-	"The host left or the connection was lost. Press JOIN ROOM to try the same room again."
+	"The host left or the connection was lost. Press JOIN ROOM to try again. "
+	+ "If nobody answers, ask the host for a new code."
 )
+const CODE_CHANGED: String = "Your room has a new code. The old one no longer works."
 const COPY_FAILED: String = "Your browser did not allow copying. Tell your friends the code."
 const UNAVAILABLE: String = (
 	"Playing with friends did not load. Reload the page to try again, or play solo."
@@ -50,9 +53,13 @@ const NOTE_FULL: String = (
 	"The room is full. Closing or reloading this page ends the game for everyone."
 )
 const NOTE_CLOSED: String = (
-	"Nobody new came for a while, so this code has stopped working. Reopening may change it."
+	"Rooms close when nobody new comes for a while. This code no longer works; "
+	+ "reopening may change it."
 )
-const NOTE_JOINED: String = "Other friends can join with this code too."
+const NOTE_JOINED: String = (
+	"Friends can join with this code, unless the host has closed the room or changed its code."
+)
+const NOTE_JOINED_FULL: String = "The room is full. A friend can join when someone leaves."
 
 
 ## What the player is doing, on one line.
@@ -96,5 +103,5 @@ static func note(rooms: RoomService) -> String:
 		RoomService.State.OPEN:
 			return NOTE_FULL if GameState.is_full() else NOTE_OPEN
 		RoomService.State.JOINED:
-			return NOTE_JOINED
+			return NOTE_JOINED_FULL if GameState.is_full() else NOTE_JOINED
 	return NOTE_CLOSED

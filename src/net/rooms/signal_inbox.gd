@@ -8,6 +8,8 @@ extends RefCounted
 
 ## Most receipts the service takes in one pull.
 const MAX_ACKS: int = 10
+## Most messages it hands out in one. There may be more behind that many.
+const MAX_LISTED: int = 10
 
 ## One message, with every field present and of its type whatever arrived.
 class Message:
@@ -21,10 +23,19 @@ class Message:
 ## How long pulls have been failing, s; 0 when the last one worked.
 var failing_seconds: float = 0.0
 
+var _max_pulls_in_a_row: int
+## Pulls that brought MAX_LISTED messages since the last wait.
+var _full_pulls: int = 0
 var _wait: float = INF
 var _is_failing: bool = false
 var _acks: Array[String] = []
 var _seen: Dictionary[String, bool] = {}
+
+
+## A mailbox with more in it than one pull brings is read on without a wait,
+## up to `max_pulls_in_a_row` pulls.
+func _init(max_pulls_in_a_row: int = 1) -> void:
+	_max_pulls_in_a_row = max_pulls_in_a_row
 
 
 ## Whether to look again now, `period` seconds after the last pull ended,
@@ -52,6 +63,11 @@ func take(sent: Array[String], reply: Dictionary) -> Array[Message]:
 	var listed: Variant = reply.get("messages")
 	if not listed is Array:
 		return fresh
+	_full_pulls = _full_pulls + 1 if (listed as Array).size() >= MAX_LISTED else 0
+	if _full_pulls >= _max_pulls_in_a_row:
+		_full_pulls = 0
+	elif _full_pulls > 0:
+		_wait = INF
 	for item: Variant in listed:
 		if item is Dictionary and _is_new(item):
 			fresh.append(_read(item))

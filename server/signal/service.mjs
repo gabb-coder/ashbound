@@ -14,11 +14,13 @@ import {
 	isGuestKey,
 	newCode,
 	newGuestKey,
+	openReceipt,
+	sealReceipt,
 } from './rooms.mjs';
 
 const MAX_BODY_BYTES = 16 * 1024;
 const MAX_ACKS = 10;
-const MAX_ACK_LENGTH = 1024;
+const MAX_ACK_LENGTH = 1200;
 
 /** A request that cannot be served, with the name of what is wrong with it. */
 class Refusal extends Error {
@@ -78,7 +80,10 @@ export function createSignalService({ secret, mailbox, iceServers, now = Date.no
 	async function pull(request, body) {
 		const isHost = body.token !== undefined;
 		const box = isHost ? hostMailbox(ownedCode(body)) : guestAddress(guestKey(body));
-		return json(200, { messages: await mailbox.pull(request, box, ackList(body.ack)) });
+		// Receipts this box never got are ignored, as the mailbox does with old ones.
+		const receipts = ackList(body.ack).map((ack) => openReceipt(ack, box, secret));
+		const messages = await mailbox.pull(request, box, receipts.filter((receipt) => receipt !== null));
+		return json(200, { messages: messages.map((message) => ({ ...message, ack: sealReceipt(message.ack, box, secret) })) });
 	}
 
 	function ownedCode(body) {
@@ -89,7 +94,7 @@ export function createSignalService({ secret, mailbox, iceServers, now = Date.no
 
 	return async function answer(request) {
 		try {
-			if (!isSameOrigin(request)) throw new Refusal(403, 'origin');
+			if (!isSameOrigin(request.headers)) throw new Refusal(403, 'origin');
 			const body = await readBody(request);
 			requireThat(typeof body.op === 'string' && Object.hasOwn(operations, body.op), 'op');
 			if (typeof secret !== 'string' || secret.length < MIN_SECRET_LENGTH) {
@@ -122,9 +127,9 @@ function ackList(value) {
 }
 
 /** Browsers put Origin on every POST, so another site cannot leave it out. */
-function isSameOrigin(request) {
-	const origin = request.headers.get('origin') ?? '';
-	return URL.canParse(origin) && new URL(origin).host === request.headers.get('host');
+export function isSameOrigin(headers) {
+	const origin = headers.get('origin') ?? '';
+	return URL.canParse(origin) && new URL(origin).host === headers.get('host');
 }
 
 async function readBody(request) {

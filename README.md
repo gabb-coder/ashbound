@@ -156,7 +156,8 @@ What to know before you start:
 - **Your friends' computers learn your network address**, and yours learns
   theirs, because the game runs directly between you. The website and the
   public servers that help you find each other see it too. Only share a code
-  with people you trust.
+  with people you trust. If it got out, **Change room code** in the menu gives
+  the room another one, and those already in the game stay.
 - **A room stops taking new players** when nobody has joined for two hours, or
   when the host has been alone with the page hidden for 20 minutes. The game
   goes on, and **Reopen room** lets people in again, perhaps with a new code.
@@ -191,6 +192,15 @@ variables:
 | `TURN_KEY_ID`, `TURN_KEY_API_TOKEN` | Optional, and only together. A Cloudflare TURN key: players whose networks allow no direct connection then play through Cloudflare's relay, which is charged by traffic. |
 
 Set them in the Vercel project's settings, never in the repository.
+
+**Limit how often one address may call the service**, which cannot do that
+itself: it keeps nothing between requests, and anyone can send it some. In the
+Vercel project's firewall, add a rate limit rule for the path `/api/signal`:
+300 requests in 60 seconds for each IP address, and deny what goes over. Four
+players behind one address stay below that. Without the rule, one person with a
+script can use up the project's queue operations and function time. Do not set
+the TURN variables without it: whoever opens a room is handed access to the
+relay, so they could also run up its bill.
 
 ## Running the checks
 
@@ -318,9 +328,11 @@ tests/manual/creature_audio_capture.sh
 
 Browser co-op check (the real game in Chromium pages: friends join by code,
 walk and shoot; a full room, a wrong code and another version are turned
-away; requests that fail once, players who give up or close their tab, and a
-link that works only by the address found last; a host whose page is hidden
-for a minute while another friend joins, is closed, or crashes):
+away; requests that fail once, an answer that gets lost, players who give up
+or close their tab, even as the link opens, and a link that works only by the
+address found last; a host who changes the code; a player who sends more than
+the engine can take; a host whose page is hidden for a minute while another
+friend joins, is closed, or crashes):
 
 ```bash
 tests/manual/web_smoke.sh

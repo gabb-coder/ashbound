@@ -36,9 +36,7 @@ export function codeOfToken(token, secret, now) {
 	const cut = token.lastIndexOf('.');
 	if (cut < 0) return null;
 	const claim = token.slice(0, cut);
-	const given = Buffer.from(token.slice(cut + 1));
-	const expected = Buffer.from(sign(claim, secret));
-	if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;
+	if (!isSignature(token.slice(cut + 1), claim, secret)) return null;
 	const [code, expiry] = claim.split('.');
 	return now / 1000 < Number(expiry) ? code : null;
 }
@@ -64,6 +62,33 @@ export function hostMailbox(code) {
 	return `h-${code}`;
 }
 
+/**
+ * A mailbox's receipt as its reader gets it. Each one that comes back costs an
+ * operation, so only those handed out for that same box may.
+ */
+export function sealReceipt(receipt, box, secret) {
+	return `${sign(receiptClaim(receipt, box), secret)}.${receipt}`;
+}
+
+/** The receipt in what sealReceipt() made for this box, or null. */
+export function openReceipt(sealed, box, secret) {
+	const cut = sealed.indexOf('.');
+	if (cut < 0) return null;
+	const receipt = sealed.slice(cut + 1);
+	return isSignature(sealed.slice(0, cut), receiptClaim(receipt, box), secret) ? receipt : null;
+}
+
+// The spaces keep it apart from what a host's token signs.
+function receiptClaim(receipt, box) {
+	return `receipt ${box} ${receipt}`;
+}
+
 function sign(claim, secret) {
 	return createHmac('sha256', secret).update(claim).digest('base64url');
+}
+
+function isSignature(text, claim, secret) {
+	const given = Buffer.from(text);
+	const expected = Buffer.from(sign(claim, secret));
+	return given.length === expected.length && timingSafeEqual(given, expected);
 }

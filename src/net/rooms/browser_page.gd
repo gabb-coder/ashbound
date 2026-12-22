@@ -12,7 +12,7 @@ signal pasted(text: String)
 
 const HOOKS: String = "ashboundPage"
 ## The version of the hooks this was written for.
-const HOOKS_VERSION: int = 1
+const HOOKS_VERSION: int = 2
 const SIGNAL_PATH: String = "/api/signal"
 const VISIBILITY_CHANGE: String = "visibilitychange"
 const PASTE: String = "paste"

@@ -15,6 +15,8 @@ extends Resource
 @export var reach_service_seconds: float = 15.0
 ## How long the host's polls must have been failing before it is told that
 ## nobody new can join, s.
+## A joiner whose link did not open blames the service rather than the
+## network if its own polls were failing for as long.
 @export var trouble_seconds: float = 5.0
 
 @export_group("Polling")
@@ -27,6 +29,9 @@ extends Resource
 ## Wait between polls once nobody has joined for `drowsy_seconds`, s.
 @export var drowsy_poll_seconds: float = 15.0
 @export var drowsy_seconds: float = 1800.0
+## Polls without a wait between them while each brings as many messages as one
+## can. Keeps a crowd, or someone sending rubbish, from burying a hello.
+@export var max_pulls_in_a_row: int = 5
 
 @export_group("Room")
 ## Nobody having joined for this long closes the room to new players, s.
@@ -41,7 +46,8 @@ extends Resource
 @export var renew_retry_seconds: float = 60.0
 
 @export_group("Joining")
-## How often a joiner repeats its hello until the host makes an offer, s.
+## How often a joiner repeats its hello until the host makes an offer, and
+## then its answer until the link opens, s.
 ## The host takes a hello older than twice this for one whose sender has
 ## given up.
 @export var hello_repeat_seconds: float = 4.0
@@ -50,6 +56,8 @@ extends Resource
 @export var answer_wait_seconds: float = 30.0
 ## Newcomers a host deals with per minute; the rest wait their turn.
 @export var max_newcomers_per_minute: int = 20
+## Hellos that one newcomer repeats sooner than this get no answer, s.
+@export var min_reply_seconds: float = 2.0
 
 @export_group("Link")
 ## How long a peer collects the addresses it can be reached at before it

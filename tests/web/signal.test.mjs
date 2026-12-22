@@ -249,7 +249,7 @@ describe('requests that are refused', () => {
 				{ op: 'send', guest, code: 'ABC234', kind: 'refused', data: { reason: 'full' } },
 				{ op: 'send', guest, code: 'ABC234', data: {} },
 			],
-			ack: ['a', [7], [''], ['x'.repeat(1025)], Array(11).fill('a')].map((ack) => ({ op: 'pull', guest, ack })),
+			ack: ['a', [7], [''], ['x'.repeat(1201)], Array(11).fill('a')].map((ack) => ({ op: 'pull', guest, ack })),
 		};
 		for (const [error, bodies] of Object.entries(cases)) {
 			for (const body of bodies) {
@@ -270,6 +270,11 @@ describe('requests that are refused', () => {
 				{ ...OFFER, peer: 2 ** 31 },
 				{ ...OFFER, sdp: '' },
 				{ ...OFFER, sdp: 'x'.repeat(8193) },
+				{ ...OFFER, sdp: 'v=0 \ud800' }, // half a pair, which the game's JSON parser gives up on
+				{ ...OFFER, sdp: 'v=0 \u0000' },
+				{ ...OFFER, sdp: 'v=0 \u00e9' },
+				{ ...OFFER, candidates: [{ ...CANDIDATE, name: '\udc00' }] },
+				{ ...OFFER, candidates: [{ ...CANDIDATE, media: '\ud83d\ude00' }] },
 				{ ...OFFER, candidates: undefined },
 				{ ...OFFER, candidates: Array(21).fill(CANDIDATE) },
 				{ ...OFFER, candidates: [{ ...CANDIDATE, index: -1 }] },
@@ -351,6 +356,19 @@ describe('the queue', () => {
 		assert.equal((await ask(behind, { op: 'pull', token })).messages[0].age, 0);
 	});
 
+	test('may leave an ack unanswered without holding up the messages', async () => {
+		const { code, token } = await post({ op: 'open' });
+		await post({ op: 'join', code, build: 'a' });
+		const [first] = (await post({ op: 'pull', token })).messages;
+		await post({ op: 'join', code, build: 'b' });
+		queue.ignoresAcks = true;
+		const start = performance.now();
+		const { status, messages } = await post({ op: 'pull', token, ack: [first.ack] });
+		const seconds = (performance.now() - start) / 1000;
+		assert.deepEqual([status, messages.map((message) => message.data.build)], [200, ['b']]);
+		assert.ok(seconds < 2, `took ${seconds.toFixed(1)} s`);
+	});
+
 	for (const status of [401, 429, 500]) {
 		test(`answering ${status} makes every call "unavailable", and logs no body`, async () => {
 			const { code, token } = await post({ op: 'open' });
@@ -359,7 +377,7 @@ describe('the queue', () => {
 			const secretText = 'candidate-with-an-address';
 			const bodies = [
 				{ op: 'join', code, build: 'a' },
-				{ op: 'pull', token, ack: ['x'] },
+				{ op: 'pull', token, ack: [] },
 				{ op: 'send', guest, code, kind: 'answer', data: { sdp: secretText, candidates: [] } },
 			];
 			for (const body of bodies) assert.deepEqual(await post(body), { status: 503, error: 'unavailable' });
@@ -375,10 +393,25 @@ describe('the queue', () => {
 	});
 
 	test('sees no more than one call for each pull and each ack', async () => {
-		const { token } = await post({ op: 'open' });
+		const { code, token } = await post({ op: 'open' });
 		assert.equal(queue.calls.length, 0);
-		await post({ op: 'pull', token, ack: ['a', 'b'] });
+		for (const build of ['a', 'b']) await post({ op: 'join', code, build });
+		const { messages } = await post({ op: 'pull', token });
+		queue.calls.length = 0;
+		await post({ op: 'pull', token, ack: messages.map((message) => message.ack) });
 		assert.deepEqual(queue.calls.map((call) => call.method).sort(), ['DELETE', 'DELETE', 'POST']);
+	});
+
+	test('is not bothered with acks for what that mailbox was never given', async () => {
+		const { code, token } = await post({ op: 'open' });
+		await post({ op: 'join', code, build: 'a' });
+		const [{ ack }] = (await post({ op: 'pull', token })).messages;
+		const other = await post({ op: 'open' });
+		queue.calls.length = 0;
+		const madeUp = ['..', '.', 'a', `.${ack.split('.')[1]}`, `${ack}x`, `x${ack}`];
+		assert.equal((await post({ op: 'pull', token, ack: madeUp })).status, 200);
+		assert.equal((await post({ op: 'pull', token: other.token, ack: [ack] })).status, 200);
+		assert.deepEqual(queue.calls.map((call) => call.method), ['POST', 'POST']);
 	});
 });
 

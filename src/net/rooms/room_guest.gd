@@ -20,6 +20,7 @@ var _make_connection: Callable
 var _link: RtcLink
 var _ice_servers: Array = []
 var _is_linking: bool = false
+var _is_over: bool = false
 ## Whether the service has passed on a hello, and how long ago the first
 ## was.
 var _was_passed_on: bool = false
@@ -27,8 +28,13 @@ var _since_passed_on: float = 0.0
 ## A hello is on its way to the service.
 var _is_knocking: bool = false
 var _since_knock: float = INF
-## The answer has been posted, and the service has not taken it yet.
-var _is_answer_stuck: bool = false
+## An answer is on its way to the service, how long ago the last one was
+## dealt with, and whether the service has taken any.
+var _is_answering: bool = false
+var _since_answered: float = 0.0
+var _was_answer_taken: bool = false
+## How long the service could not be read from while linking.
+var _unheard_seconds: float = 0.0
 
 
 ## Goes for the room `code` stands for; see RoomHost for the last two.
@@ -50,16 +56,18 @@ func _init(
 
 
 func tick(delta: float) -> void:
+	if _is_over:
+		return
 	if _is_linking:
-		_link.tick(delta)
+		_tick_linking(delta)
 	else:
 		_tick_knocking(delta)
-	if _was_passed_on:
+	if _was_passed_on and not _is_over:
 		_mailbox.look(delta, _settings.poll_seconds)
 
 
 func take(message: SignalInbox.Message) -> void:
-	if message.from != HOST_BOX:
+	if message.from != HOST_BOX or _is_over:
 		return
 	match message.kind:
 		SignalKind.OFFER:
@@ -67,9 +75,16 @@ func take(message: SignalInbox.Message) -> void:
 		SignalKind.ICE:
 			_link.take_addresses(message.data)
 		SignalKind.REFUSED:
-			failed.emit(_problem_of(str(message.data.get("reason", ""))))
+			_fail(_problem_of(str(message.data.get("reason", ""))))
 		SignalKind.BYE:
-			failed.emit(RoomService.Problem.CLOSED)
+			_fail(RoomService.Problem.CLOSED)
+
+
+## Ends the try, along with a link that has not opened. Without a word to
+## the host, which is what say_bye() is for.
+func give_up() -> void:
+	_is_over = true
+	_link.close()
 
 
 ## Tells the host not to wait, so that its seat is free at once.
@@ -82,11 +97,28 @@ func bye_body() -> Dictionary:
 	return _mailbox.message_body(SignalKind.BYE, {})
 
 
-## Why the link did not open in time.
+## Why the link did not open in time. Both sides need the service until it
+## does, so the network gets the blame only if that worked.
 func link_problem() -> RoomService.Problem:
-	if _is_answer_stuck:
+	var is_answer_stuck: bool = not _was_answer_taken and not _link.bundle().is_empty()
+	var is_deaf: bool = _mailbox.failing_seconds() > 0.0
+	if is_answer_stuck or is_deaf or _unheard_seconds >= _settings.trouble_seconds:
 		return RoomService.Problem.SERVICE_DOWN
 	return RoomService.Problem.LINK_FAILED
+
+
+func _fail(problem: RoomService.Problem) -> void:
+	give_up()
+	failed.emit(problem)
+
+
+func _tick_linking(delta: float) -> void:
+	_link.tick(delta)
+	if _mailbox.failing_seconds() > 0.0:
+		_unheard_seconds += delta
+	_since_answered += delta
+	if _since_answered >= _settings.hello_repeat_seconds:
+		_answer_again()
 
 
 func _tick_knocking(delta: float) -> void:
@@ -101,9 +133,7 @@ func _tick_knocking(delta: float) -> void:
 		if _since_passed_on >= _settings.answer_wait_seconds:
 			var cannot_read: bool = _mailbox.failing_seconds() > 0.0
 			say_bye()
-			failed.emit(
-				RoomService.Problem.SERVICE_DOWN if cannot_read else RoomService.Problem.NO_ANSWER
-			)
+			_fail(RoomService.Problem.SERVICE_DOWN if cannot_read else RoomService.Problem.NO_ANSWER)
 
 
 func _on_knock_reply(status: int, reply: Dictionary) -> void:
@@ -115,15 +145,14 @@ func _on_knock_reply(status: int, reply: Dictionary) -> void:
 		_was_passed_on = true
 	elif not _was_passed_on:
 		push_warning("The room service did not pass on a hello: status %d" % status)
-		failed.emit(RoomService.Problem.SERVICE_DOWN)
+		_fail(RoomService.Problem.SERVICE_DOWN)
 
 
 func _take_offer(data: Dictionary) -> void:
 	if _is_linking:
 		# A host repeats its offer when it has not had the answer.
 		_link.take_addresses(data)
-		if not _link.bundle().is_empty():
-			_send_answer(_link.bundle())
+		_answer_again()
 		return
 	if (
 		not LinkBundle.is_whole(data.get("peer"), 2, HIGHEST_PEER_ID)
@@ -138,21 +167,32 @@ func _take_offer(data: Dictionary) -> void:
 		error = _link.open(rtc, NetManager.HOST_PEER_ID, connection, _ice_servers)
 	if error != OK:
 		push_warning("Could not start a link: %s" % error_string(error))
-		failed.emit(RoomService.Problem.LINK_FAILED)
+		_fail(RoomService.Problem.LINK_FAILED)
 		return
 	_is_linking = true
+	# A hello that hangs would hold up the answer.
+	_mailbox.drop_sends()
 	offered.emit(rtc)
 	_link.accept(SignalKind.OFFER, data)
 
 
+## Until the link opens, there is no telling whether the host got the answer.
+func _answer_again() -> void:
+	var bundle: Dictionary = _link.bundle()
+	if not _is_answering and not bundle.is_empty():
+		_send_answer(bundle)
+
+
 func _send_answer(bundle: Dictionary) -> void:
-	_is_answer_stuck = true
+	_is_answering = true
 	_mailbox.send(SignalKind.ANSWER, bundle, "", _on_answer_reply)
 
 
 func _on_answer_reply(status: int, _reply: Dictionary) -> void:
+	_is_answering = false
+	_since_answered = 0.0
 	if SignalClient.is_success(status):
-		_is_answer_stuck = false
+		_was_answer_taken = true
 
 
 func _on_addresses_found(more: Dictionary) -> void:

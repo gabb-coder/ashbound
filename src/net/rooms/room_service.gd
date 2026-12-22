@@ -68,12 +68,9 @@ func _ready() -> void:
 	mailbox.arrived.connect(_on_message_arrived)
 	mailbox.locked_out.connect(_on_locked_out)
 	mailbox.goodbyes_said.connect(_keep_page_running)
-	# This is in the tree before any scene, so by the time the menu hears that
-	# a session ended, `problem` says why.
+	# In the tree before any scene, so when the menu hears of an end, `problem` is set.
 	EventBus.session_started.connect(_on_session_started)
 	EventBus.session_ended.connect(_on_session_ended)
-	EventBus.player_joined.connect(_on_player_joined)
-	EventBus.player_left.connect(_on_player_left)
 
 
 func _process(delta: float) -> void:
@@ -114,6 +111,16 @@ func reopen_room() -> Error:
 	return OK
 
 
+## Gives an OPEN room another code, after which the old one lets nobody in.
+## Those in the session stay.
+func change_code() -> Error:
+	if state != State.OPEN:
+		return ERR_UNAVAILABLE
+	_enter(State.OPENING)
+	_host.open_anew()
+	return OK
+
+
 ## Looks for the room that `text`, as the player typed it, is the code of.
 ## ERR_INVALID_PARAMETER when it cannot be one.
 func join_room(text: String) -> Error:
@@ -145,10 +152,14 @@ func cancel() -> void:
 			NetManager.leave_game()
 
 
+## Makes sure nothing meant for the last room reaches the next.
 func _can_start() -> Error:
 	if not is_supported():
 		return ERR_UNAVAILABLE
-	return OK if state == State.IDLE and not NetManager.is_online() else ERR_ALREADY_IN_USE
+	if state != State.IDLE or NetManager.is_online():
+		return ERR_ALREADY_IN_USE
+	mailbox.close()
+	return OK
 
 
 func _build() -> String:
@@ -170,6 +181,7 @@ func _keep_page_running() -> void:
 
 
 func _stop_joining(why: Problem) -> void:
+	_guest.give_up()
 	mailbox.close()
 	page.send_on_leave({})
 	_enter(State.IDLE, why)
@@ -218,6 +230,8 @@ func _on_guest_failed(why: Problem) -> void:
 
 func _on_session_started() -> void:
 	if state == State.LINKING:
+		# The link is NetManager's from here, to close when it says so.
+		_guest = null
 		mailbox.close()
 		page.send_on_leave({})
 		_enter(State.JOINED)
@@ -227,9 +241,7 @@ func _on_session_ended(reason: StringName) -> void:
 	match state:
 		State.LINKING:
 			_guest.say_bye()
-			_stop_joining(
-				Problem.NONE if reason == NetManager.END_LEFT else _guest.link_problem()
-			)
+			_stop_joining(Problem.NONE if reason == NetManager.END_LEFT else _guest.link_problem())
 		State.IDLE, State.LOOKING:
 			pass
 		_:
@@ -237,13 +249,3 @@ func _on_session_ended(reason: StringName) -> void:
 				_host.stop()
 			mailbox.close()
 			_enter(State.IDLE)
-
-
-func _on_player_joined(_peer_id: int) -> void:
-	if state == State.OPEN:
-		_host.player_joined()
-
-
-func _on_player_left(_peer_id: int) -> void:
-	if state == State.OPEN:
-		_host.player_left()

@@ -8,11 +8,12 @@ const PATH = /^\/api\/v3\/topic\/([\w-]{1,256})(?:\/consumer\/([\w-]+)(?:\/lease
 
 /**
  * `now` is shared with the code under test. Set `failWith` to a status to
- * refuse everything, and `isReversed` to hand messages out newest first.
+ * refuse everything, `isReversed` to hand messages out newest first, and
+ * `ignoresAcks` to leave acks without an answer.
  */
 export async function startFakeQueue({ now }) {
 	const topics = new Map();
-	const queue = { failWith: 0, isReversed: false, calls: [] };
+	const queue = { failWith: 0, isReversed: false, ignoresAcks: false, calls: [] };
 
 	function publish(topic, headers, body, response) {
 		const keep = Number(headers['vqs-retention-seconds'] ?? 86400);
@@ -57,6 +58,7 @@ export async function startFakeQueue({ now }) {
 		if (request.headers.authorization !== `Bearer ${QUEUE_TOKEN}`) return reply(response, 401);
 		const [, topic, consumer, receipt] = request.url.match(PATH) ?? [];
 		if (!topic) return reply(response, 400);
+		if (request.method === 'DELETE' && queue.ignoresAcks) return;
 		if (request.method === 'DELETE' && receipt) return acknowledge(topic, decodeURIComponent(receipt), response);
 		if (request.method !== 'POST') return reply(response, 405);
 		if (consumer) return receive(topic, request.headers, response);

@@ -34,12 +34,22 @@ func _init(
 	_links = HostLinks.new(rtc, settings, build)
 	_links.make_connection = make_connection
 	_links.told.connect(_on_links_told)
+	EventBus.player_joined.connect(_lease.player_joined.unbind(1))
+	EventBus.player_left.connect(_lease.player_left.unbind(1))
 
 
 ## Asks for a code; opened or failed follows. A room that was open before
 ## gets the same one if its claim still holds.
 func open() -> void:
 	_ask_for_code(_on_open_reply)
+
+
+## The same under a code that nobody has yet. The old one is of no use from
+## here on, and those still linking up by it are turned away.
+func open_anew() -> void:
+	stop()
+	_lease.token = ""
+	open()
 
 
 func code() -> String:
@@ -62,14 +72,6 @@ func tick(delta: float, is_page_hidden: bool) -> void:
 
 func take(message: SignalInbox.Message) -> void:
 	_links.take(message)
-
-
-func player_joined() -> void:
-	_lease.player_joined()
-
-
-func player_left() -> void:
-	_lease.player_left()
 
 
 ## Stops looking for newcomers, for good unless open() is called again, and

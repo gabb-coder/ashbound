@@ -36,8 +36,9 @@ func _process(_delta: float) -> void:
 
 ## Sends `body` once what was posted before it is done with. Failures that
 ## may pass are retried until `keep_trying_seconds` from now. `done` is then
-## called with the HTTP status (NO_ANSWER for none) and the reply, which is
-## empty unless the request succeeded.
+## called with the HTTP status and the reply, which is empty unless the
+## request succeeded. NO_ANSWER stands for no answer, and for a success that
+## holds no JSON object: that is not from the service, or cannot be read.
 func post(body: Dictionary, keep_trying_seconds: float, done: Callable = Callable()) -> void:
 	var request: Request = Request.new()
 	request.body = JSON.stringify(body)
@@ -109,6 +110,10 @@ func _on_request_completed(
 
 
 func _take_answer(status: int, text: String) -> void:
+	var reply: Variant = _parse(text) if is_success(status) else {}
+	if reply == null:
+		status = NO_ANSWER
+		reply = {}
 	if not is_success(status) and may_pass(status):
 		_current.failures += 1
 		var retry_at: float = _now() + settings.retry_delay(_current.failures)
@@ -118,16 +123,17 @@ func _take_answer(status: int, text: String) -> void:
 	var done: Callable = _current.done
 	_current = null
 	if done.is_valid():
-		done.call(status, _parse(text) if is_success(status) else {})
+		done.call(status, reply)
 	_send_next()
 
 
-static func _parse(text: String) -> Dictionary:
+## The JSON object that `text` is, or null.
+static func _parse(text: String) -> Variant:
 	# JSON.parse_string() would log an error for a reply that is not JSON.
 	var json: JSON = JSON.new()
 	if json.parse(text) == OK and json.data is Dictionary:
 		return json.data
-	return {}
+	return null
 
 
 func _now() -> float:

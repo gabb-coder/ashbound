@@ -28,6 +28,9 @@ var _last_id: int = MultiplayerPeer.TARGET_PEER_SERVER
 var _linking: Dictionary[String, int] = {}
 ## The answer given to those who were turned away.
 var _refused: Dictionary[String, Reply] = {}
+## When each of all these was last answered, by `_now`, s.
+var _answered_at: Dictionary[String, float] = {}
+var _now: float = 0.0
 var _done: Dictionary[String, bool] = {}
 ## Newcomers that may still be dealt with; refills with time.
 var _allowance: float
@@ -41,6 +44,7 @@ func _init(settings: RoomSettings, build: String, max_players: int) -> void:
 
 
 func tick(delta: float) -> void:
+	_now += delta
 	var refill: float = delta * _settings.max_newcomers_per_minute / SECONDS_PER_MINUTE
 	_allowance = minf(_allowance + refill, _settings.max_newcomers_per_minute)
 
@@ -50,14 +54,16 @@ func tick(delta: float) -> void:
 func hello(from: String, build: String, age: float, players: int) -> Reply:
 	if _done.has(from) or age > _settings.max_hello_age():
 		return Reply.IGNORE
-	if _linking.has(from):
-		return Reply.REPEAT
-	if _refused.has(from):
-		return _refused[from]
+	if _linking.has(from) or _refused.has(from):
+		if _now - _answered_at[from] < _settings.min_reply_seconds:
+			return Reply.IGNORE
+		_answered_at[from] = _now
+		return Reply.REPEAT if _linking.has(from) else _refused[from]
 	if _allowance < 1.0:
 		return Reply.IGNORE
 	if build != _build or players >= _max_players:
 		_allowance -= 1.0
+		_answered_at[from] = _now
 		_refused[from] = Reply.OTHER_BUILD if build != _build else Reply.FULL
 		return _refused[from]
 	if players + _linking.size() >= _max_players:
@@ -66,6 +72,7 @@ func hello(from: String, build: String, age: float, players: int) -> Reply:
 	# Rising ids keep players in the order they joined.
 	_last_id += randi_range(1, MAX_ID_STEP)
 	_linking[from] = _last_id
+	_answered_at[from] = _now
 	return Reply.SEAT
 
 

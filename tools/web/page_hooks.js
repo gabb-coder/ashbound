@@ -3,6 +3,10 @@
 (() => {
 	'use strict';
 	const FRAMES_PER_SECOND = 60;
+	// Godot 4.4 copies a message into a buffer of this size without looking at its
+	// length. A longer one would overwrite the game's memory with whatever another
+	// player put in it. The game itself sends nothing near as long.
+	const MAX_MESSAGE_BYTES = 65531;
 
 	// ---- Links to other players ----
 
@@ -17,8 +21,24 @@
 		if (options && 'maxPacketLifetime' in options) {
 			options = { ...options, maxPacketLifeTime: options.maxPacketLifetime };
 		}
-		return createDataChannel.call(this, label, options);
+		const channel = createDataChannel.call(this, label, options);
+		// Added before the engine's own listener, so it runs first.
+		channel.addEventListener('message', (event) => {
+			// Messages that were already here still arrive after a link is closed.
+			const isClosed = this.signalingState === 'closed';
+			if (!isClosed && sizeOf(event.data) <= MAX_MESSAGE_BYTES) return;
+			event.stopImmediatePropagation();
+			if (isClosed) return;
+			console.warn('Another player sent more than the game can take, and was cut off.');
+			this.close();
+		});
+		return channel;
 	};
+
+	/** Bytes of a message as the engine gets it, which is text in UTF-8. */
+	function sizeOf(data) {
+		return typeof data === 'string' ? new TextEncoder().encode(data).length : (data.byteLength ?? data.size);
+	}
 
 	let farewell = null;
 
@@ -121,7 +141,7 @@
 	// ---- What the game may call ----
 
 	window.ashboundPage = {
-		version: 1,
+		version: 2,
 
 		/** Whether the game goes on running while the page is hidden. */
 		keepRunning(on) {

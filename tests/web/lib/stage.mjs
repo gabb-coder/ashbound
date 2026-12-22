@@ -23,7 +23,11 @@ export function setStage({ stunDelayMs = 0 } = {}) {
 		players: [],
 		/** Every room request so far: { at, isHost, ...body }. */
 		requests: [],
-		/** Answers a room request in place of the service, or not: (request) => Response or undefined. */
+		/**
+		 * Answers a room request in place of the service, or not:
+		 * async (request, answer) => Response or undefined. The service's own
+		 * Response is what answer() resolves to.
+		 */
 		fault: () => undefined,
 
 		/** A player in a browser of their own. */
@@ -55,11 +59,11 @@ export function setStage({ stunDelayMs = 0 } = {}) {
 		stage.site = await serve(process.env.BUILD || 'build/web_smoke', {
 			signal: process.env.SIGNAL || '',
 			env: { ...process.env, ICE_SERVERS: JSON.stringify(stage.stun.iceServers) },
-			intercept: async (text) => {
+			intercept: async (text, answer) => {
 				const body = JSON.parse(text);
 				const request = { at: Date.now(), isHost: body.token !== undefined, ...body };
 				stage.requests.push(request);
-				return stage.fault(request);
+				return stage.fault(request, answer);
 			},
 		});
 		stage.browser = await launchBrowser([LOOPBACK]);

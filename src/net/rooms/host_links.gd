@@ -17,6 +17,8 @@ var _rtc: WebRTCMultiplayerPeer
 var _settings: RoomSettings
 var _seats: SeatBook
 var _links: Dictionary[String, RtcLink] = {}
+## Peer ids of those in the session, by mailbox address.
+var _linked: Dictionary[String, int] = {}
 
 
 ## `rtc` is the open server peer the session runs on, `build` the version of
@@ -26,6 +28,7 @@ func _init(rtc: WebRTCMultiplayerPeer, settings: RoomSettings, build: String) ->
 	_settings = settings
 	_seats = SeatBook.new(settings, build, GameState.MAX_PLAYERS)
 	rtc.peer_connected.connect(_on_linked)
+	rtc.peer_disconnected.connect(_on_unlinked)
 
 
 func is_linking() -> bool:
@@ -39,6 +42,7 @@ func take(message: SignalInbox.Message) -> void:
 		SignalKind.BYE:
 			_seats.finish(message.from)
 			_drop(message.from)
+			_disconnect(message.from)
 		SignalKind.ANSWER when _links.has(message.from):
 			_links[message.from].accept(SignalKind.ANSWER, message.data)
 		SignalKind.ICE when _links.has(message.from):
@@ -109,14 +113,29 @@ func _send_addresses(more: Dictionary, from: String) -> void:
 func _drop(from: String) -> void:
 	if not _links.has(from):
 		return
-	var peer_id: int = _links[from].peer_id
+	var link: RtcLink = _links[from]
 	_links.erase(from)
-	if _rtc.has_peer(peer_id):
-		_rtc.remove_peer(peer_id)
+	link.close()
+	if _rtc.has_peer(link.peer_id):
+		_rtc.remove_peer(link.peer_id)
+
+
+## Ends the link of someone who gave up just as it opened. The multiplayer
+## peer notices when it is polled next.
+func _disconnect(from: String) -> void:
+	if _linked.has(from) and _rtc.has_peer(_linked[from]):
+		_rtc.disconnect_peer(_linked[from])
 
 
 func _on_linked(peer_id: int) -> void:
 	for from: String in _links.keys():
 		if _links[from].peer_id == peer_id:
 			_links.erase(from)
+			_linked[from] = peer_id
 			_seats.finish(from)
+
+
+func _on_unlinked(peer_id: int) -> void:
+	for from: String in _linked.keys():
+		if _linked[from] == peer_id:
+			_linked.erase(from)

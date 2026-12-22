@@ -170,6 +170,37 @@ func test_reopens_under_a_new_code_when_the_old_one_has_run_out() -> void:
 	assert_eq(GameState.world_seed, world_seed, "the same session")
 
 
+func test_the_host_can_change_the_code_and_play_on() -> void:
+	assert_eq(_rooms.change_code(), ERR_UNAVAILABLE)
+	_open()
+	GameState.add_player(100)
+	var world_seed: int = GameState.world_seed
+	_deliver([listed(ANNA, SignalKind.HELLO, {"build": BUILD})])
+	assert_eq(_rooms.change_code(), OK)
+	assert_eq(_rooms.state, RoomService.State.OPENING)
+	assert_eq(farewells.posts[0].body.data, {"reason": SignalKind.REASON_CLOSED})
+	assert_eq(_rooms.change_code(), ERR_UNAVAILABLE)
+	assert_eq(sends.posts[-1].body, {"op": "open"}, "not the old one again")
+	sends.answer(201, grant(OTHER_CODE, "other"))
+	assert_eq(_rooms.state, RoomService.State.OPEN)
+	assert_eq(_rooms.code, OTHER_CODE)
+	assert_eq(GameState.world_seed, world_seed)
+	assert_eq(GameState.player_count(), 2)
+	_rooms._process(0.1)
+	assert_eq(pulls.posts[-1].body.token, "other", "nobody listens for the old code")
+
+
+func test_changing_the_code_can_fail_and_be_made_up_for() -> void:
+	_open()
+	_rooms.change_code()
+	sends.answer(503)
+	assert_eq(_rooms.state, RoomService.State.CLOSED)
+	assert_eq(_rooms.problem, RoomService.Problem.SERVICE_DOWN)
+	assert_true(NetManager.is_online())
+	_rooms.reopen_room()
+	assert_eq(sends.posts[-1].body, {"op": "open"})
+
+
 func test_stays_closed_when_reopening_fails_or_is_cancelled() -> void:
 	_open()
 	_rooms._process(settings.close_seconds)
@@ -267,6 +298,7 @@ func test_a_link_that_does_not_open_ends_with_the_reason() -> void:
 	assert_eq(seen, [RoomService.Problem.LINK_FAILED], "known by the time the menu hears of it")
 	assert_false(NetManager.is_online())
 	assert_eq(farewells.posts[0].body.kind, SignalKind.BYE)
+	assert_eq(connections[0].state, WebRTCPeerConnection.STATE_CLOSED)
 
 
 func test_being_turned_away_says_why() -> void:
@@ -287,6 +319,7 @@ func test_a_host_that_closes_while_linking_ends_the_try() -> void:
 	assert_eq(_rooms.problem, RoomService.Problem.CLOSED)
 	assert_false(NetManager.is_online())
 	assert_eq(_states[-2], RoomService.State.LINKING)
+	assert_eq(connections[0].state, WebRTCPeerConnection.STATE_CLOSED)
 
 
 func test_cancelling_tells_the_host_and_drops_late_replies() -> void:
@@ -304,6 +337,21 @@ func test_cancelling_tells_the_host_and_drops_late_replies() -> void:
 	assert_eq(_rooms.problem, RoomService.Problem.NONE)
 	assert_eq(farewells.posts.size(), 2)
 	assert_false(NetManager.is_online())
+	assert_eq(connections[0].state, WebRTCPeerConnection.STATE_CLOSED, "or the host sees them join")
+
+
+func test_a_try_that_is_over_leaves_nothing_for_the_next() -> void:
+	_rooms.join_room(CODE)
+	_rooms._process(0.1)
+	sends.answer(202)
+	while _rooms.state == RoomService.State.LOOKING:
+		_rooms._process(0.1)
+	assert_eq(_rooms.problem, RoomService.Problem.NO_ANSWER)
+	assert_false(pulls.is_busy())
+	_open()
+	_rooms._process(0.1)
+	assert_eq(pulls.posts[-1].body.token, TOKEN)
+	assert_true(pulls.is_busy())
 
 
 func test_each_try_is_a_new_joiner() -> void:

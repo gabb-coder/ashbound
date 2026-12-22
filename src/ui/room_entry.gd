@@ -14,6 +14,8 @@ var rooms: RoomService = NetManager.rooms
 
 ## What this menu itself has to say. It goes before what `rooms` reports.
 var _message: String = ""
+## The code this host's room had when it asked for one. Empty at other times.
+var _code_before: String = ""
 var _copied: Tween
 
 @onready var _host_button: Button = %Host
@@ -25,6 +27,7 @@ var _copied: Tween
 @onready var _note: Label = %RoomNote
 @onready var _copy_button: Button = %CopyLink
 @onready var _reopen_button: Button = %ReopenRoom
+@onready var _new_code_button: Button = %NewCode
 
 
 func begin() -> void:
@@ -37,11 +40,13 @@ func begin() -> void:
 		return
 	_host_button.text = RoomTexts.HOST
 	_join_button.text = RoomTexts.JOIN
+	_new_code_button.text = RoomTexts.NEW_CODE
 	_code_edit.text_changed.connect(_on_code_typed)
 	_code_edit.text_submitted.connect(_join_button.pressed.emit.unbind(1))
 	rooms.page.pasted.connect(_on_pasted)
 	_copy_button.pressed.connect(_on_copy_pressed)
 	_reopen_button.pressed.connect(rooms.reopen_room)
+	_new_code_button.pressed.connect(rooms.change_code)
 	EventBus.room_changed.connect(_on_room_changed)
 	EventBus.host_silent_changed.connect(changed.emit.unbind(1))
 	_code_edit.text = rooms.page.room_in_link()
@@ -114,6 +119,7 @@ func refresh() -> void:
 	_note.text = RoomTexts.note(rooms)
 	_copy_button.visible = is_open
 	_reopen_button.visible = not is_open
+	_new_code_button.visible = rooms.state == RoomService.State.OPEN
 	_reopen_button.disabled = rooms.state != RoomService.State.CLOSED
 
 
@@ -134,6 +140,15 @@ func _keep_focus() -> void:
 	var button: Button = focused as Button
 	if focused == null or (button != null and button.disabled):
 		%Close.grab_focus()
+
+
+## A field that could not be edited for a while takes no keys after it, though
+## it still has the focus. A code that found no room is marked, for another to
+## take its place.
+func _go_on_typing(state: int) -> void:
+	if state == RoomService.State.IDLE and GameState.menu_open and _code_edit.has_focus():
+		_code_edit.edit()
+		_code_edit.select_all()
 
 
 ## Keeps the field to what a code can hold, and takes the code out of an
@@ -169,10 +184,14 @@ func _on_copied(worked: bool) -> void:
 	changed.emit()
 
 
-func _on_room_changed(state: int, _code: String) -> void:
+func _on_room_changed(state: int, code: String) -> void:
 	if state != RoomService.State.IDLE:
-		_message = ""
+		var is_changed: bool = not _code_before.is_empty() and code != _code_before
+		_message = RoomTexts.CODE_CHANGED if is_changed else ""
+	var is_asking_again: bool = state == RoomService.State.OPENING and NetManager.is_online()
+	_code_before = code if is_asking_again else ""
 	changed.emit()
 	_keep_focus()
+	_go_on_typing(state)
 	if state == RoomService.State.IDLE and rooms.problem != RoomService.Problem.NONE:
 		failed.emit()

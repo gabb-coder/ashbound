@@ -97,7 +97,7 @@ func _shown() -> PackedStringArray:
 	var names: PackedStringArray = []
 	for node_name: String in [
 		"AddressRow", "PortRow", "Host", "RoomRow", "Join", "RoomCard", "CopyLink", "ReopenRoom",
-		"Leave", "Roster"
+		"NewCode", "Leave", "Roster"
 	]:
 		if _part(node_name).is_visible_in_tree():
 			names.append(node_name)
@@ -130,7 +130,7 @@ func test_hosting_shows_the_code_and_the_link() -> void:
 	assert_true((_part("Join") as Button).disabled)
 	assert_eq(_text_of("Leave"), LobbyMenu.CANCEL_TEXT)
 	sends.answer(201, grant())
-	assert_eq(_shown(), PackedStringArray(["RoomCard", "CopyLink", "Leave", "Roster"]))
+	assert_eq(_shown(), PackedStringArray(["RoomCard", "CopyLink", "NewCode", "Leave", "Roster"]))
 	assert_eq(_text_of("RoomCodeShown"), CODE)
 	assert_eq(_text_of("Status"), RoomTexts.STATUS_OPEN % [CODE, 1, GameState.MAX_PLAYERS])
 	assert_eq(_text_of("RoomNote"), RoomTexts.NOTE_OPEN)
@@ -218,6 +218,24 @@ func test_a_closed_room_can_be_opened_again() -> void:
 	assert_true(_part("CopyLink").visible)
 
 
+func test_the_host_can_change_the_code() -> void:
+	_host()
+	assert_eq(_text_of("Message"), "")
+	_press("NewCode")
+	assert_eq(_text_of("Status"), RoomTexts.STATUS_OPENING)
+	assert_false(_part("NewCode").visible)
+	sends.answer(201, grant("ZZZ999"))
+	assert_eq(_text_of("RoomCodeShown"), "ZZZ999")
+	assert_eq(_text_of("Message"), RoomTexts.CODE_CHANGED)
+	assert_true(_part("NewCode").visible)
+	EventBus.room_changed.emit(_rooms.state, "ZZZ999")
+	assert_eq(_text_of("Message"), "", "said once")
+	NetManager.leave_game()
+	_host()
+	assert_eq(_text_of("RoomCodeShown"), CODE)
+	assert_eq(_text_of("Message"), "", "another session's code is no change")
+
+
 func test_a_room_that_does_not_reopen_says_why() -> void:
 	_put_in(RoomService.State.CLOSED, RoomService.Problem.SERVICE_DOWN)
 	assert_eq(_text_of("Message"), RoomTexts.PROBLEMS[RoomService.Problem.SERVICE_DOWN])
@@ -248,12 +266,51 @@ func test_joining_a_friend() -> void:
 	assert_eq(_shown(), PackedStringArray(["RoomCard", "CopyLink", "Leave", "Roster"]))
 	assert_eq(_text_of("RoomNote"), RoomTexts.NOTE_JOINED)
 	assert_eq(_text_of("Leave"), RoomTexts.LEAVE)
+	for peer_id: int in range(FRIEND, FRIEND + GameState.MAX_PLAYERS - 1):
+		GameState.add_player(peer_id)
+	assert_eq(_text_of("RoomNote"), RoomTexts.NOTE_JOINED_FULL)
 
 
 func test_enter_in_the_code_field_joins() -> void:
 	_type(CODE)
 	(_part("RoomCode") as LineEdit).text_submitted.emit(CODE)
 	assert_eq(_rooms.state, RoomService.State.LOOKING)
+
+
+func test_typing_goes_on_where_it_was_after_a_try_that_failed() -> void:
+	var field: LineEdit = _part("RoomCode")
+	field.grab_focus()
+	field.edit()
+	_type_keys("ABC")
+	_push_key(KEY_ENTER)
+	assert_eq(_text_of("Message"), RoomTexts.BAD_CODE)
+	_type_keys("234")
+	assert_eq(field.text, CODE, "the rest of it")
+	_push_key(KEY_ENTER)
+	assert_eq(_rooms.state, RoomService.State.LOOKING)
+	_type_keys("X")
+	assert_eq(field.text, CODE, "not while looking for it")
+	_rooms._process(0.1)
+	sends.answer(503)
+	assert_eq(_rooms.state, RoomService.State.IDLE)
+	_type_keys("ZZZ999")
+	assert_eq(field.text, "ZZZ999", "in place of the one that failed")
+	_push_key(KEY_ENTER)
+	assert_eq(_rooms.state, RoomService.State.LOOKING)
+	assert_eq(_rooms.code, "ZZZ999")
+
+
+func _type_keys(text: String) -> void:
+	for character: String in text:
+		_push_key(OS.find_keycode_from_string(character), character.unicode_at(0))
+
+
+func _push_key(keycode: Key, unicode: int = 0) -> void:
+	var event: InputEventKey = InputEventKey.new()
+	event.keycode = keycode
+	event.unicode = unicode
+	event.pressed = true
+	get_viewport().push_input(event)
 
 
 func test_cancelling_a_join() -> void:

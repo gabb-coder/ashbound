@@ -20,6 +20,18 @@ func test_a_waiting_joiners_hello_is_never_too_old() -> void:
 	assert_gt(_settings.max_hello_age(), _settings.hello_repeat_seconds)
 
 
+func test_a_repeated_hello_is_answered_even_if_the_one_before_was_read_late() -> void:
+	assert_gt(_settings.hello_repeat_seconds - _settings.poll_seconds, _settings.min_reply_seconds)
+
+
+func test_there_is_time_to_link_up_after_an_answer_was_lost() -> void:
+	# The offer is taken, answered in vain, answered again, and that is read.
+	var answered: float = (
+		_settings.gather_seconds + _settings.hello_repeat_seconds + _settings.poll_seconds
+	)
+	assert_gt(_settings.link_seconds, 2.0 * answered)
+
+
 func test_the_host_holds_a_seat_longer_than_the_joiner_tries() -> void:
 	# The joiner starts counting after a poll and the offer's gathering.
 	assert_gt(

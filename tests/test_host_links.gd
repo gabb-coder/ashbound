@@ -64,7 +64,7 @@ func test_repeats_the_same_offer_for_a_repeated_hello() -> void:
 	_links.take(hello(ANNA))
 	_links.take(hello(ANNA))
 	assert_eq(_told, [], "nothing to repeat yet")
-	_run_for(settings.gather_seconds)
+	_run_for(settings.hello_repeat_seconds)
 	_links.take(hello(ANNA))
 	assert_eq(_kinds(ANNA), [SignalKind.OFFER, SignalKind.OFFER])
 	assert_eq(_told[0][2], _told[1][2])
@@ -89,6 +89,24 @@ func test_links_up_and_forgets_the_newcomer() -> void:
 	assert_eq(_rtc.get_peers().size(), 1, "and their link is left alone")
 
 
+func test_a_goodbye_that_comes_after_the_link_opened_still_counts() -> void:
+	_links.take(hello(ANNA))
+	_links.take(hello(BEN))
+	for connection: FakePeerConnection in connections:
+		connection.state = WebRTCPeerConnection.STATE_CONNECTED
+	_rtc.poll()
+	assert_eq(_rtc.get_peers().size(), 2)
+	watch_signals(_rtc)
+	_links.take(message(ANNA, SignalKind.BYE))
+	_rtc.poll()
+	assert_signal_emit_count(_rtc, "peer_disconnected", 1)
+	assert_eq(connections[0].state, WebRTCPeerConnection.STATE_CLOSED)
+	assert_eq(connections[1].state, WebRTCPeerConnection.STATE_CONNECTED, "ben stays")
+	_links.take(message(ANNA, SignalKind.BYE))
+	_rtc.poll()
+	assert_eq(_rtc.get_peers().size(), 1)
+
+
 func test_sends_addresses_found_after_the_offer() -> void:
 	_links.take(hello(ANNA))
 	_run_for(settings.gather_seconds)
@@ -106,6 +124,7 @@ func test_a_goodbye_frees_the_seat_at_once() -> void:
 	_links.take(message(ANNA, SignalKind.BYE))
 	assert_false(_links.is_linking())
 	assert_eq(_rtc.get_peers().size(), 0)
+	assert_eq(connections[0].state, WebRTCPeerConnection.STATE_CLOSED)
 	_links.take(hello(BEN))
 	assert_eq(connections.size(), 2)
 	assert_eq(_told, [], "and was never told it was full")

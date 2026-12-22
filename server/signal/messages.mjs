@@ -9,6 +9,10 @@ const MIN_GUEST_PEER = 2; // 1 is the host
 const MAX_PEER = 2 ** 31 - 1;
 const REFUSALS = ['full', 'build', 'closed'];
 const BUILD = /^[\w.-]{1,64}$/;
+// Descriptions and addresses are plain ASCII lines. The game's JSON parser gives
+// up on a whole reply over some of what lies beyond, such as half a surrogate
+// pair, and with it everything else that was in the mailbox.
+const PLAIN_TEXT = /^[\r\n\x20-\x7e]*$/;
 
 const FROM_HOST = { offer, ice, refused, bye };
 const FROM_GUEST = { answer, ice, bye };
@@ -58,7 +62,7 @@ function candidateList(value) {
 }
 
 function isText(value, min, max) {
-	return typeof value === 'string' && value.length >= min && value.length <= max;
+	return typeof value === 'string' && value.length >= min && value.length <= max && PLAIN_TEXT.test(value);
 }
 
 function isWhole(value, min, max) {

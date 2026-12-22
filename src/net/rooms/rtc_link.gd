@@ -55,13 +55,23 @@ func offer() -> Error:
 	return _connection.create_offer()
 
 
+## Gives the connection up. Letting go of it is not enough: the browser would
+## finish linking, and the other side would find someone who is not there.
+func close() -> void:
+	if _connection != null:
+		_connection.close()
+
+
 ## Takes the other side's half, `type` "offer" or "answer". An offer makes
-## this side answer. Repeats only add addresses.
+## this side answer. Repeats only add addresses, and have all of this side's
+## sent again: some may have been lost if the link is slow to open.
 func accept(type: String, bundle: Dictionary) -> void:
 	if not LinkBundle.is_valid(bundle, _settings):
 		push_warning("Ignored a malformed %s" % type)
 		return
-	if not _has_remote:
+	if _has_remote:
+		_sent = 0
+	else:
 		_has_remote = true
 		var error: Error = _connection.set_remote_description(type, bundle.sdp)
 		if error != OK:

@@ -20,8 +20,21 @@ func _hello(from: String, players: int = 1, age: float = 0.0) -> SeatBook.Reply:
 func test_seats_a_newcomer_once() -> void:
 	assert_eq(_hello("a"), SeatBook.Reply.SEAT)
 	var peer_id: int = _book.peer_of("a")
+	_book.tick(_settings.hello_repeat_seconds)
 	assert_eq(_hello("a"), SeatBook.Reply.REPEAT)
 	assert_eq(_book.peer_of("a"), peer_id)
+
+
+func test_answers_no_newcomer_more_often_than_it_has_to() -> void:
+	_hello("seated")
+	_hello("late", MAX_PLAYERS)
+	for _i: int in 5:
+		assert_eq(_hello("seated"), SeatBook.Reply.IGNORE)
+		assert_eq(_hello("late", MAX_PLAYERS), SeatBook.Reply.IGNORE)
+	_book.tick(_settings.min_reply_seconds)
+	assert_eq(_hello("seated"), SeatBook.Reply.REPEAT)
+	assert_eq(_hello("late", MAX_PLAYERS), SeatBook.Reply.FULL)
+	assert_eq(_hello("seated"), SeatBook.Reply.IGNORE)
 
 
 func test_ids_rise_in_the_order_people_come() -> void:
@@ -40,6 +53,7 @@ func test_ignores_hellos_left_over_from_someone_who_gave_up() -> void:
 
 func test_a_full_session_says_so_and_keeps_to_it() -> void:
 	assert_eq(_hello("a", MAX_PLAYERS), SeatBook.Reply.FULL)
+	_book.tick(_settings.hello_repeat_seconds)
 	assert_eq(_hello("a", 1), SeatBook.Reply.FULL, "they have been told, and left")
 	assert_eq(_hello("b", MAX_PLAYERS - 1), SeatBook.Reply.SEAT)
 
@@ -55,6 +69,7 @@ func test_a_seat_someone_is_linking_up_for_is_not_full_yet() -> void:
 
 func test_turns_away_another_build() -> void:
 	assert_eq(_book.hello("a", "b2", 0.0, 1), SeatBook.Reply.OTHER_BUILD)
+	_book.tick(_settings.hello_repeat_seconds)
 	assert_eq(_book.hello("a", "b2", 0.0, 1), SeatBook.Reply.OTHER_BUILD)
 	assert_eq(_book.peer_of("a"), 0)
 

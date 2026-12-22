@@ -175,13 +175,16 @@ describe('links', () => {
 		assert.deepEqual(states, [['stable', 'stable'], ['closed', 'closed']]);
 	});
 
-	test('the others notice at once when a tab is closed', async () => {
-		const friend = await browser.openApart(site.url);
+	/** Links `tab` with `friend`: each gets a `link`, a `channel` and the sizes `got`. */
+	async function linkWith(friend) {
 		// Prepares a link and returns its description, with the first address found.
 		const describeLink = async (remote) => {
 			window.link = new RTCPeerConnection();
 			window.channel = link.createDataChannel('game', { negotiated: true, id: 1 });
+			window.isClosed = false;
+			window.got = [];
 			channel.onclose = () => (window.isClosed = true);
+			channel.onmessage = ({ data }) => got.push(data.length ?? data.byteLength ?? data.size);
 			const hasAddress = new Promise((resolve) => (link.onicecandidate = resolve));
 			if (remote) await link.setRemoteDescription(remote);
 			await link.setLocalDescription();
@@ -192,7 +195,39 @@ describe('links', () => {
 		const answer = await friend.evaluate(describeLink, offer);
 		await tab.evaluate((remote) => link.setRemoteDescription(remote), answer);
 		await tab.waitFor(`channel.readyState === 'open'`);
+		await friend.waitFor(`channel.readyState === 'open'`);
+	}
 
+	test('a message the engine has no room for never reaches it, and ends the link', async () => {
+		const MOST = 65531;
+		const friend = await browser.openApart(site.url);
+		try {
+			await linkWith(friend);
+			await friend.evaluate((size) => {
+				channel.send(new Uint8Array(size));
+				channel.send('x'.repeat(size));
+			}, MOST);
+			await tab.waitFor('got.length === 2');
+			assert.deepEqual(await tab.evaluate(() => [got, link.signalingState]), [[MOST, MOST], 'stable']);
+
+			for (const tooLong of [
+				'new Uint8Array(65532)', '"x".repeat(65532)', '"\u00e9".repeat(32766)', 'new Uint8Array(200000)',
+			]) {
+				await linkWith(friend);
+				tab.log.length = 0;
+				await friend.call('Runtime.evaluate', { expression: `channel.send(${tooLong}); channel.send('after')` });
+				await friend.waitFor('isClosed');
+				assert.deepEqual(await tab.evaluate(() => [got, link.signalingState]), [[], 'closed'], tooLong);
+				assert.equal(tab.log.filter(({ text }) => text.includes('was cut off')).length, 1, tooLong);
+			}
+		} finally {
+			await friend.close();
+		}
+	});
+
+	test('the others notice at once when a tab is closed', async () => {
+		const friend = await browser.openApart(site.url);
+		await linkWith(friend);
 		const start = performance.now();
 		await friend.close();
 		await tab.waitFor('window.isClosed');
@@ -290,5 +325,5 @@ describe('pasting', () => {
 });
 
 test('the game can tell which hooks it has', async () => {
-	assert.equal(await tab.evaluate(() => ashboundPage.version), 1);
+	assert.equal(await tab.evaluate(() => ashboundPage.version), 2);
 });

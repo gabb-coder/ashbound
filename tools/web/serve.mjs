@@ -20,7 +20,7 @@ import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { createIceSource } from '../../server/signal/ice.mjs';
 import { createMemoryMailbox } from '../../server/signal/mailbox_memory.mjs';
-import { createSignalService } from '../../server/signal/service.mjs';
+import { createSignalService, isSameOrigin } from '../../server/signal/service.mjs';
 
 const SIGNAL_PATH = '/api/signal';
 const NO_ARGS = '"args":[]';
@@ -34,8 +34,9 @@ const TYPES = {
 /**
  * Starts serving `folder` on 127.0.0.1 and resolves to { url, close }.
  * port: 0 picks a free one. signal: a deployment to forward rooms to.
- * intercept: async (body text) => Response to answer a room request with
- * instead, or undefined to let it through; tests use it to cause faults.
+ * intercept: async (body text, answer) => Response to answer a room request with
+ * instead, or undefined to let it through; tests use it to cause faults. Its
+ * answer() resolves to the Response the request would have got.
  */
 export async function serve(folder, { port = 0, signal = '', intercept = undefined, env = process.env } = {}) {
 	const root = path.resolve(folder);
@@ -44,7 +45,7 @@ export async function serve(folder, { port = 0, signal = '', intercept = undefin
 	async function answerSignal(request, response) {
 		if (request.method !== 'POST') return finish(response, 405);
 		const body = await readAll(request);
-		const reply = (await intercept?.(body.toString())) ?? (await answer(request, body));
+		const reply = (await intercept?.(body.toString(), () => answer(request, body))) ?? (await answer(request, body));
 		response.writeHead(reply.status, {
 			'content-type': reply.headers.get('content-type') ?? 'text/plain',
 			'cache-control': 'no-store',
@@ -105,13 +106,20 @@ function localService(env) {
 	};
 }
 
-/** The deployment sees these requests as coming from its own page. */
+/**
+ * The deployment sees these requests as coming from its own page, so whether
+ * they do has to be checked here: any other site open in the browser could spend
+ * the login that is added to them.
+ */
 function forwardTo(deployment, env) {
 	const { origin } = new URL(deployment);
 	const extra = JSON.parse(env.SIGNAL_HEADERS || '{}');
 	if (env.SIGNAL_COOKIE) extra.cookie = env.SIGNAL_COOKIE;
 	const headers = { ...extra, origin, 'content-type': 'application/json' };
-	return (_request, body) => fetch(origin + SIGNAL_PATH, { method: 'POST', headers, body });
+	return async (request, body) => {
+		if (!isSameOrigin(plainHeaders(request))) return Response.json({ error: 'origin' }, { status: 403 });
+		return fetch(origin + SIGNAL_PATH, { method: 'POST', headers, body });
+	};
 }
 
 function plainHeaders(request) {

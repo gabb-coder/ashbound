@@ -74,6 +74,23 @@ func test_never_sends_more_receipts_than_the_service_takes() -> void:
 	assert_eq(_inbox.acks().size(), 3)
 
 
+func test_reads_a_crowded_mailbox_on_without_a_wait_but_not_for_ever() -> void:
+	const IN_A_ROW: int = 3
+	_inbox = SignalInbox.new(IN_A_ROW)
+	var crowd: Array[String] = []
+	for i: int in SignalInbox.MAX_LISTED:
+		crowd.append(str(i))
+	for _round: int in 2:
+		for _i: int in IN_A_ROW - 1:
+			_inbox.take([], _reply(crowd))
+			assert_true(_inbox.tick(0.0, PERIOD))
+		_inbox.take([], _reply(crowd))
+		assert_false(_inbox.tick(0.6, PERIOD), "enough for now")
+		assert_true(_inbox.tick(0.6, PERIOD))
+	_inbox.take([], _reply(["last"]))
+	assert_false(_inbox.tick(0.0, PERIOD), "that was all")
+
+
 func test_hands_messages_over_oldest_first() -> void:
 	var reply: Dictionary = _reply(["new"], "", 1.0)
 	(reply.messages as Array).append_array(_reply(["old"], "", 3.0).messages as Array)

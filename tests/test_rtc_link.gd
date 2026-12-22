@@ -130,6 +130,30 @@ func test_a_repeat_changes_nothing_but_adds_new_addresses() -> void:
 	assert_eq(_connection.added, ["new"])
 
 
+func test_a_repeat_has_every_address_sent_again() -> void:
+	var half: Dictionary = LinkBundle.pack("their answer", [])
+	_link.offer()
+	_connection.find_address("near")
+	_run_for(_settings.gather_seconds)
+	_connection.find_address("relay")
+	_link.accept("answer", half)
+	_run_for(_settings.late_address_seconds)
+	assert_signal_emit_count(_link, "addresses_found", 1)
+	for _i: int in 5:
+		_link.accept("answer", half)
+		_link.tick(0.0)
+	assert_signal_emit_count(_link, "addresses_found", 1, "not at once each time")
+	_run_for(3.0 * _settings.late_address_seconds)
+	assert_signal_emit_count(_link, "addresses_found", 2)
+	assert_eq(_names(get_signal_parameters(_link, "addresses_found")[0]), ["near", "relay"])
+
+
+func test_closing_ends_the_connection_itself() -> void:
+	RtcLink.new(_settings).close() # nothing to close yet
+	_link.close()
+	assert_eq(_connection.state, WebRTCPeerConnection.STATE_CLOSED)
+
+
 func test_ignores_what_is_malformed_or_endless() -> void:
 	_link.accept("offer", {"sdp": 5, "candidates": []})
 	_link.take_addresses({"candidates": "x"})

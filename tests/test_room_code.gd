@@ -13,6 +13,21 @@ func test_takes_a_code_or_a_link_as_pasted() -> void:
 	assert_eq(RoomCode.from_text("ab"), "AB", "as far as it is typed")
 
 
+func test_finds_the_code_in_a_message() -> void:
+	for pasted: String in [
+		"Join me: http://127.0.0.1:39883/?room=Y6F8W7 now",
+		"<http://127.0.0.1:39883/?room=Y6F8W7>",
+		"https://game.example/?x=1&room=y6f-8w7, see you",
+		"room Y6F8W7",
+		"The code is Y6F-8W7.",
+		"friend, please use y6f8w7 before dinner",
+	]:
+		assert_eq(RoomCode.from_text(pasted), "Y6F8W7", pasted)
+	assert_eq(RoomCode.from_text("please try ABCDEF tomorrow"), "ABCDEF", "in capitals")
+	assert_eq(RoomCode.from_text("the code: abcdef"), "ABCDEF")
+	assert_eq(RoomCode.from_text("https://game.example/?room=ABC"), "HTTPSG", "nothing to find")
+
+
 func test_a_code_has_six_characters_of_the_alphabet() -> void:
 	assert_true(RoomCode.is_valid("ABC234"))
 	for wrong: String in ["", "ABC23", "ABC2345", "abc234", "ABC230", "ABC23I", "ABC 23"]:
