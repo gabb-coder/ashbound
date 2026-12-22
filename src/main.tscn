@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="PackedScene" path="res://src/world/sandbox.tscn" id="1_sandbox"]
 [ext_resource type="PackedScene" path="res://src/player/player.tscn" id="2_player"]
@@ -7,10 +7,19 @@
 [ext_resource type="PackedScene" path="res://src/ui/lobby_menu.tscn" id="5_lobby"]
 [ext_resource type="PackedScene" path="res://src/audio/audio_director.tscn" id="6_audio"]
 [ext_resource type="Script" path="res://src/enemies/monster_packs.gd" id="7_packs"]
+[ext_resource type="Script" path="res://src/world/chunk_manager.gd" id="8_chunks"]
+[ext_resource type="Script" path="res://src/world/terrain_view.gd" id="9_view"]
+[ext_resource type="PackedScene" path="res://src/ui/ground_veil.tscn" id="10_veil"]
 
 [node name="Main" type="Node3D"]
 
 [node name="Sandbox" parent="." instance=ExtResource("1_sandbox")]
+
+[node name="ChunkManager" type="Node3D" parent="."]
+script = ExtResource("8_chunks")
+
+[node name="TerrainView" type="Node3D" parent="."]
+script = ExtResource("9_view")
 
 [node name="AudioDirector" parent="." instance=ExtResource("6_audio")]
 
@@ -21,6 +30,8 @@ player_scene = ExtResource("2_player")
 [node name="MonsterPacks" type="Node3D" parent="."]
 script = ExtResource("7_packs")
 nav_source = NodePath("../Sandbox")
+
+[node name="GroundVeil" parent="." instance=ExtResource("10_veil")]
 
 [node name="HUD" parent="." instance=ExtResource("3_hud")]
 

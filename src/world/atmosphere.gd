@@ -7,8 +7,9 @@ extends WorldEnvironment
 ## canonical altitude. The engine's own fog_height is not used: it fogs by
 ## height alone, at any distance, and lives in engine space, so it would move
 ## with every floating-origin shift. Within one view the density is taken at
-## the viewer's height; over the sandbox's 0-30 m of relief that is within
-## about 10 % of the true line integral.
+## the viewer's height. The true mean along a line of sight differs by about
+## 8 % where the ground looked at is 30 m higher or lower, 14 % at 50 m, which
+## is as much as most hills rise over the ground round them.
 ##
 ## Horizon: the sky shader draws the haze at the horizon from the same numbers
 ## as the fog (colour, sun scatter, density), so they are copied from this

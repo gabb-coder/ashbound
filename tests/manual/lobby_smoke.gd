@@ -12,11 +12,21 @@ extends Node
 
 const TICK_SECONDS: float = 0.5
 const DEFAULT_LIFETIME_SECONDS: float = 5.0
+## Grounds that are the same in every run. A guest starts on another one, so it
+## has to change to the host's.
+const HOST_GROUND_SEED: int = 77
+const GUEST_GROUND_SEED: int = 78
 
 var _label: String = "peer"
 
 @onready var _menu: LobbyMenu = $Main/LobbyMenu
 @onready var _spawner: PlayerSpawner = $Main/Players
+
+
+## Before the main scene makes its ground.
+func _enter_tree() -> void:
+	var is_host: bool = _parse_options(OS.get_cmdline_user_args()).has("host")
+	GameState.ground_seed = HOST_GROUND_SEED if is_host else GUEST_GROUND_SEED
 
 
 func _ready() -> void:
@@ -80,9 +90,10 @@ func _start_timer(seconds: float, one_shot: bool, callback: Callable) -> void:
 ## it has spawned.
 func _log(event: String) -> void:
 	var local_player: Player = _spawner.get_local_player()
-	print("SMOKE label=%s event=%s open=%s players=%d z=%.2f status=[%s] message=[%s] end" % [
+	print("SMOKE label=%s event=%s ground=%d open=%s players=%d z=%.2f status=[%s] message=[%s] end" % [
 		_label,
 		event,
+		GameState.ground_seed,
 		_menu.is_open(),
 		_spawner.player_count(),
 		local_player.get_world_position().z if local_player != null else 0.0,

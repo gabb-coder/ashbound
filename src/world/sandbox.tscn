@@ -228,9 +228,9 @@ draw_pass_1 = SubResource("QuadMesh_ember")
 script = ExtResource("7_embers")
 
 [node name="Ground" type="CSGBox3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -32)
 use_collision = true
-size = Vector3(8192, 1, 8192)
+size = Vector3(256, 1, 320)
 material = SubResource("ShaderMaterial_ground")
 metadata/surface = ExtResource("8_dirt")
 
