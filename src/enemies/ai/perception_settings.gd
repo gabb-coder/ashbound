@@ -84,9 +84,6 @@ extends Resource
 ## made, so the surface it was made on (a struck wall, the ground under a
 ## step) does not hide it, m.
 @export var noise_ray_offset: float = 0.05
-## And this far above where it was made, m: a footfall is made at ground
-## level, and a bump in the ground beside it would otherwise hide it.
-@export var noise_ray_lift: float = 0.3
 ## Sound sets whose id starts with one of these are a threat: gunfire and
 ## rounds striking.
 @export var threat_prefixes: PackedStringArray = PackedStringArray(["rifle_fire", "impact_"])

@@ -12,6 +12,7 @@ static func measure(
 	listener: Vector3,
 	settings: SoundPropagation,
 ) -> float:
+	source += Vector3.UP * settings.source_lift
 	var way: Vector3 = source - listener
 	if way.length() <= settings.source_clearance:
 		return 0.0

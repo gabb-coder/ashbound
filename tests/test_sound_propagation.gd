@@ -62,6 +62,16 @@ func test_a_sound_only_just_out_of_sight_is_only_partly_blocked() -> void:
 	assert_eq(_blocked(Vector3(0.0, 1.6, -10.0)), 1.0, "well behind it nothing gets round")
 
 
+func test_a_step_behind_a_low_rise_is_as_clear_as_the_body_that_took_it() -> void:
+	# On the straight line from the ear to a foot 30 m off, 1 m short of it.
+	add_child_autofree(SoundFixtures.wall(-29.0, Vector3(20.0, 0.4, 0.4)))
+	await wait_physics_frames(2)
+	var feet: Vector3 = Vector3(0.0, 0.02, -30.0)
+	assert_true(WorldRay.is_blocked(_space, LISTENER, feet), "the foot itself is hidden")
+	assert_false(WorldRay.is_blocked(_space, LISTENER, feet + Vector3.UP), "the body is not")
+	assert_eq(_blocked(feet), 0.0)
+
+
 func test_bodies_do_not_block_sound() -> void:
 	var body: StaticBody3D = SoundFixtures.wall(-5.0)
 	body.collision_layer = PhysicsLayers.PLAYER_BODY | PhysicsLayers.ENEMY_BODY
