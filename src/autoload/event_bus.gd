@@ -148,3 +148,16 @@ signal damage_dealt(target_id: int, amount: float, hit_zone: StringName, attacke
 
 @warning_ignore("unused_signal")
 signal enemy_killed(enemy_id: int, killer_peer_id: int, world_position: Vector3)
+
+## Enemy `enemy_id` (its Damageable's target id) of `kind` came into the
+## world on this peer at `world_position` (canonical): spawned on the host,
+## or made on a client at the host's word. A late joiner is told of each
+## enemy already there, corpses included.
+@warning_ignore("unused_signal")
+signal enemy_spawned(enemy_id: int, kind: StringName, world_position: Vector3)
+
+## Enemy `enemy_id` left the world on this peer: the host took it away (its
+## corpse sank, its pack was reset), or its copy went as this peer's session
+## started or ended. Every enemy_spawned on a peer is matched by one of these.
+@warning_ignore("unused_signal")
+signal enemy_despawned(enemy_id: int)

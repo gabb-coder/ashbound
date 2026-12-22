@@ -9,10 +9,6 @@ extends Node
 ## Host only: a claim was refused. For tests, logging and cheat detection.
 signal claim_rejected(peer_id: int, verdict: HitValidator.Verdict)
 
-## Weapons the host will accept claims for, looked up by WeaponData.id. The
-## host uses its own copy of the data, never numbers sent by a client.
-const WEAPON_CATALOG: Array[WeaponData] = [preload("res://src/weapons/rifle.tres")]
-
 ## Stamps every physics tick and remembers where movers and players were, so
 ## claims are judged where the shooter saw the target. Runs first each tick.
 var lag_compensation: LagCompensation
@@ -24,10 +20,12 @@ var rounds: RoundSimulator
 var impacts: ImpactEffects
 ## Every player's health and condition, decided by the host. Runs fifth.
 var player_health: PlayerHealth
+## Spawns monsters and keeps every peer's copies of them in step. Runs last.
+var enemies: EnemySync
 
 var _targets: Dictionary[int, Damageable] = {}
-var _weapons: Dictionary[StringName, WeaponData] = {}
-var _rate_limiter: ClaimRateLimiter = ClaimRateLimiter.new()
+## Host: rules on hit claims (weapon catalog, rate budgets, judgement).
+var _claims: ClaimJudge
 
 
 ## Made here, not in _ready: a scene loaded at startup enters the tree before
@@ -53,11 +51,15 @@ func _init() -> void:
 	player_health = PlayerHealth.new()
 	player_health.name = "PlayerHealth"
 	add_child(player_health)
+	enemies = EnemySync.new()
+	enemies.name = "Enemies"
+	enemies.motion = motion
+	enemies.lag_compensation = lag_compensation
+	add_child(enemies)
+	_claims = ClaimJudge.new(lag_compensation, player_health)
 
 
 func _ready() -> void:
-	for weapon: WeaponData in WEAPON_CATALOG:
-		_weapons[weapon.id] = weapon
 	rounds.round_landed.connect(_on_round_landed)
 	EventBus.session_ended.connect(rounds.clear.unbind(1))
 	EventBus.session_ended.connect(lag_compensation.clear.unbind(1))
@@ -121,9 +123,10 @@ func restore_target(target_id: int) -> void:
 
 
 func forget_peer(peer_id: int) -> void:
-	_rate_limiter.forget(peer_id)
+	_claims.forget_peer(peer_id)
 	lag_compensation.forget_peer(peer_id)
 	motion.forget_peer(peer_id)
+	enemies.forget_peer(peer_id)
 
 
 ## The round the claim is for: `origin` is a canonical world position,
@@ -171,6 +174,7 @@ func _take_damage_result(
 ) -> void:
 	var target: Damageable = get_target(target_id)
 	if target == null:
+		enemies.hold_health(target_id, health_after)
 		return
 	target.take_hit(amount, hit_zone, direction, health_after)
 	EventBus.damage_dealt.emit(target_id, amount, hit_zone, attacker_peer_id)
@@ -209,18 +213,12 @@ func _process_claim(
 	fire_time: float,
 	weapon_id: StringName,
 ) -> void:
-	var weapon: WeaponData = _weapons.get(weapon_id)
-	var target: Damageable = get_target(target_id)
+	var weapon: WeaponData = _claims.weapon(weapon_id)
 	var shot: Shot = Shot.create(origin, direction, fire_time, weapon, peer_id)
-	var context: ClaimContext = lag_compensation.context_for(peer_id, target, hit_zone, shot)
-	context.limiter = _rate_limiter
-	var judgement: HitValidator.Judgement = HitValidator.judge(context)
-	var verdict: HitValidator.Verdict = judgement.verdict
-	var shooter: PlayerVitals = player_health.get_vitals(peer_id)
-	if verdict == HitValidator.Verdict.ACCEPTED and shooter != null:
-		verdict = verdict if shooter.was_up_at(fire_time) else HitValidator.Verdict.SHOOTER_DOWN
-	if verdict != HitValidator.Verdict.ACCEPTED:
-		claim_rejected.emit(peer_id, verdict)
+	var target: Damageable = get_target(target_id)
+	var judgement: HitValidator.Judgement = _claims.judge(peer_id, target, hit_zone, shot)
+	if judgement.verdict != HitValidator.Verdict.ACCEPTED:
+		claim_rejected.emit(peer_id, judgement.verdict)
 		return
 	# The hitbox the round met, not just any of the claimed zone's.
 	var multiplier: float = judgement.hitbox.damage_multiplier

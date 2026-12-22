@@ -220,9 +220,10 @@ func _shooter_position(peer_id: int, fire_time: float) -> Vector3:
 	return latest
 
 
-## Histories of other movers whose root stands within shield_search_radius
-## of the line from `origin` (canonical) to the target, nearest the shooter
-## first, at most max_shield_candidates.
+## Histories of other living movers whose root stands within
+## shield_search_radius of the line from `origin` (canonical) to the target,
+## nearest the shooter first, at most max_shield_candidates. A dead one's
+## hitboxes are off on every peer, so rounds pass through it.
 func _shield_candidates(target_id: int, origin: Vector3) -> Array[PositionHistory]:
 	var others: Array[PositionHistory] = []
 	var target_motion: ReplicatedMotion = _movers.get(target_id)
@@ -232,7 +233,9 @@ func _shield_candidates(target_id: int, origin: Vector3) -> Array[PositionHistor
 	var near: Array[int] = []
 	var from_shooter: Dictionary[int, float] = {}
 	for id: int in _movers:
-		if id == target_id or not _histories.has(id):
+		var damageable: Damageable = _movers[id].damageable
+		var dead: bool = not is_instance_valid(damageable) or not damageable.is_alive()
+		if id == target_id or not _histories.has(id) or dead:
 			continue
 		var root: Vector3 = _movers[id].get_world_position()
 		var closest: Vector3 = Geometry3D.get_closest_point_to_segment(root, origin, target_root)

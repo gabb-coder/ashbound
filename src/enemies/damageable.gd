@@ -24,6 +24,9 @@ signal hit_taken(amount: float, hit_zone: StringName, direction: Vector3)
 ## Whether Combat sends this target's health to a peer that joins late. Off
 ## for targets whose spawn record already carries their health.
 @export var catch_up_on_join: bool = true
+## What the HUD calls this target, as it is shown: the kill feed names the
+## victim with it.
+@export var display_name: String = "TARGET"
 
 var health: float = 0.0
 
@@ -83,6 +86,14 @@ func add_hitbox(hitbox: Hitbox) -> void:
 
 func get_hitboxes(zone: StringName) -> Array[Hitbox]:
 	return _hitboxes.filter(func(hitbox: Hitbox) -> bool: return hitbox.zone == zone)
+
+
+## Whether hits on `zone` count as critical: some hitbox of that zone does
+## more than a round's base damage. The HUD marks such hits apart.
+func is_critical_zone(zone: StringName) -> bool:
+	return get_hitboxes(zone).any(
+		func(hitbox: Hitbox) -> bool: return hitbox.damage_multiplier > 1.0
+	)
 
 
 ## Every hitbox in add order, which is channel order.

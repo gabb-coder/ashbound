@@ -153,6 +153,27 @@ func test_movers_near_the_line_of_fire_are_checked_as_shields() -> void:
 	assert_eq(context.others[0], _lag.history_of(_damageable(near).target_id))
 
 
+## A corpse lets rounds through on every peer, so it shields nothing behind
+## it.
+func test_a_dead_mover_on_the_line_of_fire_shields_nothing() -> void:
+	var target: RailMover = _rail()
+	var corpse: RailMover = _rail(RAIL_AT * 0.5)
+	for rail: RailMover in [target, corpse]:
+		rail.speed = 0.0
+	GameState.set_player_position(HOST, Vector3.ZERO)
+	await wait_physics_frames(3)
+	var head: Hitbox = _hitbox(target, &"head")
+	var shot: Shot = _shot(head.global_position, NetManager.session_time(), HOST)
+	var names: Array = HitValidator.Verdict.keys()
+	var alive: ClaimContext = _lag.context_for(HOST, _damageable(target), &"head", shot)
+	assert_eq(names[HitValidator.judge(alive).verdict], "SHIELDED", "alive, it stands in the way")
+	_damageable(corpse).set_health(0.0)
+	await wait_physics_frames(2)
+	var dead: ClaimContext = _lag.context_for(HOST, _damageable(target), &"head", shot)
+	assert_eq(dead.others.size(), 0, "a corpse is no shield")
+	assert_eq(names[HitValidator.judge(dead).verdict], "ACCEPTED")
+
+
 func test_the_hosts_own_round_strikes_a_moving_rail_where_it_was_seen() -> void:
 	var rail: RailMover = _rail()
 	GameState.set_player_position(HOST, Vector3.ZERO)

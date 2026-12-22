@@ -5,8 +5,11 @@ extends Control
 ## the crosshair for their own.
 
 const BANNER_TEXT: String = "TARGET DOWN"
-const OWN_LINE: String = "YOU  ›  TARGET"
-const OTHER_LINE_FORMAT: String = "%s  ›  TARGET"
+## A line names the killer, then the victim by its display name.
+const OWN_LINE_FORMAT: String = "YOU  ›  %s"
+const OTHER_LINE_FORMAT: String = "%s  ›  %s"
+## The victim's name when this peer does not know the target.
+const UNKNOWN_VICTIM: String = "TARGET"
 
 @export var own_color: Color = UiPalette.EMBER
 @export var other_color: Color = UiPalette.BONE
@@ -81,10 +84,18 @@ func _add_line(text: String, tint: Color) -> void:
 		live[0].queue_free()
 
 
-func _on_enemy_killed(_enemy_id: int, killer_peer_id: int, _world_position: Vector3) -> void:
+## What the feed calls target `enemy_id`.
+func _victim_name(enemy_id: int) -> String:
+	var target: Damageable = Combat.get_target(enemy_id)
+	return target.display_name if target != null else UNKNOWN_VICTIM
+
+
+func _on_enemy_killed(enemy_id: int, killer_peer_id: int, _world_position: Vector3) -> void:
+	var victim: String = _victim_name(enemy_id)
 	if killer_peer_id == NetManager.local_peer_id():
 		if GameState.arcade_feedback:
 			_show_banner()
-		_add_line(OWN_LINE, own_color)
+		_add_line(OWN_LINE_FORMAT % victim, own_color)
 	else:
-		_add_line(OTHER_LINE_FORMAT % SquadNames.name_of(killer_peer_id), other_color)
+		var killer: String = SquadNames.name_of(killer_peer_id)
+		_add_line(OTHER_LINE_FORMAT % [killer, victim], other_color)

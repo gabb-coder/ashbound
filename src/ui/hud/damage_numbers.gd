@@ -6,14 +6,13 @@ extends Control
 ##
 ## Arcade feedback: nothing is shown unless GameState.arcade_feedback is on.
 
-const HEAD_ZONE: StringName = &"head"
-
 @export var font: Font
 @export var color: Color = UiPalette.BONE
-@export var head_color: Color = UiPalette.EMBER_HOT
+## For hits on a critical zone (Damageable.is_critical_zone).
+@export var critical_color: Color = UiPalette.EMBER_HOT
 @export var outline_color: Color = UiPalette.OUTLINE
 @export var font_size: int = 30
-@export var head_font_size: int = 42
+@export var critical_font_size: int = 42
 @export var outline_size: int = 6
 @export var lifetime_seconds: float = 0.8
 ## How far a number drifts up the screen over its life, in pixels.
@@ -79,13 +78,13 @@ func _on_damage_dealt(
 	var target: Damageable = Combat.get_target(target_id)
 	if target == null:
 		return
-	var is_head: bool = hit_zone == HEAD_ZONE
+	var critical: bool = target.is_critical_zone(hit_zone)
 	var label: Label = Label.new()
 	label.text = str(roundi(amount))
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.add_theme_font_override(&"font", font)
-	label.add_theme_font_size_override(&"font_size", head_font_size if is_head else font_size)
-	label.add_theme_color_override(&"font_color", head_color if is_head else color)
+	label.add_theme_font_size_override(&"font_size", critical_font_size if critical else font_size)
+	label.add_theme_color_override(&"font_color", critical_color if critical else color)
 	label.add_theme_color_override(&"font_outline_color", outline_color)
 	label.add_theme_constant_override(&"outline_size", outline_size)
 	label.visible = false

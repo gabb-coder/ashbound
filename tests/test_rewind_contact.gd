@@ -8,6 +8,17 @@ extends RewindCase
 const LIMB_MULTIPLIER: float = 0.5
 const LIMB_RADIUS: float = 0.2
 const LIMB_SPACING: Vector3 = Vector3(0.35, 0.0, 0.0)
+## How far off the round's line a head centre sits that the round only comes
+## within reach of (beyond its 0.2 m radius, inside radius plus the 0.25 m
+## rewound tolerance), and a body centre the round truly passes through, m.
+const NEAR_MISS: float = 0.3
+const GRAZE: float = 0.45
+## How far further on than the head a body centre on the round's line sits:
+## past zone_slack, but the round goes into it before it passes the head, m.
+const BODY_BEHIND: float = 0.35
+## How far past the end of the round's first flight step a hitbox's centre
+## sits: beyond the head's radius, inside zone_slack, m.
+const PAST_STEP_END: float = 0.25
 
 
 func test_5_a_stronger_zone_behind_a_weaker_one_is_refused() -> void:
@@ -95,3 +106,59 @@ func test_the_contact_is_the_claimed_zone_hitbox_the_round_passed_nearest() -> v
 	var at_limb: ClaimContext = _context(history, body + LIMB_SPACING, fired, POSE_AGE, &"body")
 	met = _assert_verdict(at_limb, HitValidator.Verdict.ACCEPTED).hitbox
 	assert_eq(met, limb, "the body is within reach too, and comes first")
+
+
+## A claimed zone the round only came within reach of gives way to a weaker
+## one the round went into beside it, or went into first with its centre
+## further on: a body hit is not a head hit, as on a monster a head or chest
+## hit is not a throat hit. A near miss that met nothing else, or a weaker
+## zone the round only goes into well after, leaves the claim standing.
+func test_a_weaker_zone_truly_crossed_beside_a_claimed_one_only_reached_is_refused() -> void:
+	var line: Vector3 = Vector3(0.0, 1.6, -DISTANCE)
+	var head: Vector3 = line + Vector3.UP * NEAR_MISS
+	var grazed: Vector3 = line + Vector3.DOWN * GRAZE
+	var radii: PackedFloat32Array = PackedFloat32Array([BODY_RADIUS, HEAD_RADIUS])
+	var fired: float = NOW - CLAIM_AGE
+	var beside: PositionHistory = _still(PackedVector3Array([grazed, head]), radii)
+	_assert_verdict(_context(beside, line, fired), HitValidator.Verdict.WRONG_ZONE)
+	var clear: Vector3 = line + Vector3.DOWN * (BODY_RADIUS + NEAR_MISS)
+	var nothing_met: PositionHistory = _still(PackedVector3Array([clear, head]), radii)
+	_assert_verdict(_context(nothing_met, line, fired), HitValidator.Verdict.ACCEPTED, "a near miss")
+	var deeper: Vector3 = line + Vector3.FORWARD * BODY_BEHIND
+	var body_deeper: PositionHistory = _still(PackedVector3Array([deeper, head]), radii)
+	_assert_verdict(_context(body_deeper, line, fired), HitValidator.Verdict.WRONG_ZONE, "gone in")
+	var behind: Vector3 = grazed + Vector3.FORWARD * (SETTINGS.zone_slack + NEAR_MISS)
+	var body_behind: PositionHistory = _still(PackedVector3Array([behind, head]), radii)
+	_assert_verdict(_context(body_behind, line, fired), HitValidator.Verdict.ACCEPTED, "well behind")
+	var met: Vector3 = line + Vector3.UP * (HEAD_RADIUS * 0.5)
+	var both: PositionHistory = _still(PackedVector3Array([grazed, met]), radii)
+	var judgement: HitValidator.Judgement = _assert_verdict(
+		_context(both, line, fired), HitValidator.Verdict.ACCEPTED, "the claimed zone was met too"
+	)
+	assert_eq(judgement.hitbox, _head)
+
+
+## Where a flight step ends does not change the verdict: a claimed zone
+## truly met just past the end of the step that first comes within reach of
+## it is met, and one only reached there still gives way to a weaker zone
+## the round truly crosses beside it early in the next step.
+func test_a_step_ending_just_short_of_the_claimed_zone_changes_nothing() -> void:
+	var ahead: Vector3 = Vector3.FORWARD
+	var flight: Ballistics = Ballistics.new(ahead, RIFLE)
+	var step_end: Vector3 = EYE + flight.offset_at(Ballistics.STEP_SECONDS)
+	var past_it: Vector3 = step_end + ahead * PAST_STEP_END
+	var radii: PackedFloat32Array = PackedFloat32Array([BODY_RADIUS, HEAD_RADIUS])
+	var aim: Vector3 = EYE + ahead * DISTANCE
+	var fired: float = NOW - CLAIM_AGE
+	var body: Vector3 = past_it + Vector3.DOWN * GRAZE
+	var met: Vector3 = past_it + Vector3.UP * (HEAD_RADIUS * 0.5)
+	var truly: PositionHistory = _still(PackedVector3Array([body, met]), radii)
+	var judgement: HitValidator.Judgement = _assert_verdict(
+		_context(truly, aim, fired), HitValidator.Verdict.ACCEPTED, "met past the step's end"
+	)
+	assert_eq(judgement.hitbox, _head)
+	var reached: Vector3 = past_it + Vector3.UP * NEAR_MISS
+	var only_reached: PositionHistory = _still(PackedVector3Array([body, reached]), radii)
+	_assert_verdict(
+		_context(only_reached, aim, fired), HitValidator.Verdict.WRONG_ZONE, "the next step's body"
+	)

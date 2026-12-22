@@ -244,7 +244,9 @@ func test_combat_has_its_children_before_it_is_ready() -> void:
 	assert_not_null(fresh.lag_compensation)
 	assert_not_null(fresh.motion)
 	var names: Array = fresh.get_children().map(func(child: Node) -> StringName: return child.name)
-	var in_order: Array = [&"LagCompensation", &"Motion", &"Rounds", &"Impacts", &"PlayerHealth"]
+	var in_order: Array = [
+		&"LagCompensation", &"Motion", &"Rounds", &"Impacts", &"PlayerHealth", &"Enemies"
+	]
 	assert_eq(names, in_order, "in tick order")
 	assert_not_null(fresh.player_health)
 	fresh.free()

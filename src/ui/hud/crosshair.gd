@@ -7,6 +7,7 @@ extends Control
 ## hits. The ticks fade out while the weapon is at the eye (its own sight
 ## takes over) or lowered.
 
+## Hits on it are critical when this peer does not know the target.
 const HEAD_ZONE: StringName = &"head"
 const TICK_DIRECTIONS: Array[Vector2] = [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]
 const MARKER_DIRECTIONS: Array[Vector2] = [
@@ -25,7 +26,8 @@ const MARKER_DIRECTIONS: Array[Vector2] = [
 
 @export_group("Hit marker")
 @export var hit_color: Color = UiPalette.BONE
-@export var head_hit_color: Color = UiPalette.EMBER_HOT
+## For hits on a critical zone (Damageable.is_critical_zone).
+@export var critical_hit_color: Color = UiPalette.EMBER_HOT
 @export var kill_color: Color = UiPalette.DANGER
 @export var hitmarker_seconds: float = 0.18
 ## Distance from the centre to the start of each stroke when it appears; the
@@ -151,10 +153,15 @@ func _on_local_spread_changed(spread_degrees: float) -> void:
 
 ## Hits by other players are not shown; this is confirmation of your own.
 func _on_damage_dealt(
-	_target_id: int, _amount: float, hit_zone: StringName, attacker_peer_id: int
+	target_id: int, _amount: float, hit_zone: StringName, attacker_peer_id: int
 ) -> void:
-	if attacker_peer_id == NetManager.local_peer_id():
-		_show_marker(head_hit_color if hit_zone == HEAD_ZONE else hit_color, 1.0)
+	if attacker_peer_id != NetManager.local_peer_id():
+		return
+	var target: Damageable = Combat.get_target(target_id)
+	var critical: bool = hit_zone == HEAD_ZONE
+	if target != null:
+		critical = target.is_critical_zone(hit_zone)
+	_show_marker(critical_hit_color if critical else hit_color, 1.0)
 
 
 func _on_enemy_killed(_enemy_id: int, killer_peer_id: int, _world_position: Vector3) -> void:

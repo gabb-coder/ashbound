@@ -24,6 +24,9 @@ class Sweep:
 	var contact: Hitbox
 	## Path length from the muzzle to the contact's nearest approach, m.
 	var contact_path: float = INF
+	## Whether the round truly passed through the contact (within its
+	## rewound radius, along the line of its step), not only within reach.
+	var contact_met: bool = false
 	## Flight time at the contact, s.
 	var contact_time: float = INF
 	## Where the round was at the contact, local space.
@@ -32,6 +35,8 @@ class Sweep:
 	var contact_step: int = -1
 	## Per target channel: path length at its earliest true crossing, m.
 	var crossings: PackedFloat64Array = PackedFloat64Array()
+	## Per target channel: path length where the round first went into it, m.
+	var entries: PackedFloat64Array = PackedFloat64Array()
 	## Path length at the earliest true crossing of another mover, m.
 	var shield_path: float = INF
 	## The least (distance from the muzzle − reach) of any claimed-zone
@@ -61,11 +66,18 @@ static func check(context: ClaimContext, local_origin: Vector3) -> HitValidator.
 		return _judged(HitValidator.Verdict.REWIND_TOO_FAR)
 	# Something truly crossed clearly earlier on the path took the round first.
 	var cutoff: float = sweep.contact_path - settings.zone_slack
+	# A claimed zone the round only came within reach of gives way to a
+	# weaker one the round went into before it passed the claimed one (or
+	# within zone_slack after): beside it, or with its centre further on.
+	var crossings: PackedFloat64Array = sweep.crossings
+	if not sweep.contact_met:
+		crossings = sweep.entries
+		cutoff = sweep.contact_path + settings.zone_slack
 	for hitbox: Hitbox in hitboxes:
-		var crossed: bool = _channel_crossed_before(sweep, hitbox.channel, cutoff)
+		var crossed: bool = _crossed_before(crossings, hitbox.channel, cutoff)
 		if hitbox != contact and crossed and hitbox.damage_multiplier < contact.damage_multiplier:
 			return _judged(HitValidator.Verdict.WRONG_ZONE)
-	if sweep.shield_path < cutoff:
+	if sweep.shield_path < sweep.contact_path - settings.zone_slack:
 		return _judged(HitValidator.Verdict.SHIELDED)
 	var space: PhysicsDirectSpaceState3D = contact.get_world_3d().direct_space_state
 	if _is_path_blocked(space, local_origin, flight, sweep):
@@ -80,7 +92,9 @@ static func _judged(verdict: HitValidator.Verdict, hitbox: Hitbox = null) -> Hit
 
 
 ## Flies the round step by step against the rewound poses until a step meets
-## a claimed-zone hitbox, noting every true crossing on the way.
+## a claimed-zone hitbox, noting every true crossing on the way. If the round
+## only came within reach of it, it flies on until zone_slack past it, noting
+## the true crossings and where it went into each there too.
 static func _sweep(
 	context: ClaimContext, local_origin: Vector3, flight: Ballistics, hitboxes: Array[Hitbox]
 ) -> Sweep:
@@ -90,6 +104,7 @@ static func _sweep(
 	var sweep: Sweep = Sweep.new()
 	sweep.crossings.resize(history.channels())
 	sweep.crossings.fill(INF)
+	sweep.entries = sweep.crossings.duplicate()
 	var centres: PackedVector3Array = PackedVector3Array()
 	var radii: PackedFloat32Array = PackedFloat32Array()
 	var earlier: PackedVector3Array = PackedVector3Array()
@@ -117,7 +132,9 @@ static func _sweep(
 			var along: float = flown + from.distance_to(nearest)
 			if miss <= radii[channel]:
 				sweep.crossings[channel] = minf(sweep.crossings[channel], along)
-			if hitbox.zone != context.zone:
+				var depth: float = sqrt(radii[channel] * radii[channel] - miss * miss)
+				sweep.entries[channel] = minf(sweep.entries[channel], along - depth)
+			if hitbox.zone != context.zone or sweep.contact_step >= 0:
 				continue
 			var slack: float = SLACK_SHARE * later[channel].distance_to(earlier[channel])
 			var reach: float = radii[channel] + settings.rewound_aim_tolerance + slack
@@ -127,15 +144,19 @@ static func _sweep(
 				sweep.contact = hitbox
 				sweep.contact_path = along
 				sweep.contact_point = nearest
+				sweep.contact_met = _line_miss(centre, from, to) <= radii[channel]
 		_note_shields(context, rewound, from, to, flown, sweep)
-		if sweep.contact != null:
+		if sweep.contact != null and sweep.contact_step < 0:
 			var into: float = from.distance_to(sweep.contact_point) / maxf(
 				from.distance_to(to), MIN_STEP_LENGTH
 			)
 			sweep.contact_time = time + into * Ballistics.STEP_SECONDS
 			sweep.contact_step = step
-			return sweep
 		flown += from.distance_to(to)
+		if sweep.contact_step >= 0 and (
+			sweep.contact_met or flown >= sweep.contact_path + settings.zone_slack
+		):
+			return sweep
 		step += 1
 		time = step * Ballistics.STEP_SECONDS
 	return sweep
@@ -162,8 +183,15 @@ static func _note_shields(
 				sweep.shield_path = minf(sweep.shield_path, flown + from.distance_to(nearest))
 
 
-static func _channel_crossed_before(sweep: Sweep, channel: int, cutoff: float) -> bool:
-	return channel >= 0 and channel < sweep.crossings.size() and sweep.crossings[channel] < cutoff
+## How far `centre` lies from the line of the step `from` → `to`, run on
+## past either end: a nearest approach just beyond the step's end is still
+## where the round goes next, m.
+static func _line_miss(centre: Vector3, from: Vector3, to: Vector3) -> float:
+	return centre.distance_to(Geometry3D.get_closest_point_to_segment_uncapped(centre, from, to))
+
+
+static func _crossed_before(paths: PackedFloat64Array, channel: int, cutoff: float) -> bool:
+	return channel >= 0 and channel < paths.size() and paths[channel] < cutoff
 
 
 ## Whether level geometry stands anywhere on the round's path from the

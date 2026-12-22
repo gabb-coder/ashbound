@@ -124,3 +124,26 @@ func test_a_target_found_down_cannot_be_struck_until_it_is_up() -> void:
 	assert_eq(head.collision_layer, 0)
 	_damageable.set_health(100.0)
 	assert_eq(head.collision_layer, PhysicsLayers.HITBOX, "revived as before")
+
+
+func test_targets_are_called_target_unless_named() -> void:
+	assert_eq(_damageable.display_name, "TARGET", "the dummies keep the name they had")
+	var named: Node3D = TargetFixtures.target({&"body": 1.0}, "ASHMAW")
+	add_child_autofree(named)
+	assert_eq(TargetFixtures.damageable_of(named).display_name, "ASHMAW")
+
+
+func test_a_zone_is_critical_when_its_hits_do_more_than_base_damage() -> void:
+	assert_true(_damageable.is_critical_zone(&"head"), "the dummies' head is x2.0")
+	assert_false(_damageable.is_critical_zone(&"body"), "their body is x1.0")
+	assert_false(_damageable.is_critical_zone(&"tail"), "a zone it does not have")
+	var beast: Node3D = TargetFixtures.target({&"throat": 2.5, &"head": 1.0, &"body": 1.0})
+	add_child_autofree(beast)
+	var damageable: Damageable = TargetFixtures.damageable_of(beast)
+	assert_true(damageable.is_critical_zone(&"throat"))
+	assert_false(damageable.is_critical_zone(&"head"), "a head that takes base damage")
+	assert_false(damageable.is_critical_zone(&"body"))
+	TargetFixtures.add_hitbox(beast, &"plate", 0.5)
+	assert_false(damageable.is_critical_zone(&"plate"), "less than base damage")
+	TargetFixtures.add_hitbox(beast, &"body", 1.5)
+	assert_true(damageable.is_critical_zone(&"body"), "any hitbox of the zone counts")

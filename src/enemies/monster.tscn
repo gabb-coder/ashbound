@@ -1,0 +1,121 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://src/enemies/monster.gd" id="1_monster"]
+[ext_resource type="Resource" path="res://src/enemies/archetypes/ashmaw.tres" id="2_ashmaw"]
+[ext_resource type="Script" path="res://src/enemies/damageable.gd" id="3_damageable"]
+[ext_resource type="Script" path="res://src/enemies/hitbox.gd" id="4_hitbox"]
+[ext_resource type="Resource" path="res://src/world/surfaces/flesh.tres" id="5_flesh"]
+[ext_resource type="Resource" path="res://src/world/surfaces/stone.tres" id="6_stone"]
+[ext_resource type="Script" path="res://src/net/replicated_motion.gd" id="7_motion"]
+[ext_resource type="Script" path="res://src/enemies/monster_hitboxes.gd" id="8_hitboxes"]
+[ext_resource type="Script" path="res://src/enemies/monster_leg.gd" id="9_leg"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.38
+height = 1.9
+
+[sub_resource type="SeparationRayShape3D" id="SeparationRayShape3D_leg"]
+length = 0.8
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_throat"]
+resource_local_to_scene = true
+radius = 0.16
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_head"]
+resource_local_to_scene = true
+radius = 0.22
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_chest"]
+resource_local_to_scene = true
+radius = 0.4
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_belly"]
+resource_local_to_scene = true
+radius = 0.32
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_haunch"]
+resource_local_to_scene = true
+radius = 0.34
+
+[node name="Monster" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 5
+floor_max_angle = 0.785398
+floor_snap_length = 0.3
+script = ExtResource("1_monster")
+archetype = ExtResource("2_ashmaw")
+
+[node name="BodyShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.78, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="LegRay" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.8, 0)
+shape = SubResource("SeparationRayShape3D_leg")
+script = ExtResource("9_leg")
+
+[node name="Damageable" type="Node" parent="."]
+script = ExtResource("3_damageable")
+max_health = 180.0
+catch_up_on_join = false
+display_name = "ASHMAW"
+
+[node name="Hitboxes" type="Node3D" parent="."]
+script = ExtResource("8_hitboxes")
+
+[node name="Throat" type="Area3D" parent="Hitboxes" node_paths=PackedStringArray("damageable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -0.88)
+script = ExtResource("4_hitbox")
+damageable = NodePath("../../Damageable")
+zone = &"throat"
+damage_multiplier = 2.5
+radius = 0.16
+surface = ExtResource("5_flesh")
+
+[node name="Shape" type="CollisionShape3D" parent="Hitboxes/Throat"]
+shape = SubResource("SphereShape3D_throat")
+
+[node name="Head" type="Area3D" parent="Hitboxes" node_paths=PackedStringArray("damageable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -1.05)
+script = ExtResource("4_hitbox")
+damageable = NodePath("../../Damageable")
+zone = &"head"
+radius = 0.22
+surface = ExtResource("6_stone")
+
+[node name="Shape" type="CollisionShape3D" parent="Hitboxes/Head"]
+shape = SubResource("SphereShape3D_head")
+
+[node name="Chest" type="Area3D" parent="Hitboxes" node_paths=PackedStringArray("damageable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, -0.4)
+script = ExtResource("4_hitbox")
+damageable = NodePath("../../Damageable")
+radius = 0.4
+surface = ExtResource("5_flesh")
+
+[node name="Shape" type="CollisionShape3D" parent="Hitboxes/Chest"]
+shape = SubResource("SphereShape3D_chest")
+
+[node name="Belly" type="Area3D" parent="Hitboxes" node_paths=PackedStringArray("damageable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.66, 0.15)
+script = ExtResource("4_hitbox")
+damageable = NodePath("../../Damageable")
+radius = 0.32
+surface = ExtResource("5_flesh")
+
+[node name="Shape" type="CollisionShape3D" parent="Hitboxes/Belly"]
+shape = SubResource("SphereShape3D_belly")
+
+[node name="Haunch" type="Area3D" parent="Hitboxes" node_paths=PackedStringArray("damageable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.66, 0.6)
+script = ExtResource("4_hitbox")
+damageable = NodePath("../../Damageable")
+radius = 0.34
+surface = ExtResource("5_flesh")
+
+[node name="Shape" type="CollisionShape3D" parent="Hitboxes/Haunch"]
+shape = SubResource("SphereShape3D_haunch")
+
+[node name="Motion" type="Node" parent="." node_paths=PackedStringArray("damageable")]
+script = ExtResource("7_motion")
+damageable = NodePath("../Damageable")

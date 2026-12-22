@@ -7,6 +7,7 @@ const FIGURES: Dictionary = {
 	"res://src/player/player_figure.tscn": [],
 	"res://src/enemies/drone_figure.tscn": ["Core"],
 	"res://src/weapons/rifle_viewmodel.tscn": ["SightDot"],
+	"res://src/enemies/monster.tscn": [],
 }
 ## Plausible albedo (sRGB): darker than this is unlike any real paint, cloth
 ## or polymer; brighter is snow. Metals are judged by reflectance, not here.

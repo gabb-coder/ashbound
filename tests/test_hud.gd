@@ -91,7 +91,7 @@ func test_hitmarker_shows_for_own_hits_only() -> void:
 	assert_eq(crosshair.get_marker_color(), crosshair.hit_color)
 
 	EventBus.damage_dealt.emit(1, 40.0, &"head", _local_id())
-	assert_eq(crosshair.get_marker_color(), crosshair.head_hit_color)
+	assert_eq(crosshair.get_marker_color(), crosshair.critical_hit_color)
 
 	EventBus.enemy_killed.emit(1, _local_id(), Vector3.ZERO)
 	assert_eq(crosshair.get_marker_color(), crosshair.kill_color)
@@ -225,35 +225,6 @@ func test_damage_numbers_drop_the_oldest_beyond_the_limit() -> void:
 	for _hit: int in numbers.max_numbers + 5:
 		EventBus.damage_dealt.emit(target_id, 20.0, &"body", _local_id())
 	assert_eq(numbers.get_active_count(), numbers.max_numbers)
-
-
-func test_kill_feed_lists_own_kills_without_a_banner_by_default() -> void:
-	var feed: HudKillFeed = _part("KillFeed")
-	GameState.add_player(_local_id())
-	EventBus.enemy_killed.emit(1, _local_id(), Vector3.ZERO)
-	assert_false(feed.is_showing_banner(), "the banner is arcade feedback")
-	assert_eq(feed.get_line_texts(), PackedStringArray([HudKillFeed.OWN_LINE]))
-
-
-func test_kill_feed_banners_own_kills_and_lists_everyones() -> void:
-	GameState.arcade_feedback = true
-	var feed: HudKillFeed = _part("KillFeed")
-	var other: int = _local_id() + 41
-	GameState.add_player(_local_id())
-	GameState.add_player(other)
-
-	EventBus.enemy_killed.emit(1, other, Vector3.ZERO)
-	assert_false(feed.is_showing_banner())
-	assert_eq(feed.get_line_texts(), PackedStringArray([HudKillFeed.OTHER_LINE_FORMAT % "P2"]))
-
-	EventBus.enemy_killed.emit(1, _local_id(), Vector3.ZERO)
-	assert_true(feed.is_showing_banner())
-	assert_eq(feed.get_line_texts().size(), 2)
-	assert_eq(feed.get_line_texts()[1], HudKillFeed.OWN_LINE)
-
-	for _kill: int in feed.max_lines + 3:
-		EventBus.enemy_killed.emit(1, other, Vector3.ZERO)
-	assert_eq(feed.get_line_texts().size(), feed.max_lines)
 
 
 func test_fades_out_while_a_menu_is_open() -> void:

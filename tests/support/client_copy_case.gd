@@ -84,12 +84,19 @@ func _join(label: String) -> Node:
 	health.name = "PlayerHealth"
 	health.settings = Combat.player_health.settings
 	combat.add_child(health)
+	_add_client_systems(combat)
 	var peers_before: int = multiplayer.get_peers().size()
 	for frame: int in CONNECT_FRAMES:
 		if multiplayer.get_peers().size() > peers_before and api.get_peers().has(HOST):
 			break
 		await wait_process_frames(1)
 	return root
+
+
+## Adds whatever else a test file needs under a client copy's stand-in
+## Combat before it connects, as the copies above are added. None here.
+func _add_client_systems(_combat: StubCombat) -> void:
+	pass
 
 
 ## The port the host listens on. A test file with a port of its own
