@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://src/player/player.gd" id="1_player"]
 [ext_resource type="Resource" path="res://src/player/default_movement_settings.tres" id="2_settings"]
@@ -11,6 +11,8 @@
 [ext_resource type="Resource" path="res://src/player/default_camera_rig_settings.tres" id="8_rig_settings"]
 [ext_resource type="Script" path="res://src/audio/player_foley.gd" id="9_foley"]
 [ext_resource type="Resource" path="res://src/player/default_foley_settings.tres" id="10_foley_settings"]
+
+[ext_resource type="Script" path="res://src/player/ground_guard.gd" id="11_guard"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 resource_local_to_scene = true
@@ -51,3 +53,6 @@ script = ExtResource("4_follower")
 [node name="Foley" type="Node" parent="."]
 script = ExtResource("9_foley")
 settings = ExtResource("10_foley_settings")
+
+[node name="GroundGuard" type="Node" parent="."]
+script = ExtResource("11_guard")

@@ -5,11 +5,15 @@ extends Resource
 ## passes on.
 ##
 ## Tag a collider by setting its `surface` metadata to one of these; the tag
-## also covers everything below that node. A Hitbox carries its own.
+## also covers everything below that node. A Hitbox carries its own, and
+## ground answers for itself by how steep it is (SURFACE_METHOD).
 
 const META_KEY: StringName = &"surface"
 ## A collider with a property of this name (a Hitbox) carries its own.
 const OWN_PROPERTY: StringName = &"surface"
+## A collider made of more than one thing (TerrainChunk) has a method of this
+## name: it takes the normal where it was struck and returns the surface.
+const SURFACE_METHOD: StringName = &"surface_at"
 
 ## Colliders already reported as untagged, so each is reported once.
 static var _reported: Dictionary[int, bool] = {}
@@ -35,6 +39,14 @@ static var _reported: Dictionary[int, bool] = {}
 @export_group("Walked on")
 ## The sound of a footfall on it. None for a surface nobody can stand on.
 @export var footstep_sound: SoundSet
+
+
+## The surface of `collider` where it faces `normal` (a unit vector): what a
+## ray or a round met there.
+static func at(collider: Object, normal: Vector3) -> SurfaceMaterial:
+	if collider != null and collider.has_method(SURFACE_METHOD):
+		return collider.call(SURFACE_METHOD, normal) as SurfaceMaterial
+	return of(collider)
 
 
 ## The surface of `collider`: its own if it carries one, otherwise the

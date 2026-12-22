@@ -224,4 +224,5 @@ func _ground(leg: int) -> SurfaceMaterial:
 	if hit.is_empty():
 		return null
 	_at[leg] = WorldOrigin.to_world(hit["position"] as Vector3)
-	return SurfaceMaterial.of(hit["collider"])
+	var normal: Vector3 = hit["normal"]
+	return SurfaceMaterial.at(hit["collider"], normal)

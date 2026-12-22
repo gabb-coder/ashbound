@@ -138,8 +138,7 @@ func _place_on_assigned_spawn_point() -> void:
 	var local_player: Player = _players.get(NetManager.local_peer_id())
 	if _assigned_spawn_point == null or local_player == null or NetManager.is_host():
 		return
-	local_player.global_position = WorldOrigin.to_local(_assigned_spawn_point)
-	local_player.velocity = Vector3.ZERO
+	local_player.place(_assigned_spawn_point)
 	_assigned_spawn_point = null
 
 

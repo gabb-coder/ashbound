@@ -54,4 +54,7 @@ func surface_under(body: CollisionObject3D) -> SurfaceMaterial:
 		feet + Vector3.UP * settings.ground_reach,
 		feet + Vector3.DOWN * settings.ground_reach,
 	)
-	return SurfaceMaterial.of(hit["collider"]) if not hit.is_empty() else null
+	if hit.is_empty():
+		return null
+	var normal: Vector3 = hit["normal"]
+	return SurfaceMaterial.at(hit["collider"], normal)
