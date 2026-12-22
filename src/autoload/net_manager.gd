@@ -33,11 +33,13 @@ var rooms: RoomService = RoomService.new()
 ## Set while connecting or connected to someone else's session.
 var _is_client: bool = false
 var _session_clock: SessionClock = SessionClock.new()
+var _host_pulse: HostPulse = HostPulse.new()
 
 
 func _ready() -> void:
 	links.local_id_source = multiplayer.get_unique_id
 	links.time_source = local_time
+	links.arrived.connect(_host_pulse.heard)
 	rooms.name = "Rooms"
 	add_child(rooms)
 	multiplayer.peer_connected.connect(_on_peer_connected)
@@ -49,8 +51,12 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	links.pump(local_time())
-	if is_connected_to_host() and _session_clock.tick(delta):
+	if not is_connected_to_host():
+		return
+	if _session_clock.tick(delta):
 		_ask_time.rpc_id(HOST_PEER_ID, local_time())
+	if _host_pulse.tick(delta):
+		EventBus.host_silent_changed.emit(is_host_silent())
 
 
 func host_game(port: int = default_port) -> Error:
@@ -113,6 +119,11 @@ func is_connected_to_host() -> bool:
 	return _is_client and _connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
 
 
+## True on a client that has heard nothing from its host for a while.
+func is_host_silent() -> bool:
+	return _host_pulse.is_silent
+
+
 ## This peer's id. Offline it is the host id, since this peer acts as host.
 func local_peer_id() -> int:
 	if _is_client and _connection_status() != MultiplayerPeer.CONNECTION_DISCONNECTED:
@@ -153,6 +164,7 @@ func _end_session(reason: StringName) -> void:
 	clock.reset()
 	links.clear()
 	_session_clock.reset()
+	_host_pulse.reset()
 	EventBus.session_ended.emit(reason)
 
 

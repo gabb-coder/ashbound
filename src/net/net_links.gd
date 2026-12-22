@@ -9,6 +9,9 @@ extends RefCounted
 ## ordered reliable channel does. Holds no scene references: the owner gives
 ## it the local peer id and, if it likes, a clock.
 
+## Something another peer sent has got through to this one.
+signal arrived
+
 const MILLISECONDS_PER_SECOND: float = 1000.0
 
 ## Returns this peer's own unique id, as MultiplayerAPI.get_unique_id() does.
@@ -57,7 +60,11 @@ func is_enabled() -> bool:
 ## Runs `action`, received from peer `sender`, now or later. `reliable` must
 ## match the transfer mode of the RPC it came by.
 func deliver(sender: int, action: Callable, reliable: bool) -> void:
-	if not _enabled or _is_local(sender):
+	if _is_local(sender):
+		action.call()
+		return
+	if not _enabled:
+		arrived.emit()
 		action.call()
 		return
 	var link: LinkConditioner = _link_for(sender) if reliable else _unreliable
@@ -117,6 +124,7 @@ func _run(action: Callable, epoch: int) -> void:
 	if epoch != _epoch or not action.is_valid():
 		return
 	_ran += 1
+	arrived.emit()
 	action.call()
 
 

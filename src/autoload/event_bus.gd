@@ -26,6 +26,12 @@ signal session_ended(reason: StringName)
 @warning_ignore("unused_signal")
 signal room_changed(state: int, code: String)
 
+## On a client: nothing has come from the host for a while
+## (HostPulse), or it has been heard again. A session
+## that ends while the host is silent fires only session_ended.
+@warning_ignore("unused_signal")
+signal host_silent_changed(is_silent: bool)
+
 ## A menu started or stopped covering the game on this peer.
 @warning_ignore("unused_signal")
 signal menu_visibility_changed(is_open: bool)

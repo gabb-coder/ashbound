@@ -199,3 +199,20 @@ func test_a_delivery_whose_object_has_gone_is_skipped() -> void:
 	doomed.free()
 	assert_eq(_links.pump(1.0), 2, "only the two that still have somewhere to go")
 	assert_eq(_ids(), [1, 2] as Array[int])
+
+
+func test_tells_of_what_another_peer_got_through() -> void:
+	watch_signals(_links)
+	_links.deliver(LOCAL_ID, _receive.bind(LOCAL_ID, 1), true)
+	assert_signal_emit_count(_links, "arrived", 0, "this peer's own")
+	_links.deliver(HOST, _receive.bind(HOST, 2), false)
+	assert_signal_emit_count(_links, "arrived", 1)
+	_links.configure(DELAY, 0.0, 0.0, SEED)
+	_links.deliver(HOST, _receive.bind(HOST, 3), false)
+	assert_signal_emit_count(_links, "arrived", 1, "still under way")
+	_links.pump(DELAY)
+	assert_signal_emit_count(_links, "arrived", 2)
+	_links.configure(DELAY, 0.0, 1.0, SEED)
+	_links.deliver(HOST, _receive.bind(HOST, 4), false)
+	_links.pump(2.0 * DELAY)
+	assert_signal_emit_count(_links, "arrived", 2, "lost on the way")
