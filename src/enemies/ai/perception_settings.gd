@@ -89,6 +89,9 @@ extends Resource
 @export var threat_prefixes: PackedStringArray = PackedStringArray(["rifle_fire", "impact_"])
 ## Sound sets with exactly these ids are a packmate calling.
 @export var call_ids: PackedStringArray = PackedStringArray(["ashmaw_howl"])
+## A call made nearer than this to its own head is its own, and it does not
+## answer that, m: less than any packmate's head comes to it.
+@export var own_call_distance: float = 0.6
 ## Sound sets whose id starts with one of these are not listened to (the
 ## pack's own noises), unless they are a call.
 @export var ignore_prefixes: PackedStringArray = PackedStringArray(["ashmaw_"])

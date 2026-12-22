@@ -31,8 +31,11 @@ fi
 # What a reliable message can take on that link beyond a clean one, ms: the
 # worst delay plus three resends, each a further round trip.
 RELIABLE_SLACK=$(((LAG + JITTER) + 3 * (2 * LAG + JITTER)))
+# The target starts only once the medic has joined: every time below is this
+# much later than it says, s.
+JOIN_SLACK=2.5
 at() { # seconds on a clean link, reliable messages waited on by then
-	awk "BEGIN { print $1 + $2 * $RELIABLE_SLACK / 1000 }"
+	awk "BEGIN { print $JOIN_SLACK + $1 + $2 * $RELIABLE_SLACK / 1000 }"
 }
 # The rules in tests/manual/fast_player_health.tres: s a downed player has
 # while a teammate is up (the host logs the hit up to 2 ms after taking it),
@@ -154,7 +157,7 @@ run_peer medic join 1 --medic="$D1-$MEDIC_UNTIL,$D3-$MEDIC_GIVES_UP" --leave-aft
 	--leave-at="$MEDIC_GIVES_UP"
 sleep 0.5
 # The host tells them apart by the order they join in, and a lossy link can
-# hold the medic up: wait for it, for 2 s at most.
+# hold the medic up: wait for it, for 2 s at most (JOIN_SLACK leaves room for that).
 LATER=0
 until grep -q 'event=condition .*from=NONE to=ALIVE' <(grep -v 'peer=1 ' "$LOGS/host.log") ||
 	[ "$LATER" -ge 20 ]; do

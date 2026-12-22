@@ -26,5 +26,5 @@ extends Resource
 ## ticks. Then it warns once and gives up.
 @export var max_source_retries: int = 10
 ## The canonical box baked when the caller has no box of its own, m: the
-## sandbox's arena and both monster dens.
-@export var default_bounds: AABB = AABB(Vector3(-70.0, -2.0, -100.0), Vector3(140.0, 24.0, 165.0))
+## sandbox's arena, both monster dens and the plain well past them.
+@export var default_bounds: AABB = AABB(Vector3(-130.0, -2.0, -170.0), Vector3(260.0, 24.0, 300.0))

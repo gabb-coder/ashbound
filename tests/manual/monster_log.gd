@@ -9,6 +9,8 @@ extends RefCounted
 ## - state monster= state= started_at= aux= param= late=: each state as this
 ##   peer enters it (Monster.state_entered: on the host as it is set, on a
 ##   client once its view reaches the start, `late` s after it).
+## - voice sound=: a monster's call, breath in before an attack, or first
+##   paw, as this peer hears it made (EventBus.noise_made).
 ## - health peer= hp=: player_health_changed.
 ## - entry joiner= monster= health= state= started_at=: on the host, every
 ##   monster it has just as a peer joins, which the joiner's catch-up carries.
@@ -26,6 +28,8 @@ extends RefCounted
 const SAMPLE_HZ: float = 2.0
 const MICROSECONDS_PER_MILLISECOND: float = 1000.0
 const LOG_SECONDS: float = 1.0
+const VOICES: Array[StringName] = [&"ashmaw_howl", &"ashmaw_inhale", &"ashmaw_hiss"]
+const STEP: StringName = &"ashmaw_step"
 
 ## Prints one smoke log line: (event: String, details: String).
 var _log: Callable
@@ -38,6 +42,7 @@ var _window_ticks: int = 0
 var _window_from: int = 0
 var _total_ticks: int = 0
 var _total_from: int = -1
+var _stepped: bool = false
 
 
 func _init(log_line: Callable, packs: MonsterPacks) -> void:
@@ -49,6 +54,7 @@ func _init(log_line: Callable, packs: MonsterPacks) -> void:
 	EventBus.player_health_changed.connect(_on_health_changed)
 	EventBus.player_joined.connect(_on_player_joined)
 	EventBus.damage_dealt.connect(_on_damage_dealt)
+	EventBus.noise_made.connect(_on_noise_made)
 
 
 ## Once a physics tick of `delta` s.
@@ -151,6 +157,14 @@ func _on_spawned(id: int, kind: StringName, _at: Vector3) -> void:
 	var health: float = monster.damageable.health if monster != null else NAN
 	var den: int = monster.den_index if monster != null else -1
 	_log.call("spawn", "monster=%d kind=%s den=%d health=%.1f" % [id, kind, den, health])
+
+
+func _on_noise_made(sound: SoundSet, _at: Vector3, _loudness: float, _maker: int) -> void:
+	if sound.id == STEP and not _stepped:
+		_stepped = true
+		_log.call("voice", "sound=%s" % sound.id)
+	elif VOICES.has(sound.id):
+		_log.call("voice", "sound=%s" % sound.id)
 
 
 func _on_health_changed(peer_id: int, health: float, _max_health: float) -> void:

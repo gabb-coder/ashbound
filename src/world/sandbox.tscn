@@ -299,6 +299,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -20)
 [node name="DummyBehindWall" parent="." instance=ExtResource("3_dummy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -28)
 
+[node name="MonsterDens" type="Node3D" parent="."]
+
+[node name="DenNorth" type="Marker3D" parent="MonsterDens" groups=["monster_dens"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -86)
+
+[node name="DenEast" type="Marker3D" parent="MonsterDens" groups=["monster_dens"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, 0, 34)
+
 [node name="Scenery" type="Node3D" parent="."]
 metadata/surface = ExtResource("9_stone")
 

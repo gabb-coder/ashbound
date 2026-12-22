@@ -71,10 +71,14 @@ extends Resource
 ## How far the head and throat reach forward at the contact, m. They ease
 ## out to it from the start of the strike and back by its end.
 @export var strike_reach: float = 0.15
+## It strikes with a forepaw, raised in the windup, rather than springing
+## with all four. Seen only: the bite sphere is judged the same way.
+@export var rakes: bool = false
 
 @export_group("Sounds")
 ## The telegraph: plays from the start of the windup and is cut at the
-## commit. Arrives with the monster's sounds.
+## commit: its recordings last exactly `commit_at`, and it plays at the pitch
+## it was recorded at, so that the silence after it is the tell.
 @export var telegraph_sound: SoundSet
 ## The push-off, at the start of the strike.
 @export var strike_sound: SoundSet

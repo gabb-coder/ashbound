@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SoundSet" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/audio/sound_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://src/audio/sound_layer.gd" id="2_layer"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/hurt_01.wav" id="3_yelp1"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/hurt_02.wav" id="4_yelp2"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/hurt_03.wav" id="5_yelp3"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/hurt_04.wav" id="6_yelp4"]
+
+[sub_resource type="Resource" id="Layer_yelp"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("3_yelp1"), ExtResource("4_yelp2"), ExtResource("5_yelp3"), ExtResource("6_yelp4")])
+volume_db = -3.0
+volume_variation_db = 1.5
+pitch_variation_semitones = 1.0
+full_volume_distance = 3.5
+max_distance = 80.0
+
+[resource]
+script = ExtResource("1_set")
+id = &"ashmaw_hurt"
+layers = Array[ExtResource("2_layer")]([SubResource("Layer_yelp")])
+quietest_db = -10.0
+hearing_radius = 30.0

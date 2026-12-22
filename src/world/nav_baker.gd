@@ -54,8 +54,9 @@ var _region: RID
 
 
 ## Starts baking the collision of every CSG shape under `source_root` (and
-## `source_root` itself) that collides on the WORLD layer, inside the
-## canonical box `bounds`. Only the first call does anything, until it leaves
+## `source_root` itself) that collides on the WORLD layer, less the ground
+## under every still body there that stops a monster (a practice drone),
+## inside the canonical box `bounds`. Only the first call does anything, until it leaves
 ## the tree and comes back.
 func start(source_root: Node3D, bounds: AABB) -> void:
 	if _phase != Phase.IDLE:
@@ -118,6 +119,7 @@ func _exit_tree() -> void:
 func _try_bake() -> void:
 	var source: NavigationMeshSourceGeometryData3D = NavigationMeshSourceGeometryData3D.new()
 	if _collect_faces(source) > 0:
+		_collect_standing_bodies(source)
 		_navigation_mesh = _new_navigation_mesh()
 		NavigationServer3D.bake_from_source_geometry_data_async(_navigation_mesh, source)
 		_phase = Phase.BAKING
@@ -151,6 +153,28 @@ func _collect_faces(source: NavigationMeshSourceGeometryData3D) -> int:
 		source.add_faces(faces, Transform3D(placed.basis, WorldOrigin.to_world(placed.origin)))
 		count += faces.size()
 	return count
+
+
+## Leaves out of `source` the ground under each StaticBody3D on the
+## ENEMY_BODY layer: monsters cannot walk through one, down or standing.
+func _collect_standing_bodies(source: NavigationMeshSourceGeometryData3D) -> void:
+	for node: Node in _source_root.find_children("*", "StaticBody3D", true, false):
+		var body: StaticBody3D = node as StaticBody3D
+		if (body.collision_layer & PhysicsLayers.ENEMY_BODY) == 0:
+			continue
+		for child: Node in body.find_children("*", "CollisionShape3D", false, false):
+			var shape: CollisionShape3D = child as CollisionShape3D
+			var bounds: AABB = shape.global_transform * shape.shape.get_debug_mesh().get_aabb()
+			var at: Vector3 = WorldOrigin.to_world(bounds.position)
+			var outline: PackedVector3Array = [
+				at, at + Vector3(bounds.size.x, 0.0, 0.0),
+				at + Vector3(bounds.size.x, 0.0, bounds.size.z), at + Vector3(0.0, 0.0, bounds.size.z),
+			]
+			# From a little under it, so the ground it stands on goes too.
+			var height: float = bounds.size.y + settings.agent_max_climb
+			source.add_projected_obstruction(
+				outline, at.y - settings.agent_max_climb, height, false
+			)
 
 
 ## Only a CSG tree's root builds collision; its children only shape it.

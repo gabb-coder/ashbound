@@ -79,6 +79,12 @@ signal surface_struck(world_position: Vector3, surface_id: StringName, speed: fl
 @warning_ignore("unused_signal")
 signal noise_made(sound: SoundSet, world_position: Vector3, loudness: float, maker_peer_id: int)
 
+## What was making `sound`, begun at `world_position` (canonical, exactly as
+## its noise_made gave it), stopped before its end: the audio director fades
+## it out. What heard it begin has heard it. Raise it through Sounds.cut().
+@warning_ignore("unused_signal")
+signal noise_cut(sound: SoundSet, world_position: Vector3)
+
 @warning_ignore("unused_signal")
 signal chunk_loaded(chunk_coord: Vector2i)
 

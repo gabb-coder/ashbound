@@ -14,6 +14,7 @@ const SEARCH: int = MonsterStateId.Id.SEARCH
 const HOWL: int = MonsterStateId.Id.HOWL
 const HUNT: int = MonsterStateId.Id.HUNT
 const PEER: int = 2
+const HOWL_SOUND: SoundSet = preload("res://src/audio/sets/ashmaw_howl.tres")
 const SETTLE: int = 4
 const EXACT: float = 0.001
 ## A sound made this far off is heard misplaced by at most 2 m (8% of it is
@@ -37,7 +38,7 @@ const BEYOND_LEASH: Vector3 = Vector3(0.0, 0.0, 16.0)
 ## it, m, and how long it watches the hunt, s.
 const HUNT_LEASH: float = 2.0
 const QUARRY_PAST_LEASH: Vector3 = Vector3(0.0, 0.0, -7.5)
-const HUNT_WATCH: float = 3.0
+const HUNT_WATCH: float = 2.5
 ## The roam test's pauses, s, wander radius, m, how long it watches, s,
 ## and where the follower is set down, m: too far for the leader to wander
 ## within follow_leader_max of it.
@@ -120,6 +121,18 @@ func test_spotted_it_howls_then_hunts_and_a_packmate_spotting_after_hunts_at_onc
 	assert_gte(_last(other, HUNT)[3], howl[3], "it spotted them after the howl")
 
 
+func test_another_packs_howl_is_looked_into() -> void:
+	var monster: Monster = _brainy()
+	assert_true(await _until_baked(), "the ground is baked")
+	await wait_physics_frames(SETTLE)
+	var from: Vector3 = STAND_AT + Vector3(NOISE_DISTANCE, 1.0, 0.0)
+	Sounds.make(HOWL_SOUND, from)
+	assert_true(await _until_in(monster, INVESTIGATE, ALERT_SECONDS), "it looks into the howl")
+	var looking: Array = _last(monster, INVESTIGATE)
+	assert_lte(_flat(looking[1] - from), MISPLACED + EXACT, "about where it was heard")
+	assert_eq(looking[2], Percept.Kind.CALL, "aux: what drew it")
+
+
 func test_a_point_beyond_the_leash_is_looked_into_at_its_edge() -> void:
 	archetype.leash_radius = LEASH
 	var monster: Monster = _brainy()
@@ -154,13 +167,14 @@ func test_a_point_beyond_the_leash_is_looked_into_at_its_edge() -> void:
 
 
 func test_a_hunt_never_drags_it_past_its_leash() -> void:
-	archetype.leash_radius = HUNT_LEASH
 	var monster: Monster = _brainy()
 	assert_true(await _until_baked(), "the ground is baked")
 	await wait_physics_frames(SETTLE)
 	# Facing away, near enough that it would close in to attack.
 	_player(PEER, STAND_AT + QUARRY_PAST_LEASH, STAND, WALK)
 	assert_true(await _until_in(monster, HUNT, SPOT_SECONDS), "it hunts")
+	# Only now: it would not take up a hunt it cannot finish on its leash.
+	archetype.leash_radius = HUNT_LEASH
 	var farthest: float = 0.0
 	for frame: int in _ticks(HUNT_WATCH):
 		farthest = maxf(farthest, _flat(monster.get_world_position() - STAND_AT))
@@ -168,6 +182,17 @@ func test_a_hunt_never_drags_it_past_its_leash() -> void:
 	assert_eq(monster.state, HUNT, "still hunting")
 	gut.p("Furthest from home while hunting: %.2f m (leash %.1f m)" % [farthest, HUNT_LEASH])
 	assert_lte(farthest, HUNT_LEASH + monster.archetype.arrive_distance + SLACK, "on its leash")
+
+
+func test_a_player_it_could_not_get_at_on_its_leash_is_not_hunted() -> void:
+	archetype.leash_radius = HUNT_LEASH
+	var monster: Monster = _brainy()
+	assert_true(await _until_baked(), "the ground is baked")
+	await wait_physics_frames(SETTLE)
+	_player(PEER, STAND_AT + QUARRY_PAST_LEASH, STAND, WALK)
+	await wait_physics_frames(_ticks(SPOT_SECONDS))
+	assert_not_null(_brain(monster).perception.memory_of(PEER), "it sees them")
+	assert_false(_states_of(monster).has(HUNT) or _states_of(monster).has(HOWL), "and stays")
 
 
 func test_the_leader_wanders_with_sniffing_pauses_and_the_pack_follows_it() -> void:

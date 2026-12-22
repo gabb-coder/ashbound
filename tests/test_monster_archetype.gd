@@ -52,7 +52,8 @@ func test_territory_and_pack() -> void:
 		&"follow_leader_min": 4.0, &"follow_leader_max": 6.0, &"leash_radius": 120.0,
 		&"pack_size": 3, &"slot_radius": 6.0, &"min_slot_radius": 3.0,
 		&"front_cross_penalty": 4.0, &"reslot_move": 1.5, &"reslot_turn": 30.0,
-		&"reslot_interval": 0.5, &"separation_distance": 2.4,
+		&"reslot_interval": 0.5, &"separation_distance": 2.4, &"min_spacing": 1.8,
+		&"spacing_lead_seconds": 0.3,
 		&"separation_acceleration": 4.0, &"stalk_radius": 12.0,
 		&"max_attackers_per_target": 2, &"max_windups": 2, &"windup_gap": 0.6,
 		&"attack_cooldown": 3.0, &"token_timeout": 3.0, &"token_max_distance": 8.0,
@@ -112,11 +113,16 @@ func test_attack_timings_hang_together() -> void:
 	assert_almost_eq(rake.windup_seconds - rake.commit_at + rake.contact_at, 0.50, TOLERANCE)
 
 
-func test_sounds_are_left_for_the_sounds_step() -> void:
+func test_each_attack_has_its_sounds() -> void:
+	var tells: Dictionary[StringName, StringName] = {
+		&"lunge": &"ashmaw_inhale", &"rake": &"ashmaw_hiss",
+	}
 	for attack: MonsterAttack in _ashmaw.attacks:
-		assert_null(attack.telegraph_sound, "%s: no telegraph yet" % attack.id)
-		assert_null(attack.strike_sound, "%s: no strike sound yet" % attack.id)
-		assert_null(attack.contact_sound, "%s: no contact sound yet" % attack.id)
+		assert_eq(attack.telegraph_sound.id, tells[attack.id], "%s: its own tell" % attack.id)
+		assert_eq(attack.strike_sound.id, &"ashmaw_lunge")
+		assert_eq(attack.contact_sound.id, &"ashmaw_snap")
+	assert_false(_ashmaw.attacks[MonsterFixtures.LUNGE].rakes)
+	assert_true(_ashmaw.attacks[MonsterFixtures.RAKE].rakes)
 
 
 func test_hitbox_rest_table() -> void:
@@ -137,11 +143,19 @@ func test_get_attack_answers_null_out_of_range() -> void:
 
 func test_script_defaults_are_the_ashmaw() -> void:
 	# The classes say their defaults are the Ashmaw's: hold them to it, so a
-	# monster built in code and the shipped file cannot drift apart.
-	_assert_same_values(MonsterArchetype.new(), _ashmaw, [&"pose", &"attacks", &"perception"])
+	# monster built in code and the shipped file cannot drift apart. The
+	# resources it is made of have no default.
+	_assert_same_values(MonsterArchetype.new(), _ashmaw, [
+		&"pose", &"attacks", &"perception", &"sounds",
+	])
 	_assert_same_values(MonsterPoseSettings.new(), _ashmaw.pose, [])
 	_assert_same_values(PerceptionSettings.new(), _ashmaw.perception, [])
-	_assert_same_values(MonsterAttack.new(), _ashmaw.attacks[MonsterFixtures.LUNGE], [])
+	_assert_same_values(MonsterAttack.new(), _ashmaw.attacks[MonsterFixtures.LUNGE], [
+		&"telegraph_sound", &"strike_sound", &"contact_sound",
+	])
+	_assert_same_values(MonsterSounds.new(), _ashmaw.sounds, [
+		&"step", &"step_hard", &"breath", &"skid", &"huff", &"howl", &"hurt", &"death", &"sink",
+	])
 
 
 func _assert_same_values(made: Resource, shipped: Resource, skip: Array[StringName]) -> void:

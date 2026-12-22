@@ -9,6 +9,7 @@ extends SightCase
 const RIFLE: SoundSet = preload("res://src/audio/sets/rifle_fire.tres")
 const IMPACT_DIRT: SoundSet = preload("res://src/audio/sets/impact_dirt.tres")
 const STEP_DIRT: SoundSet = preload("res://src/audio/sets/footstep_dirt.tres")
+const HOWL: SoundSet = preload("res://src/audio/sets/ashmaw_howl.tres")
 const FLY_BY: SoundSet = preload("res://src/audio/sets/round_fly_by.tres")
 const HEARING_SCRIPT: String = "res://src/enemies/ai/hearing.gd"
 const EXACT: float = 0.001
@@ -77,6 +78,31 @@ func test_sounds_are_heard_as_their_kind_and_the_packs_own_not_at_all() -> void:
 	assert_eq(heard[&"ashmaw_howl"].kind, Percept.Kind.CALL, "a packmate's call")
 	assert_almost_eq(heard[&"ashmaw_howl"].certainty, 0.6, EXACT)
 	assert_eq(_hearing.rays_cast, 4, "what is not listened to costs no ray")
+
+
+func test_each_kind_of_monster_listens_by_its_own_rules() -> void:
+	var ashmaw: Perception = await _listener()
+	var unmoved: MonsterArchetype = _listening[0].archetype.duplicate()
+	unmoved.perception = unmoved.perception.duplicate()
+	unmoved.perception.ignore_prefixes = PackedStringArray(["rifle_"])
+	var other: Monster = _monster(unmoved, STAND_AT + Vector3(3.0, 0.0, 0.0))
+	_listening.append(other)
+	var last: Perception = await _listener(STAND_AT + Vector3(-3.0, 0.0, 0.0))
+	Sounds.make(RIFLE, _from_head(ashmaw, 20.0))
+	assert_eq((await _heard(ashmaw)).size(), 1)
+	assert_eq(_perception(other).take_percepts().size(), 0, "to it, that is nothing")
+	assert_eq(last.take_percepts().size(), 1, "whichever comes first")
+
+
+func test_a_howl_is_heard_by_the_others_and_not_by_the_howler() -> void:
+	var howler: Perception = await _listener()
+	var packmate: Perception = await _listener(STAND_AT + Vector3(4.0, 0.0, 0.0))
+	Sounds.make(HOWL, WorldOrigin.to_world(howler.head_position()))
+	assert_eq(await _heard(howler), [] as Array[Percept], "its own howl")
+	var heard: Array[Percept] = packmate.take_percepts()
+	assert_eq(heard.size(), 1, "the packmate hears it")
+	if heard.size() == 1:
+		assert_eq(heard[0].kind, Percept.Kind.CALL)
 
 
 func test_a_sound_too_far_to_hear_is_dropped_before_any_ray() -> void:

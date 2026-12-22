@@ -2,7 +2,8 @@ extends CombatCase
 ## How the host's monster brain leaves a howl, a hunt or an attack, offline,
 ## on baked ground: a howl at a player forgotten meanwhile hunts nobody; a
 ## hunter that has not seen its quarry for lost_sight_seconds looks into
-## where it last saw them; one that sees its quarry go down hunts another
+## where it last saw them; one whose quarry it cannot get at gives them up;
+## one that sees its quarry go down hunts another
 ## it has spotted, else searches, and never goes back to the body, nor
 ## after a windup it called off for them; and what it looks into sets its
 ## pace (a threat hurried, a presence not).
@@ -15,6 +16,8 @@ const OTHER_PEER: int = 3
 ## token_max_distance, so the hunter only closes in. The second player
 ## stands a little farther off, beside it.
 const FAR_AHEAD: float = 10.0
+## Past the end of the ground, further than any attack reaches, m.
+const OUT_OF_REACH: float = 6.0
 const SECOND_AT: Vector3 = Vector3(3.0, 0.0, -11.0)
 ## Slack on how soon a hunter gives up, s, and how long it may take to
 ## see a change and decide, s.
@@ -61,6 +64,30 @@ func test_a_hunter_that_lost_sight_of_its_quarry_looks_where_it_last_saw_them() 
 	var looking: Array = _last(monster, INVESTIGATE)
 	assert_eq(looking[2], Percept.Kind.SIGHT, "aux: a quarry it lost sight of")
 	assert_lt(_flat(looking[1] - seen_at), 0.5, "where it last saw them")
+
+
+func test_a_quarry_standing_where_it_cannot_get_at_them_is_given_up() -> void:
+	var monster: Monster = await _engaged(FAR_AHEAD)
+	assert_not_null(monster, "it hunts")
+	if monster == null:
+		return
+	# It follows them to near the end of the ground, then they step off it.
+	var off_ground: Vector3 = STAND_AT + Vector3.FORWARD * (SLAB.z * 0.5 + OUT_OF_REACH)
+	_pose(victim, off_ground + Vector3.BACK * OUT_OF_REACH * 2.0)
+	await _frames_until(func() -> bool:
+		return monster.get_world_position().distance_to(off_ground) < FAR_AHEAD * 2.0, _ticks(5.0))
+	_pose(victim, off_ground)
+	var gives_up: float = _brain(monster).settings.out_of_reach_seconds
+	await wait_physics_frames(_ticks(gives_up * 0.7))
+	assert_eq(monster.state, HUNT, "not at once")
+	assert_true(await _until_in(monster, SEARCH, gives_up * 0.3 + DECIDE_SECONDS), "it gives up")
+	var watched: int = entered[monster.get_target_id()].size()
+	await wait_physics_frames(_ticks(SEARCH_SECONDS))
+	assert_true(_brain(monster).perception.memory_of(PEER).visible, "it still sees them")
+	for entry: Array in entered[monster.get_target_id()].slice(watched):
+		assert_false(entry[0] in [HUNT, HOWL], "and lets them be")
+	_pose(victim, off_ground + Vector3.BACK * OUT_OF_REACH)
+	assert_true(await _until_in(monster, HUNT, SPOT_WAIT), "until they come back within reach")
 
 
 func test_a_quarry_seen_going_down_is_searched_round_not_hunted() -> void:

@@ -9,10 +9,10 @@
 # windup, and let the ones between through so attacks land. A late joiner
 # arrives at t=12 and at t=13 fires a round into the ground nearer the pack,
 # which brings the Ashmaw not yet hunting to look, and it hunts whoever it
-# spots (in 5c-b the howl is silent, so a packmate joins a hunt only on what
-# it senses itself). The stander leaves at 22, the walker at 24, the late
-# joiner at 25 and the host at 26: the pack takes 7 to 10 s from its first
-# hunt to its first bite, so the stander stays long enough to be bitten.
+# spots (the howl brings a packmate to look; it joins the hunt once it sees
+# them). The stander leaves at 22, the walker at 24, the late joiner at 25
+# and the host at 26: the pack takes 7 to 10 s from its first hunt to its
+# first bite, so the stander stays long enough to be bitten.
 #
 # Usage: tests/manual/monsters_smoke.sh   (set GODOT to the Godot 4 binary)
 #
@@ -65,6 +65,10 @@ MIN_SPACING=1.8
 TARGET_WINDUP_GAP=0.6
 TICK=0.0167
 AI_BUDGET_MS=1.5
+# How late a state may reach a peer and still be heard, s: a windup's breath
+# in, and anything else (timed_sound_tolerance, late_sound_tolerance).
+TIMED_SOUND_TOLERANCE=0.05
+LATE_SOUND_TOLERANCE=0.25
 # Percept.Kind.THREAT, the aux of an INVESTIGATE of a threat noise.
 THREAT_KIND=4
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -88,9 +92,9 @@ LATE_THREAT_POINT=5,-14
 # rifle's cycle, heard as one, lest the host never hear the only one.
 THREAT_ROUNDS=1
 [ "$LOSS" != 0 ] && THREAT_ROUNDS=3
-# The host holds its fire 0.8 s into a windup (before the 1 s lunge
+# The host holds its fire 0.95 s into a windup (before the 1 s lunge
 # strikes), so the walker's rounds, which reach it later, come first.
-HOST_ARGS=(--crouch-at="$(at 4 1)" --shoot-from="$(at 6 1)" --shoot-every=2 --shoot-hold=0.8)
+HOST_ARGS=(--crouch-at="$(at 4 1)" --shoot-from="$(at 6 1)" --shoot-every=2 --shoot-hold=0.95)
 [ "$STRESS" != 0 ] && HOST_ARGS+=(--stress-monsters="$STRESS")
 LATE_START=$(at 12 1)
 
@@ -299,6 +303,23 @@ check "the pack howled exactly once, before its first hunt" \
 	&& echo yes)" \
 	"1 yes"
 
+# Every peer hears what it is shown: one breath in for each WINDUP it entered
+# in time to finish the breath by the commit, one howl for each HOWL, and
+# paws. What came too late for its sound is shown in silence.
+for label in host "${CLIENTS[@]}"; do
+	voices() { events "$label" voice "" | grep -c -E " sound=($1) "; }
+	in_time() { # state, the most it may be late, s
+		events "$label" state " state=$1 " | awk -v most="$2" '{
+			for (i = 1; i <= NF; i++) { split($i, kv, "="); f[kv[1]] = kv[2] }
+			if (f["late"] <= most) n++
+		} END { print n + 0 }'
+	}
+	SHOWN="$(in_time WINDUP "$TIMED_SOUND_TOLERANCE") $(in_time HOWL "$LATE_SOUND_TOLERANCE")"
+	check "$label heard a breath in for each WINDUP, each HOWL, and paws" \
+		"$(voices 'ashmaw_inhale|ashmaw_hiss') $(voices ashmaw_howl) $(voices ashmaw_step)" \
+		"$SHOWN 1"
+done
+
 # 6. The stander is bitten, and every peer sees the same health for it.
 hurts() { # label: the stander's health below full, in order
 	events "$1" health " peer=$A " | sed -n 's/.* hp=\([^ ]*\) .*/\1/p' | grep -v '^100.0$' \
@@ -357,9 +378,18 @@ STAGGERS="$(awk -v walker="$B" '/event=struck / && / zone=throat / && / state=WI
 echo "throat hits in a windup, by the stagger that followed: ${STAGGERS:-none}"
 check "a throat hit in a windup staggered the monster" \
 	"$([ -n "$STAGGERS" ] && echo yes)" "yes"
+# The host's own rounds come after the commit, so they break the poise
+# (aux=1). The walker's meet the pose before it, whenever they reach the
+# host; on a lossy link they may reach it only after the host's.
 if [ "$STRICT_LIGHT" = 1 ]; then
-	check "a throat hit in a windup gave a light stagger (STAGGER aux=0)" \
-		"$(grep -c 'aux=0' <<<"$STAGGERS")" "1"
+	check "no throat hit of the walker's in a windup gave a heavy stagger" \
+		"$(grep -c 'walker->aux=1' <<<"$STAGGERS")" "0"
+	LIGHT="$(grep -c 'walker->aux=0' <<<"$STAGGERS")"
+	if [ "$LIGHT" = 0 ] && [ "$LOSS" != 0 ]; then
+		echo "not seen in this run: a light stagger (the walker's rounds came after the host's)"
+	else
+		check "a throat hit in a windup gave a light stagger (STAGGER aux=0)" "$LIGHT" "1"
+	fi
 fi
 
 # 8. When the stander leaves, the host's AI forgets it everywhere: every

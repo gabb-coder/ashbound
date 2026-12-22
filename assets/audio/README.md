@@ -9,10 +9,11 @@ can be traced.
 All files are 44.1 kHz 16-bit mono WAV, built by
 `tools/audio/build_sounds.py` from the packs below. To rebuild, download and
 unpack each pack into the folder the script names for it and run the script.
-The files under `player/` are derived from files already in this folder, by
-`tools/audio/creature_sounds.py` (which `build_sounds.py` runs last), with
-numpy pitch shifts, filters, envelopes and mixes and some synthesis: no
-download is needed to rebuild them, and they are CC0 like their sources.
+The files under `player/` and `ashmaw/` are derived from files already in this
+folder, by `tools/audio/creature_sounds.py` (which `build_sounds.py` runs last)
+and the `tools/audio/ashmaw_sounds.py` it runs, with numpy pitch shifts,
+filters, envelopes and mixes and some synthesis: no download is needed to
+rebuild them, and they are CC0 like their sources.
 Nothing here has been mixed by ear yet: levels were set by measuring a
 recording of the game's output (`--write-movie`), not by listening. The
 `player/` files have so far only been measured as files (peak, RMS, length).
@@ -70,6 +71,23 @@ Each page was checked on 2026-12-17 and showed CC0 as its only licence.
 | `player/downed_cloth` | derived: `foley/cloth_01`, `03`, `05`, lowered two semitones, band-limited 120 Hz to 3 kHz |
 | `player/revive_cloth` | derived: pairs of `foley/cloth` cross-faded, lowered one semitone, band-limited 120 Hz to 4 kHz |
 | `player/revive_gear` | derived: `foley/rattle_02` to `04`, lowered four semitones, band-limited 150 Hz to 1.6 kHz |
+| `ashmaw/step_pad` | derived: `footsteps/dirt_01` to `06`, lowered seven semitones, low-passed 1.2 kHz, cut to 0.32 s |
+| `ashmaw/step_claw` | derived: `footsteps/metal_01` to `04`, raised five semitones, high-passed 2 kHz, with synthesised 3 to 7 kHz claw ticks |
+| `ashmaw/skid` | derived: `foley/slide_01` to `03`, lowered four semitones, low-passed 1.8 kHz |
+| `ashmaw/breath` | synthesised: nasal band noise, 300 Hz to 1.5 kHz |
+| `ashmaw/huff` | synthesised: two bursts of noise through a 140 Hz nasal formant |
+| `ashmaw/inhale` | synthesised: band noise rising 400 Hz to 2 kHz with a throat flutter; exactly 0.55 s, cut dead at the end |
+| `ashmaw/hiss` | synthesised: 2 to 6 kHz noise; exactly 0.40 s, cut dead at the end |
+| `ashmaw/howl_voice` | synthesised: a voiced glide from about 280 to 520 Hz and back through the formants of an open throat |
+| `ashmaw/howl_rasp` | synthesised: 500 Hz to 3.5 kHz noise beating at 30 Hz |
+| `ashmaw/lunge_push` | derived: `foley/slide_01` to `03`, lowered three semitones, low-passed 3 kHz |
+| `ashmaw/lunge_snarl` | synthesised: a rough voiced growl falling from about 115 to 80 Hz |
+| `ashmaw/snap_clack` | derived: `impacts/wood_01` to `04`, raised four semitones, struck twice 40 ms apart |
+| `ashmaw/snap_wet` | derived: `impacts/flesh_01` to `03`, band-limited 200 Hz to 5 kHz |
+| `ashmaw/hurt` | synthesised: a rough voiced yelp falling from about 470 to 170 Hz |
+| `ashmaw/death_rattle` | synthesised: a slow voiced rattle over a long breath out |
+| `ashmaw/death_thud` | derived: `foley/land_01` to `03`, lowered nine semitones, low-passed 700 Hz |
+| `ashmaw/sink` | derived: `foley/slide_01` to `03`, lowered eight semitones, low-passed 700 Hz, under synthesised trickling grit |
 
 ## Not used
 

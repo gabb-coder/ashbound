@@ -6,7 +6,8 @@ Architecture rules and conventions are in [CLAUDE.md](CLAUDE.md).
 ## Playing
 
 Open the project in Godot 4.4 and run it; the main scene is a small arena on
-a scorched plain, with three practice drones to shoot. WASD to move, mouse to
+a scorched plain, with three practice drones to shoot and two packs of
+monsters further out. WASD to move, mouse to
 look, Space to jump (pressed while moving at a ledge up to chest height, it climbs
 onto it), Shift to sprint, Ctrl or C to crouch (at a sprint this
 drops into a slide), left mouse to fire, right mouse to aim down the sight, R to reload. Running
@@ -41,8 +42,23 @@ go. You get up with 30 health. If you bleed out you are dead, and 8 s later
 you respawn at the start with full health, on a spot nobody is standing on.
 After a revive or a respawn nothing can hurt you for 1.5 s. The host keeps
 everyone's health and runs every timer. Rounds do not hurt other players
-(there is no friendly fire), and nothing in the sandbox hurts you yet; only
-the health check below does.
+(there is no friendly fire); the Ashmaws do.
+
+Ashmaws keep to dens past the arch to the north and out on the plain to the
+south-east, three to a pack. They know only what they see, hear and feel:
+they see ahead of them and not behind, are slower to notice you when you
+crouch or keep still, and cannot see through stone; a shot carries a long way, footfalls much less
+so, and a wall between you muffles both. One that hears something comes to
+look and searches the ground there. One that makes you out howls, which
+brings the others, and the pack spreads round you rather than queueing up,
+two going in at a time. Every attack is announced: the pale sac under its
+jaw swells and it draws a rising breath (or hisses, with a paw raised, when
+it is close). When the breath stops, it has picked its line and will not
+turn from it: that is the moment to step aside. The sac is its weak spot,
+and a round there before the breath stops breaks the attack off. Its skull is
+plated: a hit there is worth no more than one to the body. They will not
+follow you further out on the plain than about 130 m, nor for long to where they
+cannot reach you: stay there three seconds or so and they give you up.
 
 Everything that moves, fires or lands is heard. Footfalls follow your
 stride and the ground under you (dirt, stone, wood, metal), and are quieter
@@ -50,10 +66,12 @@ at a crouch and louder at a sprint; kit shifts as you change stance or raise
 the rifle. The rifle has its shot, a tail that carries, a click on an empty
 magazine and the three stages of a reload. Rounds crack as they pass close
 by, and what they strike sounds like what it is. The drones hum while they
-stand. Distant sounds arrive late, at the speed of sound; anything with
-the world between it and you is quieter and duller; and under the arch or
-close behind a wall the space rings differently from the open plain. Other
-players make the same sounds for you that they make for themselves.
+stand. A monster's paws, breath, howl and jaws are heard as they are seen,
+and its direction and distance can be told from them. Distant sounds arrive
+late, at the speed of sound; anything with the world between it and you is
+quieter and duller; and under the arch or close behind a wall the space
+rings differently from the open plain. Other players make the same sounds
+for you that they make for themselves.
 
 The HUD shows a compass, the squad with distances to the other players, your
 ammo with a reload bar, a hit marker for confirmed hits and a line for each
@@ -91,15 +109,19 @@ internet the host has to forward that port; there is no relay or matchmaking.
 The host has the last word on hits. Your shot, its tracer and where it lands
 show on your screen at once; your game then tells the host what your round
 struck, and the host flies that round again before any damage is done.
-Moving targets are drawn on your screen a moment in the past, as late as
+Moving targets, monsters among them, are drawn on your screen a moment in the past, as late as
 their updates have lately been arriving (0.06 s at the least, 0.35 s at the
 most), and your game tells the host how far behind that is. To judge a hit
 on something that moves, the host puts it back where your screen showed it
 when your round got there, from a record of where it has been, so a hit on
 what you saw counts. It rewinds at most one second; a claim that arrives
 later than that is turned down. Targets that stand still, like the practice
-drones, are judged where they stand. So far the only moving target is a test
-target used by the checks below.
+drones, are judged where they stand. A monster's bite is judged the same way
+round: against where you were when your screen showed its jaws close, so a
+dodge that worked for you worked.
+
+The host runs every monster's mind. Everyone else is told each thing it does
+as it starts, and draws it a moment late, as they do players.
 
 ## Running the checks
 
@@ -203,6 +225,28 @@ LAG=120 JITTER=40 LOSS=10 tests/manual/health_smoke.sh
 It uses shorter timers than the game (`tests/manual/fast_player_health.tres`)
 and spaces its steps out further on a poor connection.
 
+Multi-process monster check (a pack hears a shot, comes to look, howls,
+hunts and bites a player; every peer is told the same states in time to
+show each windup; a client's shots at the throat break an attack off; a late
+joiner is told of monsters already hunting; a player who leaves is forgotten):
+
+```bash
+tests/manual/monsters_smoke.sh
+LAG=120 JITTER=40 LOSS=10 tests/manual/monsters_smoke.sh
+```
+
+The monsters' sounds, recorded as the game mixes them three metres off and
+measured: a breath, a walk, each attack, the huff, the howl, a stagger, a
+death and the corpse sinking are each heard, and each breath in before an
+attack stops dead at the moment it commits, standing or just come to a stop.
+The snap and the skid are only heard within the strike, and nothing is
+compared with the rifle. It needs `xvfb-run`, `ffmpeg` and Python with
+numpy, but no speakers:
+
+```bash
+tests/manual/creature_audio_capture.sh
+```
+
 Set `GODOT` to the Godot binary if it is not on your `PATH` as `godot`.
 
 ## Sound
@@ -210,14 +254,17 @@ Set `GODOT` to the Godot binary if it is not on your `PATH` as `godot`.
 Sounds are never played directly. Whatever makes one raises
 `EventBus.noise_made` through `Sounds.make()`, and the `AudioDirector` in
 the main scene plays it: in the listener's head for their own body and
-weapon, from its place in the world for everything else. Enemies will hear
+weapon, from its place in the world for everything else. Monsters hear
 the same events. Each sound is a `SoundSet` resource (`src/audio/sets/`):
 layers of at least three recordings each, picked without immediate repeats
 and varied in pitch and level.
 
 The recordings are in `assets/audio/`, all CC0; `assets/audio/README.md`
 lists where each came from. They are cut, levelled and in part synthesised
-by `tools/audio/build_sounds.py`, which rebuilds them from the source packs.
+by `tools/audio/build_sounds.py`, which rebuilds them from the source packs;
+the players' hurt sounds and the Ashmaw's are made by
+`tools/audio/creature_sounds.py`, some from those recordings and some, its
+voice among them, synthesised.
 Levels were set by measuring a recording of the game's output, not by ear.
 
 ## Light and atmosphere
@@ -278,7 +325,10 @@ post-processing chain. In milliseconds:
 - sky, fog, tonemapping and debanding: about 0.2
 
 These numbers are scaled from published benchmarks of each effect, not
-measured; measure them before relying on them. MSAA (4×, unchanged) is not
+measured; measure them before relying on them. Monsters are not in the
+estimate: each is one skinned mesh of about 6,300 triangles in five draws,
+plus its shadow. Posing one took about 0.13 ms of CPU a frame in a debug
+build on the cloud machine it was made on. MSAA (4×, unchanged) is not
 included.
 
 Measured in that session, as a relative check only: on llvmpipe at
@@ -291,6 +341,7 @@ little about GPU cost.
 ## Art and fonts
 
 Everything on screen is made in the project from shaders, primitive meshes,
+a monster built and posed in code (`src/enemies/monster_figure*.gd`),
 particles and photographed textures; there are no imported models. The
 textures are CC0 PBR sets from Poly Haven and ambientCG, listed with their
 sources in `assets/textures/README.md`. The UI font is Rajdhani (Indian Type

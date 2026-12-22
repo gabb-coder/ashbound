@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SoundSet" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/audio/sound_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://src/audio/sound_layer.gd" id="2_layer"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/inhale_01.wav" id="3_inhale1"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/inhale_02.wav" id="4_inhale2"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/inhale_03.wav" id="5_inhale3"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/inhale_04.wav" id="6_inhale4"]
+
+[sub_resource type="Resource" id="Layer_inhale"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("3_inhale1"), ExtResource("4_inhale2"), ExtResource("5_inhale3"), ExtResource("6_inhale4")])
+volume_db = -2.0
+volume_variation_db = 0.5
+pitch_variation_semitones = 0.0
+full_volume_distance = 3.0
+max_distance = 60.0
+
+[resource]
+script = ExtResource("1_set")
+id = &"ashmaw_inhale"
+layers = Array[ExtResource("2_layer")]([SubResource("Layer_inhale")])
+quietest_db = -10.0
+hearing_radius = 25.0

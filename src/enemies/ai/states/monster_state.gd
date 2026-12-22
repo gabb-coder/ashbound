@@ -41,9 +41,15 @@ func holds_head(_brain: MonsterBrain) -> bool:
 	return false
 
 
-## The player to hunt (Leads.quarry); 0 for none.
+## The player to hunt (Leads.quarry), of those it can get at; 0 for none.
 func _quarry(brain: MonsterBrain) -> int:
-	return Leads.quarry(brain.perception.memory, brain.position)
+	return Leads.quarry(brain.perception.memory, brain.position, _can_reach.bind(brain))
+
+
+## Whether it could attack someone standing at `point` from ground it can
+## walk, within its leash.
+func _can_reach(point: Vector3, brain: MonsterBrain) -> bool:
+	return brain.steering.can_reach(point, AttackReach.furthest(brain.archetype))
 
 
 ## What to look into (Leads.lead), seen after `since` on Perception's clock.

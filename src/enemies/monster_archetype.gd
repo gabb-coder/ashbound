@@ -6,8 +6,8 @@ extends Resource
 ## (hp), times seconds, distances metres, speeds m/s, accelerations m/s² and
 ## angles degrees. The defaults are the Ashmaw's (archetypes/ashmaw.tres).
 ##
-## How it senses players is its perception (PerceptionSettings). Its sound
-## sets arrive with the monster's sounds.
+## How it senses players is its perception (PerceptionSettings), and what is
+## heard of it its sounds (MonsterSounds).
 
 @export_group("Identity")
 ## Stable name, for logs, spawning and the damage its attacks deal.
@@ -125,6 +125,12 @@ extends Resource
 @export var reslot_interval: float = 0.5
 ## Packmates closer than this push apart, m.
 @export var separation_distance: float = 2.4
+## None walks any nearer to a packmate than this: it goes round, m. (A lunge
+## may still carry one closer.)
+@export var min_spacing: float = 1.8
+## How far ahead it looks, at the speed it and a packmate are closing in on
+## each other, to turn aside in time, s.
+@export var spacing_lead_seconds: float = 0.3
 ## How hard they push apart at the closest, m/s².
 @export var separation_acceleration: float = 4.0
 ## Inside this of its quarry a monster stalks rather than runs, m.
@@ -181,7 +187,9 @@ extends Resource
 ## Where the hitboxes sit at rest and how each state moves them.
 @export var pose: MonsterPoseSettings = MonsterPoseSettings.new()
 
-@export_group("Sound timing")
+@export_group("Sound")
+## What is heard of it, besides its attacks' own sounds.
+@export var sounds: MonsterSounds
 ## A one-shot sound for a state that reaches a peer later than this is
 ## skipped, s.
 @export var late_sound_tolerance: float = 0.25

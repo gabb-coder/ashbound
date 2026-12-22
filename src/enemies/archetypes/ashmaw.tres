@@ -1,9 +1,23 @@
-[gd_resource type="Resource" script_class="MonsterArchetype" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="MonsterArchetype" load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://src/enemies/monster_archetype.gd" id="1_archetype"]
 [ext_resource type="Script" path="res://src/enemies/monster_attack.gd" id="2_attack"]
 [ext_resource type="Script" path="res://src/enemies/monster_pose_settings.gd" id="3_pose"]
 [ext_resource type="Script" path="res://src/enemies/ai/perception_settings.gd" id="4_perception"]
+[ext_resource type="Script" path="res://src/enemies/monster_sounds.gd" id="5_sounds"]
+[ext_resource type="Resource" path="res://src/audio/sets/ashmaw_step.tres" id="6_step"]
+[ext_resource type="Resource" path="res://src/audio/sets/ashmaw_step_hard.tres" id="7_step_hard"]
+[ext_resource type="Resource" path="res://src/audio/sets/ashmaw_breath.tres" id="8_breath"]
+[ext_resource type="Resource" path="res://src/audio/sets/ashmaw_huff.tres" id="9_huff"]
+[ext_resource type="Resource" path="res://src/audio/sets/ashmaw_howl.tres" id="10_howl"]
+[ext_resource type="Resource" path="res://src/audio/sets/ashmaw_hurt.tres" id="11_hurt"]
+[ext_resource type="Resource" path="res://src/audio/sets/ashmaw_death.tres" id="12_death"]
+[ext_resource type="Resource" path="res://src/audio/sets/ashmaw_skid.tres" id="13_skid"]
+[ext_resource type="Resource" path="res://src/audio/sets/ashmaw_sink.tres" id="14_sink"]
+[ext_resource type="Resource" path="res://src/audio/sets/ashmaw_inhale.tres" id="15_inhale"]
+[ext_resource type="Resource" path="res://src/audio/sets/ashmaw_hiss.tres" id="16_hiss"]
+[ext_resource type="Resource" path="res://src/audio/sets/ashmaw_lunge.tres" id="17_lunge"]
+[ext_resource type="Resource" path="res://src/audio/sets/ashmaw_snap.tres" id="18_snap"]
 
 [sub_resource type="Resource" id="Pose_ashmaw"]
 script = ExtResource("3_pose")
@@ -78,6 +92,25 @@ hit_certainty = 0.5
 hit_awareness = 0.5
 hit_bearing_cone = 20.0
 
+[sub_resource type="Resource" id="Sounds_ashmaw"]
+script = ExtResource("5_sounds")
+step = ExtResource("6_step")
+step_hard = ExtResource("7_step_hard")
+soft_surfaces = Array[StringName]([&"dirt"])
+step_quietest = 0.25
+step_loudest = 1.0
+breath = ExtResource("8_breath")
+breath_quietest = 0.3
+breath_loudest = 0.6
+skid = ExtResource("13_skid")
+huff = ExtResource("9_huff")
+search_huff_loudness = 0.6
+howl = ExtResource("10_howl")
+hurt = ExtResource("11_hurt")
+light_hurt_loudness = 0.6
+death = ExtResource("12_death")
+sink = ExtResource("14_sink")
+
 [sub_resource type="Resource" id="Attack_lunge"]
 script = ExtResource("2_attack")
 id = &"lunge"
@@ -102,7 +135,11 @@ windup_head_turn = 0.0
 inflates_throat = true
 inflate_from = 0.15
 strike_reach = 0.15
+rakes = false
+telegraph_sound = ExtResource("15_inhale")
+strike_sound = ExtResource("17_lunge")
 strike_loudness = 1.0
+contact_sound = ExtResource("18_snap")
 
 [sub_resource type="Resource" id="Attack_rake"]
 script = ExtResource("2_attack")
@@ -128,7 +165,11 @@ windup_head_turn = 20.0
 inflates_throat = false
 inflate_from = 0.0
 strike_reach = 0.15
+rakes = true
+telegraph_sound = ExtResource("16_hiss")
+strike_sound = ExtResource("17_lunge")
 strike_loudness = 0.6
+contact_sound = ExtResource("18_snap")
 
 [resource]
 script = ExtResource("1_archetype")
@@ -183,6 +224,8 @@ reslot_move = 1.5
 reslot_turn = 30.0
 reslot_interval = 0.5
 separation_distance = 2.4
+min_spacing = 1.8
+spacing_lead_seconds = 0.3
 separation_acceleration = 4.0
 stalk_radius = 12.0
 max_attackers_per_target = 2
@@ -205,6 +248,7 @@ strike_candidate_radius = 8.0
 head_pivot = Vector3(0, 0.85, -0.55)
 max_head_yaw = 60.0
 pose = SubResource("Pose_ashmaw")
+sounds = SubResource("Sounds_ashmaw")
 late_sound_tolerance = 0.25
 timed_sound_tolerance = 0.05
 strides_per_huff_search = 6

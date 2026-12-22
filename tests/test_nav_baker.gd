@@ -27,6 +27,9 @@ const LONGEST_WAY_ROUND: float = 24.0
 const END_TOLERANCE: float = 0.5
 ## How far short of the agent's clearance a corner may cut, m.
 const CLEARANCE_TOLERANCE: float = 0.1
+## Each side of a practice drone, m, whose body has this radius, m.
+const PAST_DRONE: Vector3 = Vector3(2.0, 0.0, 0.0)
+const DRONE_RADIUS: float = 0.35
 ## A point above the Wall's top (which is too narrow to stand on).
 const ABOVE_WALL: Vector3 = Vector3(0.0, 5.0, -24.0)
 const ORIGIN_SHIFT: Vector3 = Vector3(600.0, 0.0, 0.0)
@@ -141,6 +144,21 @@ func test_the_way_round_the_wall_is_far_longer_than_the_straight_line() -> void:
 	var crossing: float = absf(_crossing_x(path, WALL_LINE_Z))
 	var clear_of_end: float = WALL_HALF_LENGTH + SETTINGS.agent_radius - CLEARANCE_TOLERANCE
 	assert_gte(crossing, clear_of_end, "it passes the Wall's end with clearance, m")
+
+
+func test_the_way_goes_round_every_practice_drone() -> void:
+	for drone: StaticBody3D in _sandbox.find_children("Dummy*", "StaticBody3D", false):
+		var at: Vector3 = WorldOrigin.to_world(drone.global_position)
+		var path: PackedVector3Array = _baker.find_path(at + PAST_DRONE, at - PAST_DRONE)
+		assert_lt(path[-1].distance_to(at - PAST_DRONE), END_TOLERANCE, "it gets past it")
+		var nearest: float = INF
+		for index: int in range(1, path.size()):
+			var on_way: Vector3 = Geometry3D.get_closest_point_to_segment(
+				at, path[index - 1], path[index]
+			)
+			nearest = minf(nearest, Vector2(on_way.x - at.x, on_way.z - at.z).length())
+		var clear: float = DRONE_RADIUS + SETTINGS.agent_radius - SETTINGS.cell_size
+		assert_gte(nearest, clear, "%s: clear of it, m" % drone.name)
 
 
 func test_the_closest_point_is_on_the_ground_beside_the_wall() -> void:

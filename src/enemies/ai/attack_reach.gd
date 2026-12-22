@@ -39,6 +39,14 @@ static func in_front(facing: float, offset: Vector3, angle: float) -> bool:
 	return off <= deg_to_rad(angle)
 
 
+## The furthest off a quarry's feet may be for some attack to reach them, m.
+static func furthest(archetype: MonsterArchetype) -> float:
+	var reach: float = 0.0
+	for attack: MonsterAttack in archetype.attacks:
+		reach = maxf(reach, attack.max_range)
+	return reach + archetype.victim_capsule_radius
+
+
 ## How far from a quarry's feet it heads for to attack, m: arrive_distance
 ## short of the middle of the longest-reaching attack's range (out to the
 ## capsule). Its way there counts as done anywhere within arrive_distance of

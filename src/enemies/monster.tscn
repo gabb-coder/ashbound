@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://src/enemies/monster.gd" id="1_monster"]
 [ext_resource type="Resource" path="res://src/enemies/archetypes/ashmaw.tres" id="2_ashmaw"]
@@ -11,6 +11,9 @@
 [ext_resource type="Script" path="res://src/enemies/monster_leg.gd" id="9_leg"]
 [ext_resource type="Script" path="res://src/enemies/ai/monster_brain.gd" id="10_brain"]
 [ext_resource type="Script" path="res://src/enemies/ai/perception.gd" id="11_perception"]
+[ext_resource type="Script" path="res://src/enemies/monster_figure.gd" id="12_figure"]
+[ext_resource type="Resource" path="res://src/enemies/archetypes/ashmaw_figure.tres" id="13_figure_settings"]
+[ext_resource type="Script" path="res://src/enemies/monster_foley.gd" id="14_foley"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.38
@@ -117,6 +120,15 @@ surface = ExtResource("5_flesh")
 
 [node name="Shape" type="CollisionShape3D" parent="Hitboxes/Haunch"]
 shape = SubResource("SphereShape3D_haunch")
+
+[node name="Figure" type="Node3D" parent="."]
+top_level = true
+script = ExtResource("12_figure")
+settings = ExtResource("13_figure_settings")
+
+[node name="Foley" type="Node" parent="." node_paths=PackedStringArray("figure")]
+script = ExtResource("14_foley")
+figure = NodePath("../Figure")
 
 [node name="Motion" type="Node" parent="." node_paths=PackedStringArray("damageable")]
 script = ExtResource("7_motion")

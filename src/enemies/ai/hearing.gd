@@ -90,28 +90,38 @@ func _on_noise_made(
 		return
 	var started: int = Time.get_ticks_usec()
 	var found: Variant = listeners.call()
+	# What it is to the monsters of one kind. Most of what is made near a
+	# pack is its own paws, which none of them listens to: that is settled
+	# once here, not by each.
+	var rules: PerceptionSettings = null
+	var kind: Percept.Kind = Percept.Kind.NONE
 	if found is Array:
 		for node: Variant in found:
 			var monster: Monster = node as Monster
-			if monster == null or not is_instance_valid(monster) or not monster.is_inside_tree():
+			if monster == null or not is_instance_valid(monster):
+				continue
+			if monster.archetype.perception != rules:
+				rules = monster.archetype.perception
+				kind = NoiseRules.classify(sound, rules)
+			if kind == Percept.Kind.NONE or not monster.is_inside_tree():
 				continue
 			var perception: Perception = Perception.of(monster)
 			if perception != null and perception.is_live():
-				_offer(perception, sound, world_position, loudness)
+				_offer(perception, kind, sound, world_position, loudness)
 	MonsterBrain.think_usec += Time.get_ticks_usec() - started
 
 
 func _offer(
-	perception: Perception, sound: SoundSet, world_position: Vector3, loudness: float
+	perception: Perception, kind: Percept.Kind, sound: SoundSet, world_position: Vector3,
+	loudness: float
 ) -> void:
 	var rules: PerceptionSettings = perception.settings
-	var kind: Percept.Kind = NoiseRules.classify(sound, rules)
-	if kind == Percept.Kind.NONE:
-		return
 	var head: Vector3 = WorldOrigin.to_world(perception.head_position())
 	var distance: float = head.distance_to(world_position)
 	var reach: float = NoiseRules.reach(sound, loudness, rules)
 	if distance > reach:
+		return
+	if kind == Percept.Kind.CALL and distance < rules.own_call_distance:
 		return
 	var now: float = perception.now()
 	if not perception.ear.admits(sound.id, world_position, now, rules):

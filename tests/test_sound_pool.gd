@@ -139,3 +139,24 @@ func test_a_voice_is_free_again_once_its_recording_ends() -> void:
 	assert_eq(_pool.get_playing_count(), 1)
 	await wait_seconds(0.4)
 	assert_eq(_pool.get_playing_count(), 0)
+
+
+func test_a_sound_cut_short_falls_away_and_no_other_does() -> void:
+	var sound: SoundSet = SoundFixtures.sound()
+	_pool.play_at(sound, Vector3.ZERO, 1.0)
+	_pool.play_at(sound, Vector3(1.0, 0.0, 0.0), 1.0)
+	_pool.cut(sound, Vector3.ZERO)
+	assert_eq(_pool.get_playing_count_of(sound), 2, "not all at once")
+	_pool._process(0.05)
+	_pool._process(1.0)
+	assert_eq(_pool.get_playing_count_of(sound), 1)
+	assert_almost_eq(_world_voice().global_position, Vector3(1.0, 0.0, 0.0), Vector3.ONE * 0.001)
+
+
+func test_a_sound_cut_short_on_its_way_never_arrives() -> void:
+	_add_listener()
+	var sound: SoundSet = SoundFixtures.sound()
+	_pool.play_at(sound, FAR, 1.0)
+	assert_eq(_pool.get_on_the_way_count(), 1)
+	_pool.cut(sound, FAR)
+	assert_eq(_pool.get_on_the_way_count(), 0)

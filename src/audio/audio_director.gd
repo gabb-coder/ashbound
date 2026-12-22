@@ -11,6 +11,7 @@ extends Node
 
 func _ready() -> void:
 	EventBus.noise_made.connect(_on_noise_made)
+	EventBus.noise_cut.connect(_pool.cut)
 
 
 func get_pool() -> SoundPool:

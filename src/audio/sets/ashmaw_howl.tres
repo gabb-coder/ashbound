@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="SoundSet" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://src/audio/sound_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://src/audio/sound_layer.gd" id="2_layer"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/howl_voice_01.wav" id="3_voice1"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/howl_voice_02.wav" id="4_voice2"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/howl_voice_03.wav" id="5_voice3"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/howl_rasp_01.wav" id="6_rasp1"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/howl_rasp_02.wav" id="7_rasp2"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/howl_rasp_03.wav" id="8_rasp3"]
+
+[sub_resource type="Resource" id="Layer_voice"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("3_voice1"), ExtResource("4_voice2"), ExtResource("5_voice3")])
+volume_db = 0.0
+volume_variation_db = 1.0
+pitch_variation_semitones = 0.8
+full_volume_distance = 8.0
+max_distance = 250.0
+
+[sub_resource type="Resource" id="Layer_rasp"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("6_rasp1"), ExtResource("7_rasp2"), ExtResource("8_rasp3")])
+volume_db = -6.0
+volume_variation_db = 1.5
+pitch_variation_semitones = 1.0
+full_volume_distance = 5.0
+max_distance = 80.0
+
+[resource]
+script = ExtResource("1_set")
+id = &"ashmaw_howl"
+layers = Array[ExtResource("2_layer")]([SubResource("Layer_voice"), SubResource("Layer_rasp")])
+quietest_db = -10.0
+hearing_radius = 60.0

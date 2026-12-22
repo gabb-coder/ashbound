@@ -26,3 +26,10 @@ static func make(
 	if loudness <= 0.0:
 		return
 	EventBus.noise_made.emit(sound, world_position, minf(loudness, 1.0), maker_peer_id)
+
+
+## Breaks off `sound`, made earlier at exactly `world_position` (canonical),
+## if it is still to be heard: whatever made it stopped.
+static func cut(sound: SoundSet, world_position: Vector3) -> void:
+	if sound != null:
+		EventBus.noise_cut.emit(sound, world_position)

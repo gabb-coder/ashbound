@@ -7,12 +7,17 @@ extends RefCounted
 
 ## The player to hunt: of those `memory` has spotted and saw up (ALIVE), one
 ## in sight before one out of it, then the one last seen nearest `from`; 0
-## for none.
-static func quarry(memory: PerceptionMemory, from: Vector3) -> int:
+## for none. Those `can_reach` (a Callable taking a canonical point) says no
+## to, where they were last seen, are left alone.
+static func quarry(
+	memory: PerceptionMemory, from: Vector3, can_reach: Callable = Callable()
+) -> int:
 	var best: PlayerMemory = null
 	for peer: int in memory.spotted():
 		var player: PlayerMemory = memory.get_player(peer)
 		if player == null or player.seen_condition != PlayerCondition.Kind.ALIVE:
+			continue
+		if can_reach.is_valid() and not can_reach.call(player.seen_position):
 			continue
 		var better: bool = best == null or (player.visible and not best.visible)
 		if not better and player.visible == best.visible:

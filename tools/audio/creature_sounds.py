@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Builds the sounds of bodies being hurt: players now, creatures next.
+"""Builds the sounds of bodies being hurt: a player's here, and then the
+Ashmaw's (ashmaw_sounds.py).
 
 Every file here is derived from recordings already under assets/audio (all
 CC0, see assets/audio/README.md) or synthesised, so nothing has to be
@@ -150,9 +151,10 @@ def player(out_dir):
 def build(out_dir):
     """Builds every sound this script owns under `out_dir`, from files
     already there."""
+    # Imported here: it uses this module's own functions.
+    import ashmaw_sounds
     player(out_dir)
-    # 5c: the Ashmaw's sets are built here next, as ashmaw(out_dir) writing
-    # out_dir/ashmaw/, from the same in-repo recordings and synthesis.
+    ashmaw_sounds.build(out_dir)
 
 
 if __name__ == "__main__":

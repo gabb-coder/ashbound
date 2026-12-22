@@ -26,6 +26,9 @@ extends Resource
 @export var search_point_tries: int = 8
 ## It attacks only a quarry this close to straight ahead, degrees.
 @export var attack_front_angle: float = 30.0
+## A quarry that has stood this long where it cannot be got at (off the ground
+## the pack walks, or past its leash) is given up, s.
+@export var out_of_reach_seconds: float = 3.0
 ## How often it decides afresh whom to heed and how to move, Hz, on ticks
 ## spread by its id; also on any tick a sound or hit comes in and on a
 ## state's first tick. In between it keeps to what it last decided, its

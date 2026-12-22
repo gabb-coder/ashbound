@@ -23,8 +23,9 @@ extends MonsterState
 ## attack the moment one reaches.
 ##
 ## It gives up on a quarry out of sight for lost_sight_seconds (INVESTIGATE
-## where they were last seen), one it no longer remembers (SEARCH there) and
-## one it last saw not up: then it hunts another it has spotted, or searches.
+## where they were last seen), one it no longer remembers (SEARCH there), one
+## it last saw not up and one it has not been able to get at for
+## out_of_reach_seconds: then it hunts another it has spotted, or searches.
 
 ## The slot it was last given (an index into slot_angles); -1 for none.
 var slot: int = -1
@@ -39,6 +40,8 @@ var _holding: bool = false
 ## Where it takes the quarry to be this tick, canonical, and its view of
 ## them for the coordinator (kept, not made afresh each tick).
 var _quarry_at: Vector3 = Vector3.INF
+## Since when it has not been able to get at them (now()); NAN while it can.
+var _barred_since: float = NAN
 var _view: Dictionary = {}
 ## Every how many ticks it works out its goal, and the pack's hunters put
 ## themselves forward for tokens.
@@ -55,6 +58,7 @@ func enter(brain: MonsterBrain) -> void:
 	_last_known = Vector3.INF
 	_goal = Vector3.INF
 	_holding = false
+	_barred_since = NAN
 	_quarry_at = Vector3.INF
 	slot = -1
 
@@ -82,7 +86,9 @@ func tick(brain: MonsterBrain, delta: float) -> void:
 		))
 		return
 	_last_known = memory.seen_position
-	if brain.deciding and memory.seen_condition != PlayerCondition.Kind.ALIVE:
+	if brain.deciding and (
+		memory.seen_condition != PlayerCondition.Kind.ALIVE or _is_barred(brain)
+	):
 		var other: int = _quarry(brain)
 		if other != 0 and other != _peer:
 			brain.go(MonsterStateId.Id.HUNT, Vector3.ZERO, other)
@@ -94,6 +100,19 @@ func tick(brain: MonsterBrain, delta: float) -> void:
 		brain.go(MonsterStateId.Id.INVESTIGATE, lost_at, Percept.Kind.SIGHT)
 		return
 	_close(brain, memory, sensed_at, delta)
+
+
+## Whether its quarry has been out of its reach for too long.
+func _is_barred(brain: MonsterBrain) -> bool:
+	# Asked no more often than it works out where to go.
+	if (Engine.get_physics_frames() + brain.id) % _refresh_ticks != 0:
+		return false
+	if _can_reach(_last_known, brain):
+		_barred_since = NAN
+		return false
+	if is_nan(_barred_since):
+		_barred_since = brain.now()
+	return brain.now() - _barred_since >= brain.settings.out_of_reach_seconds
 
 
 func look_target(_brain: MonsterBrain) -> Vector3:

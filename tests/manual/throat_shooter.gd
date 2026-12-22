@@ -7,9 +7,10 @@ extends RefCounted
 ## once the monster has left the windup as this peer draws it. With `every`
 ## above 1 it shoots only every that-many-th windup it sees, whichever
 ## monster's (with 2, the second, fourth and so on), and lets the ones
-## between through, so some attacks land. With `hold` it waits that long
-## into each windup, on the session clock, before its first round: the host
-## holds back so a client's rounds, which reach it later, strike first.
+## between through, so some attacks land. It takes REACTION_SECONDS from when
+## it first sees a windup to fire. With `hold` it
+## also waits that long into each windup, on the session clock: the host holds
+## back so a client's rounds, which reach it later, strike first.
 ##
 ## Lines: fired monster= zone=throat windup= round=; let_through monster=
 ## windup=; claimed monster= zone=: one of its rounds struck that monster's
@@ -19,6 +20,10 @@ extends RefCounted
 ## 0.1 s a shot, so the claim rate limit lets every one through.
 const MAX_ROUNDS: int = 4
 const SHOT_SPACING: float = 0.15
+## A round on the very frame a windup shows would meet the pose the host kept
+## for the tick before it, when the monster was still hunting. Quicker than
+## any player, so it asks more of the host than one would, s.
+const REACTION_SECONDS: float = 0.05
 const THROAT: StringName = &"throat"
 const RIFLE: WeaponData = preload("res://src/weapons/rifle.tres")
 
@@ -36,6 +41,8 @@ var _players: PlayerSpawner
 var _windup: Dictionary[int, float] = {}
 var _rounds: Dictionary[int, int] = {}
 var _windups_seen: int = 0
+## When this peer first saw each monster's windup now, local s.
+var _seen_at: Dictionary[int, float] = {}
 ## When this peer last fired, local s.
 var _last_shot: float = -INF
 
@@ -85,12 +92,15 @@ func _shoot(player: Player, monster: Monster) -> bool:
 		return false
 	if _windup.get(id, NAN) != monster.state_started_at:
 		_windup[id] = monster.state_started_at
+		_seen_at[id] = NetManager.local_time()
 		_windups_seen += 1
 		_rounds[id] = 0
 		if _windups_seen % every != 0:
 			_rounds[id] = MAX_ROUNDS
 			_log.call("let_through", "monster=%d windup=%.4f" % [id, monster.state_started_at])
 	if _rounds[id] >= MAX_ROUNDS or NetManager.session_time() - monster.state_started_at < hold:
+		return false
+	if NetManager.local_time() - _seen_at[id] < REACTION_SECONDS:
 		return false
 	var throats: Array[Hitbox] = monster.damageable.get_hitboxes(THROAT)
 	if throats.is_empty():

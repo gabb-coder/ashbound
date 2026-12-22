@@ -111,6 +111,7 @@ func _exit_tree() -> void:
 
 
 func _ready() -> void:
+	MonsterFigure.build_ahead(EnemySync.KINDS[archetype.id])
 	EventBus.session_started.connect(_on_session_started)
 	EventBus.session_ended.connect(_on_session_ended.unbind(1))
 

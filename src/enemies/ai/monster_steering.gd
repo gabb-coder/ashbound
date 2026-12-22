@@ -3,10 +3,11 @@ extends RefCounted
 ## How a monster's brain moves its body and turns its head, on the host, and
 ## what it asks of the baked ground and the world. The body only ever moves
 ## through Monster.drive(): towards the next corner of its way (PathFollower)
-## plus the push off its packmates (PackCoordinator.separation, taken to act
-## for separation_seconds), facing where it goes, or once nearly still what
-## it looks at. The attack's states move it themselves, through drive() and
-## travel() here (Monster.travel for the lunge and the slide). The head
+## (round any packmate standing there, PackCoordinator.way_round) plus the
+## push off its packmates (separation, taken to act for separation_seconds),
+## facing where it goes, or once nearly still what it looks at. The attack's
+## states move it themselves, through drive() and travel() here
+## (Monster.travel for the lunge and the slide). The head
 ## turns by 1 − exp(−head_turn_rate × Δt) of the way to what it looks at
 ## each tick, within max_head_yaw: for hit_look_seconds where a hit came
 ## from, else what its state looks at. Every goal is held within its leash:
@@ -181,6 +182,18 @@ func ground_point(point: Vector3) -> Vector3:
 	return _baker.closest_point(point)
 
 
+## Whether `point` is within `margin` m, across the ground, of ground it can
+## walk inside its leash. With no ground baked it cannot tell: true.
+func can_reach(point: Vector3, margin: float) -> bool:
+	var held: Vector3 = point
+	if home.is_finite():
+		held = Leads.leashed(point, home, _monster.archetype.leash_radius)
+	var ground: Vector3 = ground_point(held)
+	if not ground.is_finite():
+		return true
+	return Vector2(ground.x - point.x, ground.z - point.z).length() <= margin
+
+
 ## A point of the baked ground within `radius` m of `centre` across the
 ## ground, drawn by `rng`; INF when search_point_tries tries found none.
 func random_ground_point(centre: Vector3, radius: float, rng: RandomNumberGenerator) -> Vector3:
@@ -219,7 +232,7 @@ func _redrive(delta: float) -> void:
 
 func _drive(wish: Vector3, delta: float, goal: Vector3) -> void:
 	var push: Vector3 = _coordinator.separation(_id)
-	var desired: Vector3 = wish + push * _settings.separation_seconds
+	var desired: Vector3 = _coordinator.way_round(_id, wish) + push * _settings.separation_seconds
 	var facing: float = _monster.motor.facing
 	var look: Vector3 = look_target()
 	if Vector2(desired.x, desired.z).length() > _settings.face_travel_speed:

@@ -89,10 +89,13 @@ func update_member(id: int, position: Vector3, facing: float, state: int, now: f
 	var member: PackMember = _members.get(id)
 	if member == null:
 		member = _member(id)
+	if now > member.updated_at:
+		member.was_at = member.position
+		member.was_updated_at = member.updated_at
+		member.updated_at = now
 	member.position = position
 	member.facing = facing
 	member.state = state
-	member.updated_at = now
 	_tokens.follow_state(id, now)
 
 
@@ -190,28 +193,16 @@ func token_peer(id: int) -> int:
 	return _tokens.peer_of(id)
 
 
-## Which way member `id` is pushed off packmates closer than
-## separation_distance, and how hard: separation_acceleration × (1 − d /
-## separation_distance) away from each, across the ground, in all at most
-## separation_acceleration, m/s². Its brain adds it to where it wants to go.
+## How hard and which way member `id` is pushed off packmates that are too
+## close, m/s² (PackSpacing.push). Its brain adds it to where it wants to go.
 func separation(id: int) -> Vector3:
-	var member: PackMember = _members.get(id)
-	if member == null or not member.position.is_finite():
-		return Vector3.ZERO
-	var push: Vector3 = Vector3.ZERO
-	for other_id: int in _members:
-		var other: PackMember = _members[other_id]
-		if other_id == id or not other.position.is_finite():
-			continue
-		var away: Vector3 = member.position - other.position
-		away.y = 0.0
-		var distance: float = away.length()
-		if distance >= archetype.separation_distance:
-			continue
-		var direction: Vector3 = away / distance if distance > 0.0 else _side_step(member, id, other_id)
-		var share: float = 1.0 - distance / archetype.separation_distance
-		push += direction * archetype.separation_acceleration * share
-	return push.limit_length(archetype.separation_acceleration)
+	return PackSpacing.push(_members, id, archetype)
+
+
+## The velocity member `id` should want instead of `wish` (m/s) so as to go
+## round its packmates, not through them (PackSpacing.way_round).
+func way_round(id: int, wish: Vector3) -> Vector3:
+	return PackSpacing.way_round(_members, id, wish, archetype)
 
 
 ## Player `peer` has left: every hunt, slot, token and windup on them goes.
@@ -237,9 +228,3 @@ func _member(id: int) -> PackMember:
 	if not _members.has(id):
 		_members[id] = PackMember.new()
 	return _members[id]
-
-
-## Two members on the very same spot part sideways, each to its own side.
-func _side_step(member: PackMember, id: int, other_id: int) -> Vector3:
-	var side: float = PI * 0.5 if id > other_id else -PI * 0.5
-	return MonsterMotor.forward_of(member.facing + side)
