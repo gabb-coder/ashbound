@@ -1,0 +1,47 @@
+class_name GroundUsers
+extends RefCounted
+## Whom this peer keeps solid ground for, by where they are (canonical). The
+## host simulates everyone in the session and every monster, dead ones too, so
+## it needs ground under them all; a client only under its own player.
+
+
+## Every place this peer keeps ground round, its own player's first. Empty
+## while it has no player: a session is starting or ending then.
+static func positions(terrain: TerrainSettings) -> PackedVector3Array:
+	var ids: Array[int] = [NetManager.local_player_id()]
+	if NetManager.is_host():
+		# The solo player is not on the roster; the host in a session is.
+		ids.append_array(GameState.get_player_ids().filter(
+			func(peer_id: int) -> bool: return peer_id != ids[0]
+		))
+	var found: PackedVector3Array = []
+	for peer_id: int in ids:
+		var at: Vector3 = _position_of(peer_id, terrain)
+		if at.is_finite():
+			found.append(at)
+	if not found.is_empty() and NetManager.is_host():
+		for monster: Monster in Combat.enemies.get_monsters():
+			var at: Vector3 = monster.get_world_position()
+			if is_in_world(at, terrain):
+				found.append(at)
+	return found
+
+
+## Where this peer's own player is, or INF while it has none.
+static func own_position(terrain: TerrainSettings) -> Vector3:
+	return _position_of(NetManager.local_player_id(), terrain)
+
+
+## A position another peer reports may be anything. Nothing is made for one
+## no player could reach.
+static func is_in_world(world_position: Vector3, terrain: TerrainSettings) -> bool:
+	var from_centre: float = Vector2(world_position.x, world_position.z).length()
+	return world_position.is_finite() and from_centre <= terrain.rim_end
+
+
+## Where player `peer_id` is, or INF if that is unknown or outside the world.
+static func _position_of(peer_id: int, terrain: TerrainSettings) -> Vector3:
+	if not GameState.has_player_position(peer_id):
+		return Vector3.INF
+	var at: Vector3 = GameState.get_player_position(peer_id)
+	return at if is_in_world(at, terrain) else Vector3.INF

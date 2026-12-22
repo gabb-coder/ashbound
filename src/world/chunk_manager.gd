@@ -1,9 +1,9 @@
 class_name ChunkManager
 extends Node3D
 ## Keeps solid ground round the players, made from GameState.ground_seed as
-## they travel. The host keeps it round everyone in the session, since it
-## judges what they all do; a client only round its own player. Ground no
-## chunk covers is still there for rays: WorldRay works it out (FarGround),
+## they travel. The host keeps it round everyone in the session and every
+## monster, since it moves or judges them all; a client only round its own
+## player (GroundUsers). Ground no chunk covers is still there for rays: WorldRay works it out (FarGround),
 ## with this node as what was struck.
 ##
 ## New ground is made a little each frame, the nearest first. The block round
@@ -43,7 +43,7 @@ var _missing: Array[Vector2i] = []
 ## The chunk being made, and its heights so far; null when none is.
 var _job: HeightJob
 var _job_coord: Vector2i
-## The chunk each player was in when `_missing` was last worked out.
+## The chunk everyone it is kept for was in when `_missing` was last worked out.
 var _seen_in: Array[Vector2i] = []
 
 
@@ -70,8 +70,8 @@ func _exit_tree() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	_follow_players()
-	var own: Vector3 = _own_position()
+	_follow_users()
+	var own: Vector3 = GroundUsers.own_position(terrain)
 	if own.is_finite() and not _is_solid(TerrainSettings.chunk_at(own.x, own.z)):
 		late_builds += 1
 		require(own)
@@ -86,7 +86,7 @@ func _process(delta: float) -> void:
 ## Makes sure there is ground to stand on at `world_position` (canonical) and
 ## all round a body there, at once. For a player about to be put there.
 func require(world_position: Vector3) -> void:
-	if not _is_in_world(world_position):
+	if not GroundUsers.is_in_world(world_position, terrain):
 		return
 	var at: Vector2 = Vector2(world_position.x, world_position.z)
 	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
@@ -131,24 +131,24 @@ func surface_at(normal: Vector3) -> SurfaceMaterial:
 
 
 ## Works out what is missing and lets go of what nobody is near any more,
-## whenever a player has entered another chunk.
-func _follow_players() -> void:
-	var players: PackedVector3Array = _player_positions()
+## whenever anyone it is kept for has entered another chunk.
+func _follow_users() -> void:
+	var users: PackedVector3Array = GroundUsers.positions(terrain)
 	var seen_in: Array[Vector2i] = []
-	for player: Vector3 in players:
-		seen_in.append(TerrainSettings.chunk_at(player.x, player.z))
+	for user: Vector3 in users:
+		seen_in.append(TerrainSettings.chunk_at(user.x, user.z))
 	# While a session starts or ends this peer has no player for a moment;
 	# the ground waits for it.
-	if players.is_empty() or seen_in == _seen_in:
+	if users.is_empty() or seen_in == _seen_in:
 		return
 	_seen_in = seen_in
-	_missing = ChunkRing.wanted(players, streaming.load_ring, terrain).filter(
+	_missing = ChunkRing.wanted(users, streaming.load_ring, terrain).filter(
 		func(coord: Vector2i) -> bool: return not has_chunk(coord)
 	)
 	if _job != null and not _missing.has(_job_coord):
 		_job = null
 	for coord: Vector2i in _chunks.keys():
-		if not ChunkRing.keeps(coord, players, streaming.unload_ring):
+		if not ChunkRing.keeps(coord, users, streaming.unload_ring):
 			_drop_chunk(coord)
 
 
@@ -192,42 +192,6 @@ func _is_solid(coord: Vector2i) -> bool:
 	return has_chunk(coord) or terrain.is_pad(coord)
 
 
-## A position another peer reports may be anything. Nothing is made for one
-## no player could reach.
-func _is_in_world(world_position: Vector3) -> bool:
-	var from_centre: float = Vector2(world_position.x, world_position.z).length()
-	return world_position.is_finite() and from_centre <= terrain.rim_end
-
-
-## Where everyone this peer keeps ground for is, its own player first.
-func _player_positions() -> PackedVector3Array:
-	var ids: Array[int] = [NetManager.local_player_id()]
-	if NetManager.is_host():
-		# The solo player is not on the roster; the host in a session is.
-		ids.append_array(GameState.get_player_ids().filter(
-			func(peer_id: int) -> bool: return peer_id != ids[0]
-		))
-	var found: PackedVector3Array = []
-	for peer_id: int in ids:
-		var at: Vector3 = _position_of(peer_id)
-		if at.is_finite():
-			found.append(at)
-	return found
-
-
-## Where this peer's own player is, or INF while it has none.
-func _own_position() -> Vector3:
-	return _position_of(NetManager.local_player_id())
-
-
-## Where player `peer_id` is, or INF if that is unknown or outside the world.
-func _position_of(peer_id: int) -> Vector3:
-	if not GameState.has_player_position(peer_id):
-		return Vector3.INF
-	var at: Vector3 = GameState.get_player_position(peer_id)
-	return at if _is_in_world(at) else Vector3.INF
-
-
 func _stand_in_for_missing_ground() -> void:
 	WorldRay.far_ground = FarGround.new(generator, self, has_chunk)
 
@@ -242,4 +206,4 @@ func _on_ground_seed_changed(ground_seed: int) -> void:
 	_seen_in.clear()
 	for coord: Vector2i in _chunks.keys():
 		_drop_chunk(coord)
-	require(_own_position())
+	require(GroundUsers.own_position(terrain))

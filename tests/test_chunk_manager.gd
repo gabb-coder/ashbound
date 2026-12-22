@@ -5,6 +5,8 @@ extends StreamingCase
 
 const QUIET_PORT: int = 47797
 const DELTA: float = 1.0 / 60.0
+## How long a monster nobody is near is watched, s: a fall of 120 m.
+const MINDED_SECONDS: float = 5.0
 
 
 func _local_at(coord: Vector2i, offset: Vector2 = Vector2.ZERO) -> void:
@@ -186,6 +188,31 @@ func test_ground_only_a_leaving_player_needed_goes() -> void:
 	assert_eq(manager.chunk_count(), 9)
 	assert_eq(unloaded.size(), 9)
 	assert_true(_block_is_there(FAR))
+
+
+func test_the_host_keeps_ground_under_a_monster_when_the_last_player_leaves_it() -> void:
+	var beside_pad: Vector3 = Vector3(129.0, 0.0, 34.0)
+	GameState.set_player_position(LOCAL, Vector3(-60.0, 0.0, 60.0))
+	stream()
+	add_teammate(LOCAL + 1, beside_pad)
+	settle()
+	await wait_physics_frames(1)
+	var packs: MonsterPacks = MonsterPacks.new()
+	add_child(packs)
+	var at: Vector3 = beside_pad + Vector3.UP * manager.ground_height(beside_pad)
+	var monster: Monster = Combat.enemies.spawn(&"ashmaw", -1, at, 0.0)
+	await wait_physics_frames(30)
+	GameState.remove_player(LOCAL + 1)
+	GameState.clear_player_position(LOCAL + 1)
+	await wait_seconds(MINDED_SECONDS)
+	at = monster.get_world_position()
+	var chunk: Vector2i = TerrainSettings.chunk_at(at.x, at.z)
+	gut.p("it stands at %s, chunk %s" % [at, chunk])
+	assert_false(manager.terrain.is_pad(chunk), "off the pad, or this shows nothing")
+	assert_almost_eq(at.y, manager.ground_height(at), 0.2)
+	packs.free()
+	settle()
+	assert_eq(manager.chunk_count(), 0, "and with it the ground goes")
 
 
 func test_a_client_keeps_ground_only_round_itself() -> void:
