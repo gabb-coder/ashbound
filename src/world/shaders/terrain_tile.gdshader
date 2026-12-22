@@ -19,14 +19,15 @@ global uniform vec2 terrain_eye;
 #include "res://src/world/shaders/ash_surface.gdshaderinc"
 
 group_uniforms rock_layer;
-// Without anisotropic filtering: a cliff mostly faces the viewer, and up to
-// eighteen such samples in a pixel cost more than all the ash.
+// Anisotropic like the ash: a slope seen from its foot, or a side of the rock
+// seen at a slant, is a smear without it. What it costs is kept down by leaving
+// out the sides that would hardly show (rock_least_facing).
 /** Rock albedo (sRGB texture, CC0 dark_rock). */
-uniform sampler2D rock_albedo : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D rock_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 /** Rock normal map, OpenGL convention. */
-uniform sampler2D rock_normal : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D rock_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 /** Packed R = ambient occlusion, G = roughness, B = metal (unused). */
-uniform sampler2D rock_arm : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform sampler2D rock_arm : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 /** Size of one rock tile, metres. Divides uv_wrap_m. */
 uniform float rock_tile_m = 4.0;
 /** The same for a second, bigger sample: ledges and joints that carry across a cliff and hide the repeats of the first. */
