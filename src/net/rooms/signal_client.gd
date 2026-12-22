@@ -26,13 +26,7 @@ var _retry_at: float = INF
 
 
 func _ready() -> void:
-	_http = HTTPRequest.new()
-	_http.timeout = settings.request_timeout_seconds
-	# A browser unpacks a compressed answer itself, and unpacking it a second
-	# time fails.
-	_http.accept_gzip = false
-	add_child(_http)
-	_http.request_completed.connect(_on_request_completed)
+	_connect_line()
 
 
 func _process(_delta: float) -> void:
@@ -53,16 +47,18 @@ func post(body: Dictionary, keep_trying_seconds: float, done: Callable = Callabl
 	_send_next()
 
 
+## Whether anything posted is still to be dealt with.
 func is_busy() -> bool:
-	return _current != null
+	return _current != null or not _waiting.is_empty()
 
 
 ## Drops everything posted. None of it is answered any more.
 func clear() -> void:
 	_waiting.clear()
-	_current = null
-	_retry_at = INF
-	_http.cancel_request()
+	if _current != null:
+		_current = null
+		_retry_at = INF
+		_connect_line()
 
 
 static func is_success(status: int) -> bool:
@@ -73,6 +69,21 @@ static func is_success(status: int) -> bool:
 ## Whether a request that failed with `status` may work a moment later.
 static func may_pass(status: int) -> bool:
 	return status == NO_ANSWER or status == TOO_MANY_REQUESTS or status >= 500
+
+
+## Makes the request node anew. One that is told to stop can still report
+## what it had just finished, which would pass for the answer to the next.
+func _connect_line() -> void:
+	if _http != null:
+		_http.request_completed.disconnect(_on_request_completed)
+		_http.queue_free()
+	_http = HTTPRequest.new()
+	_http.timeout = settings.request_timeout_seconds
+	# A browser unpacks a compressed answer itself, and unpacking it a second
+	# time fails.
+	_http.accept_gzip = false
+	add_child(_http)
+	_http.request_completed.connect(_on_request_completed)
 
 
 func _send_next() -> void:

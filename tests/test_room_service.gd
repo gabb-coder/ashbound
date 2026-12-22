@@ -222,6 +222,8 @@ func test_leaving_the_session_ends_the_room() -> void:
 	assert_eq(_states[-2], RoomService.State.OPEN, "it is not said to be closed first")
 	assert_eq(farewells.posts[0].body.data, {"reason": SignalKind.REASON_CLOSED})
 	assert_eq(farewells.posts[0].body.to, ANNA)
+	assert_true(_page.keeps_running, "until that is sent")
+	farewells.answer(202)
 	assert_false(_page.keeps_running)
 	assert_eq(_rooms.open_room(), OK)
 

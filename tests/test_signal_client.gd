@@ -166,6 +166,19 @@ func test_nothing_comes_back_after_clear() -> void:
 	assert_eq(_requests[-1], '{"n":"2"}')
 
 
+func test_an_answer_that_comes_after_clear_is_not_taken_for_the_next() -> void:
+	_client.post({"n": "0"}, LONG, _note)
+	var stopped: HTTPRequest = _client._http
+	_client.clear()
+	var late: PackedByteArray = '{"late": true}'.to_utf8_buffer()
+	stopped.request_completed.emit(HTTPRequest.RESULT_SUCCESS, 200, PackedStringArray(), late)
+	_client.post({"n": "1"}, LONG, _note)
+	stopped.request_completed.emit(HTTPRequest.RESULT_SUCCESS, 200, PackedStringArray(), late)
+	assert_eq(_replies, [])
+	await _wait_for_replies(1)
+	assert_eq(_replies, [[200, {}]])
+
+
 func test_clear_drops_a_request_waiting_to_be_sent_again() -> void:
 	_answers = [[503, ""]]
 	_client.settings.retry_seconds = 0.2

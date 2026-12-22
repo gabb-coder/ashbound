@@ -7,6 +7,8 @@ extends Node
 signal arrived(message: SignalInbox.Message)
 ## The service no longer accepts this peer's claim on its mailbox.
 signal locked_out
+## Every goodbye has been sent, or given up on.
+signal goodbyes_said
 
 const UNAUTHORIZED: int = 401
 
@@ -50,7 +52,12 @@ func send(kind: String, data: Dictionary, to: String = "", done: Callable = Call
 
 ## Sends a last message, which close() does not stop.
 func say_goodbye(kind: String, data: Dictionary, to: String = "") -> void:
-	farewells.post(message_body(kind, data, to), settings.request_timeout_seconds)
+	var body: Dictionary = message_body(kind, data, to)
+	farewells.post(body, settings.request_timeout_seconds, _on_goodbye_reply)
+
+
+func is_saying_goodbye() -> bool:
+	return farewells.is_busy()
 
 
 func message_body(kind: String, data: Dictionary, to: String = "") -> Dictionary:
@@ -96,6 +103,11 @@ func _on_pulled(status: int, reply: Dictionary, acks: Array[String]) -> void:
 		# One of them may have ended what the rest were about.
 		if inbox == _inbox:
 			arrived.emit(message)
+
+
+func _on_goodbye_reply(_status: int, _reply: Dictionary) -> void:
+	if not farewells.is_busy():
+		goodbyes_said.emit()
 
 
 func _ready_line(line: SignalClient) -> SignalClient:
