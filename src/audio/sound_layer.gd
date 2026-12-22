@@ -24,5 +24,5 @@ extends Resource
 @export_group("Carry")
 ## Distance at which it is as loud as recorded, m. Farther is quieter.
 @export var full_volume_distance: float = 3.0
-## Distance beyond which it is not heard at all, m.
+## Distance beyond which it is not heard at all, m. 0 for no limit.
 @export var max_distance: float = 60.0

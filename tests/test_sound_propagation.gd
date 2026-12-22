@@ -68,3 +68,15 @@ func test_bodies_do_not_block_sound() -> void:
 	add_child_autofree(body)
 	await wait_physics_frames(2)
 	assert_eq(_blocked(Vector3(0.0, 1.0, -10.0)), 0.0)
+
+
+func test_from_far_off_only_the_straight_line_counts() -> void:
+	# A post in the way of the straight line; the lines to either side of the
+	# source pass it by.
+	var post: StaticBody3D = SoundFixtures.wall(-60.0, Vector3(0.2, 20.0, 0.2))
+	add_child_autofree(post)
+	await wait_physics_frames(2)
+	var limit: float = SETTINGS.straight_line_distance
+	assert_between(_blocked(LISTENER + Vector3.FORWARD * (limit - 1.0)), 0.5, 0.9, "nearer")
+	assert_eq(_blocked(LISTENER + Vector3.FORWARD * (limit + 1.0)), 1.0, "farther")
+	assert_eq(_blocked(LISTENER + Vector3.BACK * (limit + 1.0)), 0.0, "nothing in the way")

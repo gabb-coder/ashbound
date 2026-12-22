@@ -24,6 +24,8 @@ static func measure(
 
 	var clearance: float = settings.source_clearance
 	var direct: bool = _is_blocked(space, listener, source, clearance)
+	if way.length() > settings.straight_line_distance:
+		return 1.0 if direct else 0.0
 	# A sound in plain view often comes off a surface, and a point beside it
 	# may lie inside that surface: the lines to the sides then stop short of
 	# where that could be.
@@ -46,7 +48,4 @@ static func _is_blocked(
 	var reach: float = way.length() - clearance
 	if reach <= 0.0:
 		return false
-	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
-		listener, listener + way.normalized() * reach, PhysicsLayers.WORLD
-	)
-	return not space.intersect_ray(query).is_empty()
+	return WorldRay.is_blocked(space, listener, listener + way.normalized() * reach)

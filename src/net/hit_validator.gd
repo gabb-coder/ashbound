@@ -149,9 +149,4 @@ static func validate(
 
 
 static func _is_blocked(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) -> bool:
-	if from.is_equal_approx(to):
-		return false
-	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
-		from, to, PhysicsLayers.WORLD
-	)
-	return not space.intersect_ray(query).is_empty()
+	return not from.is_equal_approx(to) and WorldRay.is_blocked(space, from, to)

@@ -194,10 +194,10 @@ func _judge(
 func _in_sight(strike: PendingStrike, point: Vector3) -> bool:
 	if strike.world == null:
 		return false
-	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
-		WorldOrigin.to_local(strike.head), WorldOrigin.to_local(point), PhysicsLayers.WORLD
+	return not WorldRay.is_blocked(
+		strike.world.direct_space_state,
+		WorldOrigin.to_local(strike.head), WorldOrigin.to_local(point)
 	)
-	return strike.world.direct_space_state.intersect_ray(query).is_empty()
 
 
 ## Hurts the nearest victim `strike` caught who is still open to it.

@@ -131,6 +131,22 @@ func test_through_cover_a_sound_carries_0_45_as_far() -> void:
 	assert_eq(_hearing.rays_cast, 3, "one ray each, no second for the muffled")
 
 
+func test_a_bump_beside_a_step_does_not_hide_it_but_a_low_wall_does() -> void:
+	var perception: Perception = await _listener()
+	var head: Vector3 = WorldOrigin.to_world(perception.head_position())
+	var ahead: Vector3 = perception.sight.look_direction()
+	var right: Vector3 = ahead.rotated(Vector3.UP, -PI * 0.5)
+	var bump_at: Vector3 = Vector3(head.x, 0.0, head.z) + ahead * 13.0
+	var wall_at: Vector3 = Vector3(head.x, 0.0, head.z) + right * 13.0
+	_wall(bump_at.move_toward(head, 0.6), Vector3(0.4, 0.3, 0.4))
+	_wall(wall_at.move_toward(head, 0.6), Vector3(0.4, 1.6, 0.4))
+	await wait_physics_frames(1)
+	Sounds.make(_test_sound(&"test_past_a_bump"), bump_at)
+	Sounds.make(_test_sound(&"test_past_a_wall"), wall_at)
+	assert_eq(_ids(await _heard(perception)), PackedStringArray(["test_past_a_bump"]))
+	assert_eq(_hearing.rays_cast, 2)
+
+
 func test_at_most_24_rays_a_tick_and_the_oldest_waiting_drop() -> void:
 	var perception: Perception = await _listener()
 	for index: int in BUDGET + 6:

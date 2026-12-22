@@ -23,6 +23,9 @@ func _process(delta: float) -> void:
 	var listener: Camera3D = get_viewport().get_camera_3d()
 	if not playing or listener == null:
 		return
+	if max_distance > 0.0 and global_position.distance_to(listener.global_position) > max_distance:
+		# Nobody hears it from here, so what is in the way does not matter.
+		return
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	_blocked = Occlusion.measure(space, global_position, listener.global_position, propagation)
 	var target: float = level_db + propagation.level_db(_blocked)

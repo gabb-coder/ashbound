@@ -71,13 +71,17 @@ func play_in_head(sound: SoundSet, loudness: float) -> void:
 
 
 ## Plays `sound` from `world_position` (canonical), once it has had time to
-## reach the listener.
+## reach the listener. One made too far off for any of it to be heard is
+## dropped here, before it costs a ray or takes a voice from another.
 func play_at(sound: SoundSet, world_position: Vector3, loudness: float) -> void:
 	var listener: Camera3D = get_viewport().get_camera_3d()
 	var position_now: Vector3 = WorldOrigin.to_local(world_position)
 	var delay: float = 0.0
 	if listener != null:
-		delay = propagation.delay_for(listener.global_position.distance_to(position_now))
+		var distance: float = listener.global_position.distance_to(position_now)
+		if distance > sound.carry_distance():
+			return
+		delay = propagation.delay_for(distance)
 	if delay <= 0.0:
 		_sound_at(sound, world_position, loudness)
 		return

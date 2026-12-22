@@ -49,10 +49,9 @@ func _make_footfall(body: CollisionObject3D, at: Vector3, loudness: float, maker
 ## What `body` is standing on or just above; null over nothing.
 func surface_under(body: CollisionObject3D) -> SurfaceMaterial:
 	var feet: Vector3 = body.global_position
-	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+	var hit: Dictionary = WorldRay.cast(
+		body.get_world_3d().direct_space_state,
 		feet + Vector3.UP * settings.ground_reach,
 		feet + Vector3.DOWN * settings.ground_reach,
-		PhysicsLayers.WORLD,
 	)
-	var hit: Dictionary = body.get_world_3d().direct_space_state.intersect_ray(query)
 	return SurfaceMaterial.of(hit["collider"]) if not hit.is_empty() else null

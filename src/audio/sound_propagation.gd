@@ -25,6 +25,9 @@ extends Resource
 ## The lines stop this far short of the source, m, so the surface a sound
 ## comes from does not block it.
 @export var source_clearance: float = 0.2
+## Beyond this only the straight line is tried, m. From far off the lines to
+## the sides run almost along it and would cost much to say the same.
+@export var straight_line_distance: float = 100.0
 
 
 ## Seconds a sound made `distance` metres away takes to arrive; 0 when it

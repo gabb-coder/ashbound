@@ -76,6 +76,7 @@ coalesce_seconds = 0.25
 localization_error_fraction = 0.08
 localization_error_min = 2.0
 noise_ray_offset = 0.05
+noise_ray_lift = 0.3
 threat_prefixes = PackedStringArray("rifle_fire", "impact_")
 call_ids = PackedStringArray("ashmaw_howl")
 ignore_prefixes = PackedStringArray("ashmaw_")

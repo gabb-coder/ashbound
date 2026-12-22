@@ -11,3 +11,4 @@ muffle_share = 0.5
 side_reach = 0.7
 direct_weight = 0.5
 source_clearance = 0.2
+straight_line_distance = 100.0

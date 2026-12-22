@@ -210,10 +210,10 @@ func random_ground_point(centre: Vector3, radius: float, rng: RandomNumberGenera
 ## Where a WORLD ray from `from` to `to` first meets the world; INF when
 ## nothing is in the way.
 func first_blocked(from: Vector3, to: Vector3) -> Vector3:
-	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
-		WorldOrigin.to_local(from), WorldOrigin.to_local(to), PhysicsLayers.WORLD
+	var hit: Dictionary = WorldRay.cast(
+		_monster.get_world_3d().direct_space_state,
+		WorldOrigin.to_local(from), WorldOrigin.to_local(to)
 	)
-	var hit: Dictionary = _monster.get_world_3d().direct_space_state.intersect_ray(query)
 	return WorldOrigin.to_world(hit.position) if not hit.is_empty() else Vector3.INF
 
 

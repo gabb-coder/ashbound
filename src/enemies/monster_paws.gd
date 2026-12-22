@@ -220,9 +220,7 @@ func _ground(leg: int) -> SurfaceMaterial:
 		return null
 	var at: Vector3 = WorldOrigin.to_local(_at[leg])
 	var top: Vector3 = Vector3(at.x, root.origin.y + GROUND_REACH, at.z)
-	var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(
-		top, top + Vector3.DOWN * GROUND_REACH * 2.0, PhysicsLayers.WORLD
-	))
+	var hit: Dictionary = WorldRay.cast(space, top, top + Vector3.DOWN * GROUND_REACH * 2.0)
 	if hit.is_empty():
 		return null
 	_at[leg] = WorldOrigin.to_world(hit["position"] as Vector3)

@@ -2,7 +2,6 @@ extends GutTest
 ## TerrainGenerator.cast against the physics engine: rays at the same
 ## triangles built as a mesh, which the engine tests one by one.
 
-const SETTINGS: TerrainSettings = preload("res://src/world/default_terrain.tres")
 ## A block of steep ground, m from its corner and its size.
 const CORNER: Vector2i = Vector2i(640, 640)
 const SIZE: int = 128
@@ -10,7 +9,7 @@ const SIZE: int = 128
 ## works in 32-bit numbers, m.
 const TIE: float = 0.002
 
-var _ground: TerrainGenerator = TerrainGenerator.new(SETTINGS, 77)
+var _ground: TerrainGenerator = GroundFixtures.ground()
 var _space: PhysicsDirectSpaceState3D
 
 
@@ -23,28 +22,7 @@ func before_each() -> void:
 
 
 func _add_mesh_of_the_ground() -> void:
-	var heights: PackedFloat32Array = PackedFloat32Array()
-	var side: int = SIZE + 1
-	heights.resize(side * side)
-	heights = _ground.fill_rows(heights, side, 0, side, Vector2(CORNER), 1.0)
-	var corner: Callable = func(x: int, z: int) -> Vector3:
-		return Vector3(CORNER.x + x, heights[z * side + x], CORNER.y + z)
-	var faces: PackedVector3Array = PackedVector3Array()
-	for z: int in SIZE:
-		for x: int in SIZE:
-			for at: Vector2i in [
-				Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1),
-				Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1),
-			]:
-				faces.append(corner.call(x + at.x, z + at.y))
-	var mesh: ConcavePolygonShape3D = ConcavePolygonShape3D.new()
-	mesh.set_faces(faces)
-	var shape: CollisionShape3D = CollisionShape3D.new()
-	shape.shape = mesh
-	var body: StaticBody3D = StaticBody3D.new()
-	body.collision_layer = PhysicsLayers.WORLD
-	body.add_child(shape)
-	add_child_autofree(body)
+	add_child_autofree(GroundFixtures.mesh(_ground, CORNER, SIZE))
 
 
 func _physics_hit(from: Vector3, to: Vector3) -> Vector3:
