@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Builds the solo browser version of the game into build/web/.
+# Builds the browser version of the game into build/web/.
 #
 #   tools/web/build.sh
+#   SMOKE=1 tools/web/build.sh   # a debug build with the test scenes, in build/web_smoke/
 #
 # Fetches Godot and its export templates from the official release and checks
 # them against the SHA-512 sums below. To use copies already on this machine:
@@ -50,18 +51,42 @@ if [[ -z "${TEMPLATES:-}" ]]; then
 	TEMPLATES="$work"
 fi
 
+# What the game does not need stays out of the copy it is built from.
+leave_out=(--exclude=./.git --exclude=./.godot --exclude=./build --exclude=./api --exclude=./server
+	--exclude=./tools --exclude=./vercel.json)
+if [[ "${SMOKE:-}" == 1 ]]; then
+	out="$root/build/web_smoke"
+	mode=--export-debug
+	# The unit tests need GUT, which is not exported.
+	leave_out+=('--exclude=./tests/test_*' '--exclude=./tests/support/*_case.gd*')
+else
+	out="$root/build/web"
+	mode=--export-release
+	leave_out+=(--exclude=./tests)
+fi
+
 # Built from a copy, so nobody's own export presets are touched.
 mkdir "$work/game"
-tar -C "$root" --exclude=./.git --exclude=./.godot --exclude=./build -cf - . | tar -C "$work/game" -xf -
+tar -C "$root" "${leave_out[@]}" -cf - . | tar -C "$work/game" -xf -
 sed "s|@TEMPLATES@|$TEMPLATES|" "$root/tools/web/export_presets.web.cfg" > "$work/game/export_presets.cfg"
-out="$root/build/web"
+
+# Players can only join a host whose game is the same as theirs, so the build
+# carries a fingerprint of the game's files as its version.
+build_id="$(cd "$work/game" && find src assets project.godot -type f -print0 | LC_ALL=C sort -z \
+	| xargs -0 sha256sum | sha256sum | cut -c1-16)"
+sed -i "s|^config/name=.*|&\nconfig/version=\"$build_id\"|" "$work/game/project.godot"
+grep -q "^config/version=\"$build_id\"$" "$work/game/project.godot" \
+	|| { echo "Could not stamp the build id" >&2; exit 1; }
+
 mkdir -p "$out"
 touch "$root/build/.gdignore" # keeps Godot from importing the build
 "$GODOT" --headless --path "$work/game" --import
-"$GODOT" --headless --path "$work/game" --export-release Web "$out/index.html"
+"$GODOT" --headless --path "$work/game" "$mode" Web "$out/index.html"
+cp "$root/tools/web/page_hooks.js" "$out/page_hooks.js"
 
 # Godot can report success after a failed export.
-for part in index.html index.js index.wasm index.pck; do
+for part in index.html index.js index.wasm index.pck page_hooks.js; do
 	[[ -s "$out/$part" ]] || { echo "The export left no $part" >&2; exit 1; }
 done
+echo "Build $build_id"
 ls -l "$out"

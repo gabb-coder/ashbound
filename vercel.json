@@ -4,5 +4,7 @@
   "installCommand": "",
   "buildCommand": "bash tools/web/build.sh",
   "outputDirectory": "build/web",
+  "regions": ["iad1"],
+  "functions": { "api/signal.mjs": { "maxDuration": 10 } },
   "git": { "deploymentEnabled": false }
 }

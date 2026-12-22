@@ -101,6 +101,10 @@ aim={
 3d_physics/layer_5="Interactable"
 3d_physics/layer_6="Projectile"
 
+[network]
+
+limits/webrtc/max_channel_in_buffer_kb=1024
+
 [rendering]
 
 anti_aliasing/quality/msaa_3d=2
