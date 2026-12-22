@@ -79,8 +79,10 @@ func test_the_time_spent_in_a_frame_is_bounded() -> void:
 
 func test_covered_ground_is_made_much_faster() -> void:
 	var streaming: GroundStreaming = load("res://src/world/default_ground_streaming.tres")
-	assert_eq(streaming.budget_usec(false), 2000)
-	assert_eq(streaming.budget_usec(true), 12000)
+	assert_eq(streaming.budget_usec(false, DELTA), 2000)
+	assert_eq(streaming.budget_usec(true, DELTA), 12000)
+	assert_eq(streaming.budget_usec(true, 0.1), 50000, "half of a slow frame")
+	assert_eq(streaming.budget_usec(false, 0.1), 2000, "seen, a slow frame gets no slower")
 	_local_at(FAR)
 	stream()
 	manager.is_covered = true

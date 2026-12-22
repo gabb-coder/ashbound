@@ -49,12 +49,18 @@ extends Resource
 ## The same while the player cannot see the world, ms: a new world has to
 ## arrive before anyone gets bored, and nobody sees the frames it costs.
 @export var covered_budget: float = 12.0
+## Where frames are slow anyway, it is this share of the last one instead, so
+## that few of them have to pass before there is something to see.
+@export_range(0.0, 0.9) var covered_share: float = 0.5
 ## Rows of heights worked out between two looks at the clock. More overshoots
 ## the budget further, fewer spends more of it on looking.
 @export var rows_per_step: int = 4
 
 
-## Time for new ground in one frame, µs.
-func budget_usec(is_covered: bool) -> int:
+## Time for new ground in one frame, µs. `last_frame` is how long the one before
+## it took, s.
+func budget_usec(is_covered: bool, last_frame: float) -> int:
 	var allowed: float = web_budget if OS.has_feature("web") else budget
-	return roundi((covered_budget if is_covered else allowed) * 1000.0)
+	if is_covered:
+		allowed = maxf(covered_budget, last_frame * 1000.0 * covered_share)
+	return roundi(allowed * 1000.0)

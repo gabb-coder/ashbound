@@ -77,8 +77,8 @@ func _physics_process(_delta: float) -> void:
 		require(own)
 
 
-func _process(_delta: float) -> void:
-	frame_deadline = Time.get_ticks_usec() + streaming.budget_usec(is_covered)
+func _process(delta: float) -> void:
+	frame_deadline = Time.get_ticks_usec() + streaming.budget_usec(is_covered, delta)
 	while _step_missing() and Time.get_ticks_usec() < frame_deadline:
 		pass
 
