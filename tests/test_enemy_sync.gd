@@ -165,8 +165,11 @@ func test_a_client_session_starting_frees_its_solo_monsters_and_stale_holds() ->
 	EventBus.session_started.emit()
 	assert_null(_client_sync.get_monster(SOLO_ID), "a solo monster gives way")
 	assert_true(solo.is_queued_for_deletion())
+	assert_null(Combat.get_target(SOLO_ID), "its id is free for a monster of the host's")
 	assert_signal_emitted_with_parameters(EventBus, "enemy_despawned", [SOLO_ID])
 	assert_not_null(_client_sync.get_monster(COPY_ID), "the host's copies stay")
+	await wait_process_frames(2)
+	assert_false(is_instance_valid(solo), "freed")
 
 
 func test_a_session_starting_or_ending_leaves_the_host_its_monsters() -> void:

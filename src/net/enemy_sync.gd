@@ -240,7 +240,7 @@ func _on_session_started() -> void:
 	if multiplayer.is_server():
 		return
 	_held.clear()
-	_roster.release_where(func(monster: Monster) -> bool: return not monster.is_replica)
+	_roster.make_way(func(monster: Monster) -> bool: return not monster.is_replica)
 
 
 ## Replicas of a session that has gone go with it.

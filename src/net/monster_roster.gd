@@ -73,6 +73,17 @@ func release_where(test: Callable) -> void:
 			release(id)
 
 
+## As release_where(), and has them out of the tree at once rather than at
+## the end of the frame: the host's monsters can carry the same ids, and can
+## arrive before the frame is over.
+func make_way(test: Callable) -> void:
+	for id: int in _monsters.keys():
+		var monster: Monster = _monsters[id]
+		if test.call(monster):
+			release(id)
+			monster.get_parent().remove_child(monster)
+
+
 ## A monster gone some other way, as with a container freed without
 ## unregistering.
 func _on_left(id: int, monster: Monster) -> void:

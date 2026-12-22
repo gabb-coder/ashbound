@@ -129,7 +129,10 @@ func get_aux() -> float:
 
 ## Forgets every snapshot, as when a session starts or ends. The mover shows
 ## at once where this peer drives it, and hides until drawn where it does not.
+## One already out of the tree, waiting to be freed, has nothing to forget.
 func reset() -> void:
+	if not is_inside_tree():
+		return
 	_interpolator = _new_interpolator()
 	_aux = 0.0
 	_show(multiplayer.is_server(), true)
