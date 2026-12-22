@@ -117,3 +117,30 @@ func test_conditioned_deliveries_are_released_here_and_dropped_when_the_session_
 	NetManager.leave_game()
 	await wait_seconds(PAST_LINK_DELAY)
 	assert_eq(ran, ["own", "late"], "a session's leftovers go with it")
+
+
+func test_the_host_keeps_the_ground_it_was_on() -> void:
+	var ground_seed: int = GameState.ground_seed
+	assert_ne(ground_seed, 0)
+	NetManager.host_game(TEST_PORT)
+	assert_eq(GameState.world_seed, ground_seed)
+	NetManager.leave_game()
+	assert_eq(GameState.ground_seed, ground_seed, "leaving does not move the ground")
+
+
+func test_a_client_takes_the_hosts_ground() -> void:
+	watch_signals(EventBus)
+	var other: int = GameState.ground_seed % GameState.MAX_WORLD_SEED + 1
+	NetManager._take_world_seed(other)
+	assert_eq(GameState.world_seed, other)
+	assert_eq(GameState.ground_seed, other)
+	assert_signal_emitted_with_parameters(EventBus, "ground_seed_changed", [other])
+	GameState.reset()
+
+
+func test_an_impossible_seed_is_not_taken() -> void:
+	var ground_seed: int = GameState.ground_seed
+	for wrong: int in [0, -1, GameState.MAX_WORLD_SEED + 1]:
+		NetManager._take_world_seed(wrong)
+	assert_eq(GameState.world_seed, 0)
+	assert_eq(GameState.ground_seed, ground_seed)

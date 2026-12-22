@@ -7,9 +7,21 @@ extends Node
 ## Also records whether this peer has a menu open, which is local to it.
 
 const MAX_PLAYERS: int = 4
+const MAX_WORLD_SEED: int = 0x7FFFFFFF
 
-## Seed for deterministic chunk generation. Zero means no session.
+## Seed of the session's world, the host's choice. Zero means no session.
 var world_seed: int = 0
+
+## Seed of the ground under this peer, never zero: there is ground to stand
+## on without a session too. Hosting shares this peer's own, joining takes
+## the host's, and leaving keeps it, so that the ground a player stands on
+## changes only when they join another world. reset() leaves it alone.
+var ground_seed: int = randi_range(1, MAX_WORLD_SEED):
+	set(value):
+		if ground_seed == value:
+			return
+		ground_seed = value
+		EventBus.ground_seed_changed.emit(value)
 
 ## Whether a menu is covering the game on this peer. Gameplay input is
 ## ignored while it is. Not part of the session: reset() leaves it alone.

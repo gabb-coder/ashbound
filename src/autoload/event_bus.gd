@@ -85,6 +85,12 @@ signal noise_made(sound: SoundSet, world_position: Vector3, loudness: float, mak
 @warning_ignore("unused_signal")
 signal noise_cut(sound: SoundSet, world_position: Vector3)
 
+## The ground under this peer became another world's: it joined a session
+## (GameState.ground_seed). A client hears of it before it is told where
+## anyone is in that world.
+@warning_ignore("unused_signal")
+signal ground_seed_changed(ground_seed: int)
+
 @warning_ignore("unused_signal")
 signal chunk_loaded(chunk_coord: Vector2i)
 
