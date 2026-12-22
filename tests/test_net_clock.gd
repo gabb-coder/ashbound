@@ -52,6 +52,16 @@ func test_a_slower_answer_does_not_disturb_a_good_estimate() -> void:
 	assert_almost_eq(_clock.to_session(7.0), 7.0 + HOST_AHEAD, TOLERANCE)
 
 
+## Its own clock stood still meanwhile, so the host's has got ahead.
+func test_a_computer_that_slept_agrees_with_the_host_again_at_the_next_answer() -> void:
+	_ask(5.0, 0.01, 0.01)
+	_ask(50.0, 0.15, 0.10)
+	assert_almost_eq(_clock.to_session(50.0), 50.0 + HOST_AHEAD, TOLERANCE, "only slower")
+	var slept: float = 5.0
+	_clock.add_answer(52.0, 52.0 + slept + HOST_AHEAD + 0.15, 52.25)
+	assert_almost_eq(_clock.to_session(52.0), 52.0 + slept + HOST_AHEAD, 0.05)
+
+
 func test_an_old_lucky_answer_gives_way_in_time() -> void:
 	_clock.staleness_per_second = 0.001
 	_ask(5.0, 0.01, 0.01)

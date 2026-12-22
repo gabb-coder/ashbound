@@ -154,7 +154,7 @@ func _take(
 	if watched.must_go_back:
 		send_backs += 1
 		first_send_back = minf(first_send_back, now - START)
-		watched.judge.expect(watched.judge.footing.place, now)
+		watched.judge.send_back(now)
 
 
 ## When what is sent at `at` arrives, s; INF if it never does.

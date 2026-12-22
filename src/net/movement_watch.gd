@@ -21,7 +21,7 @@ var _surroundings: MovementSurroundings
 
 
 func _ready() -> void:
-	_surroundings = WorldSurroundings.new(get_viewport().find_world_3d(), limits)
+	_surroundings = WorldSurroundings.new(get_viewport().find_world_3d(), limits, movement)
 	EventBus.player_left.connect(_forget)
 	EventBus.session_started.connect(_forget_everyone)
 	EventBus.session_ended.connect(_forget_everyone.unbind(1))
@@ -56,7 +56,8 @@ func _send_back(peer_id: int, watched: WatchedPlayer) -> void:
 	var back_to: Vector3 = watched.judge.footing.place
 	var reason: String = MovementJudge.Verdict.find_key(watched.verdict)
 	push_warning("Player %d is sent back to %s: %s" % [peer_id, back_to, reason])
-	expect(peer_id, back_to)
+	watched.judge.send_back(NetManager.session_time())
+	GameState.set_player_position(peer_id, back_to)
 	sent_back.emit(peer_id, back_to)
 
 

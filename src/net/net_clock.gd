@@ -4,8 +4,10 @@ extends RefCounted
 ##
 ## A client asks the host what time it is and takes the answer to be half the
 ## round trip old. The quickest round trip pins the host's clock down most
-## tightly, so only an answer at least that quick moves the estimate. On the
-## host itself the two clocks are the same. All times are in seconds.
+## tightly, so only an answer at least that quick moves the estimate, unless
+## the two clocks have been put out of step since: a computer that slept wakes
+## up with its own behind. On the host itself the two clocks are the same. All
+## times are in seconds.
 
 ## How much worse the best round trip is assumed to get per second since it
 ## was measured, so that an old lucky answer does not hold the estimate
@@ -25,12 +27,15 @@ func add_answer(sent_at: float, host_time: float, received_at: float) -> void:
 	if trip < 0.0 or not is_finite(host_time):
 		return
 	_answers += 1
-	var allowed: float = _best_trip + (received_at - _best_at) * staleness_per_second
-	if trip > allowed:
+	var drift: float = (received_at - _best_at) * staleness_per_second
+	var offset: float = host_time + trip * 0.5 - received_at
+	# Each answer is right to within half its trip.
+	var is_out_of_step: bool = absf(offset - _offset) > (_best_trip + trip) * 0.5 + drift
+	if trip > _best_trip + drift and not is_out_of_step:
 		return
 	_best_trip = trip
 	_best_at = received_at
-	_offset = host_time + trip * 0.5 - received_at
+	_offset = offset
 
 
 ## The session time at `local_time` on this peer's clock.

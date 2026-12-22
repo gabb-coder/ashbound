@@ -15,8 +15,15 @@ const DISC_THICKNESS: float = 0.05
 ## width: a player climbing over a ledge hangs beside it.
 const RING_RADIUS: float = 0.5
 const RING_RAYS: int = 8
+## Steep ground is looked at every so far along a player's way, m.
+const STEEP_LOOK: float = 1.0
+## Monsters looked at round one place, at most: more than can crowd there.
+const MOST_MONSTERS: int = 16
 
 var _world: World3D
+var _limits: MovementLimits
+## Ground that faces up less than this is too steep to stand on.
+var _least_up: float
 var _monster_query: PhysicsShapeQueryParameters3D
 var _disc_query: PhysicsShapeQueryParameters3D
 ## The physics frame in which the local origin last moved. Until the next one
@@ -24,8 +31,12 @@ var _disc_query: PhysicsShapeQueryParameters3D
 var _shifted_in_frame: int = -2
 
 
-func _init(world: World3D, limits: MovementLimits) -> void:
+func _init(
+	world: World3D, limits: MovementLimits, movement: PlayerMovementSettings
+) -> void:
 	_world = world
+	_limits = limits
+	_least_up = movement.get_min_floor_normal_y()
 	var reach: SphereShape3D = SphereShape3D.new()
 	reach.radius = limits.monster_reach
 	_monster_query = PhysicsShapeQueryParameters3D.new()
@@ -36,7 +47,8 @@ func _init(world: World3D, limits: MovementLimits) -> void:
 	disc.height = DISC_THICKNESS
 	_disc_query = PhysicsShapeQueryParameters3D.new()
 	_disc_query.shape = disc
-	_disc_query.collision_mask = PhysicsLayers.WORLD
+	# A practice drone can be stood on like a crate.
+	_disc_query.collision_mask = PhysicsLayers.WORLD | PhysicsLayers.ENEMY_BODY
 	EventBus.world_origin_shifted.connect(_on_world_origin_shifted)
 
 
@@ -68,11 +80,40 @@ func is_held_up(at: Vector3, reach: float) -> bool:
 	return false
 
 
+func is_too_steep(from: Vector3, to: Vector3) -> bool:
+	var ground: ChunkManager = ChunkManager.active
+	if ground == null:
+		return false
+	# Most ground is not, so the first look mostly settles it.
+	var steps: int = maxi(ceili(from.distance_to(to) / STEEP_LOOK), 1)
+	for step: int in steps + 1:
+		if ground.ground_normal(from.lerp(to, float(step) / steps)).y >= _least_up:
+			return false
+	return true
+
+
 func is_near_monster(at: Vector3) -> bool:
+	return _is_origin_moving() or not _monsters_near(at).is_empty()
+
+
+func is_carried(at: Vector3) -> bool:
 	if _is_origin_moving():
 		return true
+	var highest: float = _limits.monster_back + _limits.support_reach
+	var feet: float = WorldOrigin.to_local(at).y
+	return _monsters_near(at).any(
+		func(monster: Node3D) -> bool: return feet - monster.global_position.y <= highest
+	)
+
+
+## Those that move: a practice drone stands where it was put, and shoves nobody.
+func _monsters_near(at: Vector3) -> Array[Node3D]:
 	_monster_query.transform = Transform3D(Basis.IDENTITY, WorldOrigin.to_local(at))
-	return not _world.direct_space_state.intersect_shape(_monster_query, 1).is_empty()
+	var found: Array[Node3D] = []
+	for hit: Dictionary in _world.direct_space_state.intersect_shape(_monster_query, MOST_MONSTERS):
+		if hit["collider"] is CharacterBody3D:
+			found.append(hit["collider"])
+	return found
 
 
 func _is_origin_moving() -> bool:

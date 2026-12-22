@@ -22,6 +22,7 @@ class FlatGround:
 	extends MovementSurroundings
 	var has_monster: bool = false
 	var is_box_there: bool = false
+	var is_cliff: bool = false
 	var radius: float = INF
 
 	func is_in_world(at: Vector3) -> bool:
@@ -33,8 +34,14 @@ class FlatGround:
 	func is_held_up(_at: Vector3, _reach: float) -> bool:
 		return is_box_there
 
+	func is_too_steep(_from: Vector3, _to: Vector3) -> bool:
+		return is_cliff
+
 	func is_near_monster(_at: Vector3) -> bool:
 		return has_monster
+
+	func is_carried(at: Vector3) -> bool:
+		return has_monster and at.y <= LIMITS.monster_back
 
 
 func before_each() -> void:
@@ -234,10 +241,10 @@ func test_down_again_before_it_knew_it_was_up() -> void:
 
 func test_the_host_waits_for_its_word_to_reach_a_downed_player() -> void:
 	_player.judge.set_down(true, _now)
-	assert_eq(_go(Vector3.ZERO, Vector3.ZERO, LIMITS.word_seconds - 0.5), ACCEPTED)
+	assert_eq(_go(Vector3.ZERO, Vector3.ZERO, LIMITS.word_seconds * 0.5), ACCEPTED)
 	# Nothing gets through for a while, that word included.
-	_now += 3.0
-	assert_eq(_go(Vector3.ZERO, Vector3.ZERO, LIMITS.word_seconds - 0.5), ACCEPTED)
+	_now += 4.0
+	assert_eq(_go(Vector3.ZERO, Vector3.ZERO, LIMITS.word_seconds * 0.5 - 0.5), ACCEPTED)
 	assert_eq(_go(Vector3.ZERO, Vector3.ZERO, 1.0), MovementJudge.Verdict.NOT_DOWN)
 	_player.judge.set_down(false, _now)
 	assert_eq(_go(Vector3.ZERO, Vector3.ZERO, 1.0), ACCEPTED)
@@ -246,10 +253,98 @@ func test_the_host_waits_for_its_word_to_reach_a_downed_player() -> void:
 func test_a_monster_may_shove_a_player_along_and_hold_it_up() -> void:
 	_ground.has_monster = true
 	assert_eq(_go(Vector3.ZERO, Vector3.RIGHT * 12.0, 3.0), ACCEPTED)
-	assert_eq(_go(_player.judge.place, Vector3.UP * 0.8, 2.0), ACCEPTED)
+	assert_eq(_go(_player.judge.place, Vector3.UP * 0.55, 2.0), ACCEPTED)
 	assert_eq(_go(_player.judge.place, Vector3.ZERO, 3.0), ACCEPTED)
 	_ground.has_monster = false
 	assert_eq(_go(_player.judge.place, Vector3.ZERO, 3.0), MovementJudge.Verdict.HOVERING)
+
+
+func test_a_player_that_floats_over_a_monster_is_not_on_it() -> void:
+	_ground.has_monster = true
+	assert_eq(_go(Vector3.ZERO, Vector3.UP * 2.5, 3.0), MovementJudge.Verdict.HOVERING)
+
+
+## While its stamps stand still its arrivals earn, and the other way round.
+func test_the_two_clocks_cannot_be_spent_in_turn() -> void:
+	_report(Vector3.ZERO)
+	var started: float = _now
+	var stamp: float = _now + 0.45
+	var x: float = 0.0
+	for step: int in 20 * 20:
+		_now += EVERY
+		stamp += 0.0001
+		var stride: float = LIMITS.run_speed(MOVEMENT) * EVERY * 0.99
+		if step % 38 == 37:
+			stamp = _now + 0.45
+			stride += 14.0
+		if _player.take(stamp, Vector3.RIGHT * (x + stride), STAND, _now, _ground):
+			x += stride
+		if _player.must_go_back:
+			_player.judge.send_back(_now)
+			x = _player.judge.place.x
+	var spare: float = LIMITS.oldest_report + LIMITS.furthest_ahead
+	var most: float = LIMITS.run_speed(MOVEMENT) * (_now - started + spare)
+	assert_lte(x, most + LIMITS.distance_slack)
+
+
+func test_height_lost_buys_no_more_than_a_fall_takes_time_for() -> void:
+	_ground.is_box_there = true
+	_report(Vector3.UP * 46.0)
+	_now += EVERY
+	assert_eq(_report(Vector3.RIGHT * 70.0), MovementJudge.Verdict.TELEPORT)
+	_now += 0.5
+	assert_eq(_report(Vector3(5.5, 40.0, 0.0)), ACCEPTED, "11 m/s down a wall")
+
+
+## Seen twice a second, too seldom to tell whether it touches the ground.
+func test_reporting_seldom_is_no_way_to_stay_up() -> void:
+	for every: float in [0.5, 1.0, 2.0, 5.0]:
+		_player = WatchedPlayer.new(LIMITS, MOVEMENT)
+		_report(Vector3.ZERO)
+		var up: float = LIMITS.support_reach + LIMITS.touchdown_speed * every - 0.1
+		var in_air: float = 0.0
+		while not _player.must_go_back and in_air < 60.0:
+			_now += every
+			in_air += every
+			_report(Vector3.UP * minf(up, in_air * 2.9))
+		assert_lte(in_air, 15.0, "seen every %.1f s" % every)
+		assert_almost_eq(_player.judge.footing.place.y, 0.0, 0.01)
+
+
+func test_a_player_that_hears_seldom_still_has_to_go_down() -> void:
+	_report(Vector3.ZERO)
+	_player.judge.set_down(true, _now)
+	var put_down_at: float = _now
+	while _player.verdict != MovementJudge.Verdict.NOT_DOWN and _now - put_down_at < 60.0:
+		_now += LIMITS.oldest_report + EVERY
+		_report(Vector3.ZERO)
+	var most: float = LIMITS.word_seconds + LIMITS.word_silence_seconds
+	assert_between(_now - put_down_at, LIMITS.word_seconds * 2.0, most + 2.0)
+
+
+func test_a_long_silence_saves_up_no_more_than_a_few_seconds_of_running() -> void:
+	_report(Vector3.ZERO)
+	_now += 2.0
+	assert_eq(_report(Vector3.RIGHT * 13.0), ACCEPTED)
+	_now += 60.0
+	assert_eq(_report(Vector3.RIGHT * 170.0), MovementJudge.Verdict.TELEPORT)
+	assert_eq(_report(Vector3.RIGHT * 48.0), ACCEPTED)
+
+
+func test_a_cliff_can_be_jumped_onto_but_not_climbed() -> void:
+	_ground.is_box_there = true
+	_ground.is_cliff = true
+	_report(Vector3.ZERO)
+	var highest: float = 0.0
+	for step: int in 20 * 20:
+		_now += EVERY
+		if _report(Vector3.UP * (_player.judge.place.y + 0.1)) == ACCEPTED:
+			highest = _player.judge.place.y
+		if _player.must_go_back:
+			_player.judge.send_back(_now)
+	assert_between(highest, MOVEMENT.jump_height, LIMITS.climb_slack + 0.6)
+	_ground.is_cliff = false
+	assert_eq(_go(_player.judge.place, Vector3.UP * 2.5, 2.0), ACCEPTED)
 
 
 func test_something_to_stand_on_holds_a_player_up() -> void:

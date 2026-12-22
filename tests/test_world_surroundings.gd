@@ -31,15 +31,42 @@ func test_what_stands_there_is_found_wherever_the_origin_is() -> void:
 
 
 func test_a_monster_near_by() -> void:
-	var monster: CharacterBody3D = CharacterBody3D.new()
-	monster.collision_layer = PhysicsLayers.ENEMY_BODY
-	monster.add_child(CollisionShape3D.new())
-	(monster.get_child(0) as CollisionShape3D).shape = CapsuleShape3D.new()
+	var monster: Monster = preload("res://src/enemies/monster.tscn").instantiate()
 	add_child_autofree(monster)
-	monster.global_position = Vector3(20.0, 1.0, 0.0)
+	monster.global_position = Vector3(20.0, 0.0, 0.0)
 	await ticks(2)
 	assert_true(surroundings.is_near_monster(Vector3(17.0, 0.0, 0.0)))
 	assert_false(surroundings.is_near_monster(Vector3(10.0, 0.0, 0.0)))
+	var back: float = 0.0
+	for shape: CollisionShape3D in monster.find_children("*", "CollisionShape3D", false):
+		if shape.shape is CapsuleShape3D:
+			back = maxf(back, shape.position.y + (shape.shape as CapsuleShape3D).radius)
+	var limits: MovementLimits = preload("res://src/net/default_movement_limits.tres")
+	assert_between(limits.monster_back, back, back + 0.1, "the limit follows the monster")
+	assert_true(surroundings.is_carried(Vector3(19.0, back, 0.0)), "on its back")
+	assert_false(surroundings.is_carried(Vector3(20.0, back + 1.0, 0.0)), "over it")
+	assert_true(surroundings.is_near_monster(Vector3(20.0, back + 1.0, 0.0)))
+
+
+func test_a_practice_drone_can_be_stood_on_but_shoves_nobody() -> void:
+	var drone: Node3D = preload("res://src/enemies/target_dummy.tscn").instantiate()
+	add_child_autofree(drone)
+	drone.global_position = Vector3(20.0, 0.0, 0.0)
+	await ticks(2)
+	assert_false(surroundings.is_near_monster(Vector3(19.0, 0.0, 0.0)))
+	assert_false(surroundings.is_carried(Vector3(19.0, 1.0, 0.0)))
+	assert_true(surroundings.is_held_up(Vector3(20.0, 1.8, 0.0), 0.4))
+	assert_false(surroundings.is_held_up(Vector3(20.0, 4.0, 0.0), 0.4))
+
+
+func test_a_way_is_too_steep_only_if_all_of_it_is() -> void:
+	var brow: Vector3 = Vector3(TerrainWalkCase.BROW.x, 0.0, TerrainWalkCase.BROW.y)
+	var down: Vector3 = Vector3(0.0, 0.0, -1.0)
+	var face: Vector3 = brow + down * 4.0
+	assert_true(surroundings.is_too_steep(face, face))
+	assert_true(surroundings.is_too_steep(face + down * 10.0, face))
+	assert_false(surroundings.is_too_steep(face, brow), "over the top")
+	assert_false(surroundings.is_too_steep(brow - down * 4.0, face), "across it")
 
 
 ## On the tick the origin moves, the engine can have bodies where they were.

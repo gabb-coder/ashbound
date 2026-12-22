@@ -22,6 +22,17 @@ func is_held_up(_at: Vector3, _reach: float) -> bool:
 	return true
 
 
-## Whether a monster is near enough to be shoving a body there, or carrying it.
+## Whether all the ground on the straight way from one place to the other is
+## too steep to stand on or climb.
+func is_too_steep(_from: Vector3, _to: Vector3) -> bool:
+	return false
+
+
+## Whether a monster is near enough to be shoving a body there along.
 func is_near_monster(_at: Vector3) -> bool:
+	return false
+
+
+## Whether one is, and the body is low enough to be on its back.
+func is_carried(_at: Vector3) -> bool:
 	return false

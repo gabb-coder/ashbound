@@ -299,8 +299,8 @@ climb. Ground steeper than 42° cannot be walked on: you slide down it.
   browser). `default_terrain.tres` holds the shape of the land. Changing it
   changes the world for everyone, so all players need the same version.
 - **Solid ground** (`chunk_manager.gd`): height maps of 64 × 64 m in a block of
-  three by three round each player: on the host round everyone, on a client
-  round its own player. `ChunkManager.require()` makes the ground under a
+  three by three round each player: on the host round everyone and every
+  monster, on a client round its own player. `ChunkManager.require()` makes the ground under a
   place at once, for spawns and teleports.
 - **Seen ground** (`terrain_view.gd`): tiles of 32 m near the camera, up to
   1024 m at 4 km. A tile slides onto the next bigger one's surface before that
@@ -326,8 +326,24 @@ costs has not been measured on a real GPU.
 
 What the world does not have yet: monsters, buildings or anything to find out
 there (the Ashmaws stay on the level ground), plants or loose rocks, and harm
-from falling. A cheat who runs up to about 1.3 times as fast as the game
-allows is not noticed.
+from falling.
+
+What the host lets a cheat get away with (`default_movement_limits.tres`; it
+leans towards believing, so that nobody honest is put back):
+
+- Running about 1.3 times as fast as a sprint (8.1 m/s), or 9 m/s by
+  bobbing up and down all the while.
+- Up to 16 m at once now and then, and up to about 58 m after 5 s or more of
+  saying nothing, as long as that is no faster on the whole.
+- Floating 0.4 m over the ground, or for some 10 s up to 5 m over it by seldom
+  saying where they are.
+- Running on for up to 18 s after being downed, by keeping silent for most of
+  that time.
+- Getting up a cliff by 2 m at a time, from one ledge that can be stood on to
+  the next.
+
+Someone honest whose connection goes dead for longer than about 8 s while
+they run straight on, and then comes back, is put back to where it broke off.
 
 ## Sound
 
@@ -395,7 +411,8 @@ core lights the drone, and the rifle's sight dot is an LED.
 Not measured on a real GPU: this was built in a session that had only a
 software renderer (llvmpipe). The estimate for a GTX 1060 at 1920×1080 in
 Forward+ is about 4.2 ms of a 16.7 ms frame for lighting, haze and the
-post-processing chain. In milliseconds:
+post-processing chain, over the arena's own ground, before there was open
+ground round it. In milliseconds:
 - sun shadows: 1.5
 - ground shader: 0.8
 - SSAO: 0.7
@@ -410,6 +427,11 @@ estimate: each is one skinned mesh of about 6,300 triangles in five draws,
 plus its shadow. Posing one took about 0.13 ms of CPU a frame in a debug
 build on the cloud machine it was made on. MSAA (4×, unchanged) is not
 included.
+
+Nor is the open ground. What it may add is 1.5 ms on such a card, and 3 ms on
+integrated graphics in a browser. Those are targets; whether they are met has
+not been measured. A frame with it has 300 to 600 draws and 0.6 to 1.1 million
+triangles, shadows included (counted in seven views, Compatibility renderer).
 
 Measured in that session, as a relative check only: on llvmpipe at
 1280×720, the median frame over four views went from 170-245 ms to

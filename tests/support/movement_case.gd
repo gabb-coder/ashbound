@@ -24,7 +24,9 @@ func before_each() -> void:
 	super()
 	track = MovementTrack.new()
 	surroundings = WorldSurroundings.new(
-		get_viewport().find_world_3d(), preload("res://src/net/default_movement_limits.tres")
+		get_viewport().find_world_3d(),
+		preload("res://src/net/default_movement_limits.tres"),
+		preload("res://src/player/default_movement_settings.tres"),
 	)
 
 
