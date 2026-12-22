@@ -61,6 +61,7 @@ func _ready() -> void:
 	page = page if page != null else BrowserPage.new()
 	mailbox = mailbox if mailbox != null else RoomMailbox.new()
 	add_child(page)
+	add_child(LinkWatch.new())
 	mailbox.settings = settings
 	add_child(mailbox)
 	mailbox.use_url(page.signal_url())

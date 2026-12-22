@@ -1,6 +1,9 @@
 class_name FakeDataChannel
 extends WebRTCDataChannelExtension
-## Test-only: a data channel that is always open and carries nothing.
+## Test-only: a data channel that carries nothing, and is open until the
+## check closes it.
+
+var state: WebRTCDataChannel.ChannelState = STATE_OPEN
 
 
 func _poll() -> int:
@@ -12,7 +15,7 @@ func _close() -> void:
 
 
 func _get_ready_state() -> int:
-	return STATE_OPEN
+	return state
 
 
 func _get_available_packet_count() -> int:

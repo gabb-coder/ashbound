@@ -12,6 +12,8 @@ var gathering: WebRTCPeerConnection.GatheringState = GATHERING_STATE_GATHERING
 var configuration: Dictionary = {}
 ## The options of each channel the multiplayer peer asked for.
 var channels: Array[Dictionary] = []
+## Those channels.
+var made_channels: Array[FakeDataChannel] = []
 var local: Array[String] = []
 var remote: Array[String] = []
 ## Addresses of the other side, as added; each has to come after `remote`.
@@ -22,6 +24,12 @@ var added_too_early: int = 0
 ## The browser found an address this side can be reached at.
 func find_address(address: String, media: String = "0", index: int = 0) -> void:
 	ice_candidate_created.emit(media, index, address)
+
+
+## The other side closed its end. The connection itself lives on for a while.
+func close_channels() -> void:
+	for channel: FakeDataChannel in made_channels:
+		channel.state = WebRTCDataChannel.STATE_CLOSED
 
 
 func _get_connection_state() -> int:
@@ -43,7 +51,8 @@ func _initialize(new_configuration: Dictionary) -> int:
 
 func _create_data_channel(_label: String, options: Dictionary) -> WebRTCDataChannel:
 	channels.append(options)
-	return FakeDataChannel.new()
+	made_channels.append(FakeDataChannel.new())
+	return made_channels.back()
 
 
 func _create_offer() -> int:
