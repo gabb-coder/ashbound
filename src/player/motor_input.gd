@@ -17,11 +17,23 @@ var jump_pressed: bool = false
 var aim_amount: float = 0.0
 var on_floor: bool = true
 var floor_normal: Vector3 = Vector3.UP
+## Which way the face too steep to stand on looks that the body lies
+## against; zero when there is none, and always while `on_floor`.
+var steep_normal: Vector3 = Vector3.ZERO
 ## False when something overhead stops the body standing up.
 var can_stand: bool = true
 ## Share of the usual target speed, 0 to 1: below 1 for a moment after the
 ## body is hurt (the flinch).
 var speed_scale: float = 1.0
+
+
+func is_on_steep() -> bool:
+	return not steep_normal.is_zero_approx()
+
+
+## Whether anything holds the body up: a floor, or a face it slides down.
+func is_supported() -> bool:
+	return on_floor or is_on_steep()
 
 
 ## Share of `wish_direction` that points along `facing`: 1 forward, -1 back.

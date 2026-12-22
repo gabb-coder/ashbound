@@ -4,9 +4,10 @@ extends RefCounted
 ## is. Collider height, eye height and speed all follow from this one state,
 ## so they change together.
 ##
-## DOWNED is never chosen from input: only `set_downed` (the host's verdict)
-## enters or leaves it. It comes last so the other values, which are sent to
-## other peers, keep their numbers.
+## SLIDE is chosen by crouching at a sprint, and is forced on a body on a
+## face too steep to stand on. DOWNED is never chosen from input: only
+## `set_downed` (the host's verdict) enters or leaves it. It comes last so the
+## other values, which are sent to other peers, keep their numbers.
 ##
 ## Holds no reference to the scene.
 
@@ -21,6 +22,11 @@ var _crouch_progress: float = 0.0
 var _downed_progress: float = 0.0
 var _slide_seconds: float = 0.0
 var _slide_cooldown_left: float = 0.0
+## Seconds spent on a face too steep to stand on, up to
+## `steep_slide_seconds`, running back down off it.
+var _steep_seconds: float = 0.0
+## True from the end of that time on a face to the end of it off one.
+var _on_steep: bool = false
 
 
 func _init(movement_settings: PlayerMovementSettings) -> void:
@@ -32,6 +38,7 @@ func _init(movement_settings: PlayerMovementSettings) -> void:
 func update(input: MotorInput, horizontal_speed: float, delta: float) -> void:
 	_slide_cooldown_left = maxf(_slide_cooldown_left - delta, 0.0)
 	_advance_downed(delta)
+	_advance_steep(input.is_on_steep(), delta)
 	if kind == Kind.VAULT:
 		return
 	if kind != Kind.DOWNED:
@@ -100,6 +107,17 @@ func end_vault() -> void:
 		kind = Kind.STAND
 
 
+## Ends a slide or a vault, for a body that was just placed somewhere else.
+## A downed body stays down.
+func interrupt() -> void:
+	end_vault()
+	if kind == Kind.SLIDE:
+		kind = Kind.CROUCH
+	_slide_seconds = 0.0
+	_steep_seconds = 0.0
+	_on_steep = false
+
+
 ## Takes the posture another peer reports for its own player, and moves the
 ## crouch and the fall to the ground toward it at the usual rates, so both
 ## peers see the same transition.
@@ -125,7 +143,18 @@ func _advance_downed(delta: float) -> void:
 	_downed_progress = move_toward(_downed_progress, target, delta / settings.downed_seconds)
 
 
+func _advance_steep(is_on_steep: bool, delta: float) -> void:
+	var target: float = settings.steep_slide_seconds if is_on_steep else 0.0
+	_steep_seconds = move_toward(_steep_seconds, target, delta)
+	if _steep_seconds == target:
+		_on_steep = is_on_steep
+
+
 func _next_kind(input: MotorInput, horizontal_speed: float) -> Kind:
+	if _on_steep:
+		# At the foot of the face it can run on as an ordinary slide.
+		_slide_seconds = 0.0
+		return Kind.SLIDE
 	if kind == Kind.SLIDE:
 		if _slide_continues(input, horizontal_speed):
 			return Kind.SLIDE

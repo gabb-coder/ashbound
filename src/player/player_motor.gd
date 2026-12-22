@@ -15,9 +15,10 @@ var state: MovementState = MovementState.new()
 var _coyote_left: float = 0.0
 var _jump_buffer_left: float = 0.0
 var _was_on_floor: bool = true
-## Vertical speed this motor last asked for. The body's own vertical speed is
-## already zero by the time it reports a landing.
-var _last_vertical: float = 0.0
+var _was_on_steep: bool = false
+## Velocity this motor last asked for. What the body reports has already lost
+## what a landing took from it.
+var _asked: Vector3 = Vector3.ZERO
 ## The climb over a ledge under way, if any.
 var _vault: VaultMove
 
@@ -31,22 +32,30 @@ func _init(movement_settings: PlayerMovementSettings) -> void:
 ## its last move.
 func step(velocity: Vector3, input: MotorInput, delta: float) -> Vector3:
 	var horizontal: Vector3 = Vector3(velocity.x, 0.0, velocity.z)
-	var landing_speed: float = _take_landing_speed(input.on_floor)
+	var landing_speed: float = _take_landing_speed(input)
 	stance.update(input, horizontal.length(), delta)
 	if _vault != null:
 		return _step_vault(velocity, input, delta)
 
-	var vertical: float = _step_vertical(velocity.y, input, delta)
-	if stance.kind == PlayerStance.Kind.SLIDE:
+	var kept: float = 1.0 - settings.get_landing_loss(landing_speed)
+	var jumps: bool = _takes_jump(input, delta)
+	if input.is_on_steep() and not jumps:
+		var sliding: Vector3 = SteepSlide.step(velocity, input, settings, delta) * kept
+		_record(sliding, input, landing_speed, delta)
+		return sliding
+
+	if stance.kind == PlayerStance.Kind.SLIDE and input.on_floor:
 		horizontal = _step_slide(horizontal, input, delta)
 	elif input.on_floor:
 		horizontal = _step_ground(horizontal, input, delta)
 	else:
 		horizontal = _step_air(horizontal, input, delta)
-	horizontal *= 1.0 - _landing_loss(landing_speed)
+	horizontal *= kept
 
+	var vertical: float = 0.0 if input.on_floor else velocity.y - settings.gravity * delta
+	if jumps:
+		vertical = settings.get_jump_speed()
 	var result: Vector3 = Vector3(horizontal.x, vertical, horizontal.z)
-	_last_vertical = vertical
 	_record(result, input, landing_speed, delta)
 	return result
 
@@ -58,6 +67,18 @@ func begin_vault(ledge_height: float, direction: Vector3) -> void:
 	stance.begin_vault()
 	_coyote_left = 0.0
 	_jump_buffer_left = 0.0
+
+
+## Drops whatever the body was in the middle of (a vault, a slide, a fall),
+## for a body that was just placed somewhere else, at rest.
+func reset() -> void:
+	_vault = null
+	stance.interrupt()
+	_coyote_left = 0.0
+	_jump_buffer_left = 0.0
+	_was_on_floor = true
+	_was_on_steep = false
+	_asked = Vector3.ZERO
 
 
 func is_vaulting() -> bool:
@@ -100,7 +121,7 @@ func _step_vault(velocity: Vector3, input: MotorInput, delta: float) -> Vector3:
 		_vault = null
 		stance.end_vault()
 	_was_on_floor = false
-	_last_vertical = result.y
+	_was_on_steep = false
 	_record(result, input, 0.0, delta)
 	state.on_floor = false
 	return result
@@ -163,7 +184,9 @@ func _step_air(horizontal: Vector3, input: MotorInput, delta: float) -> Vector3:
 	return result
 
 
-func _step_vertical(vertical: float, input: MotorInput, delta: float) -> float:
+## Whether the body jumps on this step. Only a floor can be jumped from,
+## never a face it slides down.
+func _takes_jump(input: MotorInput, delta: float) -> bool:
 	_coyote_left = settings.coyote_time if input.on_floor else maxf(_coyote_left - delta, 0.0)
 	if input.jump_pressed:
 		_jump_buffer_left = settings.jump_buffer_time
@@ -176,32 +199,31 @@ func _step_vertical(vertical: float, input: MotorInput, delta: float) -> float:
 	if _jump_buffer_left > 0.0 and has_footing and can_jump:
 		_coyote_left = 0.0
 		_jump_buffer_left = 0.0
-		return settings.get_jump_speed()
-	if input.on_floor:
-		return 0.0
-	return vertical - settings.gravity * delta
+		return true
+	return false
 
 
-## Downward speed in m/s if the body touched down on this step, else 0.
-func _take_landing_speed(on_floor: bool) -> float:
+## How hard the body met what it is on, in m/s, if it did on this step, else
+## 0. Coming down onto a floor that is its downward speed; onto a face, or
+## from a face onto a floor, only what goes into the new ground, since the
+## rest is carried on along it.
+func _take_landing_speed(input: MotorInput) -> float:
 	var speed: float = 0.0
-	if on_floor and not _was_on_floor:
-		speed = maxf(-_last_vertical, 0.0)
-	_was_on_floor = on_floor
-	return speed
-
-
-## Share of horizontal speed a landing at `landing_speed` takes away.
-func _landing_loss(landing_speed: float) -> float:
-	var hardness: float = smoothstep(
-		settings.soft_landing_speed, settings.hard_landing_speed, landing_speed
-	)
-	return settings.landing_speed_loss * hardness
+	if input.on_floor and _was_on_steep:
+		speed = -_asked.dot(input.floor_normal)
+	elif input.on_floor and not _was_on_floor:
+		speed = -_asked.y
+	elif input.is_on_steep() and not _was_on_steep and not _was_on_floor:
+		speed = -_asked.dot(input.steep_normal)
+	_was_on_floor = input.on_floor
+	_was_on_steep = input.is_on_steep()
+	return maxf(speed, 0.0)
 
 
 func _record(velocity: Vector3, input: MotorInput, landing_speed: float, delta: float) -> void:
+	_asked = velocity
 	state.velocity = velocity
-	state.on_floor = input.on_floor
+	state.on_floor = input.is_supported()
 	state.stance = stance.kind
 	state.crouch_amount = stance.get_crouch_amount()
 	state.downed_amount = stance.get_downed_amount()
@@ -216,7 +238,7 @@ func _record(velocity: Vector3, input: MotorInput, landing_speed: float, delta: 
 	var carried: bool = (
 		stance.kind == PlayerStance.Kind.SLIDE or stance.kind == PlayerStance.Kind.VAULT
 	)
-	if input.on_floor and not carried:
+	if state.on_floor and not carried:
 		var speed: float = state.get_horizontal_speed()
 		state.advance_stride(speed * delta, speed, settings)
 	else:
