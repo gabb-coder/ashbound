@@ -122,6 +122,7 @@ mouse_filter = 2
 color = Color(1, 0.48, 0.14, 1)
 
 [node name="Tagline" type="Label" parent="Content/Column"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.66, 0.63, 0.6, 1)
 theme_override_fonts/font = SubResource("font_spaced")
@@ -150,6 +151,7 @@ theme_override_font_sizes/font_size = 24
 autowrap_mode = 3
 
 [node name="AddressRow" type="HBoxContainer" parent="Content/Column"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 16
 
@@ -167,6 +169,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 
 [node name="PortRow" type="HBoxContainer" parent="Content/Column"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 16
 
@@ -224,12 +227,14 @@ text = "ARCADE HIT FEEDBACK"
 alignment = 0
 
 [node name="Hint" type="Label" parent="Content/Column"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.66, 0.63, 0.6, 0.85)
 theme_override_font_sizes/font_size = 19
 text = "ESC opens and closes this menu  //  the game keeps running behind it"
 
 [node name="Roster" type="Control" parent="Content"]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 6
 anchor_left = 1.0

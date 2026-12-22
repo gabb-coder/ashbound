@@ -22,9 +22,14 @@ const BACKDROP_AMOUNT: StringName = &"amount"
 const ARCADE_TEXT: String = "ARCADE HIT FEEDBACK  -  %s"
 const ON_TEXT: String = "ON"
 const OFF_TEXT: String = "OFF"
+const BROWSER_TAGLINE: String = "SOLO IN THE BROWSER  //  CO-OP IN THE DESKTOP GAME"
+const BROWSER_HINT: String = "ESC opens this menu  //  crouch with C: CTRL + W can close the tab"
 
 ## Whether the menu is showing when the game starts.
 @export var open_on_start: bool = true
+## Whether this is the browser build, which can only be played solo: a browser
+## cannot open the connection a session needs.
+@export var in_browser: bool = OS.has_feature("web")
 ## How long the menu takes to slide and fade in when it opens.
 @export var intro_seconds: float = 0.35
 ## How far to the left the menu starts its slide from, in pixels.
@@ -65,6 +70,8 @@ func _ready() -> void:
 	EventBus.session_ended.connect(_on_session_ended)
 	EventBus.player_joined.connect(_refresh.unbind(1))
 	EventBus.player_left.connect(_refresh.unbind(1))
+	if in_browser:
+		_fit_to_browser()
 	set_open(open_on_start)
 
 
@@ -74,7 +81,8 @@ func _exit_tree() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel"):
-		set_open(not visible)
+		# A browser does not give the mouse back on a key, so Esc only opens it.
+		set_open(in_browser or not visible)
 		get_viewport().set_input_as_handled()
 
 
@@ -89,6 +97,20 @@ func set_open(open: bool) -> void:
 		_refresh()
 		_close_button.grab_focus()
 		_play_intro()
+
+
+## Leaves out what only a session needs, and opens the menu when the browser
+## takes the mouse away.
+func _fit_to_browser() -> void:
+	for control: Control in [
+		%AddressRow, %PortRow, _host_button, _join_button, _leave_button, %Roster
+	]:
+		control.hide()
+	(%Tagline as Label).text = BROWSER_TAGLINE
+	(%Hint as Label).text = BROWSER_HINT
+	var pointer: BrowserPointer = BrowserPointer.new()
+	pointer.mouse_lost.connect(set_open.bind(true))
+	add_child(pointer)
 
 
 ## Slides the menu in from the left while the backdrop blurs and darkens.

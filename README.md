@@ -123,6 +123,19 @@ dodge that worked for you worked.
 The host runs every monster's mind. Everyone else is told each thing it does
 as it starts, and draws it a moment late, as they do players.
 
+## Browser version
+
+A solo version also runs in a desktop browser. It has no co-op, because a
+browser cannot open the ENet connection a session uses, and it is drawn with
+the simpler Compatibility renderer. Build it into `build/web/` on Linux with:
+
+```bash
+tools/web/build.sh
+```
+
+`vercel.json` has Vercel run the same script. Pushing does not publish
+anything: automatic deployments are off, so each one is started by hand.
+
 ## Running the checks
 
 After a fresh clone, import the project once so Godot builds its `.godot/` cache:

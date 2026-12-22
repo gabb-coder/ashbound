@@ -253,3 +253,52 @@ func test_roster_shows_a_card_for_every_slot() -> void:
 
 	GameState.remove_player(OTHER)
 	assert_eq(roster.get_slot_texts(), PackedStringArray(["P1", empty, empty, empty]))
+
+
+func _make_browser_menu() -> void:
+	_menu.free()
+	_menu = MENU_SCENE.instantiate()
+	_menu.in_browser = true
+	add_child_autofree(_menu)
+
+
+func test_the_desktop_menu_offers_a_session() -> void:
+	for node_name: String in ["Host", "Join", "Leave", "AddressRow", "PortRow", "Roster"]:
+		assert_true(_menu.get_node("%" + node_name).visible, node_name)
+
+
+func test_the_browser_menu_offers_no_session() -> void:
+	_make_browser_menu()
+	for node_name: String in ["Host", "Join", "Leave", "AddressRow", "PortRow", "Roster"]:
+		assert_false(_menu.get_node("%" + node_name).visible, node_name)
+	assert_true(_menu.get_node("%Close").visible)
+	assert_eq(_text_of("Tagline"), LobbyMenu.BROWSER_TAGLINE)
+
+
+func test_escape_only_opens_the_browser_menu() -> void:
+	_make_browser_menu()
+	_press("Close")
+	assert_false(_menu.is_open())
+	_press_escape()
+	assert_true(_menu.is_open())
+	_press_escape()
+	assert_true(_menu.is_open(), "the browser would not give the mouse back")
+
+
+func _browser_pointer() -> BrowserPointer:
+	for child: Node in _menu.get_children():
+		if child is BrowserPointer:
+			return child
+	return null
+
+
+func test_the_browser_menu_opens_when_the_mouse_is_taken_away() -> void:
+	_make_browser_menu()
+	_press("Close")
+	assert_true(_browser_pointer().wants_mouse(), "a click asks for the mouse")
+	_browser_pointer().set_held(true)
+	assert_false(_menu.is_open())
+	assert_false(_browser_pointer().wants_mouse())
+	_browser_pointer().set_held(false)
+	assert_true(_menu.is_open())
+	assert_false(_browser_pointer().wants_mouse(), "the menu needs it free")
