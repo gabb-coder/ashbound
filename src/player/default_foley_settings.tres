@@ -20,6 +20,7 @@ soft_landing_loudness = 0.35
 hard_landing_speed = 7.0
 slide = ExtResource("3_slide")
 slide_full_speed = 7.0
+slide_scrape_distance = 2.5
 crawl = ExtResource("3_slide")
 crawl_loudness = 0.35
 fall = ExtResource("5_fall")

@@ -225,6 +225,7 @@ func _record(velocity: Vector3, input: MotorInput, landing_speed: float, delta: 
 	state.velocity = velocity
 	state.on_floor = input.is_supported()
 	state.stance = stance.kind
+	state.advance_slide(delta)
 	state.crouch_amount = stance.get_crouch_amount()
 	state.downed_amount = stance.get_downed_amount()
 	state.previous_aim_amount = state.aim_amount

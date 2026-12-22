@@ -1,6 +1,9 @@
 extends TerrainWalkCase
 ## The real player on ground that is streamed in round it.
 
+## About as long as one scrape along the ground lasts, s.
+const LONGEST_SILENCE: float = 0.65
+
 
 func test_a_long_run_over_hills_and_cliffs_never_leaves_the_ground() -> void:
 	arrive(HILLS, OVER_HILLS)
@@ -42,11 +45,14 @@ func test_over_a_cliff_it_slides_down_at_a_speed_a_body_can_bear() -> void:
 	var fastest: float = 0.0
 	var lowest: float = 0.0
 	var hardest: float = 0.0
+	var longest_silence: int = 0
 	for _tick: int in 12 * TICKS:
 		await get_tree().physics_frame
 		var state: MovementState = player.get_movement_state()
 		if state.stance == PlayerStance.Kind.SLIDE:
 			on_face += 1
+			var silent_for: int = Engine.get_physics_frames() - heard_in_frame
+			longest_silence = maxi(longest_silence, silent_for)
 		fastest = maxf(fastest, state.get_horizontal_speed())
 		hardest = maxf(hardest, state.landing_speed)
 		lowest = minf(lowest, clearance())
@@ -56,6 +62,7 @@ func test_over_a_cliff_it_slides_down_at_a_speed_a_body_can_bear() -> void:
 	])
 	assert_gt(fallen, 15.0)
 	assert_gt(on_face, TICKS)
+	assert_lte(longest_silence, roundi(LONGEST_SILENCE * TICKS), "it scrapes all the way down")
 	assert_lt(fastest, 8.0)
 	assert_lt(hardest, 10.0)
 	assert_gt(lowest, -0.05)

@@ -64,6 +64,17 @@ func test_no_steps_while_still_in_the_air_sliding_or_climbing() -> void:
 	assert_eq(_remote.state.stride_phase, 0.0)
 
 
+func test_how_far_it_slides_is_counted_down_the_face_from_where_the_slide_began() -> void:
+	_run(0.5, Vector3.FORWARD * 5.0, _flags(STAND))
+	assert_eq(_remote.state.slid, 0.0)
+	_run(0.5, Vector3(3.0, -4.0, 0.0), _flags(SLIDE))
+	assert_almost_eq(_remote.state.slid, 2.5, 0.01)
+	_run(0.5, Vector3(3.0, -4.0, 0.0), _flags(SLIDE, false))
+	assert_almost_eq(_remote.state.slid, 2.5, 0.01, "not in the air")
+	_run(0.1, Vector3.ZERO, _flags(STAND))
+	assert_eq(_remote.state.slid, 0.0)
+
+
 func test_stride_never_needs_drawing_between_steps() -> void:
 	_run(0.5, Vector3.FORWARD * 4.0, _flags(STAND))
 	assert_eq(_remote.state.previous_stride_phase, _remote.state.stride_phase)

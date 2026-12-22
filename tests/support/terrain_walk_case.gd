@@ -19,6 +19,8 @@ const OVER_HILLS: Vector2 = Vector2(0.4, -1.0)
 var player: Player
 ## Ids of the sounds made, with how often.
 var heard: Dictionary[StringName, int] = {}
+## The physics frame the last one was made in.
+var heard_in_frame: int = 0
 
 
 func before_each() -> void:
@@ -82,3 +84,4 @@ func clearance() -> float:
 
 func _on_noise_made(sound: SoundSet, _at: Vector3, _loudness: float, _maker: int) -> void:
 	heard[sound.id] = heard.get(sound.id, 0) + 1
+	heard_in_frame = Engine.get_physics_frames()
