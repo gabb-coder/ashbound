@@ -65,61 +65,61 @@ same() { # description, line, line, keys...
 	done
 }
 
-# t=0    host starts the story, then hosts; leaves at 17.
-# t=1    guest joins; asks to hold a vent at 13.4; is left alone at 17 and
-#        moves the story on by itself at 21.
-# t=5    host: a step, a lid set, a lid given to guest, a hold, a line.
-# t=7    host: a change nobody is told of, and at 7.5 one they are.
-# t=8.5  late joins; is given a lid and a place in a hold at 11.5; leaves at
-#        14.2.
-# t=14.8 host picks up a lid itself.
-# Each peer takes up to two seconds to load before it hosts or joins.
-run_peer host host "$PORT" 0 19 --leave-at=17
-run_peer oldhost host "$OTHER_PORT" 0 9 --other-version
+# t=0    host starts the story, then hosts; leaves at 20.
+# t=1    guest joins; asks to hold a vent at 16.4; is left alone at 20 and
+#        moves the story on by itself at 24.
+# t=7    host: a step, a lid set, a lid given to guest, a hold, a line.
+# t=9    host: a change nobody is told of, and at 9.5 one they are.
+# t=10   late joins; is given a lid and a place in a hold at 14.5; leaves at
+#        17.2.
+# t=17.8 host picks up a lid itself.
+# Each peer takes some two seconds to load before it hosts or joins.
+run_peer host host "$PORT" 0 22 --leave-at=20
+run_peer oldhost host "$OTHER_PORT" 0 12 --other-version
 sleep 1
-run_peer guest join "$PORT" 1 24 --ask-hold-at=13.4 --go-on-at=21
-run_peer stranger join "$OTHER_PORT" 1 9
-sleep 7.5
-run_peer late join "$PORT" 8.5 19 --leave-at=14.2
+run_peer guest join "$PORT" 1 27 --ask-hold-at=16.4 --go-on-at=24
+run_peer stranger join "$OTHER_PORT" 1 12
+sleep 9
+run_peer late join "$PORT" 10 22 --leave-at=17.2
 wait
 
-HOST="$(at host 10.8)"
+HOST="$(at host 13.3)"
 check "host: started the story once, offline" \
 	"$(grep -c 'event=story_loaded ' "$LOGS/host.log") $(grep -c -E 'started_online|cannot_' "$LOGS/host.log")" "1 0"
-check "host: starts south of the arch" "$(field "$(at host 4)" at)" "-10,100"
-check "guest: starts beside it, at the walk in" "$(field "$(at guest 4)" at)" "-8,100"
+check "host: starts south of the arch" "$(field "$(at host 6.2)" at)" "-10,100"
+check "guest: starts beside it, at the walk in" "$(field "$(at guest 6.2)" at)" "-8,100"
 check "guest: is in the story, and does not decide it" \
-	"$(field "$(at guest 4)" story) $(field "$(at guest 4)" host)" "true false"
-check "guest: has the story's things in its yard" "$(field "$(at guest 4)" level)" "true"
-same "guest hears of every change" "$(at guest 6.3)" "$(at host 6.3)" step revision values holds carries lines
+	"$(field "$(at guest 6.2)" story) $(field "$(at guest 6.2)" host)" "true false"
+check "guest: has the story's things in its yard" "$(field "$(at guest 6.2)" level)" "true"
+same "guest hears of every change" "$(at guest 8.3)" "$(at host 8.3)" step revision values holds carries lines
 check "guest: carries, holds with the host" \
-	"$(field "$(at guest 6.3)" carries) $(field "$(at guest 6.3)" holds)" "lid_one:carried vent.two:2"
+	"$(field "$(at guest 8.3)" carries) $(field "$(at guest 8.3)" holds)" "lid_one:carried vent.two:2"
 check "host: something was lost on the way" "$(field "$HOST" revision)" "3"
-same "guest gets over the lost change" "$(at guest 10.8)" "$HOST" revision values holds carries lines
-same "late joiner is told everything" "$(at late 10.8)" "$HOST" step revision values holds carries lines
-check "late: starts at the respawn point, past the walk in" "$(field "$(at late 10.8)" at)" "4,0"
+same "guest gets over the lost change" "$(at guest 13.3)" "$HOST" revision values holds carries lines
+same "late joiner is told everything" "$(at late 13.3)" "$HOST" step revision values holds carries lines
+check "late: starts at the respawn point, past the walk in" "$(field "$(at late 13.3)" at)" "4,0"
 check "late: hears the last line, for the screen to place" "$(lines late line:early | wc -l | tr -d ' ')" "1"
 
 for label in guest late; do
-	same "$label, everything under way" "$(at "$label" 12.8)" "$(at host 12.8)" \
+	same "$label, everything under way" "$(at "$label" 15.8)" "$(at host 15.8)" \
 		revision values moments holds carries lines
 done
 check "host: is asked for a hold, once by the guest" \
 	"$(lines host hold_requested:vent.six:true | wc -l | tr -d ' ')" "1"
 check "late: its lid lies where it stood, its place in the hold is free" \
-	"$(field "$(at host 15.2)" carries | grep -c 'lid_three:lies@4,0') $(field "$(at host 15.2)" holds)" \
+	"$(field "$(at host 18.2)" carries | grep -c 'lid_three:lies@4,0') $(field "$(at host 18.2)" holds)" \
 	"1 vent.two:2,vent.five:1"
-same "guest hears of both" "$(at guest 16.2)" "$(at host 16.2)" holds carries
+same "guest hears of both" "$(at guest 19.2)" "$(at host 19.2)" holds carries
 
-LATE="$(at late 16.5)"
+LATE="$(at late 19.5)"
 check "late: goes on alone with its own copy" \
 	"$(field "$LATE" story) $(field "$LATE" host) $(field "$LATE" step) $(field "$LATE" card)" "true true lid_two false"
 
 check "host: goes on alone too, holding and carrying nothing" \
-	"$(field "$(at host 17.6)" carries | grep -c carried) $(field "$(at host 17.6)" holds) $(grep -c 'event=story_loaded ' "$LOGS/host.log")" \
+	"$(field "$(at host 20.6)" carries | grep -c carried) $(field "$(at host 20.6)" holds) $(grep -c 'event=story_loaded ' "$LOGS/host.log")" \
 	"0 none 1"
 
-ALONE="$(at guest 20)"
+ALONE="$(at guest 23)"
 check "guest: told that the host left, and loads its own copy once" \
 	"$(lines guest ended:host_disconnected | wc -l | tr -d ' ') $(grep -c 'event=story_loaded ' "$LOGS/guest.log")" "1 1"
 check "guest: decides the story now, with the card to show" \
@@ -128,10 +128,10 @@ check "guest: same step, no moments, nothing held or carried" \
 	"$(field "$ALONE" step) $(field "$ALONE" moments) $(field "$ALONE" holds) $(field "$ALONE" carries)" "lid_two 0 none none"
 check "guest: the unfinished lid is off, its packing kept" "$(field "$ALONE" five)" "open/0.5"
 check "guest: starts again at the respawn point" "$(field "$ALONE" at)" "0,0"
-check "guest: moves the story on by itself" "$(field "$(at guest 21.5)" step)" "lid_six"
+check "guest: moves the story on by itself" "$(field "$(at guest 24.5)" step)" "lid_six"
 
 check "stranger: turned away from another version's story, back in free roam" \
-	"$(lines stranger ended:other_version | wc -l | tr -d ' ') $(field "$(at stranger 7)" story) $(field "$(at stranger 7)" level) $(field "$(at stranger 7)" step)." "1 false false ."
+	"$(lines stranger ended:other_version | wc -l | tr -d ' ') $(field "$(at stranger 10)" story) $(field "$(at stranger 10)" level) $(field "$(at stranger 10)" step)." "1 false false ."
 
 check "nobody fell, no step was refused" "$(cat "$LOGS"/*.log | grep -c -E 'event=(downed|refused) ')" "0"
 check "no errors or warnings logged" \

@@ -95,11 +95,11 @@ func _host() -> void:
 		_log("started_online")
 	if _options.has("other-version"):
 		return
-	_at(5.0, _first_changes)
-	_at(7.0, _lose_a_change)
-	_at(7.5, Story.change.bind({&"vent.two.packed": 0.6}))
-	_at(11.5, _later_changes)
-	_at(14.8, Story.set_carry.bind(&"lid_two", NetManager.HOST_PEER_ID, Vector3.ZERO, 0.0))
+	_at(7.0, _first_changes)
+	_at(9.0, _lose_a_change)
+	_at(9.5, Story.change.bind({&"vent.two.packed": 0.6}))
+	_at(14.5, _later_changes)
+	_at(17.8, Story.set_carry.bind(&"lid_two", NetManager.HOST_PEER_ID, Vector3.ZERO, 0.0))
 
 
 func _first_changes() -> void:
