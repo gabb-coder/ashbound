@@ -201,6 +201,7 @@ func test_the_compass_marks_the_way_to_the_place() -> void:
 	go_to(&"peg")
 	await wait_process_frames(2)
 	assert_eq(parts.objective.get_distance(), 19, "nobody is to miss her fall")
+	assert_eq(parts.objective.get_text(), "LOOK BACK TO PEG")
 	Story.change({&"vent.five": StoryState.LID_LIDDED})
 	go_to(&"lid_five")
 	await wait_process_frames(2)

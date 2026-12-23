@@ -103,5 +103,7 @@ func test_at_the_lamp_it_gets_off_you_without_treading_on_your_legs() -> void:
 			nearest = minf(nearest, paw.distance_to(on_leg))
 	assert_gt(nearest, 0.33, "clear of both your boots")
 	assert_true((figure.expression as HaulExpression).is_gentle(), "and sits, lips closed")
+	assert_eq(figure.expression.jaw, 0.0, "over no open mouth")
+	assert_true(figure.expression.jaw_is_exact)
 	var face: HaulerFace = skeleton.get_node(^"HaulerFace")
 	assert_eq(face.get_closed(), 1.0)
