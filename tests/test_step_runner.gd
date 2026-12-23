@@ -123,6 +123,46 @@ func test_only_a_repeating_cue_fires_again_when_a_lid_is_set_again() -> void:
 	assert_eq(_line_ids(changes), [] as Array[StringName])
 
 
+func test_a_line_waits_in_the_state_until_it_is_said() -> void:
+	_turn()
+	_state.apply({&"vent.two": &"set"})
+	_turn()
+	assert_eq(_line_ids(_state.values), [&"heard", &"hello"] as Array[StringName])
+	_state.apply(StoryLine.said(&"hello"))
+	assert_eq(_line_ids(_state.values), [&"heard"] as Array[StringName],
+		"what whoever carries on still has to say")
+	assert_eq(_line_ids(StepRunner.advance(_chapter, _state, _facts)),
+		[] as Array[StringName], "but it is called for once")
+
+
+func test_a_step_is_new_only_as_it_begins() -> void:
+	_turn()
+	assert_true(StepRunner.is_step_new(_state, 100.0, 3.0))
+	assert_true(StepRunner.is_step_new(_state, 103.0, 3.0))
+	assert_true(StepRunner.is_step_new(_state, 99.9, 3.0), "a guest's clock is a guess")
+	assert_false(StepRunner.is_step_new(_state, 103.1, 3.0), "told late")
+	assert_false(StepRunner.is_step_new(_state, 5.0, 3.0), "another clock")
+	_state.forget_moments()
+	assert_false(StepRunner.is_step_new(_state, 100.0, 3.0), "nobody knows when")
+
+
+## What a guest who joins is told: every flag at once, however old.
+func test_a_cue_told_late_is_not_new() -> void:
+	_turn()
+	assert_false(StoryCue.is_new(_state, &"clang", 100.0, 3.0), "not fired")
+	_state.apply({&"vent.two": &"set"})
+	_turn()
+	assert_true(StoryCue.is_new(_state, &"clang", 100.0, 3.0))
+	assert_true(StoryCue.is_new(_state, &"clang", 99.9, 3.0), "a guest's clock is a guess")
+	assert_true(StoryCue.is_new(_state, &"clang", 103.0, 3.0))
+	assert_false(StoryCue.is_new(_state, &"clang", 103.1, 3.0))
+	_state.apply({&"vent.two": &"open"})
+	_turn()
+	assert_false(StoryCue.is_new(_state, &"pack", 100.0, 3.0), "ready again")
+	_state.forget_moments()
+	assert_false(StoryCue.is_new(_state, &"clang", 100.0, 3.0), "nobody knows when")
+
+
 func test_forgotten_moments_start_again_from_now() -> void:
 	_turn()
 	_state.apply({&"vent.two": &"set"})

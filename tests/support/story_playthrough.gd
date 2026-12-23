@@ -24,6 +24,8 @@ var now: float = 0.0
 var animals_turn: bool = true
 ## Whether somebody looks at Peg.
 var is_peg_watched: bool = true
+## Whether something always fights somewhere: it is never quiet.
+var is_restless: bool = false
 ## Whether Peg does as she is told (off: the level fails to answer).
 var peg_works: bool = true
 var steps_seen: Array[StringName] = []
@@ -71,8 +73,7 @@ func tick() -> void:
 	_act()
 	var changes: Dictionary = StepRunner.advance(chapter, state, _facts())
 	state.apply(changes)
-	for cued: StoryCuedLine in StepRunner.lines_for(chapter, changes):
-		_queue.add(cued.line, now + cued.delay)
+	_take_up_lines(changes)
 	if changes.has(StepRunner.STEP):
 		_worked_for = 0.0
 		steps_seen.append(changes[StepRunner.STEP])
@@ -84,10 +85,12 @@ func tick() -> void:
 	if said != &"":
 		lines_said.append(said)
 		line_times[said] = now
+		state.apply(StoryLine.said(said))
 
 
-## What a guest does when the host leaves: another clock, no animals, no
-## lines waiting, and lids that were set but not sealed off again.
+## What a guest does when the host leaves: another clock, no animals, a new
+## queue with the lines not yet said, and lids that were set but not sealed
+## off again.
 func change_host(new_clock: float) -> void:
 	now = new_clock
 	state.forget_moments()
@@ -95,6 +98,7 @@ func change_host(new_clock: float) -> void:
 		if state.flag(vent) == &"set":
 			state.apply({vent: &"open"})
 	_queue = LineQueue.new(chapter)
+	_take_up_lines(state.values)
 	_worked_for = 0.0
 	_fight_ends = -INF
 	_second_pack_at = -INF
@@ -102,6 +106,11 @@ func change_host(new_clock: float) -> void:
 	_peg_down_at = INF
 	if state.flag(&"cue.peg_falls") == StoryCue.FIRED:
 		_peg_down_at = now + PEG_SECONDS
+
+
+func _take_up_lines(values: Dictionary) -> void:
+	for cued: StoryCuedLine in StepRunner.lines_for(chapter, values):
+		_queue.add(cued.line, now + cued.delay)
 
 
 func _act() -> void:
@@ -143,7 +152,7 @@ func _answer(key: StringName) -> void:
 
 
 func _is_quiet() -> bool:
-	return now >= _fight_ends
+	return now >= _fight_ends and not is_restless
 
 
 func _facts() -> StoryFacts:

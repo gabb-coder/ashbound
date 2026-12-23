@@ -8,6 +8,13 @@ extends RefCounted
 ##     Story.change(changes)
 ##     for cued: StoryCuedLine in StepRunner.lines_for(chapter, changes):
 ##         line_queue.add(cued.line, now + cued.delay)
+##     var line: StringName = line_queue.next(now, is_quiet)
+##     if line != &"":
+##         Story.play_line(line, now)
+##         Story.change(StoryLine.said(line))
+##
+## Before the first tick, whoever carries a story on takes up the lines that
+## were still waiting: the same loop over lines_for(chapter, state.values).
 
 const STEP: StringName = &"step"
 ## The step whose beginning has been carried out: what it changes and its
@@ -38,19 +45,20 @@ static func advance(
 	return changes
 
 
-## The lines called for by a set of changes from advance(), in the order
-## they were written.
+## The lines that `values` has waiting: those just called for, in a set of
+## changes from advance(), or all that are still to be said, in the values of
+## a whole state.
 static func lines_for(
-	chapter: ChapterData, changes: Dictionary,
+	chapter: ChapterData, values: Dictionary,
 ) -> Array[StoryCuedLine]:
-	var found: Array[StoryCuedLine] = []
+	var written: Array[StoryCuedLine] = []
 	for cue: StoryCue in chapter.cues:
-		if changes.get(StoryCue.flag_key(cue.id), &"") == StoryCue.FIRED:
-			found.append_array(cue.lines)
-	var entered: StoryStep = chapter.get_step(changes.get(STEP_ENTERED, &""))
-	if entered != null:
-		found.append_array(entered.enter_lines)
-	return found
+		written.append_array(cue.lines)
+	for step: StoryStep in chapter.steps:
+		written.append_array(step.enter_lines)
+	var is_waiting: Callable = func(cued: StoryCuedLine) -> bool:
+		return values.get(StoryLine.flag_key(cued.line), &"") == StoryLine.WAITING
+	return written.filter(is_waiting)
 
 
 ## How long the current step has lasted, s, for StoryFacts.step_seconds.
@@ -58,8 +66,16 @@ static func step_seconds(state: StoryState, now: float) -> float:
 	return maxf(now - float(state.get_value(STEP_MOMENT, now)), 0.0)
 
 
+## Whether the current step began not more than `within_seconds` from `now`,
+## for what is shown once as it begins (the title card). A guest who joins is
+## told of an old step as if it had just changed; as StoryCue.is_new().
+static func is_step_new(state: StoryState, now: float, within_seconds: float) -> bool:
+	return absf(now - float(state.get_value(STEP_MOMENT, INF))) <= within_seconds
+
+
 static func _enter(step: StoryStep, now: float) -> Dictionary:
 	var changes: Dictionary = step.enter_changes.duplicate()
+	changes.merge(_called_for(step.enter_lines), true)
 	changes[STEP] = step.id
 	changes[STEP_ENTERED] = step.id
 	changes[STEP_MOMENT] = now
@@ -79,8 +95,16 @@ static func _cue_changes(
 	if has_fired:
 		return {flag: StoryCue.READY}
 	var changes: Dictionary = cue.changes.duplicate()
+	changes.merge(_called_for(cue.lines), true)
 	changes[flag] = StoryCue.FIRED
 	changes[StoryCue.moment_key(cue.id)] = facts.now
+	return changes
+
+
+static func _called_for(lines: Array[StoryCuedLine]) -> Dictionary:
+	var changes: Dictionary = {}
+	for cued: StoryCuedLine in lines:
+		changes[StoryLine.flag_key(cued.line)] = StoryLine.WAITING
 	return changes
 
 

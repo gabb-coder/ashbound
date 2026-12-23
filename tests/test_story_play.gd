@@ -29,12 +29,16 @@ func test_pask_speaks_of_vent_two_before_its_fight_and_warns_during_it() -> void
 	var rung_at: float = play.state.get_value(&"cue.clang.at")
 	assert_lt(play.line_times[&"start_with_two"], rung_at)
 	assert_between(play.line_times[&"heard_that"] - rung_at, 2.0, 3.0)
-	assert_lt(play.line_times[&"let_them_go"], play.step_times[&"lid_five"])
+	var fight_ends: float = rung_at + StoryPlaythrough.FIGHT_SECONDS
+	assert_lt(play.line_times[&"let_them_go"], fight_ends, "while they still turn")
+	assert_gt(play.step_times[&"lid_five"], fight_ends, "sealed long before that")
 
 
 func test_the_grave_comes_after_the_glow_and_before_the_next_job() -> void:
 	var play: StoryPlaythrough = _play()
 	play.play_to(&"lid_six")
+	var stone_at: float = play.state.get_value(&"cue.stone.at")
+	assert_gte(play.line_times[&"yard_is_a_roof"], stone_at + 4.9, "it has landed")
 	var sealed_at: float = play.state.get_value(&"cue.grave.at")
 	assert_gt(play.line_times[&"they_built_down"], sealed_at + 5.5)
 	assert_eq(play.lines_said.slice(-4), [
@@ -48,6 +52,23 @@ func test_vent_six_waits_for_the_pack_still_on_its_way() -> void:
 	var called_at: float = play.state.get_value(&"cue.pack_six.at")
 	assert_gt(play.step_times[&"peg"], called_at
 		+ StoryPlaythrough.SECOND_PACK_DELAY + StoryPlaythrough.FIGHT_SECONDS)
+
+
+## Fighting that never stops keeps ordinary lines waiting, and what waits for
+## the lines goes on without them.
+func test_lines_that_cannot_be_printed_do_not_hold_the_chapter_up() -> void:
+	var play: StoryPlaythrough = _play()
+	play.play_to(&"lid_five")
+	play.is_restless = true
+	assert_true(play.play_to(&"lid_six"))
+	assert_almost_eq(play.step_times[&"lid_six"]
+		- float(play.state.get_value(&"cue.grave.at")), 60.0, 0.5)
+	play.is_restless = false
+	play.play_to(&"peg")
+	play.is_restless = true
+	assert_true(play.play_to(&"end_card"))
+	assert_almost_eq(play.step_times[&"end_card"]
+		- float(play.state.get_value(&"cue.peg_stays_down.at")), 15.0, 0.5)
 
 
 func test_peg_stays_down_six_seconds_and_pask_is_heard() -> void:
@@ -109,8 +130,26 @@ func test_a_host_leaving_at_any_moment_leaves_a_chapter_that_ends() -> void:
 				play.play_to(step)
 				play.play_for(wait)
 				play.change_host(clock)
-				assert_true(play.play_to(&"end_card"),
-					"%s, %d s in, clock %d" % [step, wait, clock])
+				var moment: String = "%s, %d s in, clock %d" % [step, wait, clock]
+				assert_true(play.play_to(&"end_card"), moment)
+				assert_eq(play.lines_said.size(), _chapter.lines.size(),
+					"every line once: %s" % moment)
+
+
+## The end of the grave speech is why Vent Five matters: whoever carries on
+## hears what is left of it, and before the next job.
+func test_a_host_leaving_after_the_seal_leaves_the_grave_speech_to_be_said() -> void:
+	for wait: float in [0.0, 0.5, 5.0, 8.0, 14.0]:
+		var play: StoryPlaythrough = _play()
+		play.play_to(&"lid_five")
+		while play.state.flag(&"cue.grave") != StoryCue.FIRED:
+			play.tick()
+		play.play_for(wait)
+		play.change_host(2.0)
+		play.play_to(&"lid_six")
+		assert_eq(play.lines_said.slice(-4), [
+			&"yard_is_a_roof", &"they_built_down", &"then_it_burned",
+			&"closing_a_grave"] as Array[StringName], "%.1f s after" % wait)
 
 
 func test_a_lid_set_again_brings_its_pack_again() -> void:
