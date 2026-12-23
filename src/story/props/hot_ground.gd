@@ -17,8 +17,9 @@ var _burning: PackedVector4Array
 ## `ground` is drawn with `material`.
 func _init(ground: GeometryInstance3D, material: ShaderMaterial) -> void:
 	_ground = ground
-	_burning = material.get_shader_parameter(SPOTS)
+	_burning = _spots_of(material)
 	_material = material.duplicate()
+	_material.set_shader_parameter(SPOTS, _burning.duplicate())
 	_ground.material_override = _material
 
 
@@ -36,7 +37,7 @@ func patch_at(world_position: Vector3) -> int:
 func set_patch(index: int, heat: float, reach: float) -> void:
 	if index < 0:
 		return
-	var spots: PackedVector4Array = _material.get_shader_parameter(SPOTS)
+	var spots: PackedVector4Array = _spots_of(_material)
 	var lit: Vector4 = _burning[index]
 	lit.z *= reach
 	lit.w *= heat
@@ -47,7 +48,7 @@ func set_patch(index: int, heat: float, reach: float) -> void:
 
 ## How bright patch `index` is, against free roam.
 func get_heat(index: int) -> float:
-	var spots: PackedVector4Array = _material.get_shader_parameter(SPOTS)
+	var spots: PackedVector4Array = _spots_of(_material)
 	return spots[index].w / _burning[index].w
 
 
@@ -55,3 +56,9 @@ func get_heat(index: int) -> float:
 func release() -> void:
 	if is_instance_valid(_ground):
 		_ground.material_override = null
+
+
+## A copy: what a material hands out is its own array, and so may be another
+## material's too.
+static func _spots_of(material: ShaderMaterial) -> PackedVector4Array:
+	return (material.get_shader_parameter(SPOTS) as PackedVector4Array).duplicate()

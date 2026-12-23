@@ -10,13 +10,14 @@ const SIX: StringName = &"vent.six"
 const PATCH_TWO: int = 1
 const PATCH_FIVE: int = 4
 const PATCH_OTHER: int = 0
+## How bright every patch glows in free roam (sandbox.tscn).
+const GLOW: float = 1.9
 
 
 func test_a_vent_nobody_has_touched_burns_as_in_free_roam() -> void:
 	await wait_process_frames(3)
-	var free: PackedVector4Array = _free_ground().get_shader_parameter(&"hot_spots")
 	for patch: int in 7:
-		assert_almost_eq(_ground_heat(patch), free[patch].w, 0.001)
+		assert_almost_eq(_ground_heat(patch), GLOW, 0.001)
 	assert_almost_eq(_light("Vent2").light_energy, 0.8, 0.001)
 	assert_true((_vent(TWO).get_node("Fire") as LoopingSound).playing)
 
@@ -171,6 +172,7 @@ func test_a_lid_that_comes_off_again_lies_beside_its_vent() -> void:
 	assert_true(_may(&"take.lid.a"))
 	await wait_seconds(2.5)
 	assert_almost_eq(_light("Vent2").light_energy, 0.8, 0.01, "it burns again")
+	assert_almost_eq(_ground_heat(PATCH_TWO), GLOW, 0.02)
 	assert_gt(_clay(TWO).get_shown(), 0, "the clay that was laid is still there")
 	_complete(&"take.lid.a")
 	assert_true(_may(&"set.vent.two"))
@@ -205,10 +207,13 @@ func test_a_covered_vent_that_names_no_lid_has_the_first_spare_one() -> void:
 
 
 func test_free_roam_gets_its_vents_back_untouched() -> void:
-	var before: PackedVector4Array = _free_ground().get_shader_parameter(&"hot_spots")
 	_set_lid(TWO, &"lid.a", LONG_AGO)
 	_seal(TWO, LONG_AGO)
-	assert_eq(_free_ground().get_shader_parameter(&"hot_spots"), before, "never written to")
+	_vent(TWO).settle()
+	assert_almost_eq(_ground_heat(PATCH_TWO), 0.0, 0.0001)
+	assert_ne(_light("Vent2").position.y, 0.7)
+	var spots: PackedVector4Array = _free_ground().get_shader_parameter(&"hot_spots")
+	assert_almost_eq(spots[PATCH_TWO], Vector4(-7.0, -20.0, 1.8, GLOW), Vector4.ONE * 0.0001)
 	GameState.world_kind = GameState.WorldKind.FREE
 	assert_null((_yard.get_node("StoryLevelLoader") as StoryLevelLoader).get_level())
 	assert_null((_yard.get_node("Ground") as CSGBox3D).material_override)
