@@ -3,7 +3,8 @@ extends Node
 ## The part of the lobby menu that chooses what is played: the story, or free
 ## roam. It marks which of them is being played now, and can be changed only
 ## while offline: friends join after. A story that would be lost by the
-## change has to be given up twice, since nothing of it is saved yet.
+## change, or by going to a friend's session, has to be given up twice, since
+## nothing of it is saved yet.
 
 const STORY_TEXT: String = "STORY"
 const FREE_TEXT: String = "FREE ROAM"
@@ -21,6 +22,8 @@ signal kept
 
 ## The button that has been pressed once, or null.
 var _asked: Button
+## What it said before that.
+var _asked_text: String = ""
 var _patience: Tween
 
 @onready var _story_button: Button = %Story
@@ -55,8 +58,15 @@ func forget_press() -> void:
 	if _patience != null:
 		_patience.kill()
 	if _asked != null:
+		_asked.text = _asked_text
 		_asked = null
 		refresh(_story_button.disabled)
+
+
+## Whether `button`, which goes to a friend's session, may do so now. If not,
+## it says that it has to be pressed again.
+func may_join(button: Button) -> bool:
+	return _is_sure(button)
 
 
 func _on_story_pressed() -> void:
@@ -79,6 +89,8 @@ func _is_sure(button: Button) -> bool:
 	if is_second or not _has_story_to_lose():
 		return true
 	_asked = button
+	_asked_text = button.text
+	button.text = GIVE_UP_TEXT
 	refresh(button.disabled)
 	_patience = create_tween()
 	_patience.tween_interval(second_press_seconds)

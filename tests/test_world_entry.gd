@@ -114,6 +114,30 @@ func test_a_first_press_is_forgotten_after_a_while() -> void:
 	assert_eq(_button("Story").text, WorldEntry.STORY_TEXT)
 
 
+func test_joining_a_friend_does_not_lose_a_story_unasked() -> void:
+	Story.start_story()
+	await wait_physics_frames(3)
+	_menu().set_open(true)
+	var text: String = _button("Join").text
+	_press("Join")
+	assert_false(NetManager.is_online() or _button("Join").disabled, "still here")
+	assert_eq(_button("Join").text, WorldEntry.GIVE_UP_TEXT)
+	_press("Story")
+	assert_eq(_button("Join").text, text, "asked about one thing at a time")
+	_press("Join")
+	_menu().set_open(false)
+	assert_eq(_button("Join").text, text, "forgotten with the menu")
+	_press("Join")
+	_press("Join")
+	assert_true(_button("Join").disabled, "on the way")
+	assert_eq(_button("Join").text, text)
+
+
+func test_from_free_roam_a_friend_is_joined_at_once() -> void:
+	_press("Join")
+	assert_true(_button("Join").disabled)
+
+
 func test_a_finished_story_is_started_again_without_asking() -> void:
 	GameState.world_kind = GameState.WorldKind.STORY
 	Story.state = StoryState.new_story(&"ch1")
