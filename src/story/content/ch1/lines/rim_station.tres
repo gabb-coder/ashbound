@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="StoryLine" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/story/story_line.gd" id="1_line"]
+
+[resource]
+script = ExtResource("1_line")
+id = &"rim_station"
+speaker = "PASK"
+text = "Rim Station to tally crew. You are the first since Day 3."
+hold_seconds = 5.0
