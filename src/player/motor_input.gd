@@ -25,6 +25,9 @@ var can_stand: bool = true
 ## Share of the usual target speed, 0 to 1: below 1 for a moment after the
 ## body is hurt (the flinch).
 var speed_scale: float = 1.0
+## Whether both hands are full of something heavy: it is walked with, no
+## faster than PlayerMovementSettings.carry_speed.
+var is_carrying: bool = false
 
 
 func is_on_steep() -> bool:

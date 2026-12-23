@@ -18,6 +18,9 @@ var movement: RemoteMovement
 ## True while the host says this player is reviving someone: its weapon is
 ## drawn lowered, as its owner sees it.
 var reviving: bool = false
+## True while the player's hands are at something in the story, or carry one
+## of its lids: the weapon is out of the way then, too.
+var hands_full: bool = false
 
 var _body: Node3D
 var _collider: CollisionShape3D
@@ -146,7 +149,7 @@ func _pose(delta: float) -> void:
 	# Once the host has put the player down, a weapon already lowered (for a
 	# revive, a sprint) stays down while the body is still drawn falling.
 	var held_down: bool = _lowered and _condition != PlayerCondition.Kind.ALIVE
-	_lowered = movement.is_weapon_lowered() or reviving or held_down
+	_lowered = movement.is_weapon_lowered() or reviving or hands_full or held_down
 	_weapon.update_handling(aiming, _lowered, state.landing_speed, delta)
 	_weapon.show_reloading(PlayerStateFlags.is_reloading(flags))
 	state.aim_amount = _weapon.get_aim_amount()
