@@ -194,13 +194,26 @@ func test_the_chapter_ends_after_pegs_last_fall() -> void:
 	assert_eq(_next_step(), &"")
 	_set_fired(&"peg_stays_down", 6.0)
 	assert_eq(_next_step(), &"end_card")
-	_facts.lines_idle = false
-	_set_fired(&"peg_stays_down", 14.9)
-	assert_eq(_next_step(), &"", "Pask is still talking")
-	_set_fired(&"peg_stays_down", 15.0)
-	assert_eq(_next_step(), &"end_card", "not for ever")
-	_state.apply({&"cue.peg_stays_down": &"", &"cue.peg_falls.at": NOW - 40.0})
+	_state.apply({&"cue.peg_stays_down": &""})
+	assert_eq(_next_step(), &"", "she may settle yet")
+	_set_fired(&"peg_falls", 40.0)
 	assert_eq(_next_step(), &"end_card", "she never settled")
+
+
+## Nobody can fight or read behind the end card.
+func test_the_end_card_waits_for_quiet_and_for_pask_but_not_for_ever() -> void:
+	_stand_in(&"peg")
+	_set_fired(&"peg_falls", 119.9)
+	_set_fired(&"peg_stays_down", 100.0)
+	_facts.quiet_for = 1.9
+	assert_eq(_next_step(), &"", "a fight")
+	_facts.quiet_for = 2.0
+	assert_eq(_next_step(), &"end_card")
+	_facts.lines_idle = false
+	assert_eq(_next_step(), &"", "Pask is still talking")
+	_facts.quiet_for = 0.0
+	_set_fired(&"peg_falls", 120.0)
+	assert_eq(_next_step(), &"end_card", "not for ever")
 
 
 func test_any_animal_that_goes_home_brings_the_line_about_it() -> void:
@@ -221,12 +234,18 @@ func test_each_order_is_about_the_vent_of_its_own_step() -> void:
 	for id: StringName in vents:
 		_stand_in(id)
 		var step: StoryStep = _chapter.get_step(id)
-		assert_string_starts_with(step.objective_text(_state), "Take a lid to Vent ")
+		assert_true(step.needs_fetching(_state, false), id)
+		assert_false(step.needs_fetching(_state, true), "somebody has one")
+		assert_string_starts_with(step.fetch_objective, "Fetch a lid for Vent ")
+		assert_string_ends_with(step.fetch_objective.to_lower(),
+			" %s." % String(vents[id]).trim_prefix("vent."))
+		assert_string_starts_with(step.objective_text(_state), "Take the lid to Vent ")
 		assert_string_ends_with(step.objective_text(_state).to_lower(),
 			" %s." % String(vents[id]).trim_prefix("vent."))
 		assert_eq(step.objective_target(_state), vents[id])
 		_state.apply({vents[id]: &"set"})
 		assert_string_contains(step.objective_text(_state), "clay", id)
+		assert_false(step.needs_fetching(_state, false), "it lies on %s" % id)
 		assert_eq(step.objective_target(_state), vents[id], "to pack %s" % id)
 		_state.apply({vents[id]: &"lidded"})
 		assert_false(step.objective_text(_state).contains("clay"), id)
