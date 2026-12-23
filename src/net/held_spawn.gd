@@ -1,9 +1,9 @@
 class_name HeldSpawn
 extends RefCounted
-## A monster spawn a client was told of while it had nowhere to put the
-## monster: what EnemySync._spawn carried, and every state the host has
-## sent for it since, in order. Made into a replica once a container
-## registers.
+## A monster spawn a client was told of: what EnemySync._spawn carried, and
+## every state the host has sent for it since, in order. It is made into a
+## replica at once, or, while the client has nowhere to put the monster, held
+## until a container registers.
 
 ## The kind it spawns as (an EnemySync.KINDS key) and its den.
 var kind: StringName = &""
@@ -22,3 +22,8 @@ func _init(of: StringName, den: int, at: Vector3, facing: float, with_health: fl
 	world_position = at
 	yaw = facing
 	health = with_health
+
+
+## Whether its numbers can be real.
+func is_sane() -> bool:
+	return world_position.is_finite() and is_finite(yaw) and is_finite(health)

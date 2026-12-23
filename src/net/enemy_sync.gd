@@ -167,10 +167,9 @@ func _spawn(
 	health: float, state: int, started_at: float, param: Vector3, aux: int,
 ) -> void:
 	var sender: int = multiplayer.get_remote_sender_id()
-	var take: Callable = _take_spawn.bind(
-		target_id, kind, den_index, world_position, yaw, health, state, started_at, param, aux
-	)
-	NetManager.links.deliver(sender, take, true)
+	var told: HeldSpawn = HeldSpawn.new(kind, den_index, world_position, yaw, health)
+	told.states.push(state, started_at, param, aux)
+	NetManager.links.deliver(sender, _take_spawn.bind(target_id, told), true)
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -187,17 +186,11 @@ func _set_state(target_id: int, state: int, started_at: float, param: Vector3, a
 	NetManager.links.deliver(sender, take, true)
 
 
-func _take_spawn(
-	target_id: int, kind: StringName, den_index: int, world_position: Vector3, yaw: float,
-	health: float, state: int, started_at: float, param: Vector3, aux: int,
-) -> void:
+func _take_spawn(target_id: int, told: HeldSpawn) -> void:
 	var known: bool = _roster.has(target_id) or _held.has(target_id)
-	var sane: bool = world_position.is_finite() and is_finite(yaw) and is_finite(health)
-	if NetRole.is_host(self) or known or not sane or not KINDS.has(kind):
+	if NetRole.is_host(self) or known or not told.is_sane() or not KINDS.has(told.kind):
 		return
-	var held: HeldSpawn = HeldSpawn.new(kind, den_index, world_position, yaw, health)
-	held.states.push(state, started_at, param, aux)
-	_make_replica(target_id, held)
+	_make_replica(target_id, told)
 
 
 func _take_despawn(target_id: int) -> void:
