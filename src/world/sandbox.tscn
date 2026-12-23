@@ -1,4 +1,4 @@
-[gd_scene load_steps=50 format=3]
+[gd_scene load_steps=51 format=3]
 
 [ext_resource type="Script" path="res://src/world/origin_shift_follower.gd" id="1_follower"]
 [ext_resource type="Shader" path="res://src/world/shaders/ash_ground.gdshader" id="2_ground"]
@@ -32,6 +32,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/metal_053c/Metal053C_1K-JPG_Roughness.jpg" id="31_plate_rgh"]
 [ext_resource type="Texture2D" path="res://assets/textures/metal_053c/Metal053C_1K-JPG_Metalness.jpg" id="32_plate_mtl"]
 [ext_resource type="Script" path="res://src/world/atmosphere.gd" id="33_atmosphere"]
+[ext_resource type="Script" path="res://src/story/story_level_loader.gd" id="34_story"]
 
 [sub_resource type="Resource" id="Reverb_arch"]
 script = ExtResource("13_reverb")
@@ -457,6 +458,9 @@ light_specular = 1.0
 light_volumetric_fog_energy = 1.0
 omni_range = 9.0
 omni_attenuation = 2.0
+
+[node name="StoryLevelLoader" type="Node3D" parent="."]
+script = ExtResource("34_story")
 
 [node name="ReverbZones" type="Node3D" parent="."]
 

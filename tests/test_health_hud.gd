@@ -16,7 +16,7 @@ var _hud: CanvasLayer
 func before_each() -> void:
 	GameState.menu_open = false
 	# Offline, as at startup: the local player's health is known before the HUD.
-	Combat.player_health._reset_entries()
+	Combat.player_health.reset()
 	_hud = HUD_SCENE.instantiate()
 	add_child_autofree(_hud)
 

@@ -29,7 +29,7 @@ var _made: int = 0
 
 func before_each() -> void:
 	WorldOrigin.offset = SHIFTED_ORIGIN
-	Combat.player_health._reset_entries()
+	Combat.player_health.reset()
 	_world = Node3D.new()
 	add_child_autofree(_world)
 	var floor_body: StaticBody3D = StaticBody3D.new()
@@ -44,7 +44,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	Combat.player_health._reset_entries()
+	Combat.player_health.reset()
 	WorldOrigin.reset()
 
 

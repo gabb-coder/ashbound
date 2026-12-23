@@ -32,9 +32,9 @@ func _init() -> void:
 func _ready() -> void:
 	EventBus.player_joined.connect(_on_player_joined)
 	EventBus.player_left.connect(_on_player_left)
-	EventBus.session_started.connect(_reset_entries)
-	EventBus.session_ended.connect(_reset_entries.unbind(1))
-	_reset_entries()
+	EventBus.session_started.connect(reset)
+	EventBus.session_ended.connect(reset.unbind(1))
+	reset()
 
 
 func _physics_process(_delta: float) -> void:
@@ -92,6 +92,18 @@ func request_revive(target_peer_id: int, holding: bool) -> void:
 		_take_revive_request(multiplayer.get_unique_id(), target_peer_id, holding)
 	elif multiplayer.get_peers().has(NetManager.HOST_PEER_ID):
 		_request_revive.rpc_id(NetManager.HOST_PEER_ID, target_peer_id, holding)
+
+
+## Everyone ALIVE at full health, afresh: as a session starts or ends, and
+## when the scene is replaced (StoryLauncher). Offline that is the one local
+## player, hosting the roster, and on a client nobody until the host says.
+func reset() -> void:
+	var peer_ids: Array[int] = []
+	if multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
+		peer_ids.append(NetManager.local_player_id())
+	elif _is_host():
+		peer_ids = GameState.get_player_ids()
+	_roster.reset(peer_ids)
 
 
 ## Host only: runs every revive check and timer as of `now`, session s.
@@ -224,17 +236,6 @@ func _on_player_left(peer_id: int) -> void:
 	_roster.erase(peer_id)
 	if _is_host():
 		_apply_wipe_rule(NetManager.session_time())
-
-
-## Offline: the one local player. Hosting: the roster. A client: nobody
-## until the host says.
-func _reset_entries() -> void:
-	var peer_ids: Array[int] = []
-	if multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
-		peer_ids.append(NetManager.local_player_id())
-	elif _is_host():
-		peer_ids = GameState.get_player_ids()
-	_roster.reset(peer_ids)
 
 
 ## From this node's own multiplayer API, as NetManager.is_host() is at

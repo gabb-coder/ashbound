@@ -9,7 +9,7 @@ var _hud: CanvasLayer
 
 
 func before_each() -> void:
-	Combat.player_health._reset_entries()
+	Combat.player_health.reset()
 	_hud = HUD_SCENE.instantiate()
 	add_child_autofree(_hud)
 	await wait_process_frames(1)

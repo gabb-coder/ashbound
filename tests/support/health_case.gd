@@ -32,7 +32,7 @@ func before_each() -> void:
 	settings.hurt_sound = hurt_sound
 	settings.revive_sound = revive_sound
 	health.settings = settings
-	health._reset_entries()
+	health.reset()
 	GameState.set_player_position(LOCAL, LOCAL_AT)
 	raised = HealthSignalLog.new()
 	raised.start()
@@ -47,7 +47,7 @@ func after_each() -> void:
 	_teammates.clear()
 	GameState.clear_player_position(LOCAL)
 	health.settings = _saved_settings
-	health._reset_entries()
+	health.reset()
 
 
 ## A teammate in the roster standing at `at` (canonical).
