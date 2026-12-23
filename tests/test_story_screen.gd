@@ -121,7 +121,7 @@ func test_a_line_heard_of_too_late_is_not_printed() -> void:
 func test_a_line_heard_of_too_late_leaves_the_one_being_printed() -> void:
 	_print_line(&"rim_station", 0.5)
 	_print_line(&"walk_softly", 60.0)
-	assert_eq(parts.printer.get_line().id, &"rim_station")
+	assert_true(parts.printer.get_printed_text().begins_with("Rim Station"))
 	assert_true(parts.printer.visible)
 
 
