@@ -51,17 +51,17 @@ value = &"lidded"
 [sub_resource type="Resource" id="If_two_on"]
 script = ExtResource("4_story_condition")
 kind = 9
-parts = Array[ExtResource("4_story_condition")]([SubResource("If_two_set"), SubResource("If_two_lidded")])
+parts = Array[Resource]([SubResource("If_two_set"), SubResource("If_two_lidded")])
 
 [sub_resource type="Resource" id="If_five_on"]
 script = ExtResource("4_story_condition")
 kind = 9
-parts = Array[ExtResource("4_story_condition")]([SubResource("If_five_set"), SubResource("If_five_lidded")])
+parts = Array[Resource]([SubResource("If_five_set"), SubResource("If_five_lidded")])
 
 [sub_resource type="Resource" id="If_six_on"]
 script = ExtResource("4_story_condition")
 kind = 9
-parts = Array[ExtResource("4_story_condition")]([SubResource("If_six_set"), SubResource("If_six_lidded")])
+parts = Array[Resource]([SubResource("If_six_set"), SubResource("If_six_lidded")])
 
 [sub_resource type="Resource" id="If_walking_in"]
 script = ExtResource("4_story_condition")
@@ -95,7 +95,7 @@ amount = 74.0
 [sub_resource type="Resource" id="If_time_for_howl"]
 script = ExtResource("4_story_condition")
 kind = 8
-parts = Array[ExtResource("4_story_condition")]([SubResource("If_walking_in"), SubResource("If_walked_a_little")])
+parts = Array[Resource]([SubResource("If_walking_in"), SubResource("If_walked_a_little")])
 
 [sub_resource type="Resource" id="Cue_howl_ahead"]
 script = ExtResource("3_story_cue")
@@ -111,7 +111,7 @@ amount = 5.0
 [sub_resource type="Resource" id="If_time_for_answer"]
 script = ExtResource("4_story_condition")
 kind = 8
-parts = Array[ExtResource("4_story_condition")]([SubResource("If_walking_in"), SubResource("If_after_howl")])
+parts = Array[Resource]([SubResource("If_walking_in"), SubResource("If_after_howl")])
 
 [sub_resource type="Resource" id="Cue_howl_behind"]
 script = ExtResource("3_story_cue")
@@ -168,7 +168,7 @@ value = &"home"
 [sub_resource type="Resource" id="If_one_goes_home"]
 script = ExtResource("4_story_condition")
 kind = 9
-parts = Array[ExtResource("4_story_condition")]([SubResource("If_home_1"), SubResource("If_home_2"), SubResource("If_home_3"), SubResource("If_home_4"), SubResource("If_home_5"), SubResource("If_home_6")])
+parts = Array[Resource]([SubResource("If_home_1"), SubResource("If_home_2"), SubResource("If_home_3"), SubResource("If_home_4"), SubResource("If_home_5"), SubResource("If_home_6")])
 
 [sub_resource type="Resource" id="Say_let_them_go"]
 script = ExtResource("5_story_cued_line")
@@ -232,7 +232,7 @@ key = &"peg"
 [sub_resource type="Resource" id="If_seen_in_quiet"]
 script = ExtResource("4_story_condition")
 kind = 8
-parts = Array[ExtResource("4_story_condition")]([SubResource("If_quiet_a_while"), SubResource("If_peg_in_view")])
+parts = Array[Resource]([SubResource("If_quiet_a_while"), SubResource("If_peg_in_view")])
 
 [sub_resource type="Resource" id="If_waited_long_enough"]
 script = ExtResource("4_story_condition")
@@ -242,12 +242,12 @@ amount = 30.0
 [sub_resource type="Resource" id="If_seen_or_late"]
 script = ExtResource("4_story_condition")
 kind = 9
-parts = Array[ExtResource("4_story_condition")]([SubResource("If_seen_in_quiet"), SubResource("If_waited_long_enough")])
+parts = Array[Resource]([SubResource("If_seen_in_quiet"), SubResource("If_waited_long_enough")])
 
 [sub_resource type="Resource" id="If_peg_may_fall"]
 script = ExtResource("4_story_condition")
 kind = 8
-parts = Array[ExtResource("4_story_condition")]([SubResource("If_in_peg"), SubResource("If_seen_or_late")])
+parts = Array[Resource]([SubResource("If_in_peg"), SubResource("If_seen_or_late")])
 
 [sub_resource type="Resource" id="Cue_peg_falls"]
 script = ExtResource("3_story_cue")
@@ -267,7 +267,7 @@ value = &"down"
 [sub_resource type="Resource" id="If_peg_is_down"]
 script = ExtResource("4_story_condition")
 kind = 8
-parts = Array[ExtResource("4_story_condition")]([SubResource("If_peg_fell"), SubResource("If_peg_down")])
+parts = Array[Resource]([SubResource("If_peg_fell"), SubResource("If_peg_down")])
 
 [sub_resource type="Resource" id="Say_good_reading"]
 script = ExtResource("5_story_cued_line")
@@ -322,7 +322,7 @@ key = &"pack_two"
 [sub_resource type="Resource" id="If_two_done"]
 script = ExtResource("4_story_condition")
 kind = 8
-parts = Array[ExtResource("4_story_condition")]([SubResource("If_two_lidded"), SubResource("If_pack_two_called"), SubResource("If_all_arrived"), SubResource("If_quiet")])
+parts = Array[Resource]([SubResource("If_two_lidded"), SubResource("If_pack_two_called"), SubResource("If_all_arrived"), SubResource("If_quiet")])
 
 [sub_resource type="Resource" id="Order_two_pack"]
 script = ExtResource("6_story_objective")
@@ -366,12 +366,12 @@ amount = 60.0
 [sub_resource type="Resource" id="If_told_or_late"]
 script = ExtResource("4_story_condition")
 kind = 9
-parts = Array[ExtResource("4_story_condition")]([SubResource("If_lines_done"), SubResource("If_told_too_long")])
+parts = Array[Resource]([SubResource("If_lines_done"), SubResource("If_told_too_long")])
 
 [sub_resource type="Resource" id="If_five_done"]
 script = ExtResource("4_story_condition")
 kind = 8
-parts = Array[ExtResource("4_story_condition")]([SubResource("If_five_lidded"), SubResource("If_glow_died"), SubResource("If_told_or_late")])
+parts = Array[Resource]([SubResource("If_five_lidded"), SubResource("If_glow_died"), SubResource("If_told_or_late")])
 
 [sub_resource type="Resource" id="Order_five_pack"]
 script = ExtResource("6_story_objective")
@@ -401,7 +401,7 @@ key = &"pack_six"
 [sub_resource type="Resource" id="If_six_done"]
 script = ExtResource("4_story_condition")
 kind = 8
-parts = Array[ExtResource("4_story_condition")]([SubResource("If_six_lidded"), SubResource("If_pack_six_called"), SubResource("If_all_arrived"), SubResource("If_quiet")])
+parts = Array[Resource]([SubResource("If_six_lidded"), SubResource("If_pack_six_called"), SubResource("If_all_arrived"), SubResource("If_quiet")])
 
 [sub_resource type="Resource" id="Order_six_pack"]
 script = ExtResource("6_story_objective")
@@ -439,12 +439,12 @@ amount = 15.0
 [sub_resource type="Resource" id="If_praised_or_late"]
 script = ExtResource("4_story_condition")
 kind = 9
-parts = Array[ExtResource("4_story_condition")]([SubResource("If_lines_done"), SubResource("If_praise_too_long")])
+parts = Array[Resource]([SubResource("If_lines_done"), SubResource("If_praise_too_long")])
 
 [sub_resource type="Resource" id="If_peg_down_and_told"]
 script = ExtResource("4_story_condition")
 kind = 8
-parts = Array[ExtResource("4_story_condition")]([SubResource("If_peg_down_a_while"), SubResource("If_praised_or_late")])
+parts = Array[Resource]([SubResource("If_peg_down_a_while"), SubResource("If_praised_or_late")])
 
 [sub_resource type="Resource" id="If_peg_never_settled"]
 script = ExtResource("4_story_condition")
@@ -455,7 +455,7 @@ amount = 40.0
 [sub_resource type="Resource" id="If_peg_done"]
 script = ExtResource("4_story_condition")
 kind = 9
-parts = Array[ExtResource("4_story_condition")]([SubResource("If_peg_down_and_told"), SubResource("If_peg_never_settled")])
+parts = Array[Resource]([SubResource("If_peg_down_and_told"), SubResource("If_peg_never_settled")])
 
 [sub_resource type="Resource" id="Step_peg"]
 script = ExtResource("2_story_step")

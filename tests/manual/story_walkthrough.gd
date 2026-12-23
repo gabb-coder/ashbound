@@ -1,50 +1,45 @@
 extends Node
-## One scripted player goes through Chapter 1 from its start to its end card,
-## in the real main scene, doing only what a real one can
-## (story_walkthrough_player.gd). Run it through story_walkthrough.sh, which
-## reads what this logs.
+## One scripted player goes through Chapter 1 from the start screen to its
+## end card and back, in the real main scene, doing only what a real one can
+## (story_walkthrough_player.gd, story_walkthrough_desk.gd). Run it through
+## story_walkthrough.sh, which reads what this logs.
 ##
-## It walks in; drops Corrie before touching a lid, which should bring
-## nobody; then takes a lid to each vent, packs it, and stops to shoot
-## whatever comes until that turns for home; watches Peg; and is done when
-## the end card is up. Whatever the story level still lacks is stood in for
-## (story_walkthrough_yard.gd), and the log says so.
+## It presses STORY; walks in; drops Corrie before touching a lid, which
+## should bring nobody; then takes a lid to each vent, packs it, and stops to
+## shoot whatever comes until that turns for home; watches Peg; and answers
+## the end card.
 ##
 ## User arguments (after `--`): --until=SECONDS, --fall-at=STEP (it lets the
 ## animals of that step have it, once), --carry-on-at=STEP (goes on from a
 ## copy of the state in a fresh scene, as someone left by their host does;
-## `lid_six:set` waits for that step's vent to be set).
-##
-## Still to be written: from 600 m out with 20 health; free roam, story, free
-## roam.
+## `lid_six:set` waits for that step's vent to be set), --from-far (is a long
+## way out and hurt when it presses STORY), --free-at=STEP (goes back to free
+## roam then), --stop-at=STEP, --stay (in the yard, at the end card),
+## --stills=FOLDER and --every=SECONDS (story_walkthrough_film.gd).
 
 const Walker: GDScript = preload("res://tests/manual/story_walkthrough_player.gd")
-const Yard: GDScript = preload("res://tests/manual/story_walkthrough_yard.gd")
-const LIDS: Array[StringName] = [&"lid.a", &"lid.b", &"lid.c"]
-const VENTS: Dictionary[StringName, StringName] = {
-	&"lid_two": &"vent.two", &"lid_five": &"vent.five", &"lid_six": &"vent.six",
-}
+const Work: GDScript = preload("res://tests/manual/story_walkthrough_work.gd")
+const Desk: GDScript = preload("res://tests/manual/story_walkthrough_desk.gd")
+const Film: GDScript = preload("res://tests/manual/story_walkthrough_film.gd")
 const MILLISECONDS_PER_SECOND: float = 1000.0
 const TICK_SECONDS: float = 5.0
 ## Where it shoots Corrie from, with nothing in the way, and at what of him.
 const PRACTICE_FROM: Vector3 = Vector3(3.0, 0.0, 3.0)
 const CORRIE: Vector3 = Vector3(0.0, 1.0, -10.0)
 const CORRIE_PATH: NodePath = ^"Main/Sandbox/DummyNear/Damageable"
-const PEG_PATH: NodePath = ^"Main/Sandbox/DummyBehindWall"
 ## How long it waits for what the shot may bring, s.
 const PRACTICE_WAIT: float = 8.0
-## It shoots at animals this near, m, at this height of them, m.
-const FIGHT_RANGE: float = 45.0
-const CHEST: float = 0.7
-## Fewer rounds than this and it goes for more, between fights.
-const FEW_ROUNDS: int = 45
 ## How near it walks to where it shoots from, m.
 const AT_HAND: float = 1.2
 const NEAR_SLEDGE: float = 4.0
+## Before it touches the start screen, s: the yard's animals are there then.
+const LOOK_FIRST: float = 6.0
 
 var _options: Dictionary[String, String] = {}
 var _walker: RefCounted = Walker.new()
-var _level: Node
+var _work: RefCounted = Work.new(_walker)
+var _desk: RefCounted
+var _level: StoryLevel
 var _is_playing: bool = false
 var _practised_at: float = INF
 var _has_fallen: bool = false
@@ -66,8 +61,16 @@ func _ready() -> void:
 	EventBus.player_downed.connect(func(_peer_id: int) -> void: _log("downed"))
 	EventBus.player_died.connect(func(_peer_id: int) -> void: _has_fallen = true)
 	EventBus.player_respawned.connect(func(_peer_id: int, _at: Vector3) -> void: _log("woke"))
-	if not Story.start_story():
-		_finish("cannot_start")
+	_desk = Desk.new($Main.get_parent())
+	if _options.has("stills"):
+		add_child(Film.new(_options["stills"], float(_options.get("every", "4"))))
+	await get_tree().create_timer(LOOK_FIRST).timeout
+	_log("yard", _desk.describe_yard())
+	if _options.has("from-far"):
+		_desk.go_far_and_get_hurt(_local_player())
+		await get_tree().create_timer(1.0).timeout
+	_log("starts", "origin=%.0f" % WorldOrigin.to_world(Vector3.ZERO).length())
+	_desk.press_button("Story")
 
 
 func _physics_process(_delta: float) -> void:
@@ -80,11 +83,16 @@ func _physics_process(_delta: float) -> void:
 	if not _is_playing or player == null:
 		return
 	_walker.take(player)
-	if Combat.player_health.get_condition(NetManager.local_player_id()) != PlayerCondition.Kind.ALIVE:
+	var step: StringName = Story.state.flag(&"step")
+	if step == _options.get("stop-at", ""):
+		_finish("stopped")
+	elif step == _options.get("free-at", ""):
+		_go_back_to_free_roam()
+	elif Combat.player_health.get_condition(NetManager.local_player_id()) != PlayerCondition.Kind.ALIVE:
 		_walker.let_go()
-	elif not _fight():
+	elif _waits_to_fall() or not _work.fight():
 		_walker.cease_fire()
-		_play(Story.state.flag(&"step"))
+		_play(step)
 	_carry_on_when_asked()
 
 
@@ -94,12 +102,46 @@ func _play(step: StringName) -> void:
 			_walker.go_to(_place(&"sledge"), NEAR_SLEDGE)
 		&"lid_two", &"lid_five", &"lid_six":
 			if step != &"lid_two" or _has_practised():
-				_work_on(VENTS[step])
+				_work_on(Work.VENTS[step])
 		&"peg":
 			_walker.let_go()
 			_walker.look_at_point(_place(&"peg") + Vector3.UP)
 		&"end_card":
-			_finish("finished")
+			_answer_end_card()
+
+
+## Reads it to the end and takes what it asks for, or stays.
+func _answer_end_card() -> void:
+	_walker.let_go()
+	var card: EndCard = ($Main/HUD/Root/StoryHud as StoryHud).get_parts().end_card
+	if not card.can_answer():
+		return
+	_is_playing = false
+	_log("card")
+	if _options.has("stay"):
+		_desk.press_key(KEY_DOWN)
+	_desk.press_key(KEY_ENTER)
+	await get_tree().create_timer(1.0).timeout
+	_log("answered", "menu=%s playing=%s" % [
+		($Main/LobbyMenu as LobbyMenu).is_open(), not GameState.menu_open])
+	_finish("finished")
+
+
+## By the menu, which asks twice before it lets a story go.
+func _go_back_to_free_roam() -> void:
+	_is_playing = false
+	_walker.let_go()
+	_log("leaves_the_story")
+	_desk.press_key(KEY_ESCAPE)
+	await get_tree().create_timer(1.0).timeout
+	_desk.press_button("FreeRoam")
+	await get_tree().create_timer(0.5).timeout
+	_log("asked", "text=%s" % _desk.text_of("FreeRoam").replace(" ", "_"))
+	_desk.press_button("FreeRoam")
+	await EventBus.world_kind_changed
+	await get_tree().create_timer(LOOK_FIRST).timeout
+	_log("yard", _desk.describe_yard())
+	_finish("finished")
 
 
 ## Drops Corrie before the first lid, and waits. True once that is over.
@@ -119,62 +161,13 @@ func _has_practised() -> bool:
 ## One tick of getting a lid to `vent` and sealing it.
 func _work_on(vent: StringName) -> void:
 	match Story.state.flag(vent):
-		&"open":
-			if Story.carried_by(NetManager.local_player_id()) != &"":
-				_hold("set." + vent)
-			elif _walker.ammunition() < FEW_ROUNDS:
-				_hold("ammo")
-			else:
-				_hold("take." + _free_lid())
-		&"set":
+		StoryState.LID_OPEN:
+			_work.set_lid(vent)
+		StoryState.LID_SET:
 			if not _waits_to_fall():
-				_hold("pack." + vent)
+				_work.hold("pack." + vent)
 		_:
 			_walker.let_go()
-
-
-func _hold(id: String) -> void:
-	var thing: Holdable = _level.call(&"get_holdable", StringName(id))
-	if thing != null and _walker.go_to_reach(thing):
-		_walker.hold(thing)
-
-
-func _free_lid() -> StringName:
-	for lid: StringName in LIDS:
-		var is_used: bool = VENTS.values().any(func(vent: StringName) -> bool:
-			var is_on: bool = Story.state.flag(vent) != &"open"
-			return is_on and Story.state.flag(StringName(vent + ".lid")) == lid)
-		if not is_used:
-			return lid
-	return &""
-
-
-## Shoots at the nearest animal it sees that is after it. False for none.
-func _fight() -> bool:
-	if _waits_to_fall():
-		return false
-	var space: PhysicsDirectSpaceState3D = _local_player().get_world_3d().direct_space_state
-	var eyes: Vector3 = _walker.eyes()
-	var nearest: float = FIGHT_RANGE
-	var target: Vector3 = Vector3.INF
-	for monster: Monster in Combat.enemies.get_monsters():
-		if not monster.damageable.is_alive() or monster.has_given_up():
-			continue
-		if monster.state == MonsterStateId.Id.ROAM:
-			continue
-		var chest: Vector3 = monster.get_world_position() + Vector3.UP * CHEST
-		if eyes.distance_to(chest) >= nearest:
-			continue
-		if not WorldRay.is_blocked(space, WorldOrigin.to_local(eyes), WorldOrigin.to_local(chest)):
-			nearest = eyes.distance_to(chest)
-			target = chest
-	if not target.is_finite():
-		return false
-	_walker.stop_holding()
-	if Story.carried_by(NetManager.local_player_id()) != &"":
-		_walker.put_down()
-	_walker.shoot(target)
-	return true
 
 
 func _waits_to_fall() -> bool:
@@ -186,7 +179,7 @@ func _carry_on_when_asked() -> void:
 	var step: StringName = Story.state.flag(&"step")
 	if _has_carried_on or asked[0] != step:
 		return
-	if asked.size() > 1 and Story.state.flag(VENTS.get(step, &"")) != asked[1]:
+	if asked.size() > 1 and Story.state.flag(Work.VENTS.get(step, &"")) != asked[1]:
 		return
 	_has_carried_on = true
 	_is_playing = false
@@ -197,32 +190,12 @@ func _carry_on_when_asked() -> void:
 
 
 func _on_story_loaded() -> void:
-	($Main/LobbyMenu as LobbyMenu).set_open(false)
+	if not Story.is_active():
+		return
 	_level = ($Main/Sandbox/StoryLevelLoader as StoryLevelLoader).get_level()
-	_stand_in_for_what_is_missing()
+	_work.level = _level
 	_is_playing = true
-	_log("loaded")
-
-
-func _stand_in_for_what_is_missing() -> void:
-	var real_level: Node = _level
-	_walker.press_e = real_level.has_method(&"get_holdable")
-	if not real_level.has_method(&"get_holdable"):
-		var yard: Node3D = Yard.new()
-		_level.add_child(yard)
-		yard.call(&"add_peg", get_node(PEG_PATH))
-		_level = yard
-		_log("stand_in:yard")
-	if not real_level.has_node(^"Packs"):
-		_add_to(real_level, StoryPacks.new(), "Packs")
-	if not real_level.has_node(^"Director"):
-		_add_to(real_level, StoryDirector.new(), "Director")
-
-
-func _add_to(level: Node, part: Node, part_name: String) -> void:
-	part.name = part_name
-	level.add_child(part)
-	_log("stand_in:%s" % part_name)
+	_log("loaded", "menu=%s" % ($Main/LobbyMenu as LobbyMenu).is_open())
 
 
 func _on_story_changed(key: StringName, value: Variant) -> void:
@@ -246,11 +219,7 @@ func _on_enemy_spawned(id: int, _kind: StringName, at: Vector3) -> void:
 
 
 func _place(id: StringName) -> Vector3:
-	for place: Node3D in get_tree().get_nodes_in_group(&"story_place"):
-		var its_id: Variant = place.get(&"place_id")
-		if (its_id if its_id != null else place.get_meta(&"place_id", &"")) == id:
-			return WorldOrigin.to_world(place.global_position)
-	return Vector3.ZERO
+	return WorldOrigin.to_world(_level.get_place(id).global_position)
 
 
 func _local_player() -> Player:

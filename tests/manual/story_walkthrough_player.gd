@@ -1,8 +1,8 @@
 extends RefCounted
-## For story_walkthrough.gd: works this peer's player as a person at the desk
-## would, through the keys and the mouse PlayerInput reads and through
-## Story.request_hold(). Nothing here moves, turns or arms it directly. All
-## points are canonical.
+## For story_walkthrough.gd and story_smoke.gd: works this peer's player as a
+## person at the desk would, through the keys and the mouse PlayerInput reads.
+## Nothing here moves, turns or arms it directly, or asks the story for
+## anything. All points are canonical.
 
 const KEYS: Array[StringName] = [&"move_forward", &"sprint", &"fire", &"aim", &"reload", &"interact"]
 ## The furthest it turns in a frame, radians.
@@ -21,12 +21,11 @@ const ASK_AGAIN_SECONDS: float = 1.0
 ## E is up this long between two presses, and down this long for a tap, s.
 const FINGER_SECONDS: float = 0.1
 
-## Holds are done by pressing E at the thing, for the player to find, instead
-## of by asking for them. Has to be so wherever the player does look for
-## things to hold: it lets go of holds it did not ask for itself.
-var press_e: bool = false
 ## The hold it is at, &"" for none.
 var holding: StringName = &""
+## Knows the ways round what stands in the yard. Left null, the monsters'
+## own, which a guest does not have.
+var map: NavBaker
 
 var _player: Player
 var _path: PackedVector3Array = PackedVector3Array()
@@ -42,6 +41,10 @@ func take(player: Player) -> void:
 		_player = player
 		holding = &""
 		_path_to = Vector3.INF
+
+
+func get_player() -> Player:
+	return _player
 
 
 func at() -> Vector3:
@@ -130,31 +133,22 @@ func hold(thing: Holdable) -> void:
 	var now: float = NetManager.local_time()
 	var is_answered: bool = Story.get_hold(thing.id) != null
 	if holding == thing.id and (is_answered or now < _asked_at + ASK_AGAIN_SECONDS):
-		if press_e:
-			_press(&"interact", now >= _asked_at + FINGER_SECONDS)
+		_press(&"interact", now >= _asked_at + FINGER_SECONDS)
 		return
 	stop_holding()
 	holding = thing.id
 	_asked_at = now
-	if not press_e:
-		Story.request_hold(thing.id, true)
 
 
 func stop_holding() -> void:
-	if press_e:
-		_press(&"interact", false)
-	elif holding != &"":
-		Story.request_hold(holding, false)
+	_press(&"interact", false)
 	holding = &""
 
 
 ## Puts down what it carries. To be called every tick until that is done.
 func put_down() -> void:
-	if press_e:
-		var is_down: bool = fmod(NetManager.local_time(), 2.0 * FINGER_SECONDS) < FINGER_SECONDS
-		_press(&"interact", is_down)
-	else:
-		Story.request_hold(&"put_down", true)
+	var is_down: bool = fmod(NetManager.local_time(), 2.0 * FINGER_SECONDS) < FINGER_SECONDS
+	_press(&"interact", is_down)
 
 
 func _next_corner(point: Vector3) -> Vector3:
@@ -163,7 +157,8 @@ func _next_corner(point: Vector3) -> Vector3:
 		_path_to = point
 		_path_at = now
 		# Without the first of it, which is where it stands.
-		_path = Combat.enemies.get_container().baker.find_path(at(), point).slice(1)
+		var known: NavBaker = map if map != null else Combat.enemies.get_container().baker
+		_path = known.find_path(at(), point).slice(1)
 	while not _path.is_empty() and _across(at(), _path[0]) <= CORNER_PASSED:
 		_path.remove_at(0)
 	return _path[0] if not _path.is_empty() else point
