@@ -21,6 +21,8 @@ signal kept
 
 ## The button that has been pressed once, or null.
 var _asked: Button
+## What it said before that.
+var _asked_text: String = ""
 var _patience: Tween
 
 @onready var _story_button: Button = %Story
@@ -55,11 +57,18 @@ func offer_story() -> void:
 	_story_button.grab_focus()
 
 
+## Whether `button`, which puts something else in place of the game, may do so
+## now. If not, it says that it has to be pressed again.
+func may_leave(button: Button) -> bool:
+	return _is_sure(button)
+
+
 ## Takes back a first press.
 func forget_press() -> void:
 	if _patience != null:
 		_patience.kill()
 	if _asked != null:
+		_asked.text = _asked_text
 		_asked = null
 		refresh(_story_button.disabled)
 
@@ -84,6 +93,8 @@ func _is_sure(button: Button) -> bool:
 	if is_second or not _has_story_to_lose():
 		return true
 	_asked = button
+	_asked_text = button.text
+	button.text = GIVE_UP_TEXT
 	refresh(button.disabled)
 	_patience = create_tween()
 	_patience.tween_interval(second_press_seconds)

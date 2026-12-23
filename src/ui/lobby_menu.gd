@@ -81,7 +81,7 @@ func _ready() -> void:
 	EventBus.player_joined.connect(_refresh.unbind(1))
 	EventBus.player_left.connect(_refresh.unbind(1))
 	if ResourceLoader.exists(TRY_OUT):
-		(load(TRY_OUT) as GDScript).call(&"offer_in", _try_outs)
+		(load(TRY_OUT) as GDScript).call(&"offer_in", _try_outs, _world.may_leave)
 	if in_browser:
 		_fit_to_browser()
 	set_open(open_on_start and not Story.menu_starts_closed)

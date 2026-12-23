@@ -18,23 +18,27 @@ static func is_offered() -> bool:
 
 
 ## Adds the button to `container`, a menu's column of buttons, in a preview
-## build. Returns it, or null when there is none to offer.
-static func offer_in(container: Control) -> Button:
-	return add_button(container) if is_offered() else null
+## build. Returns it, or null when there is none to offer. `may_leave` is
+## asked with the button on every press whether what is being played may end.
+static func offer_in(container: Control, may_leave: Callable) -> Button:
+	return add_button(container, may_leave) if is_offered() else null
 
 
-static func add_button(container: Control) -> Button:
+static func add_button(container: Control, may_leave: Callable) -> Button:
 	var button: Button = Button.new()
 	button.name = BUTTON_NAME
 	button.text = BUTTON_TEXT
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.pressed.connect(func() -> void: enter(button.get_tree()))
+	button.pressed.connect(func() -> void:
+		if may_leave.call(button):
+			enter(button.get_tree())
+	)
 	container.add_child(button)
 	return button
 
 
-## Puts the try-out in place of the game at the end of this frame. Refused,
-## with false, during a session.
+## Puts the try-out in place of the game at the end of this frame, and ends
+## the story if one is on. Refused, with false, during a session.
 static func enter(tree: SceneTree) -> bool:
 	return _change_scene(tree, PATH)
 
@@ -71,6 +75,7 @@ static func _swap(tree: SceneTree, path: String) -> void:
 
 ## Leaves nothing of one scene in the singletons for the next.
 static func forget() -> void:
+	Story.forget()
 	WorldOrigin.reset()
 	Combat.rounds.clear()
 	GameState.clear_player_positions()

@@ -60,7 +60,7 @@ func test_this_build_does_not_offer_it() -> void:
 	add_child_autofree(menu)
 	assert_false(OS.has_feature(TryOut.PREVIEW_FEATURE))
 	assert_false(TryOut.is_offered())
-	assert_null(TryOut.offer_in(menu))
+	assert_null(TryOut.offer_in(menu, Callable()))
 	assert_eq(menu.get_child_count(), 0)
 
 
@@ -68,9 +68,19 @@ func test_the_button_goes_at_the_end_of_the_menu() -> void:
 	var menu: VBoxContainer = VBoxContainer.new()
 	add_child_autofree(menu)
 	menu.add_child(Button.new())
-	var button: Button = TryOut.add_button(menu)
+	var asked: Array[Button] = []
+	var button: Button = TryOut.add_button(
+		menu, func(pressed: Button) -> bool:
+			asked.append(pressed)
+			return false
+	)
 	assert_eq(menu.get_child(1), button)
 	assert_eq(button.text, TryOut.BUTTON_TEXT)
+	var before: Node = get_tree().current_scene
+	button.pressed.emit()
+	await wait_process_frames(3)
+	assert_eq(asked, [button] as Array[Button])
+	assert_eq(get_tree().current_scene, before, "told that it may not")
 
 
 func test_its_sounds_are_whole() -> void:
@@ -179,6 +189,22 @@ func test_in_again_and_back_to_the_menu() -> void:
 	assert_false(is_instance_valid(second))
 	assert_true((main.get_node(^"LobbyMenu") as LobbyMenu).is_open())
 	assert_true(GameState.menu_open)
+	get_tree().current_scene = before
+	main.free()
+
+
+func test_nothing_of_a_story_goes_in_or_is_there_after() -> void:
+	var before: Node = get_tree().current_scene
+	GameState.world_kind = GameState.WorldKind.STORY
+	Story.state = StoryState.new_story(&"ch1")
+	Story.set_carry(&"lid.a", 1, Vector3.ZERO, 0.0)
+	assert_true(TryOut.enter(get_tree()))
+	await wait_process_frames(3)
+	assert_false(Story.is_active())
+	assert_eq(Story.carried_by(1), &"")
+	assert_true(Story.state.values.is_empty())
+	var main: Node = await _choose(DragTryCard.Choice.LEAVE)
+	assert_false(Story.is_active(), "free roam, as its menu says")
 	get_tree().current_scene = before
 	main.free()
 

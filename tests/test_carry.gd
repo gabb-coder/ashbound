@@ -133,7 +133,7 @@ func test_the_lid_shows_in_ones_own_view_and_goes() -> void:
 	var look: CarryLook = _look_of(me)
 	assert_true(look.is_showing_lid())
 	assert_eq(look.get_lid().get_parent(), weapon.get_parent(), "Goes with the camera")
-	var hands: Node = look.get_lid().get_node(^"Hands")
+	var hands: Node = look.get_lid().find_child("Hands", true, false)
 	assert_gt(hands.find_children("*", "MeshInstance3D", true, false).size(), 20, "held in two hands")
 	assert_lt(weapon.position.y, rest.origin.y - 0.3)
 	Story.set_carry(LID, 0, Vector3.ZERO, 0.0)

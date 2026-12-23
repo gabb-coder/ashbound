@@ -114,6 +114,23 @@ func test_a_first_press_is_forgotten_after_a_while() -> void:
 	assert_eq(_button("Story").text, WorldEntry.STORY_TEXT)
 
 
+func test_nothing_else_takes_a_storys_place_unasked() -> void:
+	var button: Button = Button.new()
+	button.text = "TRY-OUT"
+	add_child_autofree(button)
+	var entry: WorldEntry = _menu().get_node("%WorldEntry")
+	assert_true(entry.may_leave(button), "free roam is not lost")
+	GameState.world_kind = GameState.WorldKind.STORY
+	Story.state = StoryState.new_story(&"ch1")
+	assert_false(entry.may_leave(button))
+	assert_eq(button.text, WorldEntry.GIVE_UP_TEXT)
+	entry.forget_press()
+	assert_eq(button.text, "TRY-OUT")
+	assert_false(entry.may_leave(button))
+	assert_true(entry.may_leave(button), "asked twice")
+	assert_eq(button.text, "TRY-OUT")
+
+
 func test_a_finished_story_is_started_again_without_asking() -> void:
 	GameState.world_kind = GameState.WorldKind.STORY
 	Story.state = StoryState.new_story(&"ch1")
