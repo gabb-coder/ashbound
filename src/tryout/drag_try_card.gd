@@ -45,7 +45,7 @@ const TEXTS: Dictionary[Card, String] = {
 		+ "One question: did you mean to? Was it still something to be afraid of?"
 	),
 	Card.TOO_FAR: (
-		"You ran until the lamp was out of sight, and it does not follow that far.\n\n"
+		"You went a long way from the lamp, and it does not follow that far.\n\n"
 		+ "Try again, and this time let it come: stand still, do not aim, do not shoot."
 	),
 }

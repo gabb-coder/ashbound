@@ -17,7 +17,7 @@ const HINT_WATCH: String = "Something is out there. Listen."
 const HINT_STILL: String = "Stand still. Lower your weapon. Let it come."
 const HINT_AWAY: String = "Walk away from the lamp, out into the dark."
 const HINT_WARY: String = "You scared it off. Stand still and it will come back."
-const HINT_FAR: String = "Too far out. The lamp is behind you."
+const HINT_FAR: String = "You are too far out. Go back to the lamp."
 const HINT_UP: String = "Move to get up"
 ## Still this long with it near, and the help goes away; it is working.
 const HINT_ENOUGH: float = 0.4
@@ -147,7 +147,8 @@ func _step_ending(delta: float) -> void:
 			if _over_for > settings.shot_card_after:
 				var after: bool = hauler.has_brought_you()
 				_end(DragTryCard.Card.SHOT_AFTER if after else DragTryCard.Card.SHOT)
-	if rider.is_free() and _from_the_lamp() > settings.too_far_out:
+	if not _is_over and rider.is_free() and _from_the_lamp() > settings.too_far_out:
+		hauler.leave()
 		_end(DragTryCard.Card.TOO_FAR)
 
 

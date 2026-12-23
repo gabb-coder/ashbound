@@ -157,6 +157,7 @@ func test_whoever_runs_far_out_is_told_and_then_let_go() -> void:
 	drag_try.player.place(Vector3(0.0, 0.0, HAUL.too_far_out + 2.0))
 	await wait_physics_frames(3)
 	assert_eq(drag_try.card.card, DragTryCard.Card.TOO_FAR)
+	assert_eq(drag_try.hauler.phase, Hauler.Phase.LEAVING, "nobody is taken behind the card")
 	assert_lt(HAUL.too_far_out, WorldOrigin.shift_threshold * 0.5, "the ground stays under them")
 
 

@@ -83,6 +83,11 @@ func seated_for() -> float:
 	return _seat.seated_for() if _seat != null else 0.0
 
 
+## It gives you up for good and goes.
+func leave() -> void:
+	_enter(Phase.LEAVING)
+
+
 ## It has done what it came for: you are by the lamp.
 func has_brought_you() -> bool:
 	return _seat != null
