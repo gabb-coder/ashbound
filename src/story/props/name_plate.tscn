@@ -1,0 +1,48 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Material" path="res://src/story/props/materials/brass.tres" id="1_x"]
+[ext_resource type="Material" path="res://src/story/props/materials/lid_steel.tres" id="2_x"]
+[ext_resource type="FontFile" path="res://assets/fonts/rajdhani/Rajdhani-Bold.ttf" id="3_x"]
+
+[sub_resource type="BoxMesh" id="Mesh_plate"]
+material = ExtResource("1_x")
+size = Vector3(0.3, 0.115, 0.01)
+
+[sub_resource type="CylinderMesh" id="Mesh_rivet"]
+material = ExtResource("2_x")
+top_radius = 0.008
+bottom_radius = 0.008
+height = 0.05
+radial_segments = 10
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="Material_letters"]
+albedo_color = Color(0.05, 0.04, 0.035, 1)
+roughness = 0.65
+
+[sub_resource type="TextMesh" id="Mesh_name"]
+resource_local_to_scene = true
+material = SubResource("Material_letters")
+text = "NAME"
+font = ExtResource("3_x")
+font_size = 32
+pixel_size = 0.0034
+depth = 0.003
+
+[node name="NamePlate" type="Node3D"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.66, -0.33)
+
+[node name="Plate" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_plate")
+
+[node name="Rivet1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 0.0, -1.0, 0.0, 1.0, 0.0, -0.13, 0.0, 0.018)
+mesh = SubResource("Mesh_rivet")
+
+[node name="Rivet2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 0.13, 0.0, 0.018)
+mesh = SubResource("Mesh_rivet")
+
+[node name="Name" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, -0.0, 0.0, -1.0, 0.0, 0.0, -0.006)
+mesh = SubResource("Mesh_name")

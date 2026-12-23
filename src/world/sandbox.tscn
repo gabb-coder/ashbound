@@ -228,7 +228,7 @@ process_material = SubResource("ParticleProcessMaterial_embers")
 draw_pass_1 = SubResource("QuadMesh_ember")
 script = ExtResource("7_embers")
 
-[node name="Ground" type="CSGBox3D" parent="."]
+[node name="Ground" type="CSGBox3D" parent="." groups=["arena_ground"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -32)
 use_collision = true
 size = Vector3(256, 1, 320)
@@ -374,7 +374,7 @@ material = SubResource("ShaderMaterial_monolith")
 [node name="Vent1" type="Node3D" parent="Scenery"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0.02, -17)
 
-[node name="Light" type="OmniLight3D" parent="Scenery/Vent1"]
+[node name="Light" type="OmniLight3D" parent="Scenery/Vent1" groups=["vent_lights"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
 light_color = Color(1, 0.36, 0, 1)
 light_energy = 0.8
@@ -388,7 +388,7 @@ omni_attenuation = 2.0
 [node name="Vent2" type="Node3D" parent="Scenery"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.02, -20)
 
-[node name="Light" type="OmniLight3D" parent="Scenery/Vent2"]
+[node name="Light" type="OmniLight3D" parent="Scenery/Vent2" groups=["vent_lights"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
 light_color = Color(1, 0.36, 0, 1)
 light_energy = 0.8
@@ -402,7 +402,7 @@ omni_attenuation = 2.0
 [node name="Vent3" type="Node3D" parent="Scenery"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.02, -3)
 
-[node name="Light" type="OmniLight3D" parent="Scenery/Vent3"]
+[node name="Light" type="OmniLight3D" parent="Scenery/Vent3" groups=["vent_lights"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
 light_color = Color(1, 0.36, 0, 1)
 light_energy = 0.8
@@ -414,7 +414,7 @@ omni_attenuation = 2.0
 [node name="Vent4" type="Node3D" parent="Scenery"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0.02, 3)
 
-[node name="Light" type="OmniLight3D" parent="Scenery/Vent4"]
+[node name="Light" type="OmniLight3D" parent="Scenery/Vent4" groups=["vent_lights"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
 light_color = Color(1, 0.36, 0, 1)
 light_energy = 0.8
@@ -426,7 +426,7 @@ omni_attenuation = 2.0
 [node name="Vent5" type="Node3D" parent="Scenery"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.02, 11)
 
-[node name="Light" type="OmniLight3D" parent="Scenery/Vent5"]
+[node name="Light" type="OmniLight3D" parent="Scenery/Vent5" groups=["vent_lights"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
 light_color = Color(1, 0.36, 0, 1)
 light_energy = 0.8
@@ -438,7 +438,7 @@ omni_attenuation = 2.0
 [node name="Vent6" type="Node3D" parent="Scenery"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0.02, -38)
 
-[node name="Light" type="OmniLight3D" parent="Scenery/Vent6"]
+[node name="Light" type="OmniLight3D" parent="Scenery/Vent6" groups=["vent_lights"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
 light_color = Color(1, 0.36, 0, 1)
 light_energy = 0.8
@@ -450,7 +450,7 @@ omni_attenuation = 2.0
 [node name="Vent7" type="Node3D" parent="Scenery"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0.02, -44)
 
-[node name="Light" type="OmniLight3D" parent="Scenery/Vent7"]
+[node name="Light" type="OmniLight3D" parent="Scenery/Vent7" groups=["vent_lights"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
 light_color = Color(1, 0.36, 0, 1)
 light_energy = 0.8

@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="StoryFeel" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/story/content/ch1/feel.gd" id="1_feel"]
+
+[resource]
+script = ExtResource("1_feel")
+take_seconds = 1.0
+set_seconds = 1.5
+pack_seconds = 12.0
+most_packers = 2
+ammo_seconds = 2.0
+lid_beside = 2.2
+lid_drop = 0.45
+first_fold_at = 0.45
+first_fold_seconds = 0.6
+second_fold_at = 1.15
+second_fold_seconds = 0.55
+fold_loudness = 0.5
+lay_down_loudness = 0.25
+set_heat = 1.3
+set_reach = 1.7
+set_light = 0.45
+packed_heat = 0.45
+packed_reach = 1.35
+packed_light = 0.1
+set_smoke = 0.7
+set_sparks = 0.5
+follow_rate = 3.0
+die_seconds = 2.0
+flare_peak = 2.0
+flare_up_seconds = 1.5
+flare_hold_seconds = 1.0
+flare_down_seconds = 3.0
+flare_reach = 1.9
+fire_level_db = -14.0
+fire_set_db = -6.0
+fire_packed_db = -16.0
+fire_set_semitones = -3.0
+fire_silent_db = -50.0
+hum_reach = 130.0
+hum_full_distance = 5.0
+hum_level_db = -20.0
+hum_step_semitones = -1.0
+rise_after_least = 2.0
+rise_after_most = 6.0
+fall_push = 35.0
+fall_gravity = 8.2
+foot_radius = 0.44
+lying_degrees = 96.0
+lying_on_side_degrees = 92.0
+bounce = 0.22
+haul_up_seconds = 1.1
+peg_falls = 3
+peg_down_seconds = 1.5
+peg_up_seconds = 2.0
+fresh_seconds = 2.0
