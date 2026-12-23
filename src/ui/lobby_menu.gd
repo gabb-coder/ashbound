@@ -18,6 +18,9 @@ const MESSAGE_JOIN_FAILED: String = "Could not start connecting to %s:%d."
 const MESSAGE_NO_ADDRESS: String = "Enter the host's address first."
 const MESSAGE_CONNECTION_FAILED: String = "Could not connect to %s:%d."
 const MESSAGE_HOST_DISCONNECTED: String = "The host ended the session."
+const MESSAGE_OTHER_VERSION: String = (
+	"You and the host have different versions of the game. Get the same one, then join again."
+)
 const LEAVE_TEXT: String = "LEAVE SESSION"
 const CANCEL_TEXT: String = "CANCEL"
 const BACKDROP_AMOUNT: StringName = &"amount"

@@ -433,3 +433,12 @@ func test_a_closed_menu_takes_no_keys_from_the_game() -> void:
 	_part("Close").release_focus()
 	sends.answer(201, grant())
 	assert_null(get_viewport().gui_get_focus_owner())
+
+
+func test_a_host_whose_story_is_another_version_is_named_as_the_reason() -> void:
+	_link_up()
+	EventBus.session_started.emit()
+	_press("Close")
+	NetManager.end_session(NetManager.END_OTHER_VERSION)
+	assert_true(_menu.is_open())
+	assert_eq(_text_of("Message"), RoomTexts.PROBLEMS[RoomService.Problem.OTHER_BUILD])
