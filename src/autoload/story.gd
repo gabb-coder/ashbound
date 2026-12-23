@@ -188,8 +188,11 @@ func _let_go(peer_id: int) -> void:
 			_take_off_hold(peer_id, id)
 	var lid_id: StringName = carried_by(peer_id)
 	if lid_id != &"":
-		var stood_at: Vector3 = GameState.get_player_position(peer_id)
-		set_carry(lid_id, 0, _ground_under(stood_at), get_carry(lid_id).yaw)
+		var carry: StoryCarry = get_carry(lid_id)
+		var stood_at: Vector3 = carry.world_position
+		if GameState.has_player_position(peer_id):
+			stood_at = GameState.get_player_position(peer_id)
+		set_carry(lid_id, 0, _ground_under(stood_at), carry.yaw)
 
 
 func _take_off_hold(peer_id: int, id: StringName) -> void:
