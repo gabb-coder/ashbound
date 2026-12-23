@@ -89,7 +89,7 @@ func _physics_process(delta: float) -> void:
 	_play()
 	if _looks and _try.hauler.phase == Hauler.Phase.HAULING:
 		_look_about(delta)
-	var ended: bool = _try.card.card in [DragTryCard.Card.END, DragTryCard.Card.SHOT]
+	var ended: bool = _try.card.card > DragTryCard.Card.PAUSE
 	if ended and _ended_at < 0.0:
 		_ended_at = _seconds
 	if (ended and _seconds > _ended_at + END_CARD_SECONDS) or _seconds > MOST_SECONDS:

@@ -11,6 +11,7 @@ const STRAINING_EARS: float = 14.0
 const PATIENT_EFFORT: float = 0.35
 
 var doing: Doing = Doing.HUNTING
+var _is_gentle: bool = false
 var tuning: HaulSettings
 
 
@@ -18,11 +19,22 @@ func _init(settings: HaulSettings) -> void:
 	tuning = settings
 
 
+## Whether it shows no teeth: looking you over, or sitting by you.
+func is_gentle() -> bool:
+	return _is_gentle
+
+
 func update(
 	archetype: MonsterArchetype, settings: MonsterFigureSettings,
 	state: int, t: float, aux: int, param: Vector3, exertion: float
 ) -> void:
 	super(archetype, settings, state, t, aux, param, exertion)
+	_is_gentle = (
+		doing in [Doing.LOOKING, Doing.SITTING] and state != MonsterStateId.Id.HOWL
+	)
+	if _is_gentle:
+		jaw = 0.0
+		jaw_is_exact = true
 	match doing:
 		Doing.HAULING:
 			if state == MonsterStateId.Id.STRIKE:
@@ -34,7 +46,6 @@ func update(
 			# It works for it: it blows hard through its nose from the first step.
 			least_effort = 0.8
 		Doing.LOOKING:
-			jaw = 0.0
 			head_pitch = tuning.haul_head_pitch * 0.5
 			ears = PATIENT_EARS
 			least_effort = PATIENT_EFFORT

@@ -79,3 +79,29 @@ func test_with_your_back_to_it_the_view_is_not_whipped_round() -> void:
 	assert_gt(
 		absf(rad_to_deg(angle_difference(from, drag_try.player.get_yaw()))), 120.0, "but it comes"
 	)
+
+
+func test_at_the_lamp_it_gets_off_you_without_treading_on_your_legs() -> void:
+	open(hurried())
+	drag_try.card.chosen.emit(DragTryCard.Choice.START)
+	await be_gripped()
+	await wait_for(Hauler.Phase.SEATED, 25.0)
+	await wait_seconds(0.6)
+	var figure: MonsterFigure = drag_try.monster.get_node(^"Figure") as MonsterFigure
+	var skeleton: Skeleton3D = figure.find_children("*", "Skeleton3D", false, false)[0]
+	var nearest: float = INF
+	while drag_try.hauler.seated_for() < 1.0 and drag_try.hauler.phase_seconds < 8.0:
+		await get_tree().process_frame
+		var body: DraggedBody = drag_try.rider.body
+		for leg: int in [MonsterGait.Leg.HIND_LEFT, MonsterGait.Leg.HIND_RIGHT]:
+			var bone: int = MonsterBones.leg_bone(leg, MonsterBones.Part.PAW)
+			var paw: Vector3 = skeleton.global_transform * skeleton.get_bone_global_pose(bone).origin
+			paw.y = 0.0
+			var hips: Vector3 = body.hips(0.0)
+			hips.y = 0.0
+			var on_leg: Vector3 = Geometry3D.get_closest_point_to_segment(paw, hips, body.feet)
+			nearest = minf(nearest, paw.distance_to(on_leg))
+	assert_gt(nearest, 0.33, "clear of both your boots")
+	assert_true((figure.expression as HaulExpression).is_gentle(), "and sits, lips closed")
+	var face: HaulerFace = skeleton.get_node(^"HaulerFace")
+	assert_eq(face.get_closed(), 1.0)

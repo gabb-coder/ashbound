@@ -18,7 +18,6 @@ enum Phase { WATCHING, COMING, CIRCLING, CLOSING, BREATHING, HAULING, SEATED, LE
 const HURT_ENOUGH: float = 0.45
 ## How often it may be stopped short by a hit, s.
 const FLINCH_EVERY: float = 1.0
-const TEAR_LOOSE_ACTIONS: Array[StringName] = [&"jump", &"fire"]
 
 var settings: HaulSettings
 var sounds: HaulSounds
@@ -84,6 +83,11 @@ func seated_for() -> float:
 	return _seat.seated_for() if _seat != null else 0.0
 
 
+## It has done what it came for: you are by the lamp.
+func has_brought_you() -> bool:
+	return _seat != null
+
+
 ## The haul under way or just done; null before the first.
 func haul() -> Haul:
 	return _haul
@@ -119,6 +123,7 @@ func _think(delta: float) -> void:
 		Phase.SEATED:
 			_seat.step(delta)
 		Phase.LEAVING:
+			_set_look(MonsterStateId.Id.HUNT)
 			_way.look_at_player(delta)
 			_way.go(_monster.global_position - _way.to_player(), settings.come_speed, delta)
 
@@ -199,7 +204,7 @@ func _haul_on(delta: float) -> void:
 		_rider.lay_down(settings.propped_height)
 		_seat = HaulerSeat.new(_monster, _rider.body, settings, _haul.side())
 		_enter(Phase.SEATED)
-	elif _haul.has_grip and _haul.gripped_for >= settings.tear_loose_after and _tears_loose():
+	elif _haul.has_grip and Haul.is_fought() and _haul.gripped_for >= settings.tear_loose_after:
 		_rider.rise()
 		_haul.let_go()
 		_shy_away()
@@ -216,15 +221,6 @@ func _is_put_off() -> bool:
 	return true
 
 
-func _tears_loose() -> bool:
-	if GameState.menu_open:
-		return false
-	for action: StringName in TEAR_LOOSE_ACTIONS:
-		if Input.is_action_just_pressed(action):
-			return true
-	return Input.is_action_pressed(&"sprint") and Input.is_action_pressed(&"move_forward")
-
-
 func _shy_away() -> void:
 	_wary = settings.wary_seconds
 	stillness.reset()
@@ -237,8 +233,11 @@ func _enter(new_phase: Phase) -> void:
 	phase_seconds = 0.0
 	_done = 0
 	match new_phase:
-		Phase.COMING, Phase.LEAVING:
+		Phase.COMING:
 			_set_look(MonsterStateId.Id.HUNT)
+		Phase.LEAVING:
+			if _haul != null:
+				_haul.let_go()
 		Phase.CLOSING:
 			_set_look(MonsterStateId.Id.SEARCH)
 		Phase.BREATHING:
@@ -264,7 +263,8 @@ func _on_hit_taken(amount: float, _zone: StringName, direction: Vector3) -> void
 		_flinch_left = FLINCH_EVERY
 		var way: Vector3 = _monster.global_basis.inverse() * direction
 		_monster.set_state(MonsterStateId.Id.STAGGER, way, MonsterStateId.STAGGER_LIGHT)
-	if _monster.damageable.health < _monster.damageable.max_health * HURT_ENOUGH:
+	var hurt: bool = _monster.damageable.health < _monster.damageable.max_health * HURT_ENOUGH
+	if hurt or has_brought_you():
 		_enter(Phase.LEAVING)
 	elif phase != Phase.WATCHING:
 		_enter(Phase.CIRCLING)

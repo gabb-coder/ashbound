@@ -66,10 +66,10 @@ func _ready() -> void:
 	var leather: StandardMaterial3D = _cloth(shin, BOOT_COLOR)
 	var rubber: StandardMaterial3D = _cloth(shin, SOLE_COLOR)
 	for side: String in ["Left", "Right"]:
+		for plate: String in ["Knee", "ShinPlate"]:
+			figure.get_node(NodePath("Shin%s/%s%s" % [side, plate, side])).free()
 		_thighs.append(_borrow(figure, "Thigh" + side))
 		_shins.append(_borrow(figure, "Shin" + side))
-		for plate: String in ["Knee", "ShinPlate"]:
-			_shins[-1].get_node(NodePath(plate + side)).free()
 		_feet.append(PaddedBoot.new(leather, rubber))
 		add_child(_feet[-1])
 		_roll_up(_thighs[-1], 0.135, 0.12, 0.04, 0.36, 3, Vector3.ONE)
@@ -221,6 +221,8 @@ func _borrow(figure: Node, part_name: String) -> Node3D:
 	figure.remove_child(part)
 	part.owner = null
 	add_child(part)
+	for limb: MeshInstance3D in part.get_children():
+		limb.material_override = _coat
 	return part
 
 

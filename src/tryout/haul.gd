@@ -97,6 +97,17 @@ func step(delta: float, player_at: Vector3) -> void:
 	_place_monster(delta)
 
 
+## Whether you are fighting it: a jump, a shot or setting off at a run.
+static func is_fought() -> bool:
+	if GameState.menu_open:
+		return false
+	return (
+		Input.is_action_just_pressed(&"jump") or Input.is_action_just_pressed(&"fire")
+		or (Input.is_action_pressed(&"sprint") and Input.is_action_pressed(&"move_forward"))
+	)
+
+
+## Its teeth are out of the coat, and its face is any Ashmaw's again.
 func let_go() -> void:
 	_expression().doing = HaulExpression.Doing.HUNTING
 	has_grip = false

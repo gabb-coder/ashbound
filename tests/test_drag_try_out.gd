@@ -130,6 +130,36 @@ func test_the_view_is_yours_while_it_hauls() -> void:
 	assert_almost_eq(aside, deg_to_rad(HAUL.most_look_aside), 0.02, "no further than a neck goes")
 
 
+func test_shot_after_it_brought_you_in_it_leaves_for_good() -> void:
+	open(hurried())
+	drag_try.settings.shot_card_after = 0.5
+	drag_try.card.chosen.emit(DragTryCard.Choice.START)
+	await wait_for(Hauler.Phase.HAULING, 8.0)
+	await wait_for(Hauler.Phase.SEATED, 25.0)
+	await wait_until(func() -> bool: return drag_try.hauler.seated_for() > 0.1, 8.0)
+	drag_try.rider.rise()
+	var figure: MonsterFigure = drag_try.monster.get_node(^"Figure") as MonsterFigure
+	assert_eq((figure.expression as HaulExpression).doing, HaulExpression.Doing.SITTING)
+	drag_try.monster.damageable.take_hit(10.0, &"body", Vector3.FORWARD, 170.0)
+	assert_eq(drag_try.hauler.phase, Hauler.Phase.LEAVING)
+	assert_eq((figure.expression as HaulExpression).doing, HaulExpression.Doing.HUNTING)
+	await wait_until(func() -> bool: return drag_try.card.card != DragTryCard.Card.NONE, 4.0)
+	assert_eq(drag_try.card.card, DragTryCard.Card.SHOT_AFTER)
+
+
+func test_whoever_runs_far_out_is_told_and_then_let_go() -> void:
+	open()
+	drag_try.card.chosen.emit(DragTryCard.Choice.START)
+	drag_try.player.place(Vector3(0.0, 0.0, HAUL.far_out + 2.0))
+	await wait_physics_frames(3)
+	assert_eq(drag_try._help(), DragTry.HINT_FAR)
+	assert_eq(drag_try.card.card, DragTryCard.Card.NONE)
+	drag_try.player.place(Vector3(0.0, 0.0, HAUL.too_far_out + 2.0))
+	await wait_physics_frames(3)
+	assert_eq(drag_try.card.card, DragTryCard.Card.TOO_FAR)
+	assert_lt(HAUL.too_far_out, WorldOrigin.shift_threshold * 0.5, "the ground stays under them")
+
+
 func test_in_again_and_back_to_the_menu() -> void:
 	var before: Node = get_tree().current_scene
 	assert_true(TryOut.enter(get_tree()))
