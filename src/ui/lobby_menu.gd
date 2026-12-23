@@ -28,6 +28,8 @@ const BACKDROP_AMOUNT: StringName = &"amount"
 const ARCADE_TEXT: String = "ARCADE HIT FEEDBACK  -  %s"
 const ON_TEXT: String = "ON"
 const OFF_TEXT: String = "OFF"
+## Only a preview build has this, so it goes by its path.
+const TRY_OUT: String = "res://src/tryout/try_out.gd"
 const BROWSER_HINT: String = "ESC opens this menu  //  crouch with C: CTRL + W can close the tab"
 
 ## Whether the menu is showing when the game starts. After a story has been
@@ -55,6 +57,7 @@ var _intro: Tween
 @onready var _leave_button: Button = %Leave
 @onready var _close_button: Button = %Close
 @onready var _arcade_switch: CheckButton = %ArcadeFeedback
+@onready var _try_outs: Control = %TryOuts
 
 
 func _ready() -> void:
@@ -77,6 +80,8 @@ func _ready() -> void:
 	EventBus.session_ended.connect(_on_session_ended)
 	EventBus.player_joined.connect(_refresh.unbind(1))
 	EventBus.player_left.connect(_refresh.unbind(1))
+	if ResourceLoader.exists(TRY_OUT):
+		(load(TRY_OUT) as GDScript).call(&"offer_in", _try_outs)
 	if in_browser:
 		_fit_to_browser()
 	set_open(open_on_start and not Story.menu_starts_closed)
@@ -185,5 +190,6 @@ func _refresh() -> void:
 	_join_button.disabled = busy
 	_leave_button.disabled = not busy
 	_leave_button.text = CANCEL_TEXT if _entry.is_connecting() else _entry.leave_text()
+	_try_outs.visible = not busy
 	_entry.refresh()
 	_world.refresh(busy)

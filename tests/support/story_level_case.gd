@@ -1,7 +1,8 @@
 class_name StoryLevelCase
 extends GutTest
 ## Shared by the tests of what the story puts into the yard: the real
-## sandbox with the real story level in it, this peer its host.
+## sandbox with the real story level in it, this peer its host. Without its
+## director: the tests tell the yard by hand what the story does.
 
 const SANDBOX_SCENE: PackedScene = preload("res://src/world/sandbox.tscn")
 const FEEL: StoryFeel = preload("res://src/story/content/ch1/feel.tres")
@@ -41,6 +42,7 @@ func _enter_yard() -> void:
 	_yard = SANDBOX_SCENE.instantiate()
 	add_child_autofree(_yard)
 	_level = (_yard.get_node("StoryLevelLoader") as StoryLevelLoader).get_level()
+	_level.get_node("Director").free()
 
 
 func _vent(id: StringName) -> Vent:

@@ -1,7 +1,7 @@
 class_name StoryParts
 extends Control
 ## Everything the story shows on the screen: the printer strip, the order of
-## the moment, and the cards. Each part listens for itself; this only sees to
+## the moment, what E would do, and the cards. Each part listens for itself; this only sees to
 ## it that two cards never come at once.
 
 @export var printer: PrinterStrip

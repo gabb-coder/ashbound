@@ -93,7 +93,7 @@ func test_joined_conditions() -> void:
 	var any: StoryCondition = _make(StoryCondition.Kind.ANY_OF)
 	assert_false(_is_met(all), "nothing asked is not met")
 	assert_false(_is_met(any), "nothing asked is not met")
-	var parts: Array[StoryCondition] = [
+	var parts: Array[Resource] = [
 		_make(StoryCondition.Kind.LINES_DONE),
 		_make(StoryCondition.Kind.IN_VIEW, &"peg"),
 	]

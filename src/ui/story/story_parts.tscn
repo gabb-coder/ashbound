@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://src/ui/story/story_parts.gd" id="1_parts"]
 [ext_resource type="PackedScene" path="res://src/ui/story/objective_line.tscn" id="2_objective"]
@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/story/printer_strip.tscn" id="4_printer"]
 [ext_resource type="PackedScene" path="res://src/ui/story/end_card.tscn" id="5_end"]
 [ext_resource type="PackedScene" path="res://src/ui/story/host_left_card.tscn" id="6_host_left"]
+[ext_resource type="PackedScene" path="res://src/ui/story/hold_prompt.tscn" id="7_hold"]
 
 [node name="StoryParts" type="Control" node_paths=PackedStringArray("printer", "objective", "title_card", "end_card", "host_left_card")]
 layout_mode = 3
@@ -29,6 +30,9 @@ layout_mode = 1
 layout_mode = 1
 
 [node name="PrinterStrip" parent="." instance=ExtResource("4_printer")]
+layout_mode = 1
+
+[node name="HoldPrompt" parent="." instance=ExtResource("7_hold")]
 layout_mode = 1
 
 [node name="Cards" type="CanvasLayer" parent="."]

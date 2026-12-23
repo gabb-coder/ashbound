@@ -2,10 +2,11 @@ extends Node
 ## One peer of the multi-process check of holding E and carrying. Run it
 ## through story_hold_smoke.sh.
 ##
-## Each peer runs the real main scene with the story under way and a HoldYard
-## in it. Its player is driven by the same input actions a person's keys
-## raise: it walks to things, holds E on them, carries, taps E. Every peer
-## logs ten times a second what it knows and draws of everyone.
+## Each peer runs the real main scene with the story under way, and in it a
+## HoldYard in place of the story's own level (story_smoke.sh has that one).
+## Its player is driven by the same input actions a person's keys raise: it
+## walks to things, holds E on them, carries, taps E. Every peer logs ten
+## times a second what it knows and draws of everyone.
 ##
 ## User arguments (after `--`): --role=host, guest or late, --port=N,
 ## --start=SECONDS, --until=SECONDS, --lag=MS, --jitter=MS, --loss=PERCENT.
@@ -46,6 +47,10 @@ var _refused: int = 0
 
 
 func _enter_tree() -> void:
+	get_tree().node_added.connect(func(node: Node) -> void:
+		if node is StoryLevel:
+			node.queue_free()
+	)
 	for argument: String in OS.get_cmdline_user_args():
 		var parts: PackedStringArray = argument.trim_prefix("--").split("=", true, 1)
 		_options[parts[0]] = parts[1] if parts.size() > 1 else ""

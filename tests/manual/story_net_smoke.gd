@@ -7,7 +7,8 @@ extends Node
 ## line, and once makes a change it tells nobody of, as if it had been lost.
 ## A guest joins at the start, asks to hold something and, when the host has
 ## left, goes on by itself. Another joins late and leaves carrying a lid.
-## Every peer logs its whole story twice a second, and each load.
+## Every peer logs its whole story twice a second, and each load. The story's
+## director stands still throughout: here the host is told what happens.
 ##
 ## User arguments (after `--`): --host or --join, --label=NAME, --port=N,
 ## --start=SECONDS, --until=SECONDS, --leave-at=SECONDS,
@@ -38,6 +39,10 @@ var _guests: Array[int] = []
 
 ## Before the main scene makes its ground.
 func _enter_tree() -> void:
+	get_tree().node_added.connect(func(node: Node) -> void:
+		if node is StoryDirector:
+			node.process_mode = Node.PROCESS_MODE_DISABLED
+	)
 	_options = _parse_options(OS.get_cmdline_user_args())
 	GameState.ground_seed = HOST_GROUND_SEED if _options.has("host") else GUEST_GROUND_SEED
 
