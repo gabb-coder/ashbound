@@ -7,5 +7,5 @@ extends Node
 
 
 @rpc("authority", "call_remote", "reliable")
-func _receive_world_seed(_world_seed: int) -> void:
+func _receive_world_seed(_world_seed: int, _world_kind: int) -> void:
 	pass

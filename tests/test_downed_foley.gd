@@ -29,7 +29,7 @@ var _heard: Array[Array] = []
 
 func before_each() -> void:
 	WorldOrigin.reset()
-	Combat.player_health._reset_entries()
+	Combat.player_health.reset()
 	var body: StaticBody3D = StaticBody3D.new()
 	var shape: CollisionShape3D = CollisionShape3D.new()
 	var box: BoxShape3D = BoxShape3D.new()
@@ -50,7 +50,7 @@ func after_each() -> void:
 	EventBus.noise_made.disconnect(_on_noise_made)
 	Input.action_release(&"move_forward")
 	Input.action_release(&"jump")
-	Combat.player_health._reset_entries()
+	Combat.player_health.reset()
 	GameState.clear_player_position(LOCAL)
 	WorldOrigin.reset()
 

@@ -6,6 +6,9 @@ extends Node
 ##
 ## Also records whether this peer has a menu open, which is local to it.
 
+## What is played in the world: free roam, or the story (/root/Story).
+enum WorldKind { FREE = 0, STORY = 1 }
+
 const MAX_PLAYERS: int = 4
 const MAX_WORLD_SEED: int = 0x7FFFFFFF
 
@@ -22,6 +25,16 @@ var ground_seed: int = randi_range(1, MAX_WORLD_SEED):
 			return
 		ground_seed = value
 		EventBus.ground_seed_changed.emit(value)
+
+## What is played here, a WorldKind. Kept like ground_seed: hosting shares
+## this peer's own, joining takes the host's, leaving keeps it, and reset()
+## leaves it alone.
+var world_kind: WorldKind = WorldKind.FREE:
+	set(value):
+		if world_kind == value:
+			return
+		world_kind = value
+		EventBus.world_kind_changed.emit(value)
 
 ## Whether a menu is covering the game on this peer. Gameplay input is
 ## ignored while it is. Not part of the session: reset() leaves it alone.
@@ -100,6 +113,11 @@ func get_player_position(peer_id: int) -> Vector3:
 
 func clear_player_position(peer_id: int) -> void:
 	_player_positions.erase(peer_id)
+
+
+## Forgets where everyone was: the world they stood in is being replaced.
+func clear_player_positions() -> void:
+	_player_positions.clear()
 
 
 ## Removes every player, announcing each one, and clears the world seed.

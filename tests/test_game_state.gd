@@ -87,3 +87,24 @@ func test_arcade_feedback_is_off_by_default_and_announces_changes() -> void:
 	GameState.reset()
 	assert_true(GameState.arcade_feedback, "a player's own choice outlives the session")
 	GameState.arcade_feedback = false
+
+
+func test_what_is_played_outlives_the_session_and_announces_changes() -> void:
+	assert_eq(GameState.world_kind, GameState.WorldKind.FREE)
+	watch_signals(EventBus)
+	GameState.world_kind = GameState.WorldKind.STORY
+	GameState.world_kind = GameState.WorldKind.STORY
+	assert_signal_emit_count(EventBus, "world_kind_changed", 1, "no repeat for no change")
+	assert_signal_emitted_with_parameters(
+		EventBus, "world_kind_changed", [GameState.WorldKind.STORY]
+	)
+	GameState.reset()
+	assert_eq(GameState.world_kind, GameState.WorldKind.STORY)
+	GameState.world_kind = GameState.WorldKind.FREE
+
+
+func test_every_position_can_be_forgotten_at_once() -> void:
+	GameState.set_player_position(7, Vector3.ONE)
+	GameState.set_player_position(8, Vector3.UP)
+	GameState.clear_player_positions()
+	assert_false(GameState.has_player_position(7) or GameState.has_player_position(8))
