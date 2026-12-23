@@ -197,6 +197,8 @@ func test_roused_lying_down_it_first_gets_up() -> void:
 	var point: Vector3 = STAND_AT + Vector3(-5.0, 0.0, 5.0)
 	assert_eq(monster.state, STAGGER)
 	assert_false(YieldState.rouse(monster, point), "not while it is knocked about")
+	monster.set_state(STAGGER, Vector3.BACK, MonsterStateId.STAGGER_LIGHT)
+	assert_false(YieldState.rouse(monster, point), "however lightly")
 	monster.set_state(YIELD, Vector3.ZERO, LYING)
 	await wait_seconds(archetype.lie_down_seconds * 0.5)
 	assert_false(YieldState.rouse(monster, point), "nor half-way down")

@@ -83,6 +83,13 @@ func test_it_gets_up_from_lying_to_standing_without_a_jump() -> void:
 			assert_lte(now[slot].distance_to(last[slot]) / step, FASTEST_DROP)
 		last = now
 	assert_eq(last, FETCHER.pose.rest_centres(), "as the state after it begins")
+	var face: MonsterExpression = MonsterExpression.new()
+	var folded: Array[float] = []
+	for share: float in [0.0, 0.5, 1.0]:
+		var into: float = FETCHER.get_up_seconds * share
+		face.update(FETCHER, MonsterFigureSettings.new(), YIELD, into, RISING, Vector3.ZERO, 0.0)
+		folded.append(snappedf(face.lie, 0.01))
+	assert_eq(folded, [1.0, 0.5, 0.0] as Array[float], "its legs unfold with it")
 
 
 func test_it_is_seen_and_heard_to_get_up() -> void:
