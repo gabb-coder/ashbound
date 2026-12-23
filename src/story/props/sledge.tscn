@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Material" path="res://src/story/props/materials/sledge_wood.tres" id="1_x"]
 [ext_resource type="Material" path="res://src/story/props/materials/lid_steel.tres" id="2_x"]
@@ -31,18 +31,6 @@ bottom_radius = 0.014
 height = 1.5
 radial_segments = 8
 rings = 1
-
-[sub_resource type="StandardMaterial3D" id="Material_stencil"]
-albedo_color = Color(0.72, 0.68, 0.58, 1)
-roughness = 0.85
-
-[sub_resource type="TextMesh" id="Mesh_stencil"]
-material = SubResource("Material_stencil")
-text = "AMMUNITION"
-font = ExtResource("6_x")
-font_size = 32
-pixel_size = 0.0032
-depth = 0.0015
 
 [sub_resource type="StandardMaterial3D" id="Material_rag"]
 cull_mode = 2
@@ -195,13 +183,29 @@ transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.24, 0.165
 size = Vector3(0.035, 0.34, 0.445)
 material = ExtResource("2_x")
 
-[node name="StencilFront" type="MeshInstance3D" parent="Metal/Crate"]
+[node name="StencilFront" type="Label3D" parent="Metal/Crate"]
 transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, -0.0, 0.0, -1.0, 0.0, 0.13, -0.202)
-mesh = SubResource("Mesh_stencil")
+pixel_size = 0.0009
+shaded = true
+double_sided = false
+modulate = Color(0.7, 0.66, 0.56, 1)
+outline_modulate = Color(0, 0, 0, 0)
+text = "AMMUNITION"
+font = ExtResource("6_x")
+font_size = 110
+outline_size = 0
 
-[node name="StencilBack" type="MeshInstance3D" parent="Metal/Crate"]
+[node name="StencilBack" type="Label3D" parent="Metal/Crate"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.13, 0.202)
-mesh = SubResource("Mesh_stencil")
+pixel_size = 0.0009
+shaded = true
+double_sided = false
+modulate = Color(0.7, 0.66, 0.56, 1)
+outline_modulate = Color(0, 0, 0, 0)
+text = "AMMUNITION"
+font = ExtResource("6_x")
+font_size = 110
+outline_size = 0
 
 [node name="Tub" type="CSGCylinder3D" parent="Metal"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.44, -0.86)

@@ -24,7 +24,7 @@ func _ready() -> void:
 	rng.seed = ring_seed
 	multimesh = MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	multimesh.mesh = ClodMesh.shared()
+	multimesh.mesh = ClodMesh.make()
 	multimesh.instance_count = clods
 	multimesh.visible_instance_count = 0
 	var edge: PackedVector2Array = LidMesh.outline()

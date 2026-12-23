@@ -4,6 +4,9 @@ extends Node3D
 ## health, a flash when it is hit, and a rock away from the hit that settles
 ## back upright. Cosmetic only: its hitboxes stay where they are.
 
+## How bright a dark core's glass is, against its colour while it burns.
+const DEAD_CORE: float = 0.12
+
 @export var healthy_color: Color = Color(1.0, 0.5, 0.12)
 @export var hurt_color: Color = Color(1.0, 0.1, 0.06)
 @export var core_energy: float = 3.5
@@ -74,6 +77,8 @@ func set_lit(lit: bool) -> void:
 	if not lit and _flash_tween != null:
 		_flash_tween.kill()
 	_core_material.emission_energy_multiplier = core_energy if lit else 0.0
+	if not lit:
+		_core_material.albedo_color = _core_material.emission * DEAD_CORE
 	_core_light.visible = lit
 	_health_bar.visible = lit
 

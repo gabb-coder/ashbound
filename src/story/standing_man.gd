@@ -13,6 +13,8 @@ extends Node3D
 ## How far from this node its drone may stand, m.
 const NEAR: float = 1.0
 const PEG: StringName = &"peg"
+## Which way Peg lies, in her drone's space, for those who did not see it.
+const PEG_LIES: StringName = &"lying.peg"
 const DOWN: StringName = &"down"
 const VENTS: Array[StringName] = [&"vent.two", &"vent.five", &"vent.six"]
 const LAST_STEP: StringName = &"end_card"
@@ -67,6 +69,11 @@ func is_standing() -> bool:
 	return drone != null and drone.get_damageable().is_alive()
 
 
+## Which way it last went over, in its drone's own space.
+func get_fall_way() -> Vector3:
+	return _fall_way
+
+
 ## Host: it falls now, by nobody's doing.
 func fall_on_cue() -> void:
 	if is_standing():
@@ -113,7 +120,7 @@ func _take_over() -> void:
 	damageable.caught_up.connect(_on_caught_up)
 	_plate = plate_scene.instantiate()
 	drone.get_figure().add_child(_plate)
-	(_plate.get_node("Name") as MeshInstance3D).mesh.set(&"text", man_name)
+	(_plate.get_node("Name") as Label3D).text = man_name
 	_on_caught_up()
 
 
@@ -151,6 +158,10 @@ func _fit_story() -> void:
 		if is_standing():
 			# Down since before this peer, or this yard, was here.
 			drone.get_damageable().catch_up(0.0)
+		if not _topple.is_moving():
+			_fall_towards(Story.state.get_value(PEG_LIES, _fall_way))
+			_topple.put(true)
+			_show_topple()
 	elif not drone.may_rise:
 		set_may_rise(true)
 
@@ -174,13 +185,18 @@ func _any_way() -> Vector3:
 
 ## It goes the way the round that felled it went.
 func _on_hit_taken(_amount: float, _zone: StringName, direction: Vector3) -> void:
-	var way: Vector3 = drone.global_basis.inverse() * direction
+	_fall_towards(drone.global_basis.inverse() * direction)
+
+
+## `way` is in the drone's own space; nothing changes for straight down.
+func _fall_towards(way: Vector3) -> void:
 	way.y = 0.0
-	if not way.is_zero_approx():
-		_fall_way = way.normalized()
-		_topple.lying = deg_to_rad(
-			lerpf(feel.lying_degrees, feel.lying_on_side_degrees, absf(_fall_way.x))
-		)
+	if way.is_zero_approx():
+		return
+	_fall_way = way.normalized()
+	_topple.lying = deg_to_rad(
+		lerpf(feel.lying_degrees, feel.lying_on_side_degrees, absf(_fall_way.x))
+	)
 
 
 func _on_died() -> void:

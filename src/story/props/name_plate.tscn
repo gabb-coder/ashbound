@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Material" path="res://src/story/props/materials/brass.tres" id="1_x"]
 [ext_resource type="Material" path="res://src/story/props/materials/lid_steel.tres" id="2_x"]
@@ -16,19 +16,6 @@ height = 0.05
 radial_segments = 10
 rings = 1
 
-[sub_resource type="StandardMaterial3D" id="Material_letters"]
-albedo_color = Color(0.05, 0.04, 0.035, 1)
-roughness = 0.65
-
-[sub_resource type="TextMesh" id="Mesh_name"]
-resource_local_to_scene = true
-material = SubResource("Material_letters")
-text = "NAME"
-font = ExtResource("3_x")
-font_size = 32
-pixel_size = 0.0034
-depth = 0.003
-
 [node name="NamePlate" type="Node3D"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.66, -0.33)
 
@@ -43,6 +30,14 @@ mesh = SubResource("Mesh_rivet")
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 0.13, 0.0, 0.018)
 mesh = SubResource("Mesh_rivet")
 
-[node name="Name" type="MeshInstance3D" parent="."]
+[node name="Name" type="Label3D" parent="."]
 transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, -0.0, 0.0, -1.0, 0.0, 0.0, -0.006)
-mesh = SubResource("Mesh_name")
+pixel_size = 0.00085
+shaded = true
+double_sided = false
+modulate = Color(0.09, 0.065, 0.05, 1)
+outline_modulate = Color(0, 0, 0, 0)
+text = "NAME"
+font = ExtResource("3_x")
+font_size = 128
+outline_size = 0

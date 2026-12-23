@@ -1,7 +1,7 @@
 class_name ClodMesh
 extends RefCounted
 ## One lump of clay, pressed flat underneath: a ball of radius 1 with dents
-## in it. Made once, and drawn many times in different sizes.
+## in it. Drawn many times in different sizes.
 
 const SIDES: int = 16
 const RINGS: int = 9
@@ -9,16 +9,8 @@ const DENT: float = 0.55
 const DENT_FREQUENCY: float = 0.6
 const MATERIAL: Material = preload("res://src/story/props/materials/clay.tres")
 
-static var _mesh: ArrayMesh
 
-
-static func shared() -> ArrayMesh:
-	if _mesh == null:
-		_mesh = _make()
-	return _mesh
-
-
-static func _make() -> ArrayMesh:
+static func make() -> ArrayMesh:
 	var noise: FastNoiseLite = FastNoiseLite.new()
 	noise.seed = 5
 	noise.frequency = DENT_FREQUENCY

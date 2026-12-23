@@ -2,7 +2,7 @@ class_name PegFalls
 extends Node
 ## Peg's three falls, on the host: from the cue `peg_falls` on she goes down,
 ## gets up, goes down, gets up, and goes down for good, which the story then
-## says (`peg` = `down`). Someone who shoots her down in between has only
+## says (`peg` = `down`, and `lying.peg`, the way she fell). Someone who shoots her down in between has only
 ## brought the next fall forward.
 ##
 ## Taken up again from the start by whoever carries on a story in which the
@@ -52,4 +52,6 @@ func _on_fallen() -> void:
 	if _falls_left > 0:
 		peg.rise_after(feel.peg_down_seconds)
 	else:
-		Story.change({StandingMan.PEG: StandingMan.DOWN})
+		Story.change({
+			StandingMan.PEG: StandingMan.DOWN, StandingMan.PEG_LIES: peg.get_fall_way(),
+		})

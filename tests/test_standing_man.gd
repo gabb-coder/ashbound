@@ -18,7 +18,7 @@ func test_each_wraps_the_drone_the_plan_gives_him_and_wears_his_name() -> void:
 	for id: StringName in NAMES:
 		assert_eq(_man(id).drone.name, StringName(NAMES[id]))
 		var plate: Node = _man(id).drone.get_figure().get_node("NamePlate/Name")
-		assert_eq((plate as MeshInstance3D).mesh.get(&"text"), PLATES[id])
+		assert_eq((plate as Label3D).text, PLATES[id])
 
 
 func test_one_shot_down_topples_the_way_the_round_went_and_lies_in_sight() -> void:
@@ -109,10 +109,11 @@ func test_being_told_as_well_makes_no_fourth_fall() -> void:
 
 
 func test_peg_is_found_lying_by_whoever_comes_later() -> void:
-	Story.change({PEG: &"down"})
+	Story.change({PEG: &"down", &"lying.peg": Vector3.RIGHT})
 	_heard.clear()
 	_enter_yard()
 	assert_false(_man(PEG).is_standing())
+	assert_gt(_head(PEG).x - _peg().global_position.x, 1.3, "as she fell")
 	assert_lt(_head_height(PEG), LYING)
 	assert_true(_peg().get_figure().visible)
 	assert_eq(_heard.size(), 0, "she fell long ago")
