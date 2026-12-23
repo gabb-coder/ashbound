@@ -91,7 +91,8 @@ func _on_hold_changed(
 	id: StringName, peer_ids: PackedInt32Array, _from: float, _until: float, completed: bool
 ) -> void:
 	if is_inside_tree() and id == _take_hold.id and not peer_ids.is_empty() and not completed:
-		_make(drag_sound, 0.6)
+		if _take_hold.may_sound():
+			_make(drag_sound, 0.6)
 
 
 func _on_carry_changed(moved: StringName, _peer: int, _at: Vector3, _yaw: float) -> void:

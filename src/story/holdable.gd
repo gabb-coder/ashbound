@@ -34,9 +34,22 @@ var progress: Callable = func() -> float: return 0.0
 ## let go, or its players change, before it is finished.
 var keep_progress: Callable = func(_share: float) -> void: pass
 
+## Until when beginning on it makes no further sound, ms on this machine's clock.
+var _silent_until: int = 0
+
 
 func _init() -> void:
 	collision_layer = PhysicsLayers.INTERACTABLE
 	collision_mask = 0
 	monitoring = false
 	add_to_group(&"holdables")
+
+
+## Whether beginning on it may be heard now: once for as long as it takes, so
+## that tapping E is no louder than holding it. Asking counts as sounding.
+func may_sound() -> bool:
+	var now: int = Time.get_ticks_msec()
+	if now < _silent_until:
+		return false
+	_silent_until = now + roundi(seconds * 1000.0)
+	return true

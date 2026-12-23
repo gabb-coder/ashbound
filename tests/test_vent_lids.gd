@@ -238,3 +238,18 @@ func _may(id: StringName) -> bool:
 ## The glow of vent `id`, against an open one, `since` s after it was sealed.
 func _heat_share(id: StringName, since: float) -> float:
 	return VentLook.of(StoryState.LID_LIDDED, 1.0, since, _vent(id).flares, FEEL).heat
+
+
+func test_tapping_at_a_lid_is_no_louder_than_holding_it() -> void:
+	Story.change({&"step": &"lid_two"})
+	for id: StringName in [&"take.lid.a", &"set.vent.two"]:
+		var thing: Holdable = _level.get_holdable(id)
+		thing.seconds = 0.3
+		_heard.clear()
+		for _tap: int in 20:
+			Story.set_hold(id, [ME], 0.0, 0.3, false)
+			Story.set_hold(id, [], 0.0, 0.0, false)
+		assert_eq(_heard.count(&"lid_drag"), 1, id)
+		await wait_seconds(0.4)
+		Story.set_hold(id, [ME], 0.0, 0.3, false)
+		assert_eq(_heard.count(&"lid_drag"), 2, "%s, tried again later" % id)
