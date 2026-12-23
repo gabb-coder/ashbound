@@ -183,6 +183,11 @@ co-op. It serves this machine only and contacts no outside server.
 `--port=` picks the port, and `--signal=https://...` uses the room service of
 a deployment instead of its own.
 
+`PREVIEW=1 tools/web/build.sh` makes a preview build, which may also offer what
+is only being tried out (`src/tryout`, now the drag try-out). A preview
+deployment on Vercel is one by itself. Every other build leaves that folder
+out, and a production deployment refuses to be a preview.
+
 `vercel.json` has Vercel run the same build. Pushing does not publish
 anything: automatic deployments are off, so each one is started by hand.
 

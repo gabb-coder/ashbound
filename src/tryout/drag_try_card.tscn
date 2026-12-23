@@ -1,0 +1,103 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/tryout/drag_try_card.gd" id="1_card"]
+[ext_resource type="Theme" path="res://src/ui/theme/ashbound_theme.tres" id="2_theme"]
+[ext_resource type="FontFile" path="res://assets/fonts/rajdhani/Rajdhani-Bold.ttf" id="3_bold"]
+[ext_resource type="FontFile" path="res://assets/fonts/rajdhani/Rajdhani-SemiBold.ttf" id="4_semibold"]
+
+[sub_resource type="StyleBoxFlat" id="plate"]
+content_margin_left = 44.0
+content_margin_top = 30.0
+content_margin_right = 44.0
+content_margin_bottom = 34.0
+bg_color = Color(0.035, 0.035, 0.045, 0.9)
+border_width_left = 4
+border_color = Color(1, 0.48, 0.14, 1)
+corner_radius_bottom_right = 14
+corner_detail = 1
+
+[node name="DragTryCard" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_card")
+
+[node name="Shade" type="ColorRect" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.025, 0.018, 0.022, 0)
+mouse_filter = 2
+
+[node name="Hint" type="Label" parent="."]
+unique_name_in_owner = true
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -600.0
+offset_top = -210.0
+offset_right = 600.0
+offset_bottom = -160.0
+theme = ExtResource("2_theme")
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.55)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("4_semibold")
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+
+[node name="Centre" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="Panel" type="PanelContainer" parent="Centre"]
+unique_name_in_owner = true
+visible = false
+modulate = Color(1, 1, 1, 0)
+custom_minimum_size = Vector2(860, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("plate")
+
+[node name="Lines" type="VBoxContainer" parent="Centre/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Centre/Panel/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.48, 0.14, 1)
+theme_override_fonts/font = ExtResource("3_bold")
+theme_override_font_sizes/font_size = 64
+
+[node name="Text" type="Label" parent="Centre/Panel/Lines"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(770, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_semibold")
+theme_override_font_sizes/font_size = 28
+autowrap_mode = 2
+
+[node name="Gap" type="Control" parent="Centre/Panel/Lines"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+
+[node name="First" type="Button" parent="Centre/Panel/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "START"
+alignment = 0
+
+[node name="Again" type="Button" parent="Centre/Panel/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "TRY AGAIN"
+alignment = 0
+
+[node name="Leave" type="Button" parent="Centre/Panel/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "BACK TO THE MENU"
+alignment = 0
