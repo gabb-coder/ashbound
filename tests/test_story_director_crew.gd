@@ -132,6 +132,16 @@ func test_animals_sent_home_were_not_beaten() -> void:
 	assert_eq(Story.state.flag(&"fetcher.5"), &"killed", "for good")
 
 
+func test_nothing_ordinary_is_printed_to_a_crew_that_has_all_fallen() -> void:
+	_player(HOST, FAR_OFF)
+	_set_condition(HOST, PlayerCondition.Kind.DOWNED)
+	_play_for(20.0)
+	assert_eq(said, [] as Array[StringName])
+	_set_condition(HOST, PlayerCondition.Kind.ALIVE)
+	_play_for(1.0)
+	assert_eq(said, [&"rim_station"] as Array[StringName])
+
+
 func test_a_scene_with_nobody_in_it_yet_has_not_fallen() -> void:
 	_play_for(1.0)
 	assert_eq(packs.times_sent_home, 0)
@@ -156,6 +166,35 @@ func test_counts_who_fell_and_which_men_were_knocked_down() -> void:
 	EventBus.enemy_killed.emit(77, HOST, Vector3(0.0, 0.0, -10.0))
 	assert_eq(Story.state.count(&"crew.fallen"), 2)
 	assert_eq(Story.state.count(&"knocked.corrie"), 2)
+
+
+func test_an_animal_shot_beside_a_man_is_not_the_man() -> void:
+	_player(HOST, FAR_OFF)
+	_tick()
+	var animal: Monster = autofree(MonsterKinds.scene_of(&"ashmaw").instantiate())
+	Combat.enemies._roster._monsters[77] = animal
+	EventBus.enemy_killed.emit(77, HOST, Vector3(0.0, 0.0, -10.0))
+	Combat.enemies._roster._monsters.erase(77)
+	assert_eq(Story.state.count(&"knocked.corrie"), 0)
+	EventBus.enemy_killed.emit(77, HOST, Vector3(0.0, 0.0, -10.0))
+	assert_eq(Story.state.count(&"knocked.corrie"), 1)
+
+
+## On a peer that is not the host, or has lost it.
+func test_a_guests_director_does_nothing() -> void:
+	_player(HOST, FAR_OFF)
+	_tick()
+	assert_true(director.is_in_charge())
+	var api: SceneMultiplayer = SceneMultiplayer.new()
+	api.multiplayer_peer = null
+	var path: NodePath = _level.get_path()
+	get_tree().set_multiplayer(api, path)
+	assert_false(director.is_in_charge())
+	EventBus.player_died.emit(HOST)
+	EventBus.enemy_killed.emit(77, HOST, Vector3(0.0, 0.0, -10.0))
+	get_tree().set_multiplayer(null, path)
+	assert_eq(Story.state.count(&"crew.fallen"), 0)
+	assert_eq(Story.state.count(&"knocked.corrie"), 0)
 
 
 ## A drone each of these men is stands where the settings say, in the yard.
