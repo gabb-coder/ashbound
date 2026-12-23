@@ -6,8 +6,9 @@ extends CanvasLayer
 ##
 ## How a session is started depends on the build: by address on the desktop
 ## (AddressEntry), by room code in the browser (RoomEntry). The menu shows
-## what that reports, plus one switch for the player's own display: arcade
-## hit feedback.
+## what that reports. Above it the player chooses what is played, the story or
+## free roam (WorldEntry), and beside it there is one switch for their own
+## display: arcade hit feedback.
 
 const STATUS_SOLO: String = "Playing solo"
 const STATUS_HOSTING: String = "Hosting on port %d  -  %d / %d players"
@@ -18,6 +19,9 @@ const MESSAGE_JOIN_FAILED: String = "Could not start connecting to %s:%d."
 const MESSAGE_NO_ADDRESS: String = "Enter the host's address first."
 const MESSAGE_CONNECTION_FAILED: String = "Could not connect to %s:%d."
 const MESSAGE_HOST_DISCONNECTED: String = "The host ended the session."
+const MESSAGE_OTHER_VERSION: String = (
+	"You and the host have different versions of the game. Get the same one, then join again."
+)
 const LEAVE_TEXT: String = "LEAVE SESSION"
 const CANCEL_TEXT: String = "CANCEL"
 const BACKDROP_AMOUNT: StringName = &"amount"
@@ -26,7 +30,8 @@ const ON_TEXT: String = "ON"
 const OFF_TEXT: String = "OFF"
 const BROWSER_HINT: String = "ESC opens this menu  //  crouch with C: CTRL + W can close the tab"
 
-## Whether the menu is showing when the game starts.
+## Whether the menu is showing when the game starts. After a story has been
+## started or gone back to it is not, whatever this says.
 @export var open_on_start: bool = true
 ## Whether this is the browser build: sessions go by room code there, and the
 ## browser has its own say about Esc and the mouse.
@@ -40,6 +45,7 @@ const BROWSER_HINT: String = "ESC opens this menu  //  crouch with C: CTRL + W c
 var _entry: SessionEntry
 var _intro: Tween
 
+@onready var _world: WorldEntry = %WorldEntry
 @onready var _backdrop: ColorRect = %Backdrop
 @onready var _content: Control = %Content
 @onready var _status_label: Label = %Status
@@ -64,13 +70,17 @@ func _ready() -> void:
 	_arcade_switch.button_pressed = GameState.arcade_feedback
 	_arcade_switch.toggled.connect(_on_arcade_toggled)
 	_on_arcade_toggled(GameState.arcade_feedback)
+	_world.kept.connect(set_open.bind(false))
+	EventBus.menu_requested.connect(set_open.bind(true))
+	EventBus.world_kind_changed.connect(_refresh.unbind(1))
 	EventBus.session_started.connect(_refresh)
 	EventBus.session_ended.connect(_on_session_ended)
 	EventBus.player_joined.connect(_refresh.unbind(1))
 	EventBus.player_left.connect(_refresh.unbind(1))
 	if in_browser:
 		_fit_to_browser()
-	set_open(open_on_start)
+	set_open(open_on_start and not Story.menu_starts_closed)
+	Story.menu_starts_closed = false
 
 
 func _exit_tree() -> void:
@@ -91,6 +101,7 @@ func is_open() -> bool:
 func set_open(open: bool) -> void:
 	visible = open
 	GameState.menu_open = open
+	_world.forget_press()
 	if open:
 		_refresh()
 		var first: Control = _entry.first_control()
@@ -175,3 +186,4 @@ func _refresh() -> void:
 	_leave_button.disabled = not busy
 	_leave_button.text = CANCEL_TEXT if _entry.is_connecting() else _entry.leave_text()
 	_entry.refresh()
+	_world.refresh(busy)

@@ -39,6 +39,8 @@ func take_session_end(reason: StringName) -> void:
 			_message = LobbyMenu.MESSAGE_CONNECTION_FAILED % [_address, _port]
 		NetManager.END_HOST_DISCONNECTED:
 			_message = LobbyMenu.MESSAGE_HOST_DISCONNECTED
+		NetManager.END_OTHER_VERSION:
+			_message = LobbyMenu.MESSAGE_OTHER_VERSION
 		_:
 			_message = ""
 

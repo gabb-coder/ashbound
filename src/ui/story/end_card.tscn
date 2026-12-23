@@ -1,0 +1,92 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/ui/story/end_card.gd" id="1_card"]
+[ext_resource type="Theme" path="res://src/ui/theme/ashbound_theme.tres" id="2_theme"]
+[ext_resource type="FontFile" path="res://assets/fonts/rajdhani/Rajdhani-Bold.ttf" id="3_bold"]
+[ext_resource type="FontFile" path="res://assets/fonts/rajdhani/Rajdhani-Medium.ttf" id="4_medium"]
+
+[sub_resource type="FontVariation" id="font_title"]
+base_font = ExtResource("3_bold")
+spacing_glyph = 12
+spacing_top = -20
+spacing_bottom = -26
+
+[node name="EndCard" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_card")
+line_font = ExtResource("4_medium")
+
+[node name="Black" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0)
+
+[node name="Column" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 140.0
+offset_right = 1100.0
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="Heading" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = SubResource("font_title")
+theme_override_font_sizes/font_size = 128
+
+[node name="Rule" type="ColorRect" parent="Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 4)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+color = Color(1, 0.48, 0.14, 1)
+
+[node name="Lines" type="VBoxContainer" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="ChoicesPlace" type="Control" parent="Column"]
+custom_minimum_size = Vector2(480, 190)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Choices" type="VBoxContainer" parent="Column/ChoicesPlace"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_top = 44.0
+offset_right = 480.0
+offset_bottom = 190.0
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="ToMenu" type="Button" parent="Column/ChoicesPlace/Choices"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "BACK TO THE MENU"
+alignment = 0
+
+[node name="Stay" type="Button" parent="Column/ChoicesPlace/Choices"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "STAY IN THE YARD"
+alignment = 0

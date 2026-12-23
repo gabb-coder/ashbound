@@ -123,3 +123,12 @@ func test_a_monster_killed_through_combat_is_announced_and_named() -> void:
 	assert_false(monster.damageable.is_alive())
 	assert_signal_emitted_with_parameters(EventBus, "enemy_killed", [id, _local_id(), at])
 	assert_eq(_feed.get_line_texts(), PackedStringArray(["YOU  ›  ASHMAW"]))
+
+
+## A Standing Man that goes down by itself is no kill.
+func test_what_nobody_killed_is_not_listed() -> void:
+	GameState.arcade_feedback = true
+	GameState.add_player(_local_id())
+	EventBus.enemy_killed.emit(_ashmaw().target_id, HudKillFeed.NOBODY, Vector3.ZERO)
+	assert_eq(_feed.get_line_texts().size(), 0)
+	assert_false(_feed.is_showing_banner())

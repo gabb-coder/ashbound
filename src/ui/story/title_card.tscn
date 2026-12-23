@@ -1,0 +1,86 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/ui/story/title_card.gd" id="1_title"]
+[ext_resource type="FontFile" path="res://assets/fonts/rajdhani/Rajdhani-Bold.ttf" id="2_bold"]
+[ext_resource type="FontFile" path="res://assets/fonts/rajdhani/Rajdhani-SemiBold.ttf" id="3_semibold"]
+
+[sub_resource type="FontVariation" id="font_title"]
+base_font = ExtResource("2_bold")
+spacing_glyph = 18
+spacing_top = -20
+spacing_bottom = -26
+
+[sub_resource type="FontVariation" id="font_spaced"]
+base_font = ExtResource("3_semibold")
+spacing_glyph = 8
+
+[sub_resource type="Gradient" id="grad_shade"]
+interpolation_mode = 2
+offsets = PackedFloat32Array(0, 0.3, 0.6, 1)
+colors = PackedColorArray(0.035, 0.035, 0.045, 0, 0.035, 0.035, 0.045, 0.4, 0.035, 0.035, 0.045, 0.4, 0.035, 0.035, 0.045, 0)
+
+[sub_resource type="GradientTexture2D" id="tex_shade"]
+gradient = SubResource("grad_shade")
+width = 4
+height = 128
+fill_from = Vector2(0, 0)
+fill_to = Vector2(0, 1)
+
+[node name="TitleCard" type="Control"]
+layout_mode = 3
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -600.0
+offset_top = 200.0
+offset_right = 600.0
+offset_bottom = 400.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("1_title")
+
+[node name="Shade" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = -4000.0
+offset_top = -60.0
+offset_right = 5200.0
+offset_bottom = 270.0
+mouse_filter = 2
+texture = SubResource("tex_shade")
+expand_mode = 1
+
+[node name="Words" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Story" type="Label" parent="Words"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.76, 0.38, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.55)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = SubResource("font_spaced")
+theme_override_font_sizes/font_size = 26
+text = "THE MARRABLE COUNT"
+horizontal_alignment = 1
+
+[node name="Title" type="Label" parent="Words"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.91, 0.86, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.55)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = SubResource("font_title")
+theme_override_font_sizes/font_size = 128
+horizontal_alignment = 1
+
+[node name="Rule" type="ColorRect" parent="Words"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 4)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+color = Color(1, 0.48, 0.14, 1)

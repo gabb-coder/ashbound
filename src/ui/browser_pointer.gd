@@ -20,6 +20,8 @@ func _ready() -> void:
 	_document = JavaScriptBridge.get_interface("document")
 	_on_change = JavaScriptBridge.create_callback(_on_pointer_lock_change)
 	_document.addEventListener("pointerlockchange", _on_change)
+	# A scene put in place while playing finds the mouse held already.
+	_held = _document.pointerLockElement != null
 
 
 func _exit_tree() -> void:

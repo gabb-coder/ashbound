@@ -76,7 +76,13 @@ func leave() -> void:
 
 
 func take_session_end(reason: StringName) -> void:
-	_message = RoomTexts.HOST_GONE if reason == NetManager.END_HOST_DISCONNECTED else ""
+	match reason:
+		NetManager.END_HOST_DISCONNECTED:
+			_message = RoomTexts.HOST_GONE
+		NetManager.END_OTHER_VERSION:
+			_message = RoomTexts.PROBLEMS[RoomService.Problem.OTHER_BUILD]
+		_:
+			_message = ""
 
 
 func is_busy() -> bool:

@@ -2,7 +2,7 @@ class_name HudKillFeed
 extends Control
 ## Announces kills: a line in the corner list for everyone's and, when the
 ## player has arcade feedback on (GameState.arcade_feedback), a banner under
-## the crosshair for their own.
+## the crosshair for their own. What falls without anyone's doing is not a kill.
 
 const BANNER_TEXT: String = "TARGET DOWN"
 ## A line names the killer, then the victim by its display name.
@@ -10,6 +10,8 @@ const OWN_LINE_FORMAT: String = "YOU  ›  %s"
 const OTHER_LINE_FORMAT: String = "%s  ›  %s"
 ## The victim's name when this peer does not know the target.
 const UNKNOWN_VICTIM: String = "TARGET"
+## The killer of what nobody killed.
+const NOBODY: int = 0
 
 @export var own_color: Color = UiPalette.EMBER
 @export var other_color: Color = UiPalette.BONE
@@ -91,6 +93,8 @@ func _victim_name(enemy_id: int) -> String:
 
 
 func _on_enemy_killed(enemy_id: int, killer_peer_id: int, _world_position: Vector3) -> void:
+	if killer_peer_id == NOBODY:
+		return
 	var victim: String = _victim_name(enemy_id)
 	if killer_peer_id == NetManager.local_peer_id():
 		if GameState.arcade_feedback:
