@@ -6,8 +6,9 @@ extends Node
 ##
 ## The host is authoritative. It chooses the world seed and sends it to each
 ## peer that connects, which also covers late joiners. Its clock is the
-## session's clock: clients keep asking it the time, so that a moment one
-## peer names (when a round was fired) means the same on every other.
+## session's clock: clients keep asking it the time (SessionTime), so that a
+## moment one peer names (when a round was fired) means the same on every
+## other.
 
 const HOST_PEER_ID: int = 1
 
@@ -32,7 +33,7 @@ var rooms: RoomService = RoomService.new()
 
 ## Set while connecting or connected to someone else's session.
 var _is_client: bool = false
-var _session_clock: SessionClock = SessionClock.new()
+var _time: SessionTime = SessionTime.new(clock)
 var _host_pulse: HostPulse = HostPulse.new()
 
 
@@ -42,6 +43,8 @@ func _ready() -> void:
 	links.arrived.connect(_host_pulse.heard)
 	rooms.name = "Rooms"
 	add_child(rooms)
+	_time.name = "Time"
+	add_child(_time)
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connected_to_server.connect(_on_connected_to_server)
@@ -53,8 +56,7 @@ func _process(delta: float) -> void:
 	links.pump(local_time())
 	if not is_connected_to_host():
 		return
-	if _session_clock.tick(delta):
-		_ask_time.rpc_id(HOST_PEER_ID, local_time())
+	_time.tick(delta)
 	if _host_pulse.tick(delta):
 		EventBus.host_silent_changed.emit(is_host_silent())
 
@@ -164,43 +166,16 @@ func _end_session(reason: StringName) -> void:
 	multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	_is_client = false
-	clock.reset()
 	links.clear()
-	_session_clock.reset()
+	_time.reset()
 	_host_pulse.reset()
 	EventBus.session_ended.emit(reason)
-
-
-## A client asks the host what time it is. `asked_at` is the client's clock
-## and comes straight back with the answer.
-@rpc("any_peer", "call_remote", "unreliable")
-func _ask_time(asked_at: float) -> void:
-	var sender: int = multiplayer.get_remote_sender_id()
-	links.deliver(sender, _answer_time.bind(sender, asked_at), false)
-
-
-@rpc("authority", "call_remote", "unreliable")
-func _tell_time(asked_at: float, host_time: float) -> void:
-	var sender: int = multiplayer.get_remote_sender_id()
-	links.deliver(sender, _take_time.bind(asked_at, host_time), false)
 
 
 @rpc("authority", "call_remote", "reliable")
 func _receive_world_seed(world_seed: int) -> void:
 	var sender: int = multiplayer.get_remote_sender_id()
 	links.deliver(sender, _take_world_seed.bind(world_seed), true)
-
-
-## Held back by link conditioning, the asker may have left in the meantime.
-func _answer_time(sender: int, asked_at: float) -> void:
-	if is_host() and is_finite(asked_at) and multiplayer.get_peers().has(sender):
-		_tell_time.rpc_id(sender, asked_at, local_time())
-
-
-## The answer is timed when it is taken in, after any conditioning delay.
-func _take_time(asked_at: float, host_time: float) -> void:
-	_session_clock.answered()
-	clock.add_answer(asked_at, host_time, local_time())
 
 
 func _take_world_seed(world_seed: int) -> void:
