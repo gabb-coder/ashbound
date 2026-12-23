@@ -12,6 +12,11 @@ const MAX_SNAPSHOTS: int = 32
 ## How long past the newest update the body keeps moving at its last speed,
 ## in seconds. Covers an update or two going missing; after that it stops.
 var max_extrapolation: float = 0.1
+## The least time taken to lie between two updates when working out that
+## speed, in seconds: one send interval. A sender that catches up after a
+## slow frame stamps two updates a few milliseconds apart, however far it
+## moved between them.
+var shortest_span: float = 0.05
 ## An update more than this far from the one before it is a jump (a teleport
 ## or a correction), in metres. The body is never blended or carried across a
 ## jump: it holds where it was until the jump's moment, then appears at the
@@ -125,7 +130,7 @@ func _hold(index: int) -> void:
 ## Moves the sampled position past the newest update, `overdue` seconds
 ## after it, along the heading of the last two updates.
 func _carry_on(overdue: float) -> void:
-	var last_span: float = _times[-1] - _times[-2]
+	var last_span: float = maxf(_times[-1] - _times[-2], shortest_span)
 	var last_velocity: Vector3 = (_positions[-1] - _positions[-2]) / last_span
 	position += last_velocity * minf(overdue, max_extrapolation)
 	velocity = last_velocity if overdue <= max_extrapolation else Vector3.ZERO

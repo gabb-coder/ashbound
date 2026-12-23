@@ -2,7 +2,9 @@ class_name GroundUsers
 extends RefCounted
 ## Whom this peer keeps solid ground for, by where they are (canonical). The
 ## host simulates everyone in the session and every monster, dead ones too, so
-## it needs ground under them all; a client only under its own player.
+## it needs ground under them all; a client only under its own player. One
+## still on its way to a host keeps it under its solo game's monsters too: they
+## stand still for now, and go on if it does not get there.
 
 
 ## Every place this peer keeps ground round, its own player's first. Empty
@@ -19,8 +21,10 @@ static func positions(terrain: TerrainSettings) -> PackedVector3Array:
 		var at: Vector3 = _position_of(peer_id, terrain)
 		if at.is_finite():
 			found.append(at)
-	if not found.is_empty() and NetManager.is_host():
+	if not found.is_empty():
 		for monster: Monster in Combat.enemies.get_monsters():
+			if monster.is_replica:
+				continue
 			var at: Vector3 = monster.get_world_position()
 			if is_in_world(at, terrain):
 				found.append(at)

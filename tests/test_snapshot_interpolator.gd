@@ -180,3 +180,14 @@ func test_just_snapped_is_true_once_from_the_jumps_moment() -> void:
 	assert_false(_buffer.just_snapped(3.9))
 	assert_true(_buffer.just_snapped(4.2), "a second jump is reported too")
 	assert_false(_buffer.just_snapped(5.0))
+
+
+func test_updates_stamped_in_one_burst_do_not_throw_the_body_ahead() -> void:
+	_buffer.push(1.0, Vector3.ZERO, 0.0, 0.0)
+	_buffer.push(1.3, Vector3(2.0, 0.0, 0.0), 0.0, 0.0)
+	# 7 m/s for one send interval, stamped 1 ms later.
+	_buffer.push(1.301, Vector3(2.35, 0.0, 0.0), 0.0, 0.0)
+	_buffer.sample(1.4)
+	assert_almost_eq(_buffer.velocity.x, 7.0, TOLERANCE)
+	_buffer.sample(1.8)
+	assert_almost_eq(_buffer.position.x, 3.05, TOLERANCE)

@@ -158,6 +158,9 @@ func _connection_status() -> MultiplayerPeer.ConnectionStatus:
 ## player_left listeners see the same is_host() they saw during the session.
 func _end_session(reason: StringName) -> void:
 	GameState.reset()
+	if _is_client:
+		# From here on that id is this peer's own, and the host's place is not.
+		GameState.clear_player_position(HOST_PEER_ID)
 	multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	_is_client = false

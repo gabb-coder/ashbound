@@ -215,6 +215,25 @@ func test_the_host_keeps_ground_under_a_monster_when_the_last_player_leaves_it()
 	assert_eq(manager.chunk_count(), 0, "and with it the ground goes")
 
 
+func test_solo_monsters_keep_their_ground_while_a_join_is_tried() -> void:
+	var beside_pad: Vector3 = Vector3(129.0, 0.0, 34.0)
+	GameState.set_player_position(LOCAL, on_ground(FAR))
+	stream()
+	manager.require(beside_pad)
+	var packs: MonsterPacks = MonsterPacks.new()
+	add_child(packs)
+	var at: Vector3 = beside_pad + Vector3.UP * manager.ground_height(beside_pad)
+	var monster: Monster = Combat.enemies.spawn(&"ashmaw", -1, at, 0.0)
+	settle()
+	assert_eq(NetManager.join_game("127.0.0.1", QUIET_PORT), OK)
+	await wait_physics_frames(10)
+	at = monster.get_world_position()
+	var chunk: Vector2i = TerrainSettings.chunk_at(at.x, at.z)
+	assert_false(manager.terrain.is_pad(chunk), "off the pad, or this shows nothing")
+	assert_true(manager.has_chunk(chunk))
+	packs.free()
+
+
 func test_a_client_keeps_ground_only_round_itself() -> void:
 	assert_eq(NetManager.join_game("127.0.0.1", QUIET_PORT), OK)
 	assert_false(NetManager.is_host())
