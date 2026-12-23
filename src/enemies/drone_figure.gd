@@ -17,10 +17,13 @@ var _flash_tween: Tween
 var _reaction: HitReaction
 ## Where the planted parts sit when the figure is upright.
 var _planted_rest: Array[Transform3D] = []
+## How the whole figure, its foot too, lies over (lean()).
+var _lean: Transform3D = Transform3D.IDENTITY
 
 @onready var _core: MeshInstance3D = $Core
 ## The foot of the stand: it stays on the ground while the rest rocks on it.
 @onready var _planted: Array[Node3D] = [$Base, $BaseRing]
+@onready var _core_light: OmniLight3D = $CoreLight
 @onready var _health_bar: MeshInstance3D = $HealthBar
 ## Both materials are local to each drone, so one drone's state never shows
 ## on another.
@@ -37,10 +40,13 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var tilt: Vector2 = _reaction.step(delta)
-	rotation = Vector3(deg_to_rad(tilt.x), rotation.y, deg_to_rad(tilt.y))
+	var yaw: float = rotation.y if _lean == Transform3D.IDENTITY else 0.0
+	rotation = Vector3(deg_to_rad(tilt.x), yaw, deg_to_rad(tilt.y))
 	var upright: Transform3D = Transform3D(basis.inverse(), Vector3.ZERO)
 	for index: int in _planted.size():
 		_planted[index].transform = upright * _planted_rest[index]
+	if _lean != Transform3D.IDENTITY:
+		transform = _lean * Transform3D(basis, Vector3.ZERO)
 	set_process(not _reaction.is_settled())
 
 
@@ -49,6 +55,27 @@ func _process(delta: float) -> void:
 func react_to_hit(amount: float, zone: StringName, direction: Vector3) -> void:
 	_reaction.hit(amount, zone, global_basis.inverse() * direction)
 	set_process(not _reaction.is_settled())
+
+
+## Tips the whole figure over, foot and all, on top of how it rocks: `over`
+## takes it from standing to where it is now. The identity stands it up.
+func lean(over: Transform3D) -> void:
+	if over == _lean:
+		return
+	_lean = over
+	if over == Transform3D.IDENTITY:
+		transform = Transform3D.IDENTITY
+	_process(0.0)
+
+
+## Whether its core burns and its bar shows. Dark for one that is seen lying
+## where it fell.
+func set_lit(lit: bool) -> void:
+	if not lit and _flash_tween != null:
+		_flash_tween.kill()
+	_core_material.emission_energy_multiplier = core_energy if lit else 0.0
+	_core_light.visible = lit
+	_health_bar.visible = lit
 
 
 ## Tilt away from upright, degrees.
