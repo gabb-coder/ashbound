@@ -3,6 +3,8 @@ extends GutTest
 ## the body that comes along behind it.
 
 const TICK: float = 1.0 / 60.0
+## From where you start to the lamp, m.
+const DISTANCE: float = 30.0
 
 var settings: HaulSettings
 
@@ -92,7 +94,7 @@ func test_a_way_of_no_length_still_has_a_direction() -> void:
 
 
 func test_it_heaves_runs_looks_and_sets_you_down_at_the_end() -> void:
-	var pull: HaulPull = HaulPull.new(settings, settings.usual_distance)
+	var pull: HaulPull = HaulPull.new(settings, DISTANCE)
 	var beats: Array[HaulPull.Beat] = [pull.beat]
 	var fastest: float = 0.0
 	var seconds: float = 0.0
@@ -115,7 +117,7 @@ func test_it_heaves_runs_looks_and_sets_you_down_at_the_end() -> void:
 		HaulPull.Beat.RUN, HaulPull.Beat.HALT, HaulPull.Beat.LOOK, HaulPull.Beat.HEAVE,
 		HaulPull.Beat.RUN, HaulPull.Beat.ARRIVE, HaulPull.Beat.DONE,
 	] as Array[HaulPull.Beat])
-	assert_almost_eq(pull.covered, settings.usual_distance, 0.02)
+	assert_almost_eq(pull.covered, DISTANCE, 0.02)
 	assert_almost_eq(fastest, settings.run_speed, 0.05)
 	assert_almost_eq(moved_while_looking, 0.0, 0.001)
 	assert_between(seconds, 12.0, 20.0)
@@ -171,3 +173,10 @@ func test_hips_never_go_into_the_ground() -> void:
 		var hips: Vector3 = body.hips(0.13)
 		assert_gte(hips.y, 0.1299, "shoulders at %.2f" % height)
 		assert_almost_eq(hips.distance_to(body.shoulders), 0.5, 0.01, "shoulders at %.2f" % height)
+
+
+func test_a_nudge_while_upright_does_not_turn_you() -> void:
+	var body: DraggedBody = _body()
+	# The feet end up beside the shoulders, not in front of them.
+	body.pull(Vector3(0.1, 0.0, 0.0), 1.36)
+	assert_lt(absf(body.facing), 0.15)

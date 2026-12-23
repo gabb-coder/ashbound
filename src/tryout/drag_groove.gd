@@ -18,7 +18,7 @@ const PROFILE: Array[Vector2] = [
 const DIRT_PUFF: String = "res://src/weapons/impacts/dirt_impact.tscn"
 ## Slower than this, m/s, the heels raise none.
 const DUST_SPEED: float = 1.0
-const DUST_COLOR: Color = Color(0.62, 0.55, 0.5, 0.42)
+const DUST_COLOR: Color = Color(0.62, 0.55, 0.5, 0.2)
 const DUST_PUFFS: int = 30
 const DUST_SECONDS: float = 1.5
 
@@ -55,13 +55,13 @@ func _ready() -> void:
 	_dust.local_coords = false
 	var drift: ParticleProcessMaterial = _dust.process_material.duplicate()
 	drift.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	drift.emission_sphere_radius = 0.18
+	drift.emission_sphere_radius = 0.3
 	drift.initial_velocity_min = 0.2
 	drift.initial_velocity_max = 0.9
 	drift.damping_min = 0.6
 	drift.damping_max = 1.2
 	drift.gravity = Vector3(0.0, -0.1, 0.0)
-	drift.spread = 60.0
+	drift.spread = 80.0
 	drift.scale_max = 2.0
 	_dust.process_material = drift
 	var fade: Gradient = Gradient.new()
@@ -71,13 +71,13 @@ func _ready() -> void:
 	ramp.gradient = fade
 	drift.color_ramp = ramp
 	var puff: QuadMesh = _dust.draw_pass_1.duplicate()
-	puff.size = Vector2(0.55, 0.55)
+	puff.size = Vector2(0.7, 0.7)
 	var look: StandardMaterial3D = puff.material.duplicate()
 	# The browser's renderer draws nothing at all of a puff that fades where
 	# it meets the ground (Godot 4.4.1).
 	look.proximity_fade_enabled = false
 	# A low sun shines through dust.
-	look.backlight = Color(0.9, 0.9, 0.9)
+	look.backlight = Color(0.5, 0.5, 0.5)
 	puff.material = look
 	_dust.draw_pass_1 = puff
 	add_child(_dust)

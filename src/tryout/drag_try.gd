@@ -113,8 +113,8 @@ func _add_hauler() -> void:
 ## What to say under the crosshair.
 func _help() -> String:
 	if hauler.phase == Hauler.Phase.SEATED:
-		var can_rise: bool = rider.mode == HauledPlayer.Mode.LYING and hauler.seated_for() > settings.look_back_after
-		return HINT_UP if can_rise else ""
+		var is_time: bool = hauler.seated_for() > settings.look_back_after
+		return HINT_UP if is_time and rider.mode == HauledPlayer.Mode.LYING else ""
 	if not rider.is_free():
 		return ""
 	match hauler.phase:

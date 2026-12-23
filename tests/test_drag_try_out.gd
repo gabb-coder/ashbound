@@ -42,6 +42,12 @@ func _hurried() -> HaulSettings:
 	return tuning
 
 
+func _choose(choice: DragTryCard.Choice) -> Node:
+	(get_tree().current_scene as DragTry).card.chosen.emit(choice)
+	await wait_process_frames(3)
+	return get_tree().current_scene
+
+
 func _wait_for(phase: Hauler.Phase, seconds: float) -> void:
 	await wait_until(func() -> bool: return _try.hauler.phase == phase, seconds)
 	assert_eq(
@@ -140,7 +146,35 @@ func test_the_view_is_yours_while_it_hauls() -> void:
 	assert_almost_eq(
 		angle_difference(before, _try.player.global_rotation.y), -0.5, 0.001, "at once, and whole"
 	)
-	_try.player.apply_look(Vector2(-2.4, 0.0))
+	_try.player.apply_look(Vector2(-3.0, 0.0))
 	await wait_physics_frames(2)
 	var aside: float = angle_difference(_try.rider.drawn()[3], _try.player.global_rotation.y)
 	assert_almost_eq(aside, deg_to_rad(HAUL.most_look_aside), 0.02, "no further than a neck goes")
+
+
+func test_in_again_and_back_to_the_menu() -> void:
+	var before: Node = get_tree().current_scene
+	assert_true(TryOut.enter(get_tree()))
+	await wait_process_frames(3)
+	var first: DragTry = get_tree().current_scene as DragTry
+	assert_not_null(first)
+	var second: DragTry = await _choose(DragTryCard.Choice.AGAIN) as DragTry
+	assert_not_null(second)
+	assert_false(is_instance_valid(first), "the old one is gone")
+	assert_eq(second.card.card, DragTryCard.Card.START)
+	var main: Node = await _choose(DragTryCard.Choice.LEAVE)
+	assert_true(main.is_in_group(StoryLauncher.MAIN_GROUP))
+	assert_false(is_instance_valid(second))
+	assert_true((main.get_node(^"LobbyMenu") as LobbyMenu).is_open())
+	assert_true(GameState.menu_open)
+	get_tree().current_scene = before
+	main.free()
+
+
+func test_a_session_is_not_left_for_it() -> void:
+	NetManager.host_game(0)
+	if not NetManager.is_online():
+		pending("no socket to host on here")
+		return
+	assert_false(TryOut.enter(get_tree()))
+	NetManager.leave_game()

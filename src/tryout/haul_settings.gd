@@ -59,9 +59,6 @@ extends Resource
 @export var grip_at: float = 0.29
 
 @export_group("Hauling")
-## How far it hauls when nothing is in the way; only the lamp decides, and
-## this is where the scene puts it.
-@export var usual_distance: float = 30.0
 ## How fast you are going as you hit the ground, and how quickly the ground
 ## stops you.
 @export var yank_speed: float = 2.9
@@ -151,6 +148,9 @@ extends Resource
 @export var sway_side: float = 0.022
 @export var sway_up: float = 0.014
 @export var sway_roll: float = 2.2
+## How much quieter its paws skid than an Ashmaw's, since it is beside your ear
+## when they do, dB.
+@export var near_skid_db: float = -9.0
 ## Lumps in the ground: how far apart, how high, m, and how much of a full
 ## shake each gives at a run, 0 to 1.
 @export var lump_spacing: float = 1.7
@@ -164,7 +164,7 @@ extends Resource
 ## until it looks round at you, and until the end card.
 @export var howl_after: float = 1.6
 ## How much quieter it howls next to you than across the field, dB.
-@export var near_howl_db: float = -7.0
+@export var near_howl_db: float = -14.0
 @export var answer_after: float = 3.4
 @export var answer_distance: float = 95.0
 @export var look_back_after: float = 5.0

@@ -27,6 +27,7 @@ static func make(settings: HaulSettings, take_sound: SoundSet, sigh: SoundSet) -
 	archetype.lie_down_seconds = settings.sit_seconds
 	archetype.settle_sound = sigh
 	archetype.sounds = archetype.sounds.duplicate()
+	archetype.sounds.skid = at_level(archetype.sounds.skid, settings.near_skid_db)
 	archetype.pose = _pose(archetype.pose, settings)
 	var attacks: Array[MonsterAttack] = [_spring(archetype.get_attack(LUNGE), settings, take_sound)]
 	archetype.attacks = attacks
@@ -54,17 +55,16 @@ static func jaws(archetype: MonsterArchetype, settings: HaulSettings, head_yaw: 
 	return pivot + turn * (head - pivot + nose_down * JAWS)
 
 
-## It has you beside it: from here on its howl is kept down, as one made an
-## arm's length from somebody's ear.
-static func hush_howl(monster: Monster, settings: HaulSettings) -> void:
-	var howl: SoundSet = monster.archetype.sounds.howl.duplicate()
+## The same sound event, `by_db` louder (less than 0: quieter).
+static func at_level(made: SoundSet, by_db: float) -> SoundSet:
+	var changed: SoundSet = made.duplicate()
 	var layers: Array[SoundLayer] = []
-	for layer: SoundLayer in howl.layers:
-		var quieter: SoundLayer = layer.duplicate()
-		quieter.volume_db += settings.near_howl_db
-		layers.append(quieter)
-	howl.layers = layers
-	monster.archetype.sounds.howl = howl
+	for layer: SoundLayer in made.layers:
+		var moved: SoundLayer = layer.duplicate()
+		moved.volume_db += by_db
+		layers.append(moved)
+	changed.layers = layers
+	return changed
 
 
 static func _pose(from: MonsterPoseSettings, settings: HaulSettings) -> MonsterPoseSettings:

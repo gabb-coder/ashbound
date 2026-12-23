@@ -214,12 +214,13 @@ func _process(_delta: float) -> void:
 func _pitch_to_give() -> float:
 	var tick: float = 1.0 / Engine.physics_ticks_per_second
 	var since: float = _mode_seconds + Engine.get_physics_interpolation_fraction() * tick
+	var thrown: float = deg_to_rad(settings.fall_pitch) * _head.settings.camera_motion
 	var settle: float = deg_to_rad(settings.lying_pitch) - _pitch_before
 	if mode == Mode.FALLING:
-		return deg_to_rad(settings.fall_pitch) * smoothstep(0.0, settings.fall_seconds, since)
+		return thrown * smoothstep(0.0, settings.fall_seconds, since)
 	if mode == Mode.HELD:
 		var eased: float = smoothstep(0.0, settings.fall_seconds * 2.0, since)
-		return lerpf(deg_to_rad(settings.fall_pitch), settle, eased)
+		return lerpf(thrown, settle, eased)
 	return _pitch_given
 
 

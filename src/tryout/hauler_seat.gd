@@ -38,7 +38,8 @@ func _init(monster: Monster, body: DraggedBody, settings: HaulSettings, side: fl
 	_settings = settings
 	_side = side
 	_far_howl = monster.archetype.sounds.howl
-	HaulerBody.hush_howl(monster, settings)
+	# From here on it howls an arm's length from your ear.
+	monster.archetype.sounds.howl = HaulerBody.at_level(_far_howl, settings.near_howl_db)
 
 
 ## Seconds since it sat down; 0 before.
