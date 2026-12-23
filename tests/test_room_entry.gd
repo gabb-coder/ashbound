@@ -109,7 +109,7 @@ func test_starts_with_a_room_to_open_or_a_code_to_type() -> void:
 	assert_eq(_text_of("Status"), LobbyMenu.STATUS_SOLO)
 	assert_eq(_text_of("Message"), "")
 	assert_true((_part("Leave") as Button).disabled)
-	assert_true(_part("Close").has_focus())
+	assert_true(_part("Story").has_focus(), "what there is to begin with")
 
 
 func test_a_page_that_cannot_host_offers_only_the_solo_game() -> void:

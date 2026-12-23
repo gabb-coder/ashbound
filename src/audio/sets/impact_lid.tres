@@ -12,7 +12,7 @@
 [sub_resource type="Resource" id="Layer_ring"]
 script = ExtResource("2_layer")
 streams = Array[AudioStream]([ExtResource("3_ring1"), ExtResource("4_ring2"), ExtResource("5_ring3")])
-volume_db = 0.0
+volume_db = -12.0
 volume_variation_db = 1.0
 pitch_variation_semitones = 0.8
 full_volume_distance = 10.0
@@ -21,7 +21,7 @@ max_distance = 320.0
 [sub_resource type="Resource" id="Layer_strike"]
 script = ExtResource("2_layer")
 streams = Array[AudioStream]([ExtResource("6_strike1"), ExtResource("7_strike2"), ExtResource("8_strike3")])
-volume_db = -2.0
+volume_db = -14.0
 volume_variation_db = 1.0
 pitch_variation_semitones = 1.0
 full_volume_distance = 6.0

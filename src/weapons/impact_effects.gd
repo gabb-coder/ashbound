@@ -14,7 +14,11 @@ extends Node
 ## debris and makes the least noise.
 @export_range(0.0, 1.0) var weakest_burst: float = 0.35
 
-var _decals: Array[Decal] = []
+## Whether marks are Decals, which take on the shape of what they are on, or
+## ImpactMarks.
+var uses_decals: bool = not ImpactMark.is_needed()
+
+var _decals: Array[Node3D] = []
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -62,9 +66,7 @@ func _leave_mark(surface: SurfaceMaterial, hit: HitscanResult, facing: Basis) ->
 	_forget_freed_decals()
 	while _decals.size() >= max_decals:
 		_decals.pop_front().queue_free()
-	var decal: Decal = Decal.new()
-	decal.texture_albedo = surface.decal_texture
-	decal.size = Vector3(surface.decal_size, decal_depth, surface.decal_size)
+	var decal: Node3D = _make_mark(surface)
 	var holder: Node = hit.collider as Node3D
 	(holder if holder != null else get_tree().root).add_child(decal)
 	decal.global_transform = Transform3D(
@@ -73,13 +75,23 @@ func _leave_mark(surface: SurfaceMaterial, hit: HitscanResult, facing: Basis) ->
 	_decals.append(decal)
 	var fade: Tween = decal.create_tween()
 	fade.tween_interval(maxf(surface.decal_seconds - decal_fade_seconds, 0.0))
-	fade.tween_property(decal, ^"albedo_mix", 0.0, decal_fade_seconds)
+	var share: NodePath = ^"albedo_mix" if uses_decals else ^"amount"
+	fade.tween_property(decal, share, 0.0, decal_fade_seconds)
 	fade.tween_callback(decal.queue_free)
 
 
+func _make_mark(surface: SurfaceMaterial) -> Node3D:
+	if not uses_decals:
+		return ImpactMark.new(surface.decal_texture, surface.decal_size)
+	var decal: Decal = Decal.new()
+	decal.texture_albedo = surface.decal_texture
+	decal.size = Vector3(surface.decal_size, decal_depth, surface.decal_size)
+	return decal
+
+
 func _forget_freed_decals() -> void:
-	var kept: Array[Decal] = []
-	for decal: Decal in _decals:
+	var kept: Array[Node3D] = []
+	for decal: Node3D in _decals:
 		if is_instance_valid(decal) and not decal.is_queued_for_deletion():
 			kept.append(decal)
 	_decals = kept

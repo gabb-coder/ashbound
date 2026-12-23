@@ -65,6 +65,54 @@ func test_a_lid_goes_from_the_sledge_to_its_vent_and_is_packed() -> void:
 	assert_between(float(Story.state.get_value(&"vent.two.packed", 0.0)), 0.1, 0.3)
 
 
+func test_the_order_leads_to_a_lid_until_somebody_has_one() -> void:
+	var hud: CanvasLayer = HUD_SCENE.instantiate()
+	add_child_autofree(hud)
+	var order: ObjectiveLine = hud.find_children("*", "ObjectiveLine", true, false)[0]
+	var camera: Camera3D = Camera3D.new()
+	add_child_autofree(camera)
+	camera.make_current()
+	for lid: Array in [[&"lid.a", TWO], [&"lid.b", &"vent.five"]]:
+		Story.set_carry(lid[0], 0, Vector3.ZERO, 0.0)
+		Story.change({lid[1]: StoryState.LID_LIDDED, StringName(lid[1] + ".lid"): lid[0]})
+	Story.change({&"step": &"lid_six"})
+	await wait_process_frames(2)
+	assert_eq(order.get_text(), "FETCH A LID FOR VENT SIX")
+	var way: Vector3 = _level.get_place(&"sledge").global_position
+	assert_almost_eq(float(order.get_distance()), Vector2(way.x, way.z).length(), 1.5, "the sledge")
+	Story.set_carry(&"lid.c", 0, Vector3(20.0, 0.0, -21.0), 0.0)
+	await wait_process_frames(2)
+	assert_eq(order.get_distance(), 29, "the last lid, left in the yard")
+	Story.set_carry(&"lid.c", ME, Vector3.ZERO, 0.0)
+	await wait_process_frames(2)
+	way = _level.get_place(&"vent.six").global_position
+	assert_eq(order.get_text(), "TAKE THE LID TO VENT SIX")
+	assert_eq(order.get_distance(), roundi(Vector2(way.x, way.z).length()))
+
+
+func test_a_vent_says_why_nothing_can_be_done_there() -> void:
+	var prompt: HudHoldPrompt = (
+		load("res://src/ui/story/hold_prompt.tscn") as PackedScene).instantiate()
+	add_child_autofree(prompt)
+	var camera: Camera3D = Camera3D.new()
+	add_child_autofree(camera)
+	camera.position = _level.get_place(TWO).global_position + Vector3(0.0, 1.6, 1.5)
+	camera.rotation.x = deg_to_rad(-40.0)
+	camera.make_current()
+	Story.change({&"step": &"lid_two"})
+	await wait_process_frames(2)
+	assert_eq(prompt.get_notice_text(), Vent.NEEDS_LID)
+	Story.set_carry(&"lid.a", ME, Vector3.ZERO, 0.0)
+	await wait_process_frames(2)
+	assert_eq(prompt.get_notice_text(), "", "it can be set")
+	Story.change({&"step": &"lid_five"})
+	await wait_process_frames(2)
+	assert_eq(prompt.get_notice_text(), Vent.NOT_YET)
+	camera.position.z += 6.0
+	await wait_process_frames(2)
+	assert_eq(prompt.get_notice_text(), "", "from further off")
+
+
 func _stand_at(place: StringName) -> void:
 	var at: Vector3 = WorldOrigin.to_world(_level.get_place(place).global_position)
 	GameState.set_player_position(ME, Vector3(at.x, 0.0, at.z + 0.8))

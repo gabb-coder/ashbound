@@ -25,6 +25,10 @@ extends Resource
 @export var lamp_radius: float = 17.0
 ## It keeps this far from hot ground and from the Standing Man.
 @export var keep_clear: float = 3.0
+## Out here you are told that you are far from the lamp, and here it lets you
+## go and the try-out ends: nobody is hauled from further off than that.
+@export var far_out: float = 65.0
+@export var too_far_out: float = 85.0
 
 @export_group("Standing still")
 ## Slower than this counts as standing still, and faster than this as
@@ -111,7 +115,12 @@ extends Resource
 @export var sit_seconds: float = 0.7
 ## Where it sits, from your shoulders: down your side, and out from it.
 @export var sit_along: float = 1.75
-@export var sit_aside: float = 1.15
+@export var sit_aside: float = 1.55
+## and how far it faces across you from the way your feet point: side on to
+## you, with its head clear of your legs, degrees.
+@export var sit_facing: float = 50.0
+## How fast it steps off you sideways before it turns.
+@export var step_off_speed: float = 1.1
 
 @export_group("Your body")
 ## Shoulders to soles, and shoulders to hips.
@@ -139,6 +148,11 @@ extends Resource
 @export var most_look_down: float = 40.0
 
 @export_group("What you see and feel")
+## The view follows your body round this quickly, per second, but turns no
+## faster than this, degrees/s: with all camera motion, and with none.
+@export var view_turn_rate: float = 14.0
+@export var view_turn_speed: float = 270.0
+@export var view_turn_speed_calm: float = 110.0
 ## How far your head is thrown back as you go down, degrees, and which way it
 ## then points: along your own legs.
 @export var fall_pitch: float = 24.0
@@ -163,11 +177,23 @@ extends Resource
 ## After it lets go: until it howls, until the answer comes from far off,
 ## until it looks round at you, and until the end card.
 @export var howl_after: float = 1.6
+## It keeps its muzzle up this long, and howls again this far into it.
+@export var howl_held_seconds: float = 2.4
+@export var second_howl_after: float = 1.2
 ## How much quieter it howls next to you than across the field, dB.
 @export var near_howl_db: float = -14.0
 @export var answer_after: float = 3.4
 @export var answer_distance: float = 95.0
 @export var look_back_after: float = 5.0
-@export var end_after: float = 10.5
+@export var end_after: float = 11.5
 ## After you shot it, how long until the card that says so.
 @export var shot_card_after: float = 4.0
+
+
+## How far the view turns in `delta` s with `left` still to turn, radians.
+## `camera_motion` is the player's setting, 0 to 1.
+func view_turn(left: float, camera_motion: float, delta: float) -> float:
+	var fastest: float = deg_to_rad(
+		lerpf(view_turn_speed_calm, view_turn_speed, camera_motion)
+	) * delta
+	return clampf(left * (1.0 - exp(-view_turn_rate * delta)), -fastest, fastest)

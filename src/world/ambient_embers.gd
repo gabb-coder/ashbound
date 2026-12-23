@@ -13,6 +13,8 @@ extends GPUParticles3D
 
 
 func _ready() -> void:
+	if SoftParticles.are_lost():
+		SoftParticles.harden(self)
 	EventBus.world_origin_shifted.connect(_on_world_origin_shifted)
 
 

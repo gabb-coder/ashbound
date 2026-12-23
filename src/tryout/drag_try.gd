@@ -17,6 +17,7 @@ const HINT_WATCH: String = "Something is out there. Listen."
 const HINT_STILL: String = "Stand still. Lower your weapon. Let it come."
 const HINT_AWAY: String = "Walk away from the lamp, out into the dark."
 const HINT_WARY: String = "You scared it off. Stand still and it will come back."
+const HINT_FAR: String = "You are too far out. Go back to the lamp."
 const HINT_UP: String = "Move to get up"
 ## Still this long with it near, and the help goes away; it is working.
 const HINT_ENOUGH: float = 0.4
@@ -103,6 +104,7 @@ func _add_hauler() -> void:
 	monster = HaulerBody.make(settings, sounds.grip, sounds.sigh)
 	monster.position = start_at + Vector3(4.0, 0.0, settings.first_seen)
 	add_child(monster)
+	HaulerFace.put_on(monster.get_node(^"Figure") as MonsterFigure)
 	monster.motor.facing = 0.0
 	hauler = Hauler.new(
 		monster, player, rider, settings, sounds, Vector3.ZERO, _field.vent_at
@@ -117,6 +119,8 @@ func _help() -> String:
 		return HINT_UP if is_time and rider.mode == HauledPlayer.Mode.LYING else ""
 	if not rider.is_free():
 		return ""
+	if _from_the_lamp() > settings.far_out:
+		return HINT_FAR
 	match hauler.phase:
 		Hauler.Phase.WATCHING:
 			return HINT_WATCH if hauler.phase_seconds < settings.watch_seconds else ""
@@ -141,7 +145,16 @@ func _step_ending(delta: float) -> void:
 		Hauler.Phase.DEAD, Hauler.Phase.LEAVING:
 			_over_for += delta
 			if _over_for > settings.shot_card_after:
-				_end(DragTryCard.Card.SHOT)
+				var after: bool = hauler.has_brought_you()
+				_end(DragTryCard.Card.SHOT_AFTER if after else DragTryCard.Card.SHOT)
+	if not _is_over and rider.is_free() and _from_the_lamp() > settings.too_far_out:
+		hauler.leave()
+		_end(DragTryCard.Card.TOO_FAR)
+
+
+## How far off the lamp you are, m; it stands at the middle.
+func _from_the_lamp() -> float:
+	return Vector2(player.global_position.x, player.global_position.z).length()
 
 
 func _wants_up() -> bool:

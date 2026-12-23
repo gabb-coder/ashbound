@@ -24,6 +24,7 @@ func after_each() -> void:
 	GameState.world_kind = GameState.WorldKind.FREE
 	Story.state = StoryState.new()
 	Story._messages.lines.forget()
+	Story._messages.live.forget()
 	Story.host_left_card = false
 	GameState.menu_open = false
 	EndCard.forget_leaving()

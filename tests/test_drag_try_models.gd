@@ -15,7 +15,7 @@ func before_each() -> void:
 
 func _stand(stillness: Stillness, seconds: float, speed: float = 0.0, aim: float = 0.0) -> void:
 	for _tick: int in roundi(seconds / TICK):
-		stillness.step(speed, aim, TICK)
+		stillness.step(speed, aim, true, TICK)
 
 
 func test_three_seconds_of_standing_still_lets_it_come() -> void:
@@ -30,22 +30,46 @@ func test_walking_or_aiming_starts_the_wait_again_without_scaring_it() -> void:
 	for how: Vector2 in [Vector2(4.0, 0.0), Vector2(0.0, 1.0)]:
 		var stillness: Stillness = Stillness.new(settings)
 		_stand(stillness, 4.0)
-		stillness.step(how.x, how.y, TICK)
+		stillness.step(how.x, how.y, true, TICK)
 		assert_false(stillness.is_willing(), str(how))
 		assert_false(stillness.is_still(), str(how))
 		assert_false(stillness.scares(), str(how))
 
 
+func test_hopping_on_the_spot_is_not_standing_still() -> void:
+	var stillness: Stillness = Stillness.new(settings)
+	_stand(stillness, 4.0)
+	stillness.step(0.0, 0.0, false, TICK)
+	assert_false(stillness.is_still())
+	assert_false(stillness.scares())
+
+
+func test_the_view_comes_round_no_faster_than_a_head_can_bear() -> void:
+	for motion: float in [0.0, 1.0]:
+		var most: float = lerpf(settings.view_turn_speed_calm, settings.view_turn_speed, motion)
+		var left: float = PI
+		var fastest: float = 0.0
+		var seconds: float = 0.0
+		while left > 0.02 and seconds < 5.0:
+			var turn: float = settings.view_turn(left, motion, TICK)
+			fastest = maxf(fastest, rad_to_deg(turn) / TICK)
+			left -= turn
+			seconds += TICK
+		assert_almost_eq(fastest, most, 0.5, "all of it, and no more")
+		assert_lt(seconds, 180.0 / most + 0.4, "and it gets there")
+	assert_lt(settings.view_turn_speed, 301.0)
+
+
 func test_running_or_shooting_scares_it() -> void:
 	var stillness: Stillness = Stillness.new(settings)
-	stillness.step(settings.running_speed, 0.0, TICK)
+	stillness.step(settings.running_speed, 0.0, true, TICK)
 	assert_true(stillness.scares(), "running")
 	_stand(stillness, 4.0)
 	stillness.hear_shot()
-	stillness.step(0.0, 0.0, TICK)
+	stillness.step(0.0, 0.0, true, TICK)
 	assert_true(stillness.scares(), "a shot")
 	assert_false(stillness.is_willing(), "a shot")
-	stillness.step(0.0, 0.0, TICK)
+	stillness.step(0.0, 0.0, true, TICK)
 	assert_false(stillness.scares(), "a shot scares once")
 
 

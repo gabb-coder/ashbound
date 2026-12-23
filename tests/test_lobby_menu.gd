@@ -62,6 +62,13 @@ func test_starts_open_and_solo() -> void:
 	assert_true(_disabled("Leave"))
 
 
+func test_first_suggests_the_story_and_later_going_back_to_the_game() -> void:
+	assert_eq(get_viewport().gui_get_focus_owner(), _menu.get_node("%Story"))
+	_menu.set_open(false)
+	_menu.set_open(true)
+	assert_eq(get_viewport().gui_get_focus_owner(), _menu.get_node("%Close"))
+
+
 func test_can_start_closed() -> void:
 	_menu.free()
 	_menu = _make_menu(false)

@@ -36,6 +36,7 @@ var _plate: Node3D
 ## Which way it goes over, in the drone's own space.
 var _fall_way: Vector3 = Vector3.FORWARD
 var _free_roam: Dictionary[StringName, float] = {}
+var _name_in_free_roam: String = ""
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -114,6 +115,8 @@ func _take_over() -> void:
 	hum.volume_db = feel.hum_level_db
 	drone.hides_when_down = false
 	var damageable: Damageable = drone.get_damageable()
+	_name_in_free_roam = damageable.display_name
+	damageable.display_name = man_name
 	damageable.hit_taken.connect(_on_hit_taken)
 	damageable.died.connect(_on_died)
 	damageable.revived.connect(_on_revived)
@@ -126,6 +129,7 @@ func _take_over() -> void:
 
 func _let_go() -> void:
 	var damageable: Damageable = drone.get_damageable()
+	damageable.display_name = _name_in_free_roam
 	damageable.hit_taken.disconnect(_on_hit_taken)
 	damageable.died.disconnect(_on_died)
 	damageable.revived.disconnect(_on_revived)

@@ -22,10 +22,13 @@ func hear_shot() -> void:
 	_shot = true
 
 
-## `speed` is the player's own, m/s; `aim_amount` 0 to 1.
-func step(speed: float, aim_amount: float, delta: float) -> void:
+## `speed` is the player's own, m/s; `aim_amount` 0 to 1. Whoever hops on the
+## spot, off the ground, does not stand still.
+func step(speed: float, aim_amount: float, on_ground: bool, delta: float) -> void:
 	_scared = _shot or speed >= settings.running_speed
-	var moves: bool = speed > settings.still_speed or aim_amount > settings.aiming_from
+	var moves: bool = (
+		not on_ground or speed > settings.still_speed or aim_amount > settings.aiming_from
+	)
 	held_for = 0.0 if moves or _scared else held_for + delta
 	_shot = false
 

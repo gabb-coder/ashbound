@@ -57,6 +57,20 @@ func test_a_lid_goes_only_on_the_vent_whose_turn_it_is() -> void:
 	assert_true(_may(&"set.vent.five"))
 
 
+func test_the_vent_whose_turn_it_is_smokes_highest_until_it_has_its_lid() -> void:
+	Story.change({&"step": &"lid_two"})
+	await wait_seconds(1.6)
+	assert_almost_eq(_smoke_size(TWO), FEEL.wanted_plume, 0.05)
+	assert_almost_eq(_smoke_size(FIVE), 1.0, 0.001)
+	_set_lid(TWO, &"lid.a")
+	await wait_seconds(1.6)
+	assert_almost_eq(_smoke_size(TWO), 1.0, 0.05)
+
+
+func _smoke_size(id: StringName) -> float:
+	return (_vent(id).get_node("Smoke") as Node3D).scale.y
+
+
 func test_the_holds_take_as_long_as_the_plan_says() -> void:
 	assert_eq(_level.get_holdable(&"set.vent.six").seconds, 1.5)
 	assert_eq(_level.get_holdable(&"pack.vent.six").seconds, 12.0)

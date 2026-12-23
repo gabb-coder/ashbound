@@ -4,7 +4,7 @@ extends Control
 ## Take a lid", with a bar that fills while they, or friends, are at it and
 ## shows what was done before. With a lid in their hands, how to put it down.
 ## Hidden while there is a teammate to revive, whose prompt goes there
-## (HudDownedOverlay).
+## (HudDownedOverlay). At a vent where nothing can be done, why.
 ##
 ## It shows the thing PlayerHandsLink finds (EventBus.
 ## local_hold_target_changed) as Story and the Holdable have it, and decides
@@ -13,6 +13,7 @@ extends Control
 const HOLD_FORMAT: String = "Hold %s  -  %s"
 const PUT_DOWN_FORMAT: String = "%s  -  Put the lid down"
 const TAP_FORMAT: String = "Tap %s  -  Put the lid down"
+const HOLDS: HoldSettings = preload("res://src/story/default_hold_settings.tres")
 
 @export var font: Font
 @export var detail_font: Font
@@ -40,6 +41,7 @@ const TAP_FORMAT: String = "Tap %s  -  Put the lid down"
 var _thing: Holdable
 var _revive_target: int = 0
 var _was_showing: bool = false
+var _notice: String = ""
 
 
 func _ready() -> void:
@@ -49,7 +51,10 @@ func _ready() -> void:
 
 ## Redrawn every frame while anything is shown: the bar fills.
 func _process(_delta: float) -> void:
-	var showing: bool = get_prompt_text() != "" or get_put_down_text() != ""
+	_notice = _find_notice()
+	var showing: bool = (
+		get_prompt_text() != "" or get_put_down_text() != "" or get_notice_text() != ""
+	)
 	if showing or _was_showing:
 		queue_redraw()
 	_was_showing = showing
@@ -59,6 +64,11 @@ func get_prompt_text() -> String:
 	if not is_instance_valid(_thing) or _is_reviving():
 		return ""
 	return HOLD_FORMAT % [_key(), _thing.prompt]
+
+
+## What stands in the prompt's place while there is nothing to hold.
+func get_notice_text() -> String:
+	return _notice if get_prompt_text() == "" and not _is_reviving() else ""
 
 
 ## With something to hold in reach, only a tap puts the lid down.
@@ -84,6 +94,9 @@ func get_share() -> float:
 func _draw() -> void:
 	var centre: Vector2 = size * 0.5
 	_draw_centred(font, get_prompt_text(), font_size, centre.y + prompt_offset, text_color)
+	_draw_centred(
+		detail_font, get_notice_text(), detail_font_size, centre.y + prompt_offset, detail_color
+	)
 	_draw_centred(
 		detail_font, get_put_down_text(), detail_font_size, centre.y + detail_offset, detail_color
 	)
@@ -111,6 +124,23 @@ func _draw_centred(
 		text_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, text_size, 5, outline_color
 	)
 	draw_string(text_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, text_size, tint)
+
+
+## What the vent the player stands at and looks at has to say to them.
+func _find_notice() -> String:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if camera == null or not Story.is_active():
+		return ""
+	for node: Node in get_tree().get_nodes_in_group(StoryLevel.PLACE_GROUP):
+		var vent: Vent = node as Vent
+		if vent == null:
+			continue
+		var hold: Holdable = vent.get_holdables()[0]
+		var way: Vector3 = hold.global_position - camera.global_position
+		var angle: float = way.angle_to(-camera.global_basis.z)
+		if way.length() <= hold.reach and angle <= deg_to_rad(HOLDS.look_angle_degrees):
+			return vent.notice_for(NetManager.local_player_id())
+	return ""
 
 
 func _key() -> String:

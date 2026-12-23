@@ -344,8 +344,9 @@ delay = 2.0
 [sub_resource type="Resource" id="Step_lid_two"]
 script = ExtResource("2_story_step")
 id = &"lid_two"
-objective = "Take a lid to Vent Two."
+objective = "Take the lid to Vent Two."
 target = &"vent.two"
+fetch_objective = "Fetch a lid for Vent Two."
 later_objectives = Array[ExtResource("6_story_objective")]([SubResource("Order_two_pack"), SubResource("Order_two_after")])
 enter_lines = Array[ExtResource("5_story_cued_line")]([SubResource("Say_start_with_two")])
 done = SubResource("If_two_done")
@@ -387,8 +388,9 @@ text = "Stand back from the vent."
 [sub_resource type="Resource" id="Step_lid_five"]
 script = ExtResource("2_story_step")
 id = &"lid_five"
-objective = "Take a lid to Vent Five."
+objective = "Take the lid to Vent Five."
 target = &"vent.five"
+fetch_objective = "Fetch a lid for Vent Five."
 later_objectives = Array[ExtResource("6_story_objective")]([SubResource("Order_five_pack"), SubResource("Order_five_after")])
 done = SubResource("If_five_done")
 next = &"lid_six"
@@ -418,8 +420,9 @@ target = &"vent.six"
 [sub_resource type="Resource" id="Step_lid_six"]
 script = ExtResource("2_story_step")
 id = &"lid_six"
-objective = "Take a lid to Vent Six."
+objective = "Take the lid to Vent Six."
 target = &"vent.six"
+fetch_objective = "Fetch a lid for Vent Six."
 later_objectives = Array[ExtResource("6_story_objective")]([SubResource("Order_six_pack"), SubResource("Order_six_after")])
 done = SubResource("If_six_done")
 next = &"peg"
@@ -457,10 +460,18 @@ script = ExtResource("4_story_condition")
 kind = 9
 parts = Array[Resource]([SubResource("If_peg_over_in_peace"), SubResource("If_never_at_peace")])
 
+[sub_resource type="Resource" id="Order_peg_after"]
+script = ExtResource("6_story_objective")
+when = SubResource("If_peg_down")
+text = "Wait for word from Pask."
+target = &"peg"
+
 [sub_resource type="Resource" id="Step_peg"]
 script = ExtResource("2_story_step")
 id = &"peg"
-objective = "Wait for word from Pask."
+objective = "Look back to Peg."
+target = &"peg"
+later_objectives = Array[ExtResource("6_story_objective")]([SubResource("Order_peg_after")])
 done = SubResource("If_peg_done")
 next = &"end_card"
 

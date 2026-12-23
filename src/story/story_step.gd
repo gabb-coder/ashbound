@@ -8,6 +8,10 @@ extends Resource
 @export var objective: String = ""
 ## The place the compass points to. Empty for none.
 @export var target: StringName = &""
+## The order while `objective` needs a lid and nobody in the crew has one in
+## their hands; the compass then points to the nearest that is free. Empty if
+## `objective` needs none.
+@export var fetch_objective: String = ""
 ## Orders that take the place of `objective` as the job goes on. The last
 ## one whose `when` is met is shown.
 @export var later_objectives: Array[StoryObjective] = []
@@ -29,6 +33,12 @@ func objective_text(state: StoryState) -> String:
 func objective_target(state: StoryState) -> StringName:
 	var later: StoryObjective = _later_objective(state)
 	return later.target if later != null else target
+
+
+## Whether the crew has to get hold of a lid first. `is_carried`: somebody
+## has one.
+func needs_fetching(state: StoryState, is_carried: bool) -> bool:
+	return fetch_objective != "" and not is_carried and _later_objective(state) == null
 
 
 func _later_objective(state: StoryState) -> StoryObjective:

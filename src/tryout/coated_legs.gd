@@ -18,7 +18,23 @@ const FOOT_HEIGHT: float = 0.09
 const TOES_OUT: float = 0.45
 const FEET_APART: float = 0.15
 const LYING_HIPS: float = 0.13
-const COAT_COLOR: Color = Color(0.24, 0.205, 0.165)
+## The rolls of the trunk: how wide the first and the last are, where they
+## begin and how far they go, m, and how many.
+const TRUNK_WIDE: Vector2 = Vector2(0.17, 0.15)
+const TRUNK_TOP: float = -0.09
+const TRUNK_LENGTH: float = 0.66
+const TRUNK_ROLLS: int = 6
+const TRUNK_SHAPE: Vector3 = Vector3(1.25, 1.0, 0.7)
+## A roll is this much longer than its share, so that the seams across are
+## creases and not gaps.
+const FATNESS: float = 1.75
+## Where seams go down the coat, in half widths from the middle, and how
+## thick they are, in radii of the roll.
+const SEAMS: Array[float] = [-0.6, 0.0, 0.6]
+const SEAM_THICK: float = 0.018
+const COAT_COLOR: Color = Color(0.4, 0.345, 0.275)
+const BOOT_COLOR: Color = Color(0.115, 0.085, 0.065)
+const SOLE_COLOR: Color = Color(0.05, 0.047, 0.045)
 ## The suit's cloth, whose weave the coat's is.
 const CLOTH_OF: String = "ShinMeshLeft"
 const STRAP_COLOR: Color = Color(0.09, 0.075, 0.06)
@@ -45,12 +61,19 @@ func _ready() -> void:
 	_strap.albedo_color = STRAP_COLOR
 	_strap.roughness = 0.7
 	var figure: Node = (load(FIGURE) as PackedScene).instantiate()
-	_coat = _cloth(figure.get_node(^"ShinLeft"))
+	var shin: Node = figure.get_node(^"ShinLeft")
+	_coat = _cloth(shin, COAT_COLOR)
+	var leather: StandardMaterial3D = _cloth(shin, BOOT_COLOR)
+	var rubber: StandardMaterial3D = _cloth(shin, SOLE_COLOR)
 	for side: String in ["Left", "Right"]:
+		for plate: String in ["Knee", "ShinPlate"]:
+			figure.get_node(NodePath("Shin%s/%s%s" % [side, plate, side])).free()
 		_thighs.append(_borrow(figure, "Thigh" + side))
 		_shins.append(_borrow(figure, "Shin" + side))
-		_feet.append(_borrow(figure, "Foot" + side))
+		_feet.append(PaddedBoot.new(leather, rubber))
+		add_child(_feet[-1])
 		_roll_up(_thighs[-1], 0.135, 0.12, 0.04, 0.36, 3, Vector3.ONE)
+		_roll_up(_shins[-1], 0.105, 0.09, 0.03, 0.3, 3, Vector3.ONE)
 		for arm: Array[Node3D] in [_upper_arms, _forearms]:
 			var part: Node3D = Node3D.new()
 			add_child(part)
@@ -120,14 +143,44 @@ func _trail_arm(
 ## Hangs down its own -Y from the shoulders to the hips, its front -Z:
 ## padding sewn across in rolls, and a belt.
 func _build_trunk() -> void:
-	_roll_up(_trunk, 0.17, 0.15, -0.09, 0.66, 6, Vector3(1.25, 1.0, 0.7))
+	_roll_up(
+		_trunk, TRUNK_WIDE.x, TRUNK_WIDE.y, TRUNK_TOP, TRUNK_LENGTH, TRUNK_ROLLS,
+		TRUNK_SHAPE
+	)
 	for side: float in [-1.0, 1.0]:
 		var shoulder: Node3D = Node3D.new()
 		shoulder.position = Vector3(side * 0.17, -0.09, 0.03)
 		shoulder.rotation.z = side * 0.95
 		_trunk.add_child(shoulder)
 		_roll_up(shoulder, 0.09, 0.085, 0.0, 0.16, 2, Vector3.ONE)
+	_sew()
 	_ring(_trunk, 0.125, 0.165, Vector3(0.0, -0.5, 0.0), Vector3(1.27, 1.6, 0.74))
+
+
+## Seams sewn down the coat over its rolls, the middle one where it closes.
+func _sew() -> void:
+	var each: float = TRUNK_LENGTH / TRUNK_ROLLS
+	for index: int in TRUNK_ROLLS:
+		var wide: float = lerpf(TRUNK_WIDE.x, TRUNK_WIDE.y, float(index) / (TRUNK_ROLLS - 1))
+		for across: float in SEAMS:
+			var share: float = sqrt(1.0 - across * across)
+			var seam: MeshInstance3D = MeshInstance3D.new()
+			var loop: TorusMesh = TorusMesh.new()
+			loop.inner_radius = 1.0 - SEAM_THICK
+			loop.outer_radius = 1.0 + SEAM_THICK
+			loop.rings = 48
+			loop.ring_segments = 6
+			loop.material = _strap
+			seam.mesh = loop
+			# A hoop round the roll, standing along the body.
+			seam.basis = Basis(
+				Vector3(0.0, each * FATNESS * 0.5 * share, 0.0), Vector3(wide, 0.0, 0.0),
+				Vector3(0.0, 0.0, wide * TRUNK_SHAPE.z * share)
+			)
+			seam.position = Vector3(
+				across * wide * TRUNK_SHAPE.x, TRUNK_TOP - each * (index + 0.5), 0.0
+			)
+			_trunk.add_child(seam)
 
 
 ## `count` rolls of padding down `under`'s -Y from `top`, over `length` m,
@@ -141,8 +194,7 @@ func _roll_up(
 		var roll: MeshInstance3D = MeshInstance3D.new()
 		var ball: SphereMesh = SphereMesh.new()
 		ball.radius = lerpf(wide, narrow, float(index) / maxf(count - 1.0, 1.0))
-		# Fatter than its share, so that the seams are creases and not gaps.
-		ball.height = each * 1.75
+		ball.height = each * FATNESS
 		ball.radial_segments = 28
 		ball.rings = 10
 		ball.material = _coat
@@ -169,13 +221,15 @@ func _borrow(figure: Node, part_name: String) -> Node3D:
 	figure.remove_child(part)
 	part.owner = null
 	add_child(part)
+	for limb: MeshInstance3D in part.get_children():
+		limb.material_override = _coat
 	return part
 
 
-## The suit's cloth in the coat's own colour.
-func _cloth(shin: Node) -> StandardMaterial3D:
+## The suit's cloth, grain and all, in a colour of its own.
+func _cloth(shin: Node, color: Color) -> StandardMaterial3D:
 	var suit: MeshInstance3D = shin.get_node(NodePath(CLOTH_OF)) as MeshInstance3D
 	var cloth: StandardMaterial3D = suit.mesh.surface_get_material(0).duplicate()
-	cloth.albedo_color = COAT_COLOR
+	cloth.albedo_color = color
 	cloth.normal_scale = 0.9
 	return cloth

@@ -10,6 +10,7 @@ extends StaticBody3D
 ## It stops rounds. People walk over one that lies flat, and round one that
 ## stands on the sledge.
 
+const GROUP: StringName = &"story_lids"
 ## The drawing layer lids are on, so that a fire under one does not light it
 ## from above.
 const DRAWING_LAYER: int = 1 << 10
@@ -41,6 +42,7 @@ var _shape: BoxShape3D = BoxShape3D.new()
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	add_child(_figure)
 	_figure.set_visual_layers(DRAWING_LAYER)
 	_collider.shape = _shape
@@ -77,9 +79,13 @@ func settle() -> void:
 	_go()
 
 
+## Whether it is there for somebody to take: on the sledge or on the ground.
+func is_free() -> bool:
+	return _place.kind == LidPlace.Kind.SLEDGE or _place.kind == LidPlace.Kind.GROUND
+
+
 func _may_take(peer_id: int) -> bool:
-	var is_about: bool = _place.kind == LidPlace.Kind.SLEDGE or _place.kind == LidPlace.Kind.GROUND
-	return is_about and Story.carried_by(peer_id) == &""
+	return is_free() and Story.carried_by(peer_id) == &""
 
 
 func _on_taken(peer_ids: PackedInt32Array) -> void:

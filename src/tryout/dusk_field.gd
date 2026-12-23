@@ -22,7 +22,8 @@ const HOT_COLOR: Color = Color(1.0, 0.36, 0.0)
 ## Extinction, 1/m: half of what is 32 m off is gone.
 @export var haze_density: float = 0.021
 @export var exposure: float = 1.35
-## The ground is this wide each way, m: more than anyone runs in a minute.
+## The ground is this wide each way, m: from as far as the try-out lets you
+## go (HaulSettings.too_far_out) its edge is lost in the haze.
 @export var ground_width: float = 1000.0
 @export_group("Vent")
 @export var vent_at: Vector3 = Vector3(3.1, 0.0, 12.0)

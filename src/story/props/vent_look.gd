@@ -12,6 +12,8 @@ var reach: float = 1.0
 var light: float = 1.0
 var sparks: float = 1.0
 var smoke: float = 1.0
+## How big the smoke stands, against an open vent's.
+var plume: float = 1.0
 ## The fire's sound against an open vent's, dB and semitones.
 var fire_db: float = 0.0
 var fire_semitones: float = 0.0
@@ -39,7 +41,7 @@ static func is_dying(since: float, flares: bool, feel: StoryFeel) -> bool:
 ## Goes `share` (0 to 1) of the way to `to`.
 func ease_to(to: VentLook, share: float) -> void:
 	for property: StringName in [
-		&"heat", &"reach", &"light", &"sparks", &"smoke", &"fire_db", &"fire_semitones",
+		&"heat", &"reach", &"light", &"sparks", &"smoke", &"plume", &"fire_db", &"fire_semitones",
 	]:
 		set(property, lerpf(get(property), to.get(property), share))
 

@@ -7,13 +7,15 @@ extends CanvasLayer
 signal chosen(choice: Choice)
 
 enum Choice { START, CARRY_ON, AGAIN, LEAVE }
-enum Card { NONE, START, PAUSE, END, SHOT }
+enum Card { NONE, START, PAUSE, END, SHOT, SHOT_AFTER, TOO_FAR }
 
 const TITLES: Dictionary[Card, String] = {
 	Card.START: "STAND STILL",
 	Card.PAUSE: "PAUSED",
 	Card.END: "THAT WAS IT",
 	Card.SHOT: "YOU SHOT IT",
+	Card.SHOT_AFTER: "YOU SHOT IT",
+	Card.TOO_FAR: "IT LET YOU GO",
 }
 const TEXTS: Dictionary[Card, String] = {
 	Card.START: (
@@ -35,6 +37,15 @@ const TEXTS: Dictionary[Card, String] = {
 	),
 	Card.SHOT: (
 		"It came for you and you shot it, so there is nobody to take you to the light.\n\n"
+		+ "Try again, and this time let it come: stand still, do not aim, do not shoot."
+	),
+	Card.SHOT_AFTER: (
+		"It had brought you to the light and told the others where you are. "
+		+ "Then you shot it, and it left.\n\n"
+		+ "One question: did you mean to? Was it still something to be afraid of?"
+	),
+	Card.TOO_FAR: (
+		"You went a long way from the lamp, and it does not follow that far.\n\n"
 		+ "Try again, and this time let it come: stand still, do not aim, do not shoot."
 	),
 }
