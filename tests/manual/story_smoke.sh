@@ -13,7 +13,7 @@
 # with a stand-in for a poor connection between the peers:
 #   LAG=120 JITTER=40 LOSS=10 tests/manual/story_smoke.sh
 # Set STILLS to a folder (absolute) for a picture of what the guest sees
-# every few seconds; that needs xvfb-run.
+# every few seconds, or with FILMED=host the host; that needs xvfb-run.
 set -u
 
 GODOT="${GODOT:-godot}"
@@ -22,6 +22,7 @@ LAG="${LAG:-0}"
 JITTER="${JITTER:-0}"
 LOSS="${LOSS:-0}"
 STILLS="${STILLS:-}"
+FILMED="${FILMED:-guest}"
 UNTIL="${UNTIL:-420}"
 LINK=()
 if [ "$LAG" != 0 ] || [ "$JITTER" != 0 ] || [ "$LOSS" != 0 ]; then
@@ -34,7 +35,7 @@ FAILURES=0
 
 run_peer() { # role, start
 	local screen=("$GODOT" --headless) more=()
-	if [ "$1" = guest ] && [ -n "$STILLS" ]; then
+	if [ "$1" = "$FILMED" ] && [ -n "$STILLS" ]; then
 		screen=(xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --audio-driver Dummy
 			--resolution 960x540 --rendering-method gl_compatibility)
 		more=("--stills=$STILLS" --every=3)
@@ -126,9 +127,11 @@ check "it seals Vent Six by itself" "$(count guest vent.six:lidded)" "1"
 check "every line has been said once" \
 	"$(order guest 'line:[a-z_]+' | tr ' ' '\n' | sort | uniq -d | wc -l | tr -d ' ') $(field "$(grep 'event=finished ' "$LOGS/guest.log")" lines)" "0 10"
 
+check "the host believed every step of everyone" \
+	"$(field "$(grep 'event=leaves ' "$LOGS/host.log")" refused)" "0"
+# The two that are let pass are the software renderer's, when filmed.
 for role in host guest late; do
-	check "$role: every step was believed" "$(field "$(tail -n 200 "$LOGS/$role.log" | grep 'event=tick ' | tail -n 1)" refused)" "0"
-	check "$role: no errors or warnings logged" "$(grep -c -E 'ERROR|WARNING' "$LOGS/$role.log")" "0"
+	check "$role: no errors or warnings logged" "$(grep -E 'ERROR|WARNING' "$LOGS/$role.log" | grep -c -v -E 'V-Sync|SSAO')" "0"
 done
 grep -E 'event=finished ' "$LOGS/guest.log" | sed 's/.* t=\([0-9.]*\).*/took \1 s/'
 

@@ -21,6 +21,8 @@ const TAP_FORMAT: String = "Tap %s  -  Put the lid down"
 @export var fill_color: Color = UiPalette.EMBER_HOT
 @export var track_color: Color = Color(1.0, 1.0, 1.0, 0.18)
 @export var outline_color: Color = UiPalette.OUTLINE
+## Behind each line, so that it reads over sunlit ground.
+@export var shade_color: Color = Color(UiPalette.SOOT, 0.5)
 
 @export_group("Layout")
 @export var font_size: int = 26
@@ -32,6 +34,8 @@ const TAP_FORMAT: String = "Tap %s  -  Put the lid down"
 @export var bar_offset: float = 176.0
 @export var detail_offset: float = 212.0
 @export var bar_size: Vector2 = Vector2(220.0, 5.0)
+## How far the shade reaches past a line, px.
+@export var shade_margin: Vector2 = Vector2(12.0, 1.0)
 
 var _thing: Holdable
 var _revive_target: int = 0
@@ -99,6 +103,10 @@ func _draw_centred(
 		return
 	var width: float = text_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, text_size).x
 	var at: Vector2 = Vector2((size.x - width) * 0.5, baseline)
+	var top: Vector2 = Vector2(at.x, at.y - text_font.get_ascent(text_size))
+	var line: Rect2 = Rect2(top, Vector2(width, text_font.get_height(text_size)))
+	draw_rect(line.grow_individual(
+		shade_margin.x, shade_margin.y, shade_margin.x, shade_margin.y), shade_color)
 	draw_string_outline(
 		text_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, text_size, 5, outline_color
 	)

@@ -97,6 +97,18 @@ dot. The look is tuned for the Forward+ renderer (the project default). The
 Compatibility renderer has no ambient occlusion and no glow in the haze
 toward the sun, so the scene is harsher and flatter there.
 
+### The story
+
+The start screen offers **STORY** and **FREE ROAM**. The story so far is its
+first chapter, *The Lid*, in the same yard: a sledge brings three iron lids,
+and three burning vents have to be closed. Hold E at the sledge to take a
+lid. With one in your hands you walk, cannot fire, and put it down with E.
+At a vent, hold E to set it, and then again to pack clay round its edge;
+two at it are twice as quick, and what is packed stays packed if you let go.
+The sledge also has ammunition. Friends join as in free roam, at any point.
+What you carry when you fall or leave stays where you were, and if the host
+leaves, everyone else can go on alone from there.
+
 ### Playing together
 
 One player presses **Host session** in the menu. The others type that player's
@@ -351,6 +363,27 @@ host has left goes on alone with its own copy):
 ```bash
 tests/manual/story_net_smoke.sh
 LAG=120 JITTER=40 LOSS=10 tests/manual/story_net_smoke.sh
+```
+
+Holding E and carrying (`story_hold_smoke.sh`), and the yard's vents, lids
+and Standing Men (`story_yard_smoke.sh`), between three processes:
+
+```bash
+tests/manual/story_hold_smoke.sh
+tests/manual/story_yard_smoke.sh
+```
+
+The first chapter, played with the keys and the mouse by scripted players in
+the real scene. `story_walkthrough.sh` has one play it alone, from the start
+screen to the end card (`plain`, some three and a half minutes), and then the
+other ways it can go; `story_smoke.sh` has a host, a guest and a latecomer
+play it together, two of whom leave with a lid in their hands:
+
+```bash
+tests/manual/story_walkthrough.sh plain
+tests/manual/story_walkthrough.sh
+tests/manual/story_smoke.sh
+LAG=120 JITTER=40 LOSS=10 tests/manual/story_smoke.sh
 ```
 
 The monsters' sounds, recorded as the game mixes them three metres off and
