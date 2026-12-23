@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="SoundSet" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://src/audio/sound_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://src/audio/sound_layer.gd" id="2_layer"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/slide_01.wav" id="3_slide_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/slide_02.wav" id="4_slide_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/slide_03.wav" id="5_slide_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/cloth_01.wav" id="6_cloth_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/cloth_02.wav" id="7_cloth_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/cloth_03.wav" id="8_cloth_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/cloth_04.wav" id="9_cloth_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/cloth_05.wav" id="10_cloth_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/cloth_06.wav" id="11_cloth_06"]
+
+[sub_resource type="Resource" id="Layer_ash"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("3_slide_01"), ExtResource("4_slide_02"), ExtResource("5_slide_03")])
+volume_db = -11.0
+volume_variation_db = 2.0
+pitch_variation_semitones = 2.5
+full_volume_distance = 1.5
+max_distance = 25.0
+
+[sub_resource type="Resource" id="Layer_cloth"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("6_cloth_01"), ExtResource("7_cloth_02"), ExtResource("8_cloth_03"), ExtResource("9_cloth_04"), ExtResource("10_cloth_05"), ExtResource("11_cloth_06")])
+volume_db = -17.0
+volume_variation_db = 2.0
+pitch_variation_semitones = 2.0
+full_volume_distance = 1.0
+max_distance = 12.0
+
+[resource]
+script = ExtResource("1_set")
+id = &"coat_scrape"
+layers = Array[ExtResource("2_layer")]([SubResource("Layer_ash"), SubResource("Layer_cloth")])
+quietest_db = -14.0
+hearing_radius = 0.0

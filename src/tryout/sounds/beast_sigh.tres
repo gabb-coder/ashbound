@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="SoundSet" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://src/audio/sound_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://src/audio/sound_layer.gd" id="2_layer"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/breath_01.wav" id="3_breath_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/breath_02.wav" id="4_breath_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/breath_03.wav" id="5_breath_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/breath_04.wav" id="6_breath_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/breath_05.wav" id="7_breath_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/sink_01.wav" id="8_sink_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/sink_02.wav" id="9_sink_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/sink_03.wav" id="10_sink_03"]
+
+[sub_resource type="Resource" id="Layer_breath"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("3_breath_01"), ExtResource("4_breath_02"), ExtResource("5_breath_03"), ExtResource("6_breath_04"), ExtResource("7_breath_05")])
+volume_db = -10.0
+volume_variation_db = 1.0
+pitch_variation_semitones = 0.6
+full_volume_distance = 1.5
+max_distance = 18.0
+
+[sub_resource type="Resource" id="Layer_sink"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("8_sink_01"), ExtResource("9_sink_02"), ExtResource("10_sink_03")])
+volume_db = -19.0
+volume_variation_db = 1.0
+pitch_variation_semitones = 0.6
+full_volume_distance = 1.5
+max_distance = 18.0
+
+[resource]
+script = ExtResource("1_set")
+id = &"beast_sigh"
+layers = Array[ExtResource("2_layer")]([SubResource("Layer_breath"), SubResource("Layer_sink")])
+quietest_db = -10.0
+hearing_radius = 0.0
