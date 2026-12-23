@@ -242,11 +242,13 @@ func test_the_hosts_session_ending_ends_every_hold_and_carry() -> void:
 func test_an_attempt_to_join_that_fails_changes_nothing() -> void:
 	Story.set_carry(&"lid_one", 1, Vector3.ZERO, 0.0)
 	Story.change({&"stone.at": 4.0, &"vent.two": StoryState.LID_SET})
+	Story.play_line(&"own", 1.0)
 	NetManager.join_game("127.0.0.1", TEST_PORT)
 	Story.change({&"step": &"peg"})
 	assert_eq(Story.state.flag(&"step"), &"walk_in", "nobody decides while connecting")
 	NetManager.end_session(NetManager.END_CONNECTION_FAILED)
 	assert_eq(Story.carried_by(1), &"lid_one")
+	assert_eq(Story.lines_played, [&"own"] as Array[StringName])
 	assert_eq(Story.state.get_value(&"stone.at"), 4.0)
 	assert_eq(Story.state.flag(&"vent.two"), StoryState.LID_SET)
 	assert_true(Story.is_active())
@@ -275,28 +277,76 @@ func test_a_story_that_cannot_be_read_ends_the_join_too() -> void:
 	watch_signals(EventBus)
 	var theirs: StoryState = StoryState.new_story(&"ch1")
 	theirs.values[&"vent.two"] = &"gone"
-	_join_a_story(theirs, StoryState.CONTENT_VERSION)
+	Story.play_line(&"own", 1.0)
+	_join_a_story(theirs, StoryState.CONTENT_VERSION, ["theirs"])
 	await wait_process_frames(2)
 	assert_signal_emitted_with_parameters(
 		EventBus, "session_ended", [NetManager.END_OTHER_VERSION]
 	)
 	assert_true(Story.is_active(), "this peer had a story of its own")
+	assert_eq(Story.lines_played, [&"own"] as Array[StringName])
 	assert_eq(Story.state.flag(&"vent.two"), StoryState.LID_OPEN)
 
 
 func test_a_guest_with_a_story_of_its_own_takes_the_hosts_whole() -> void:
 	Story.change({&"cue.clang": true, &"vent.six": StoryState.LID_LIDDED})
 	Story.set_carry(&"lid_one", 1, Vector3.ZERO, 0.0)
+	Story.play_line(&"own", 1.0)
+	Story.play_line(&"shared", 2.0)
 	var theirs: StoryState = StoryState.new_story(&"ch1")
 	theirs.apply({&"step": &"lid_five"})
 	theirs.revision = 40
 	watch_signals(EventBus)
-	_join_a_story(theirs, StoryState.CONTENT_VERSION)
+	_join_a_story(theirs, StoryState.CONTENT_VERSION, ["theirs", "shared"])
+	assert_eq(Story.lines_played, [&"theirs", &"shared"] as Array[StringName])
+	assert_eq(Story._messages.lines.last_id, &"", "its own last line is no longer the last")
 	assert_eq(Story.state.values, theirs.values)
 	assert_eq(Story.state.revision, 40)
 	assert_eq(Story.carried_by(1), &"", "player 1 is the host now")
 	assert_signal_emitted_with_parameters(EventBus, "story_changed", [&"cue.clang", null])
 	assert_signal_emitted_with_parameters(EventBus, "story_step_changed", [&"ch1", &"lid_five"])
+	NetManager.leave_game()
+
+
+## Caught up again in the middle of a session: the host's list stands, a line
+## that has begun does not begin again, and one that waits still will.
+func test_a_guest_caught_up_again_starts_no_line_twice() -> void:
+	var theirs: StoryState = StoryState.new_story(&"ch1")
+	_join_a_story(theirs, StoryState.CONTENT_VERSION)
+	var now: float = NetManager.local_time()
+	watch_signals(EventBus)
+	Story._messages._take_line(&"one", 3.0)
+	assert_signal_not_emitted(EventBus, "story_line_started", "the host's clock is not known")
+	_catch_up(theirs, StoryState.CONTENT_VERSION, ["missed", "one"])
+	NetManager.clock.add_answer(now, now, now)
+	Story._messages._start_lines()
+	assert_signal_emit_count(EventBus, "story_line_started", 1, "it waited through that")
+	_catch_up(theirs, StoryState.CONTENT_VERSION, ["missed", "one"])
+	Story._messages._take_line(&"one", 3.0)
+	assert_signal_emit_count(EventBus, "story_line_started", 1)
+	assert_eq(Story.lines_played, [&"missed", &"one"] as Array[StringName])
+	NetManager.leave_game()
+
+
+## What reaches a guest before the host's whole story says nothing of what
+## it is a change to.
+func test_a_guest_hears_nothing_before_it_is_told_everything() -> void:
+	Story.change({&"step": &"lid_two"})
+	var before: Dictionary = Story.state.values.duplicate()
+	assert_eq(NetManager.join_game("127.0.0.1", TEST_PORT), OK)
+	EventBus.session_started.emit()
+	NetManager._take_world_seed(GameState.ground_seed, GameState.WorldKind.STORY)
+	watch_signals(EventBus)
+	Story._messages._take_changes(Story.state.revision + 1, {&"step": &"peg"})
+	Story._messages._take_carry(&"lid_one", 1, STOOD_AT, 0.0)
+	Story._messages._take_hold(&"vent.two", [1], 0.0, 9.0, false)
+	Story._messages._take_line(&"early", 1.0)
+	assert_eq(Story.state.values, before)
+	assert_eq(Story.state.revision, 1)
+	assert_null(Story.get_carry(&"lid_one"))
+	assert_null(Story.get_hold(&"vent.two"))
+	assert_eq(Story._messages.lines.last_id, &"")
+	assert_signal_not_emitted(EventBus, "story_changed")
 	NetManager.leave_game()
 
 
@@ -323,11 +373,17 @@ func test_starting_is_refused_online_and_without_a_main_scene() -> void:
 
 ## This peer joins a session whose host tells it `theirs`, as far as it can
 ## tell without there being one: it goes on connecting all the while.
-func _join_a_story(theirs: StoryState, version: int) -> void:
+func _join_a_story(theirs: StoryState, version: int, said: PackedStringArray = []) -> void:
 	assert_eq(NetManager.join_game("127.0.0.1", TEST_PORT), OK)
 	EventBus.session_started.emit()
 	NetManager._take_world_seed(GameState.ground_seed, GameState.WorldKind.STORY)
-	Story._messages._take_catch_up(theirs.to_dictionary(), version)
+	_catch_up(theirs, version, said)
+
+
+func _catch_up(theirs: StoryState, version: int, said: PackedStringArray) -> void:
+	var snapshot: Dictionary = theirs.to_dictionary()
+	snapshot["lines"] = said
+	Story._messages._take_catch_up(snapshot, version)
 
 
 ## Hosts, and adds a guest by name only, standing at STOOD_AT.

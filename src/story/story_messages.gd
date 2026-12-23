@@ -176,6 +176,8 @@ func _take_catch_up(snapshot: Dictionary, content_version: int) -> void:
 		if not told.values.has(key):
 			differ[key] = null
 	state = told
+	if not is_caught_up:
+		lines.forget()
 	is_caught_up = true
 	_wants_catch_up = false
 	live.end_holds()

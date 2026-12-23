@@ -26,7 +26,9 @@ var state: StoryState:
 		return _messages.state
 	set(value):
 		_messages.state = value
-## Every line said so far, in order, each once.
+## Every line said so far, in order, each once. On a guest they are the
+## host's, and it keeps them when it goes on alone. A saved state holds none,
+## so continue_from() starts with none.
 var lines_played: Array[StringName]:
 	get:
 		return _messages.lines.played
@@ -85,7 +87,7 @@ func carried_by(peer_id: int) -> StringName:
 ## Returns whether it will.
 func start_story(chapter: StringName = &"ch1") -> bool:
 	host_left_card = false
-	return _load(GameState.WorldKind.STORY, StoryState.new_story(chapter), true)
+	return _load(GameState.WorldKind.STORY, StoryState.new_story(chapter), [], true)
 
 
 ## Goes on from `saved`, whose moments are forgotten, as start_story().
@@ -94,13 +96,13 @@ func continue_from(saved: StoryState) -> bool:
 	if saved == null or saved.content_version != StoryState.CONTENT_VERSION:
 		return false
 	host_left_card = false
-	return _load(GameState.WorldKind.STORY, saved, true)
+	return _load(GameState.WorldKind.STORY, saved, [], true)
 
 
 ## Leaves the story for free roam, as start_story().
 func start_free_roam() -> bool:
 	host_left_card = false
-	return _load(GameState.WorldKind.FREE, StoryState.new(), true)
+	return _load(GameState.WorldKind.FREE, StoryState.new(), [], true)
 
 
 ## Host only: `changes` (StoryState.is_sound) come to pass. Those that are so
@@ -151,7 +153,10 @@ func _may_write() -> bool:
 	return is_active() and is_host()
 
 
-func _load(kind: GameState.WorldKind, new_state: StoryState, menu_closed: bool) -> bool:
+## `said`: the lines that have been said in it.
+func _load(
+	kind: GameState.WorldKind, new_state: StoryState, said: PackedStringArray, menu_closed: bool
+) -> bool:
 	if NetManager.is_online():
 		return false
 	var own: StoryState = new_state.copy()
@@ -160,6 +165,7 @@ func _load(kind: GameState.WorldKind, new_state: StoryState, menu_closed: bool) 
 		GameState.world_kind = kind
 		_messages.live.forget()
 		_messages.lines.forget()
+		_messages.lines.catch_up(said)
 		state = own
 		menu_starts_closed = menu_closed
 	return _launcher.replace_main(get_tree(), prepare, EventBus.story_loaded.emit)
@@ -232,6 +238,6 @@ func _on_session_ended(reason: StringName) -> void:
 		host_left_card = reason == NetManager.END_HOST_DISCONNECTED
 		var own: StoryState = state.copy()
 		own.lift_unfinished_lids()
-		_load(GameState.WorldKind.STORY, own, host_left_card)
+		_load(GameState.WorldKind.STORY, own, PackedStringArray(lines_played), host_left_card)
 	elif is_active():
 		GameState.world_kind = _kind_before

@@ -126,6 +126,7 @@ check "guest: decides the story now, with the card to show" \
 	"$(field "$ALONE" story) $(field "$ALONE" host) $(field "$ALONE" card) $(field "$ALONE" level)" "true true true true"
 check "guest: same step, no moments, nothing held or carried" \
 	"$(field "$ALONE" step) $(field "$ALONE" moments) $(field "$ALONE" holds) $(field "$ALONE" carries)" "lid_two 0 none none"
+check "guest: still knows what was said" "$(field "$ALONE" lines)" "early,stone"
 check "guest: the unfinished lid is off, its packing kept" "$(field "$ALONE" five)" "open/0.5"
 check "guest: starts again at the respawn point" "$(field "$ALONE" at)" "0,0"
 check "guest: moves the story on by itself" "$(field "$(at guest 24.5)" step)" "lid_six"

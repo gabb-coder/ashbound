@@ -31,8 +31,11 @@ func start_waiting() -> void:
 		EventBus.story_line_started.emit(line[0], line[1])
 
 
-## What had been said before this peer came.
+## `line_ids` are all that has been said, whatever this peer had noted. What
+## it still waits to start stays, and so does the last line, or a guest caught
+## up again would start that twice.
 func catch_up(line_ids: PackedStringArray) -> void:
+	played.clear()
 	for line_id: String in line_ids:
 		_note(StringName(line_id))
 
@@ -41,6 +44,7 @@ func forget_waiting() -> void:
 	_waiting.clear()
 
 
+## Before another story, or the same one on another clock: nothing said yet.
 func forget() -> void:
 	forget_waiting()
 	played.clear()
