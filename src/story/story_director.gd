@@ -18,6 +18,9 @@ extends Node
 ## With nobody left on their feet the animals go home, unsealed lids come off
 ## with their packing kept, and no quiet is counted until someone is up.
 ##
+## With the chapter's last step everything is over: nobody can fight or read
+## behind the end card, so the animals go home and no line is still to come.
+##
 ## A guest's does nothing. One goes on alone in a scene of its own.
 
 const DIRECTION_PATH: String = "res://src/story/content/%s/direction.tres"
@@ -76,9 +79,18 @@ func advance(now: float) -> void:
 	for cue: StoryCue in _settings.chapter.cues:
 		if changes.get(StoryCue.flag_key(cue.id), &"") == StoryCue.FIRED:
 			_call_packs(cue.id)
+	if changes.get(StoryState.STEP, &"") == _settings.chapter.steps.back().id:
+		_bring_to_an_end()
 	var line: StringName = _lines.next(now, _is_quiet())
 	if line != &"":
 		Story.play_line(line, now)
+		Story.change(StoryLine.said(line))
+
+
+func _bring_to_an_end() -> void:
+	if packs != null:
+		packs.send_home_all()
+	for line: StringName in _lines.drop_all():
 		Story.change(StoryLine.said(line))
 
 

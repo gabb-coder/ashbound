@@ -101,6 +101,31 @@ func test_peg_never_falling_does_not_hold_the_chapter_up() -> void:
 	assert_true(_play_to(&"end_card"))
 
 
+## An animal that had lost the crew finds them again while Peg falls.
+func test_a_fight_as_peg_falls_is_over_before_the_end_card() -> void:
+	_crew_at_the_sledge()
+	assert_true(_play_until(&"cue.peg_falls", &"fired"))
+	packs.fight_seconds = 60.0
+	packs.call_pack(EAST_DEN, PLACES[&"peg"], [4])
+	_play_for(59.0)
+	assert_eq(Story.state.flag(&"step"), &"peg", "nobody can fight behind the end card")
+	assert_does_not_have(said, &"good_reading")
+	assert_true(_play_to(&"end_card", 20.0))
+	assert_has(said, &"good_reading", "and Pask has his word first")
+
+
+func test_a_fight_without_end_is_ended_with_the_chapter() -> void:
+	_crew_at_the_sledge()
+	assert_true(_play_until(&"cue.peg_falls", &"fired"))
+	packs.fight_seconds = 10000.0
+	packs.call_pack(EAST_DEN, PLACES[&"peg"], [4])
+	assert_true(_play_to(&"end_card", 125.0))
+	assert_eq(packs.times_sent_home, 1)
+	_play_for(20.0)
+	assert_does_not_have(said, &"good_reading", "nobody would read it behind the card")
+	assert_eq(Story.state.flag(&"line.good_reading"), &"said", "nor whoever plays on")
+
+
 func test_a_yard_with_nothing_in_it_still_ends() -> void:
 	for place: Node in get_tree().get_nodes_in_group(&"story_place"):
 		if place.get_meta(&"place_id") != &"sledge":

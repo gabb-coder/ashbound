@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="PackedScene" path="res://src/story/props/vent.tscn" id="1_x"]
 [ext_resource type="PackedScene" path="res://src/story/props/lid.tscn" id="2_x"]
@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://src/story/story_packs.gd" id="13_x"]
 [ext_resource type="Script" path="res://src/story/hold_judge.gd" id="14_x"]
 [ext_resource type="Script" path="res://src/story/story_director.gd" id="15_x"]
+[ext_resource type="Script" path="res://src/story/stray_lids.gd" id="16_x"]
 
 [node name="StoryLevel" type="Node3D"]
 script = ExtResource("6_x")
@@ -122,3 +123,7 @@ script = ExtResource("14_x")
 
 [node name="Director" type="Node" parent="."]
 script = ExtResource("15_x")
+
+[node name="StrayLids" type="Node" parent="."]
+script = ExtResource("16_x")
+feel = ExtResource("3_x")

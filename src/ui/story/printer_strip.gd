@@ -5,6 +5,10 @@ extends Control
 ## letters. When a line began, and so how much of it is out, is the host's
 ## word on the session clock. A line that was over before this peer heard of
 ## it is not printed.
+##
+## Nobody can read it behind the menu. It stands still while that is open, and
+## what comes meanwhile waits; then everything is printed in turn. Once the
+## chapter's end card is up, nothing is made up for any more.
 
 const TICK_SOUND: String = "res://src/audio/sets/printer_tick.tres"
 
@@ -35,6 +39,12 @@ var _print: LinePrint
 ## When the line began, s on the session clock.
 var _starts_at: float = 0.0
 var _letters: int = 0
+## Lines that wait their turn on this strip, first come first.
+var _held: Array[StoryLine] = []
+## How old each of them was when it came, s.
+var _held_ages: Array[float] = []
+## The strip was stopped, and is behind what the host says until it is empty.
+var _is_behind: bool = false
 var _tick: SoundSet
 
 @onready var _body: Control = %Body
@@ -50,9 +60,20 @@ func _ready() -> void:
 	hide()
 
 
-func _process(_delta: float) -> void:
-	if _line != null:
+func _process(delta: float) -> void:
+	if _is_at_the_end():
+		_held.clear()
+		_held_ages.clear()
+	elif GameState.menu_open:
+		if _line != null:
+			_starts_at += delta
+			_is_behind = true
+		return
+	if _line == null and not _held.is_empty():
+		_print_line(_held.pop_front(), _held_ages.pop_front())
+	elif _line != null:
 		_show_at(NetManager.session_time() - _starts_at)
+	_is_behind = _is_behind and (_line != null or not _held.is_empty())
 
 
 ## The line on the strip, or null.
@@ -74,8 +95,22 @@ func _on_story_line_started(line_id: StringName, starts_at: float) -> void:
 	var age: float = NetManager.session_time() - starts_at
 	if age >= line.hold_seconds:
 		return
+	if not _is_at_the_end() and (GameState.menu_open or _is_behind):
+		_is_behind = true
+		_held.append(line)
+		_held_ages.append(age)
+		return
+	_print_line(line, age)
+
+
+func _is_at_the_end() -> bool:
+	return Story.state.flag(StoryState.STEP) == EndCard.LAST_STEP
+
+
+## Starts on `line` as if it had begun `age` seconds ago.
+func _print_line(line: StoryLine, age: float) -> void:
 	_line = line
-	_starts_at = starts_at
+	_starts_at = NetManager.session_time() - age
 	_print = LinePrint.new(line.text, letters_per_second, letters_per_tick)
 	# What came out before this peer heard of it makes no sound now.
 	_letters = _print.letters_at(age)

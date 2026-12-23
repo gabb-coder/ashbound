@@ -35,7 +35,9 @@ func fill(now: float) -> void:
 ## What would be left after moving by `moved` by `time`, where the player can
 ## go `speed` across the ground and gain height at `climb_speed`, m/s, or not
 ## at all if not `can_climb`. Height lost buys distance too, since a steep
-## slope or a fall carries a body along, if no faster than fastest_drop.
+## slope or a fall carries a body along, if no faster than fastest_drop. It is
+## also given back to rise by again, of which no more than the slack is kept:
+## hopping about on a face too steep to climb costs nothing, and gains nothing.
 func after(
 	moved: Vector3, time: float, speed: float, climb_speed: float, can_climb: bool
 ) -> MovementAllowance:
@@ -48,7 +50,7 @@ func after(
 	var next: MovementAllowance = MovementAllowance.new(_limits, _spare_seconds, longest_wait)
 	next.distance = minf(distance, slack) + maxf(speed * elapsed, fallen)
 	next.distance -= Vector2(moved.x, moved.z).length()
-	next.climb = minf(climb, climb_slack) + climbed - maxf(moved.y, 0.0)
+	next.climb = minf(climb, climb_slack) + climbed - moved.y
 	next.counted_to = maxf(time, counted_to)
 	return next
 

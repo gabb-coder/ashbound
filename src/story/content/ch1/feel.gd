@@ -116,6 +116,13 @@ extends Resource
 ## hearing, s: a player who joins later is not told of it as new.
 @export var fresh_seconds: float = 2.0
 
+@export_group("Lid left behind")
+## One that lies further than this from the sledge and every vent, m, and has
+## had nobody within the second for the third, s, is beside the sledge again.
+@export var stray_distance: float = 60.0
+@export var stray_company: float = 40.0
+@export var stray_seconds: float = 15.0
+
 
 ## How long a lid takes to be all the way open, s.
 func lid_open_seconds() -> float:

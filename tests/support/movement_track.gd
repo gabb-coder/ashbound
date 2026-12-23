@@ -11,6 +11,8 @@ var stances: PackedByteArray = []
 var respawns: Array[int] = []
 ## Ticks at which it learnt the host had put it down (true) or let it up.
 var words: Dictionary[int, bool] = {}
+## Ticks at which it learnt that a lid was in its hands (true) or out of them.
+var lids: Dictionary[int, bool] = {}
 
 
 func note(player: Player) -> void:

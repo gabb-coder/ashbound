@@ -83,6 +83,7 @@ func summary() -> String:
 func _hosts_words(track: MovementTrack) -> Array[Array]:
 	var ticks: Array[int] = track.respawns.duplicate()
 	ticks.append_array(track.words.keys())
+	ticks.append_array(track.lids.keys())
 	ticks.sort()
 	var events: Array[Array] = []
 	var said_at: float = -INF
@@ -90,6 +91,8 @@ func _hosts_words(track: MovementTrack) -> Array[Array]:
 		said_at = maxf(said_at + TICK_COST, START + float(tick) / MovementTrack.TICKS - _word_trip())
 		if track.respawns.has(tick):
 			events.append([said_at, _respawn.bind(track.places[tick])])
+		elif track.lids.has(tick):
+			events.append([said_at, _set_carrying.bind(track.lids[tick])])
 		else:
 			events.append([said_at, _set_down.bind(track.words[tick])])
 	return events
@@ -106,6 +109,12 @@ func _set_down(
 	watched: WatchedPlayer, now: float, _surroundings: MovementSurroundings, is_down: bool
 ) -> void:
 	watched.judge.set_down(is_down, now)
+
+
+func _set_carrying(
+	watched: WatchedPlayer, now: float, _surroundings: MovementSurroundings, carries: bool
+) -> void:
+	watched.judge.set_carrying(carries, now)
 
 
 func _reports(track: MovementTrack) -> Array[Array]:

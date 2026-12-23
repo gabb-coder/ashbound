@@ -25,6 +25,9 @@ enum Verdict {
 	## The shooter was down or dead when it fired (judged by Combat, which
 	## knows players' conditions).
 	SHOOTER_DOWN,
+	## The shooter had a lid in their hands when it fired, or was at something
+	## else in the story (as SHOOTER_DOWN).
+	HANDS_FULL,
 }
 
 ## How far outside the hitbox the claimed round may pass, in metres. Covers

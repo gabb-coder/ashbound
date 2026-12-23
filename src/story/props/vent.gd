@@ -244,5 +244,5 @@ func _on_hold_changed(
 		return
 	if id == _pack_hold.id and completed:
 		_is_packed = _flag() == StoryState.LID_SET
-	if id == _set_hold.id and not peer_ids.is_empty() and not completed:
+	if id == _set_hold.id and not peer_ids.is_empty() and not completed and _set_hold.may_sound():
 		Sounds.make(drag_sound, WorldOrigin.to_world(global_position), 1.0, 0, "a lid dragged")

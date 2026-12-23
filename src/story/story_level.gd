@@ -28,8 +28,8 @@ func _ready() -> void:
 	for vent: Vent in _vents.get_children():
 		vents[vent.place_id] = vent
 		vent.take_over(_light_near(vent), _ground)
-	for index: int in _lids.get_child_count():
-		var lid: Lid = _lids.get_child(index)
+	for index: int in get_lid_count():
+		var lid: Lid = get_lid(index)
 		lid.vents = vents
 		lid.rack = _sledge.get_rack(index)
 		lid.settle()
@@ -46,6 +46,19 @@ func get_place(id: StringName) -> Node3D:
 		if is_ancestor_of(node) and node.get(&"place_id") == id:
 			return node as Node3D
 	return null
+
+
+func get_sledge() -> Sledge:
+	return _sledge
+
+
+func get_lid_count() -> int:
+	return _lids.get_child_count()
+
+
+## Lid number `index`: lid.a is the first.
+func get_lid(index: int) -> Lid:
+	return _lids.get_child(index) as Lid
 
 
 ## What can be held as `id` (`take.lid.a`, `set.vent.two`, `pack.vent.two`,

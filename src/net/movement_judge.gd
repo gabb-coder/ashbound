@@ -53,6 +53,8 @@ var _in_all: MovementAllowance
 var _put_there: HostWord
 ## That the host put the player down, until it is let up.
 var _put_down: HostWord
+## That the host gave the player a lid to carry, until it is out of their hands.
+var _gave_lid: HostWord
 ## True from a respawn until a report that shows the player up again. Until
 ## then it lies where it died, not yet told.
 var _awaiting_rise: bool = false
@@ -74,6 +76,7 @@ func _init(movement_limits: MovementLimits, movement_settings: PlayerMovementSet
 	)
 	_put_there = HostWord.new(limits)
 	_put_down = HostWord.new(limits)
+	_gave_lid = HostWord.new(limits)
 
 
 ## The host puts the player at `at` as of `now`: a spawn, a respawn or a
@@ -111,6 +114,17 @@ func set_down(is_down: bool, now: float) -> void:
 		_put_down.say(now)
 	else:
 		_put_down.clear()
+
+
+## The player has a lid in their hands as of `now`, by the host's word, or has
+## none any more.
+func set_carrying(is_carrying: bool, now: float) -> void:
+	if is_carrying == _gave_lid.is_out():
+		return
+	if is_carrying:
+		_gave_lid.say(now)
+	else:
+		_gave_lid.clear()
 
 
 ## Judges a report that arrives at `now`: the player's feet were at `at`, in
@@ -153,10 +167,7 @@ func _check(
 		footing.stand(at, clearance)
 		return Verdict.ACCEPTED
 
-	var speed: float = (
-		limits.crawl_speed(movement) if _only_crawls(sent_at, stance)
-		else limits.run_speed(movement)
-	)
+	var speed: float = _top_speed(sent_at, stance, now)
 	var next: Array[MovementAllowance] = _after(at, sent_at, now, speed, surroundings)
 	if _is_short(next) and surroundings.is_near_monster(at):
 		next = _after(at, sent_at, now, speed + limits.monster_speed, surroundings)
@@ -195,6 +206,7 @@ func _note_silence(now: float) -> void:
 	if now - _heard_at > limits.oldest_report:
 		_put_there.note_silence(_heard_at, now)
 		_put_down.note_silence(_heard_at, now)
+		_gave_lid.note_silence(_heard_at, now)
 	_heard_at = now
 
 
@@ -209,6 +221,14 @@ func _note_posture(sent_at: float, stance: PlayerStance.Kind) -> void:
 		_lies_since = NAN
 	elif is_nan(_lies_since):
 		_lies_since = sent_at
+
+
+func _top_speed(sent_at: float, stance: PlayerStance.Kind, now: float) -> float:
+	if _only_crawls(sent_at, stance):
+		return limits.crawl_speed(movement)
+	if _gave_lid.must_be_heard(now):
+		return limits.carry_speed(movement)
+	return limits.run_speed(movement)
 
 
 ## A body that goes down still has a run, a jump or a slide to come out of.

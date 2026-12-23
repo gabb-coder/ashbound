@@ -156,6 +156,17 @@ transform = Transform3D(0.0, -1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.048, 0.7
 [node name="Rack3" type="Node3D" parent="Racks"]
 transform = Transform3D(0.0, -1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.348, 0.77, 0.555)
 
+[node name="Spots" type="Node3D" parent="."]
+
+[node name="Spot1" type="Node3D" parent="Spots"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 1.45, 0.0, -1.0)
+
+[node name="Spot2" type="Node3D" parent="Spots"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 1.45, 0.0, 0.1)
+
+[node name="Spot3" type="Node3D" parent="Spots"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 1.45, 0.0, 1.2)
+
 [node name="Metal" type="Node3D" parent="."]
 metadata/surface = ExtResource("11_x")
 
