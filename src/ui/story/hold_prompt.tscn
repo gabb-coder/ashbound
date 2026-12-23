@@ -1,0 +1,17 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/ui/story/hold_prompt.gd" id="1_prompt"]
+[ext_resource type="FontFile" path="res://assets/fonts/rajdhani/Rajdhani-SemiBold.ttf" id="2_semibold"]
+[ext_resource type="FontFile" path="res://assets/fonts/rajdhani/Rajdhani-Medium.ttf" id="3_medium"]
+
+[node name="HoldPrompt" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_prompt")
+font = ExtResource("2_semibold")
+detail_font = ExtResource("3_medium")

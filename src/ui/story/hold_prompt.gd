@@ -1,0 +1,126 @@
+class_name HudHoldPrompt
+extends Control
+## What the local player could do with E, and how far it has got: "Hold E  -
+## Take a lid", with a bar that fills while they, or friends, are at it and
+## shows what was done before. With a lid in their hands, how to put it down.
+## Hidden while there is a teammate to revive, whose prompt goes there
+## (HudDownedOverlay).
+##
+## It shows the thing PlayerHandsLink finds (EventBus.
+## local_hold_target_changed) as Story and the Holdable have it, and decides
+## nothing.
+
+const HOLD_FORMAT: String = "Hold %s  -  %s"
+const PUT_DOWN_FORMAT: String = "%s  -  Put the lid down"
+const TAP_FORMAT: String = "Tap %s  -  Put the lid down"
+
+@export var font: Font
+@export var detail_font: Font
+@export var text_color: Color = UiPalette.BONE
+@export var detail_color: Color = UiPalette.ASH
+@export var fill_color: Color = UiPalette.EMBER_HOT
+@export var track_color: Color = Color(1.0, 1.0, 1.0, 0.18)
+@export var outline_color: Color = UiPalette.OUTLINE
+
+@export_group("Layout")
+@export var font_size: int = 26
+@export var detail_font_size: int = 20
+## Below the centre of the screen, px: the baseline of the prompt (as the
+## revive prompt's), the top of the bar, and the baseline of the line on
+## putting the lid down.
+@export var prompt_offset: float = 162.0
+@export var bar_offset: float = 176.0
+@export var detail_offset: float = 208.0
+@export var bar_size: Vector2 = Vector2(220.0, 5.0)
+
+var _thing: Holdable
+var _revive_target: int = 0
+var _was_showing: bool = false
+
+
+func _ready() -> void:
+	EventBus.local_hold_target_changed.connect(_on_local_hold_target_changed)
+	EventBus.local_revive_target_changed.connect(_on_local_revive_target_changed)
+
+
+## Redrawn every frame while anything is shown: the bar fills.
+func _process(_delta: float) -> void:
+	var showing: bool = get_prompt_text() != "" or get_put_down_text() != ""
+	if showing or _was_showing:
+		queue_redraw()
+	_was_showing = showing
+
+
+func get_prompt_text() -> String:
+	if not is_instance_valid(_thing) or _is_reviving():
+		return ""
+	return HOLD_FORMAT % [_key(), _thing.prompt]
+
+
+## With something to hold in reach, only a tap puts the lid down.
+func get_put_down_text() -> String:
+	if not Story.is_active() or Story.carried_by(NetManager.local_player_id()) == &"":
+		return ""
+	if _is_reviving():
+		return ""
+	return (PUT_DOWN_FORMAT if get_prompt_text() == "" else TAP_FORMAT) % _key()
+
+
+## The share done of what the prompt is about, 0 to 1.
+func get_share() -> float:
+	if not is_instance_valid(_thing):
+		return 0.0
+	var hold: StoryHold = Story.get_hold(_thing.id)
+	if hold == null or hold.ends_at <= hold.started_at:
+		return clampf(_thing.progress.call(), 0.0, 1.0)
+	var passed: float = NetManager.session_time() - hold.started_at
+	return clampf(passed / (hold.ends_at - hold.started_at), 0.0, 1.0)
+
+
+func _draw() -> void:
+	var centre: Vector2 = size * 0.5
+	_draw_centred(font, get_prompt_text(), font_size, centre.y + prompt_offset, text_color)
+	_draw_centred(
+		detail_font, get_put_down_text(), detail_font_size, centre.y + detail_offset, detail_color
+	)
+	var is_under_way: bool = is_instance_valid(_thing) and Story.get_hold(_thing.id) != null
+	if get_prompt_text() == "" or not (is_under_way or get_share() > 0.0):
+		return
+	var bar: Rect2 = Rect2(centre + Vector2(-bar_size.x * 0.5, bar_offset), bar_size)
+	draw_rect(bar.grow(1.0), outline_color)
+	draw_rect(bar, track_color)
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * get_share(), bar.size.y)), fill_color)
+
+
+func _draw_centred(
+	text_font: Font, text: String, text_size: int, baseline: float, tint: Color
+) -> void:
+	if text.is_empty():
+		return
+	var width: float = text_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, text_size).x
+	var at: Vector2 = Vector2((size.x - width) * 0.5, baseline)
+	draw_string_outline(
+		text_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, text_size, 5, outline_color
+	)
+	draw_string(text_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, text_size, tint)
+
+
+func _key() -> String:
+	return HudDownedOverlay.action_key_name(HudDownedOverlay.INTERACT_ACTION)
+
+
+## Whether E is for a teammate now, or this player is in no state to use it.
+func _is_reviving() -> bool:
+	var health: PlayerHealth = Combat.player_health
+	return (
+		_revive_target != 0
+		or health.get_condition(NetManager.local_player_id()) != PlayerCondition.Kind.ALIVE
+	)
+
+
+func _on_local_hold_target_changed(id: StringName) -> void:
+	_thing = Carry.find(get_tree(), id) if id != &"" else null
+
+
+func _on_local_revive_target_changed(target_peer_id: int) -> void:
+	_revive_target = target_peer_id
