@@ -19,19 +19,24 @@ signal shot_shown(shot: Shot)
 signal dry_fired
 signal reload_shown(is_reloading: bool)
 
-## Timers at or below this count as elapsed, so rounding never costs a frame.
-const TIME_EPSILON: float = 0.00001
-
 @export var data: WeaponData
 ## Drawn along the flight of each tracer round. Optional.
 @export var tracer_scene: PackedScene
 @export var muzzle_flash_seconds: float = 0.05
 
-var ammo_in_magazine: int = 0
-var ammo_in_reserve: int = 0
+var ammo_in_magazine: int:
+	get:
+		return _ammunition.in_magazine
+	set(value):
+		_ammunition.in_magazine = value
+var ammo_in_reserve: int:
+	get:
+		return _ammunition.in_reserve
+	set(value):
+		_ammunition.in_reserve = value
 
+var _ammunition: Ammunition
 var _cooldown_left: float = 0.0
-var _reload_left: float = 0.0
 var _recoil: WeaponRecoil
 var _handling: WeaponHandling
 var _spread: SpreadModel
@@ -54,12 +59,11 @@ var _shown_reloading: bool = false
 func _ready() -> void:
 	_muzzle_flash.visible = false
 	_flash_timer.timeout.connect(_muzzle_flash.hide)
+	_ammunition = Ammunition.new(data)
 	_recoil = WeaponRecoil.new(data.recoil)
 	_handling = WeaponHandling.new(data)
 	_spread = SpreadModel.new(data.spread)
 	_viewmodel.recoil = data.recoil
-	ammo_in_magazine = data.magazine_size
-	ammo_in_reserve = data.reserve_ammo
 
 
 func _physics_process(delta: float) -> void:
@@ -67,20 +71,19 @@ func _physics_process(delta: float) -> void:
 	_spread.update(delta)
 	_trigger_held = _trigger_seen
 	_trigger_seen = false
-	if is_reloading():
-		_reload_left -= delta
-		if not is_reloading():
-			_finish_reload()
+	if _ammunition.step(delta):
+		ammo_changed.emit(ammo_in_magazine, ammo_in_reserve)
+		_show_own_reload(false)
 
 
 func is_reloading() -> bool:
-	return _reload_left > TIME_EPSILON
+	return _ammunition.is_reloading()
 
 
 func can_fire() -> bool:
 	return (
 		ammo_in_magazine > 0
-		and _cooldown_left <= TIME_EPSILON
+		and _cooldown_left <= Ammunition.TIME_EPSILON
 		and not is_reloading()
 		and _handling.is_ready()
 	)
@@ -159,7 +162,7 @@ func try_fire(origin: Vector3, direction: Vector3, exclude: Array[RID] = []) -> 
 		get_multiplayer_authority(),
 	)
 	_spread.add_shot()
-	_recoil.add_kick(_rng, _hold_scale())
+	_recoil.add_kick(_rng, data.recoil.hold_scale(_wielder))
 	_show_firing(_recoil.get_last_weight(), _recoil.get_last_side())
 	_launch(shot, exclude, true)
 	fired.emit(shot)
@@ -207,27 +210,15 @@ func is_showing_muzzle_flash() -> bool:
 ## Returns false when already reloading, the magazine is full, or there is no
 ## reserve ammo.
 func start_reload() -> bool:
-	if is_reloading() or ammo_in_magazine >= data.magazine_size or ammo_in_reserve <= 0:
+	if not _ammunition.start_reload():
 		return false
-	_reload_left = data.reload_seconds
-	show_reloading(true)
-	reload_changed.emit(true)
+	_show_own_reload(true)
 	return true
 
 
 ## Look rotation from recoil to apply to the wielder's view this frame.
 func step_recoil(delta: float) -> Vector2:
 	return _recoil.step(delta)
-
-
-## Share of the recoil the wielder's hold lets through: less with the sights
-## at the eye, and less crouched.
-func _hold_scale() -> float:
-	var pattern: RecoilPattern = data.recoil
-	return (
-		lerpf(1.0, pattern.aimed_scale, _wielder.aim_amount)
-		* lerpf(1.0, pattern.crouch_scale, _wielder.crouch_amount)
-	)
 
 
 ## Counts the cooldown down, letting it run slightly negative on the frame it
@@ -240,12 +231,6 @@ func _tick_cooldown(delta: float) -> void:
 		_cooldown_left -= delta
 
 
-func _finish_reload() -> void:
-	_reload_left = 0.0
-	var moved: int = mini(data.magazine_size - ammo_in_magazine, ammo_in_reserve)
-	ammo_in_magazine += moved
-	ammo_in_reserve -= moved
-	ammo_changed.emit(ammo_in_magazine, ammo_in_reserve)
-	show_reloading(false)
-	reload_changed.emit(false)
-
+func _show_own_reload(reloading: bool) -> void:
+	show_reloading(reloading)
+	reload_changed.emit(reloading)
