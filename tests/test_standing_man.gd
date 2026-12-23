@@ -19,6 +19,7 @@ func test_each_wraps_the_drone_the_plan_gives_him_and_wears_his_name() -> void:
 		assert_eq(_man(id).drone.name, StringName(NAMES[id]))
 		var plate: Node = _man(id).drone.get_figure().get_node("NamePlate/Name")
 		assert_eq((plate as Label3D).text, PLATES[id])
+		assert_eq(_man(id).drone.get_damageable().display_name, PLATES[id], "what the feed calls it")
 
 
 func test_one_shot_down_topples_the_way_the_round_went_and_lies_in_sight() -> void:
@@ -155,6 +156,7 @@ func test_free_roam_gets_its_drones_back() -> void:
 	assert_true(peg.get_figure().visible)
 	assert_eq(peg.get_figure().transform, Transform3D.IDENTITY)
 	assert_null(peg.get_figure().get_node_or_null("NamePlate"))
+	assert_eq(peg.get_damageable().display_name, fresh.get_damageable().display_name)
 	for property: StringName in [
 		&"max_distance", &"unit_size", &"level_db", &"pitch_semitones", &"pitch_scale",
 	]:
