@@ -57,6 +57,16 @@ func next(now: float, is_quiet: bool) -> StringName:
 	return best.line.id
 
 
+## Nothing more is printed of what was asked for. Returns the names of those
+## lines.
+func drop_all() -> Array[StringName]:
+	var dropped: Array[StringName] = []
+	for waiting: Waiting in _waiting:
+		dropped.append(waiting.line.id)
+	_waiting.clear()
+	return dropped
+
+
 ## Nothing is waiting and the last line is over (StoryFacts.lines_idle).
 func is_idle(now: float) -> bool:
 	return _waiting.is_empty() and now >= _busy_until

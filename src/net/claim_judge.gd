@@ -4,7 +4,8 @@ extends RefCounted
 ## host's own catalog, never trusting numbers a client sent, gathers the
 ## claim's context from lag compensation, spends the shooter's rate budget,
 ## judges it (HitValidator.judge), and turns down a hit that was fired while
-## its shooter was down. Combat applies the damage of an accepted claim.
+## its shooter was down or had their hands full. Combat applies the damage of
+## an accepted claim.
 
 ## Weapons the host will accept claims for, looked up by WeaponData.id. The
 ## host uses its own copy of the data, never numbers sent by a client.
@@ -14,11 +15,13 @@ var _weapons: Dictionary[StringName, WeaponData] = {}
 var _rate_limiter: ClaimRateLimiter = ClaimRateLimiter.new()
 var _lag_compensation: LagCompensation
 var _player_health: PlayerHealth
+var _hands: HandsRecord = HandsRecord.new()
 
 
 func _init(lag_compensation: LagCompensation, player_health: PlayerHealth) -> void:
 	_lag_compensation = lag_compensation
 	_player_health = player_health
+	_hands.listen()
 	for weapon: WeaponData in WEAPON_CATALOG:
 		_weapons[weapon.id] = weapon
 
@@ -41,9 +44,12 @@ func judge(
 	var accepted: bool = judgement.verdict == HitValidator.Verdict.ACCEPTED
 	if accepted and shooter != null and not shooter.was_up_at(shot.fire_time):
 		return HitValidator.Judgement.new(HitValidator.Verdict.SHOOTER_DOWN)
+	if accepted and not _hands.were_free_at(peer_id, shot.fire_time):
+		return HitValidator.Judgement.new(HitValidator.Verdict.HANDS_FULL)
 	return judgement
 
 
-## Forgets `peer_id`'s rate budget.
+## Forgets `peer_id`'s rate budget and what their hands were at.
 func forget_peer(peer_id: int) -> void:
 	_rate_limiter.forget(peer_id)
+	_hands.forget_peer(peer_id)

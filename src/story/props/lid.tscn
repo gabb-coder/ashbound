@@ -1,0 +1,28 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/story/props/lid.gd" id="1_x"]
+[ext_resource type="Resource" path="res://src/story/content/ch1/feel.tres" id="2_x"]
+[ext_resource type="Resource" path="res://src/audio/sets/impact_lid.tres" id="3_x"]
+[ext_resource type="Resource" path="res://src/audio/sets/lid_drag.tres" id="4_x"]
+[ext_resource type="Resource" path="res://src/world/surfaces/metal.tres" id="5_x"]
+[ext_resource type="Script" path="res://src/story/holdable.gd" id="6_x"]
+
+[sub_resource type="BoxShape3D" id="Shape_take"]
+size = Vector3(0.95, 0.3, 0.95)
+
+[node name="Lid" type="StaticBody3D"]
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("1_x")
+feel = ExtResource("2_x")
+ring_sound = ExtResource("3_x")
+drag_sound = ExtResource("4_x")
+metadata/surface = ExtResource("5_x")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+
+[node name="TakeHold" type="Area3D" parent="."]
+script = ExtResource("6_x")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TakeHold"]
+shape = SubResource("Shape_take")

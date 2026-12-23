@@ -120,6 +120,19 @@ func test_a_respawned_player_is_there_at_once() -> void:
 	assert_signal_not_emitted(EventBus, "movement_refused")
 
 
+func test_a_player_is_held_to_a_walk_while_the_story_gives_it_a_lid() -> void:
+	await _report(GameState.get_player_position(_peer))
+	var gave: HostWord = _spawner.get_state_sync()._watch._watched[_peer].judge._gave_lid
+	assert_false(gave.is_out())
+	Story._messages.live.take_carry(&"lid.a", _peer, Vector3.ZERO, 0.0)
+	assert_true(gave.is_out())
+	Story._messages.live.take_carry(&"lid.b", HOST, Vector3.ZERO, 0.0)
+	assert_true(gave.is_out(), "that one was not theirs")
+	Story._messages.live.take_carry(&"lid.a", 0, Vector3.ZERO, 0.0)
+	assert_false(gave.is_out())
+	Story._messages.live.forget()
+
+
 func test_the_hosts_own_player_is_not_judged() -> void:
 	EventBus.player_respawned.emit(HOST, FAR_AWAY)
 	EventBus.player_condition_changed.emit(HOST, PlayerCondition.Kind.DOWNED, 0.0)

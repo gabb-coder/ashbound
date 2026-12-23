@@ -69,3 +69,12 @@ func _entry(values: PackedFloat32Array, index: int) -> float:
 		return values[index]
 	var sustained: int = mini(sustain_shots, values.size())
 	return values[values.size() - sustained + (index - values.size()) % sustained]
+
+
+## Share of the recoil that the hold of a body doing what `state` says lets
+## through: less with the sights at the eye, and less crouched.
+func hold_scale(state: MovementState) -> float:
+	return (
+		lerpf(1.0, aimed_scale, state.aim_amount)
+		* lerpf(1.0, crouch_scale, state.crouch_amount)
+	)

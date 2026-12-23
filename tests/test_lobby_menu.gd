@@ -62,6 +62,13 @@ func test_starts_open_and_solo() -> void:
 	assert_true(_disabled("Leave"))
 
 
+func test_first_suggests_the_story_and_later_going_back_to_the_game() -> void:
+	assert_eq(get_viewport().gui_get_focus_owner(), _menu.get_node("%Story"))
+	_menu.set_open(false)
+	_menu.set_open(true)
+	assert_eq(get_viewport().gui_get_focus_owner(), _menu.get_node("%Close"))
+
+
 func test_can_start_closed() -> void:
 	_menu.free()
 	_menu = _make_menu(false)
@@ -210,6 +217,22 @@ func test_host_disconnecting_reopens_the_menu_with_the_reason() -> void:
 	NetManager._on_server_disconnected()
 	assert_true(_menu.is_open())
 	assert_eq(_text_of("Message"), LobbyMenu.MESSAGE_HOST_DISCONNECTED)
+
+
+func test_a_host_with_another_version_is_named_as_the_reason() -> void:
+	_press("Join")
+	_press("Close")
+	NetManager.end_session(NetManager.END_OTHER_VERSION)
+	assert_true(_menu.is_open())
+	assert_eq(_text_of("Message"), LobbyMenu.MESSAGE_OTHER_VERSION)
+
+
+func test_starts_closed_after_a_story_was_put_in_place() -> void:
+	_menu.free()
+	Story.menu_starts_closed = true
+	_menu = _make_menu(true)
+	assert_false(_menu.is_open())
+	assert_false(Story.menu_starts_closed)
 
 
 func test_leaving_on_purpose_does_not_reopen_the_menu() -> void:

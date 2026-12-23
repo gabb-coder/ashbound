@@ -1,3 +1,129 @@
-[gd_scene format=3]
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="PackedScene" path="res://src/story/props/vent.tscn" id="1_x"]
+[ext_resource type="PackedScene" path="res://src/story/props/lid.tscn" id="2_x"]
+[ext_resource type="Resource" path="res://src/story/content/ch1/feel.tres" id="3_x"]
+[ext_resource type="Script" path="res://src/story/standing_man.gd" id="4_x"]
+[ext_resource type="Script" path="res://src/story/cue_sound.gd" id="5_x"]
+[ext_resource type="Script" path="res://src/story/story_level.gd" id="6_x"]
+[ext_resource type="PackedScene" path="res://src/story/props/sledge.tscn" id="7_x"]
+[ext_resource type="Resource" path="res://src/audio/sets/standing_man_fall.tres" id="8_x"]
+[ext_resource type="PackedScene" path="res://src/story/props/name_plate.tscn" id="9_x"]
+[ext_resource type="Script" path="res://src/story/peg_falls.gd" id="10_x"]
+[ext_resource type="Resource" path="res://src/audio/sets/howl_far.tres" id="11_x"]
+[ext_resource type="Resource" path="res://src/audio/sets/stone_fall.tres" id="12_x"]
+[ext_resource type="Script" path="res://src/story/story_packs.gd" id="13_x"]
+[ext_resource type="Script" path="res://src/story/hold_judge.gd" id="14_x"]
+[ext_resource type="Script" path="res://src/story/story_director.gd" id="15_x"]
+[ext_resource type="Script" path="res://src/story/stray_lids.gd" id="16_x"]
 
 [node name="StoryLevel" type="Node3D"]
+script = ExtResource("6_x")
+
+[node name="Sledge" parent="." instance=ExtResource("7_x")]
+transform = Transform3D(0.92718, 0.0, 0.37461, 0.0, 1.0, 0.0, -0.37461, 0.0, 0.92718, 5.0, 0.0, 12.8)
+
+[node name="Vents" type="Node3D" parent="."]
+
+[node name="Two" parent="Vents" instance=ExtResource("1_x")]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -7.0, 0.02, -20.0)
+place_id = &"vent.two"
+step = &"lid_two"
+ring_loudness = 0.75
+lid_yaw_degrees = 20.0
+
+[node name="Five" parent="Vents" instance=ExtResource("1_x")]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.02, 11.0)
+place_id = &"vent.five"
+step = &"lid_five"
+flares = true
+ring_loudness = 0.25
+lid_yaw_degrees = -35.0
+
+[node name="Six" parent="Vents" instance=ExtResource("1_x")]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -20.0, 0.02, -38.0)
+place_id = &"vent.six"
+step = &"lid_six"
+ring_loudness = 1.0
+lid_yaw_degrees = 50.0
+
+[node name="Lids" type="Node3D" parent="."]
+
+[node name="LidA" parent="Lids" instance=ExtResource("2_x")]
+lid_id = &"lid.a"
+
+[node name="LidB" parent="Lids" instance=ExtResource("2_x")]
+lid_id = &"lid.b"
+
+[node name="LidC" parent="Lids" instance=ExtResource("2_x")]
+lid_id = &"lid.c"
+
+[node name="StandingMen" type="Node3D" parent="."]
+
+[node name="Corrie" type="Node3D" parent="StandingMen"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, -10.0)
+script = ExtResource("4_x")
+place_id = &"corrie"
+man_name = "CORRIE"
+feel = ExtResource("3_x")
+land_sound = ExtResource("8_x")
+plate_scene = ExtResource("9_x")
+
+[node name="Tam" type="Node3D" parent="StandingMen"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 4.0, 0.0, -20.0)
+script = ExtResource("4_x")
+place_id = &"tam"
+man_name = "TAM"
+feel = ExtResource("3_x")
+land_sound = ExtResource("8_x")
+plate_scene = ExtResource("9_x")
+
+[node name="Peg" type="Node3D" parent="StandingMen"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -4.0, 0.0, -28.0)
+script = ExtResource("4_x")
+place_id = &"peg"
+man_name = "PEG"
+feel = ExtResource("3_x")
+land_sound = ExtResource("8_x")
+plate_scene = ExtResource("9_x")
+
+[node name="PegFalls" type="Node" parent="." node_paths=PackedStringArray("peg")]
+script = ExtResource("10_x")
+feel = ExtResource("3_x")
+peg = NodePath("../StandingMen/Peg")
+
+[node name="Cues" type="Node3D" parent="."]
+
+[node name="HowlAhead" type="Node3D" parent="Cues"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 10.0, 8.0, -110.0)
+script = ExtResource("5_x")
+cue = &"howl_ahead"
+sound = ExtResource("11_x")
+feel = ExtResource("3_x")
+
+[node name="HowlBehind" type="Node3D" parent="Cues"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -40.0, 3.0, 190.0)
+script = ExtResource("5_x")
+cue = &"howl_behind"
+sound = ExtResource("11_x")
+feel = ExtResource("3_x")
+
+[node name="Stone" type="Node3D" parent="Cues"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.1, 11.0)
+script = ExtResource("5_x")
+cue = &"stone"
+sound = ExtResource("12_x")
+feel = ExtResource("3_x")
+
+[node name="Packs" type="Node" parent="."]
+script = ExtResource("13_x")
+
+[node name="HoldJudge" type="Node" parent="."]
+script = ExtResource("14_x")
+
+[node name="Director" type="Node" parent="."]
+script = ExtResource("15_x")
+
+[node name="StrayLids" type="Node" parent="."]
+script = ExtResource("16_x")
+feel = ExtResource("3_x")

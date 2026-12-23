@@ -3,6 +3,10 @@
 #
 #   tools/web/build.sh
 #   SMOKE=1 tools/web/build.sh   # a debug build with the test scenes, in build/web_smoke/
+#   PREVIEW=1 tools/web/build.sh # with what only a preview may offer: src/tryout
+#
+# A preview deployment on Vercel is a preview build by itself. Any other build
+# leaves src/tryout out altogether, and a production deployment refuses PREVIEW=1.
 #
 # Fetches Godot and its export templates from the official release and checks
 # them against the SHA-512 sums below. To use copies already on this machine:
@@ -20,6 +24,7 @@ TEMPLATES_FILE="Godot_v${VERSION}_export_templates.tpz"
 TEMPLATES_SHA512=8f461c7d6e91a0fbabfc95b1e4ca70ff1732c6f2920956a16b086ec2a85b5f7e238baf4dbce60dcc5630fae3bcb9a1fa2ae2027b92cb495c02d082705715e441
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"
+preview="$(bash "$root/tools/web/is_preview.sh")" || exit 1
 work="$(mktemp -d)"
 
 fetch() { # file, sha512
@@ -65,10 +70,17 @@ else
 	leave_out+=(--exclude=./tests)
 fi
 
+features=
+if [[ "$preview" == yes ]]; then
+	features=preview # what OS.has_feature() is asked for
+else
+	leave_out+=(--exclude=./src/tryout '--exclude=./tests/manual/drag_try*')
+fi
+
 # Built from a copy, so nobody's own export presets are touched.
 mkdir "$work/game"
 tar -C "$root" "${leave_out[@]}" -cf - . | tar -C "$work/game" -xf -
-sed "s|@TEMPLATES@|$TEMPLATES|" "$root/tools/web/export_presets.web.cfg" > "$work/game/export_presets.cfg"
+sed "s|@TEMPLATES@|$TEMPLATES|; s|@FEATURES@|$features|" "$root/tools/web/export_presets.web.cfg" > "$work/game/export_presets.cfg"
 
 # Players can only join a host whose game is the same as theirs, so the build
 # carries a fingerprint of the game's files as its version.
@@ -88,5 +100,5 @@ cp "$root/tools/web/page_hooks.js" "$out/page_hooks.js"
 for part in index.html index.js index.wasm index.pck page_hooks.js; do
 	[[ -s "$out/$part" ]] || { echo "The export left no $part" >&2; exit 1; }
 done
-echo "Build $build_id"
+echo "Build $build_id (preview: $preview)"
 ls -l "$out"

@@ -1,7 +1,8 @@
 class_name HudCompass
 extends Control
 ## Strip across the top of the screen showing which way the view faces.
-## North is the world's -Z axis.
+## North is the world's -Z axis. point_at() adds a mark over the strip in the
+## direction of something to go to; without one it is drawn as it always was.
 
 const DEGREES_IN_CIRCLE: float = 360.0
 const HEADING_FORMAT: String = "%03d"
@@ -35,7 +36,16 @@ const POINTS: Dictionary[int, String] = {
 ## Height of the strip's tick line above the bottom of the control.
 @export var baseline_from_bottom: float = 30.0
 
+@export_group("Goal")
+@export var goal_color: Color = UiPalette.EMBER_HOT
+## Half the height of the goal's mark, px.
+@export var goal_size: float = 11.0
+## Height of the mark's middle above the top of the control, px.
+@export var goal_rise: float = 7.0
+
 var _heading: float = 0.0
+## Bearing of the goal, degrees; NAN for none.
+var _goal: float = NAN
 
 
 ## Heading in degrees for a view direction: 0 is north (-Z), 90 is east (+X).
@@ -58,6 +68,29 @@ func get_heading() -> float:
 	return _heading
 
 
+## Marks `bearing` (degrees, as heading_from_forward() gives them).
+func point_at(bearing: float) -> void:
+	if is_nan(_goal) or not is_equal_approx(bearing, _goal):
+		_goal = bearing
+		queue_redraw()
+
+
+func point_nowhere() -> void:
+	if has_goal():
+		_goal = NAN
+		queue_redraw()
+
+
+func has_goal() -> bool:
+	return not is_nan(_goal)
+
+
+## How far right of the middle the goal's mark is, px: at most the end of the
+## strip, where it stays while the goal is further round than the strip shows.
+func get_goal_offset() -> float:
+	return clampf(_degrees_to_goal() * pixels_per_degree, -_goal_reach(), _goal_reach())
+
+
 func _draw() -> void:
 	var centre_x: float = size.x * 0.5
 	var baseline: float = size.y - baseline_from_bottom
@@ -67,6 +100,38 @@ func _draw() -> void:
 		var x: float = centre_x + (degrees - _heading) * pixels_per_degree
 		_draw_mark(posmod(degrees, int(DEGREES_IN_CIRCLE)), x, baseline, _fade_at(x, centre_x))
 	_draw_heading(centre_x, baseline)
+	if has_goal():
+		_draw_goal(centre_x)
+
+
+## Degrees to turn to face the goal, right positive.
+func _degrees_to_goal() -> float:
+	return rad_to_deg(angle_difference(deg_to_rad(_heading), deg_to_rad(_goal)))
+
+
+func _goal_reach() -> float:
+	return size.x * 0.5 - goal_size
+
+
+## A diamond over the strip; at its ends, an arrow the way to turn.
+func _draw_goal(centre_x: float) -> void:
+	var offset: float = get_goal_offset()
+	var at: Vector2 = Vector2(centre_x + offset, -goal_rise)
+	var is_off_strip: bool = absf(_degrees_to_goal()) * pixels_per_degree > _goal_reach()
+	var way: float = signf(offset)
+	var shape: PackedVector2Array = PackedVector2Array(
+		[Vector2.UP, Vector2.RIGHT * 0.75, Vector2.DOWN, Vector2.LEFT * 0.75]
+	)
+	if is_off_strip:
+		shape = PackedVector2Array(
+			[Vector2(way, 0.0), Vector2(-way * 0.5, -1.0), Vector2(-way * 0.5, 1.0)]
+		)
+	var placed: Transform2D = Transform2D(0.0, Vector2.ONE * goal_size, 0.0, at)
+	var points: PackedVector2Array = placed * shape
+	var edge: PackedVector2Array = points.duplicate()
+	edge.append(points[0])
+	draw_polyline(edge, outline_color, 5.0)
+	draw_colored_polygon(points, goal_color)
 
 
 func _draw_mark(degrees: int, x: float, baseline: float, fade: float) -> void:

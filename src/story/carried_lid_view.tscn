@@ -1,0 +1,16 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/weapons/weapon_viewmodel.gd" id="1_viewmodel"]
+[ext_resource type="Resource" path="res://src/story/carried_lid_view_settings.tres" id="2_settings"]
+[ext_resource type="PackedScene" path="res://src/story/carried_lid.tscn" id="3_lid"]
+[ext_resource type="Script" path="res://src/story/carried_lid_hands.gd" id="4_hands"]
+
+[node name="CarriedLidView" type="Node3D"]
+transform = Transform3D(1, 0, 0, 0, 0.819152, 0.573576, 0, -0.573576, 0.819152, -0.06, -0.763, -0.52)
+script = ExtResource("1_viewmodel")
+settings = ExtResource("2_settings")
+
+[node name="Lid" parent="." instance=ExtResource("3_lid")]
+
+[node name="Hands" type="Node3D" parent="."]
+script = ExtResource("4_hands")

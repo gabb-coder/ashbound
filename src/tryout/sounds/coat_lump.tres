@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="SoundSet" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://src/audio/sound_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://src/audio/sound_layer.gd" id="2_layer"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/land_01.wav" id="3_land_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/land_02.wav" id="4_land_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/land_03.wav" id="5_land_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/rattle_01.wav" id="6_rattle_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/rattle_02.wav" id="7_rattle_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/rattle_03.wav" id="8_rattle_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/rattle_04.wav" id="9_rattle_04"]
+
+[sub_resource type="Resource" id="Layer_thud"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("3_land_01"), ExtResource("4_land_02"), ExtResource("5_land_03")])
+volume_db = -9.0
+volume_variation_db = 2.0
+pitch_variation_semitones = 2.5
+full_volume_distance = 1.5
+max_distance = 20.0
+
+[sub_resource type="Resource" id="Layer_kit"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("6_rattle_01"), ExtResource("7_rattle_02"), ExtResource("8_rattle_03"), ExtResource("9_rattle_04")])
+volume_db = -15.0
+volume_variation_db = 2.0
+pitch_variation_semitones = 2.0
+full_volume_distance = 1.5
+max_distance = 15.0
+
+[resource]
+script = ExtResource("1_set")
+id = &"coat_lump"
+layers = Array[ExtResource("2_layer")]([SubResource("Layer_thud"), SubResource("Layer_kit")])
+quietest_db = -16.0
+hearing_radius = 0.0

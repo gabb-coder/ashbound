@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SoundSet" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/audio/sound_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://src/audio/sound_layer.gd" id="2_layer"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/huff_01.wav" id="3_huff_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/huff_02.wav" id="4_huff_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/huff_03.wav" id="5_huff_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/huff_04.wav" id="6_huff_04"]
+
+[sub_resource type="Resource" id="Layer_huff"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("3_huff_01"), ExtResource("4_huff_02"), ExtResource("5_huff_03"), ExtResource("6_huff_04")])
+volume_db = -9.0
+volume_variation_db = 1.5
+pitch_variation_semitones = 1.0
+full_volume_distance = 1.2
+max_distance = 14.0
+
+[resource]
+script = ExtResource("1_set")
+id = &"face_sniff"
+layers = Array[ExtResource("2_layer")]([SubResource("Layer_huff")])
+quietest_db = -14.0
+hearing_radius = 0.0

@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/manual/drag_try_film.gd" id="1_film"]
+
+[node name="DragTryFilm" type="Node"]
+script = ExtResource("1_film")

@@ -298,7 +298,7 @@ func test_a_strike_throws_the_struck_surfaces_debris_and_leaves_its_mark() -> vo
 	assert_almost_eq(burst.global_position.z, -(WALL_DISTANCE - WALL_THICKNESS / 2.0), 0.01)
 	assert_almost_eq(burst.global_basis.y, -AIM, Vector3.ONE * 0.001, "thrown out from the face")
 	assert_eq(Combat.impacts.get_decal_count(), marks + 1)
-	assert_true(wall.get_children().any(func(child: Node) -> bool: return child is Decal))
+	assert_true(wall.get_children().any(func(child: Node) -> bool: return child is Decal or child is ImpactMark))
 	assert_signal_emitted(EventBus, "surface_struck")
 	assert_eq(get_signal_parameters(EventBus, "surface_struck")[1], STONE.id)
 	await wait_seconds(burst.lifetime_seconds + 0.3)

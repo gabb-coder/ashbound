@@ -98,7 +98,7 @@ check "host: something was lost on the way" "$(field "$HOST" revision)" "3"
 same "guest gets over the lost change" "$(at guest 13.3)" "$HOST" revision values holds carries lines
 same "late joiner is told everything" "$(at late 13.3)" "$HOST" step revision values holds carries lines
 check "late: starts at the respawn point, past the walk in" "$(field "$(at late 13.3)" at)" "4,0"
-check "late: hears the last line, for the screen to place" "$(lines late line:early | wc -l | tr -d ' ')" "1"
+check "late: hears the last line, for the screen to place" "$(lines late line:rim_station | wc -l | tr -d ' ')" "1"
 
 for label in guest late; do
 	same "$label, everything under way" "$(at "$label" 15.8)" "$(at host 15.8)" \
@@ -126,7 +126,7 @@ check "guest: decides the story now, with the card to show" \
 	"$(field "$ALONE" story) $(field "$ALONE" host) $(field "$ALONE" card) $(field "$ALONE" level)" "true true true true"
 check "guest: same step, no moments, nothing held or carried" \
 	"$(field "$ALONE" step) $(field "$ALONE" moments) $(field "$ALONE" holds) $(field "$ALONE" carries)" "lid_two 0 none none"
-check "guest: still knows what was said" "$(field "$ALONE" lines)" "early,stone"
+check "guest: still knows what was said" "$(field "$ALONE" lines)" "rim_station,walk_softly"
 check "guest: the unfinished lid is off, its packing kept" "$(field "$ALONE" five)" "open/0.5"
 check "guest: starts again at the respawn point" "$(field "$ALONE" at)" "0,0"
 check "guest: moves the story on by itself" "$(field "$(at guest 24.5)" step)" "lid_six"

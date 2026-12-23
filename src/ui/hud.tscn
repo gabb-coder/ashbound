@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://src/ui/hud.gd" id="1_hud"]
 [ext_resource type="FontFile" path="res://assets/fonts/rajdhani/Rajdhani-Medium.ttf" id="2_medium"]
@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://src/ui/hud/damage_direction.gd" id="13_direction"]
 [ext_resource type="Script" path="res://src/ui/hud/downed_overlay.gd" id="14_downed"]
 [ext_resource type="Script" path="res://src/ui/hud/link_notice.gd" id="15_link"]
+[ext_resource type="Script" path="res://src/ui/story/story_hud.gd" id="16_story"]
 
 [sub_resource type="ShaderMaterial" id="mat_vignette"]
 shader = ExtResource("5_vignette")
@@ -308,6 +309,17 @@ theme_override_fonts/font = ExtResource("3_semibold")
 theme_override_font_sizes/font_size = 21
 text = "The game carries on once the host is back."
 horizontal_alignment = 1
+
+[node name="StoryHud" type="Control" parent="Root" node_paths=PackedStringArray("compass")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("16_story")
+compass = NodePath("../Compass")
 
 [node name="Vitals" type="Control" parent="."]
 unique_name_in_owner = true

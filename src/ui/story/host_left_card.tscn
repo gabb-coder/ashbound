@@ -1,0 +1,75 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/ui/story/host_left_card.gd" id="1_card"]
+[ext_resource type="FontFile" path="res://assets/fonts/rajdhani/Rajdhani-SemiBold.ttf" id="2_semibold"]
+
+[sub_resource type="FontVariation" id="font_spaced"]
+base_font = ExtResource("2_semibold")
+spacing_glyph = 3
+
+[sub_resource type="StyleBoxFlat" id="plate_notice"]
+content_margin_left = 24.0
+content_margin_top = 10.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+bg_color = Color(0.035, 0.035, 0.045, 0.78)
+border_width_left = 4
+border_color = Color(1, 0.76, 0.38, 1)
+corner_radius_bottom_right = 14
+corner_detail = 1
+
+[node name="HostLeftCard" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_card")
+
+[node name="Dark" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Notice" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260.0
+offset_top = 200.0
+offset_right = 260.0
+offset_bottom = 282.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("plate_notice")
+
+[node name="Lines" type="VBoxContainer" parent="Notice"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Headline" type="Label" parent="Notice/Lines"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.76, 0.38, 1)
+theme_override_fonts/font = SubResource("font_spaced")
+theme_override_font_sizes/font_size = 28
+text = "THE HOST HAS LEFT"
+horizontal_alignment = 1
+
+[node name="Detail" type="Label" parent="Notice/Lines"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.91, 0.86, 1)
+theme_override_fonts/font = ExtResource("2_semibold")
+theme_override_font_sizes/font_size = 23
+text = "You can carry on from here."
+horizontal_alignment = 1

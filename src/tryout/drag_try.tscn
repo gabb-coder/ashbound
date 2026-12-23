@@ -1,0 +1,23 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/tryout/drag_try.gd" id="1_try"]
+[ext_resource type="Script" path="res://src/tryout/dusk_field.gd" id="2_field"]
+[ext_resource type="PackedScene" path="res://src/audio/audio_director.tscn" id="3_audio"]
+[ext_resource type="PackedScene" path="res://src/ui/hud.tscn" id="4_hud"]
+[ext_resource type="PackedScene" path="res://src/tryout/drag_try_card.tscn" id="5_card"]
+[ext_resource type="Resource" path="res://src/tryout/default_haul.tres" id="6_haul"]
+[ext_resource type="Resource" path="res://src/tryout/default_haul_sounds.tres" id="7_sounds"]
+
+[node name="DragTry" type="Node3D"]
+script = ExtResource("1_try")
+settings = ExtResource("6_haul")
+sounds = ExtResource("7_sounds")
+
+[node name="Field" type="Node3D" parent="."]
+script = ExtResource("2_field")
+
+[node name="AudioDirector" parent="." instance=ExtResource("3_audio")]
+
+[node name="HUD" parent="." instance=ExtResource("4_hud")]
+
+[node name="Card" parent="." instance=ExtResource("5_card")]

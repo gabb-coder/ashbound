@@ -82,6 +82,11 @@ func carried_by(peer_id: int) -> StringName:
 	return _messages.live.carried_by(peer_id)
 
 
+## Whether `peer_id` holds E on something or carries a lid: nobody fires then.
+func has_hands_full(peer_id: int) -> bool:
+	return _messages.live.has_hands_full(peer_id)
+
+
 ## Starts `chapter` from its beginning, in a fresh scene at the end of this
 ## frame (EventBus.story_loaded). Only while offline: friends join after.
 ## Returns whether it will.
@@ -103,6 +108,15 @@ func continue_from(saved: StoryState) -> bool:
 func start_free_roam() -> bool:
 	host_left_card = false
 	return _load(GameState.WorldKind.FREE, StoryState.new(), [], true)
+
+
+## Ends the story at once and leaves nothing of it, for whoever puts a scene
+## of their own in Main's place while offline.
+func forget() -> void:
+	if NetManager.is_online():
+		return
+	host_left_card = false
+	_put(GameState.WorldKind.FREE, StoryState.new(), [])
 
 
 ## Host only: `changes` (StoryState.is_sound) come to pass. Those that are so
@@ -162,13 +176,17 @@ func _load(
 	var own: StoryState = new_state.copy()
 	own.forget_moments()
 	var prepare: Callable = func() -> void:
-		GameState.world_kind = kind
-		_messages.live.forget()
-		_messages.lines.forget()
-		_messages.lines.catch_up(said)
-		state = own
+		_put(kind, own, said)
 		menu_starts_closed = menu_closed
 	return _launcher.replace_main(get_tree(), prepare, EventBus.story_loaded.emit)
+
+
+func _put(kind: GameState.WorldKind, new_state: StoryState, said: PackedStringArray) -> void:
+	GameState.world_kind = kind
+	_messages.live.forget()
+	_messages.lines.forget()
+	_messages.lines.catch_up(said)
+	state = new_state
 
 
 ## The roster can name a peer just before or after its connection exists.

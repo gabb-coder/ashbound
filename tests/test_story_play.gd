@@ -68,7 +68,8 @@ func test_lines_that_cannot_be_printed_do_not_hold_the_chapter_up() -> void:
 	play.is_restless = true
 	assert_true(play.play_to(&"end_card"))
 	assert_almost_eq(play.step_times[&"end_card"]
-		- float(play.state.get_value(&"cue.peg_stays_down.at")), 15.0, 0.5)
+		- float(play.state.get_value(&"cue.peg_falls.at")), 120.0, 0.5,
+		"the end card waits longest: nobody can fight behind it")
 
 
 func test_peg_stays_down_six_seconds_and_pask_is_heard() -> void:

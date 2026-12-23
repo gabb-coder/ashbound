@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="SoundSet" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://src/audio/sound_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://src/audio/sound_layer.gd" id="2_layer"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/printer_tick_01.wav" id="3_tick1"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/printer_tick_02.wav" id="4_tick2"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/printer_tick_03.wav" id="5_tick3"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/printer_tick_04.wav" id="6_tick4"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/printer_tick_05.wav" id="7_tick5"]
+
+[sub_resource type="Resource" id="Layer_tick"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("3_tick1"), ExtResource("4_tick2"), ExtResource("5_tick3"), ExtResource("6_tick4"), ExtResource("7_tick5")])
+volume_db = -14.0
+volume_variation_db = 2.0
+pitch_variation_semitones = 0.7
+full_volume_distance = 1.0
+max_distance = 8.0
+
+[resource]
+script = ExtResource("1_set")
+id = &"printer_tick"
+layers = Array[ExtResource("2_layer")]([SubResource("Layer_tick")])
+quietest_db = -12.0
+hearing_radius = 0.0

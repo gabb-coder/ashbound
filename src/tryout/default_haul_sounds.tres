@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="HaulSounds" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://src/tryout/haul_sounds.gd" id="1_sounds"]
+[ext_resource type="Resource" path="res://src/tryout/sounds/coat_grip.tres" id="2_grip"]
+[ext_resource type="Resource" path="res://src/tryout/sounds/coat_winded.tres" id="3_winded"]
+[ext_resource type="Resource" path="res://src/tryout/sounds/coat_heave.tres" id="4_heave"]
+[ext_resource type="Resource" path="res://src/tryout/sounds/coat_let_go.tres" id="5_let_go"]
+[ext_resource type="Resource" path="res://src/tryout/sounds/face_sniff.tres" id="6_sniff"]
+[ext_resource type="Resource" path="res://src/tryout/sounds/coat_lump.tres" id="7_lump"]
+[ext_resource type="Resource" path="res://src/tryout/sounds/coat_scrape.tres" id="8_scrape"]
+[ext_resource type="Resource" path="res://src/tryout/sounds/beast_sigh.tres" id="9_sigh"]
+
+[resource]
+script = ExtResource("1_sounds")
+grip = ExtResource("2_grip")
+winded = ExtResource("3_winded")
+heave = ExtResource("4_heave")
+let_go = ExtResource("5_let_go")
+sniff = ExtResource("6_sniff")
+lump = ExtResource("7_lump")
+scrape = ExtResource("8_scrape")
+sigh = ExtResource("9_sigh")

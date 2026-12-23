@@ -7,7 +7,8 @@ extends Node
 ## line, and once makes a change it tells nobody of, as if it had been lost.
 ## A guest joins at the start, asks to hold something and, when the host has
 ## left, goes on by itself. Another joins late and leaves carrying a lid.
-## Every peer logs its whole story twice a second, and each load.
+## Every peer logs its whole story twice a second, and each load. The story's
+## director stands still throughout: here the host is told what happens.
 ##
 ## User arguments (after `--`): --host or --join, --label=NAME, --port=N,
 ## --start=SECONDS, --until=SECONDS, --leave-at=SECONDS,
@@ -38,6 +39,10 @@ var _guests: Array[int] = []
 
 ## Before the main scene makes its ground.
 func _enter_tree() -> void:
+	get_tree().node_added.connect(func(node: Node) -> void:
+		if node is StoryDirector:
+			node.process_mode = Node.PROCESS_MODE_DISABLED
+	)
 	_options = _parse_options(OS.get_cmdline_user_args())
 	GameState.ground_seed = HOST_GROUND_SEED if _options.has("host") else GUEST_GROUND_SEED
 
@@ -107,7 +112,7 @@ func _first_changes() -> void:
 	Story.change({&"step": &"lid_two", &"vent.two": StoryState.LID_SET, &"vent.two.packed": 0.3})
 	Story.set_carry(&"lid_one", _guests[0], Vector3.ZERO, 0.5)
 	Story.set_hold(&"vent.two", [NetManager.HOST_PEER_ID, _guests[0]], now, now + 60.0, false)
-	Story.play_line(&"early", now)
+	Story.play_line(&"rim_station", now)
 
 
 ## The host's story moves on, and no message says so.
@@ -121,7 +126,7 @@ func _later_changes() -> void:
 	Story.change({&"vent.five": StoryState.LID_SET, &"vent.five.packed": 0.5, &"stone.at": now})
 	Story.set_carry(&"lid_three", _guests[1], Vector3.ZERO, 0.5)
 	Story.set_hold(&"vent.five", [_guests[0], _guests[1]], now, now + 60.0, false)
-	Story.play_line(&"stone", now)
+	Story.play_line(&"walk_softly", now)
 
 
 func _port() -> int:
@@ -168,9 +173,17 @@ func _log(event: String) -> void:
 		Story.state.flag(&"step"), Story.state.revision, _hash_values(), _count_moments(),
 		Story.state.flag(&"vent.five"), Story.state.get_value(&"vent.five.packed", 0.0),
 		_describe_holds(), _describe_carries(), ",".join(Story.lines_played),
-		loader != null and loader.get_child_count() == 1, Story.host_left_card,
+		loader != null and loader.get_child_count() == 1, _is_card_shown(main),
 		GameState.player_count(), Combat.enemies.get_monsters().size(), at.x, at.z,
 	])
+
+
+## Whether the screen says that the host has left.
+func _is_card_shown(main: Node) -> bool:
+	if main == null:
+		return false
+	var parts: StoryParts = (main.get_node("HUD/Root/StoryHud") as StoryHud).get_parts()
+	return parts != null and parts.host_left_card.visible
 
 
 func _hash_values() -> int:

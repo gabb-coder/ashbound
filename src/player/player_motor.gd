@@ -92,6 +92,8 @@ func get_target_speed(input: MotorInput) -> float:
 	var speed: float = settings.walk_speed
 	if stance.kind == PlayerStance.Kind.SPRINT:
 		speed = settings.sprint_speed
+	if input.is_carrying:
+		speed = minf(speed, settings.carry_speed)
 	speed = lerpf(speed, settings.crouch_speed, stance.get_crouch_amount())
 	if stance.kind == PlayerStance.Kind.DOWNED:
 		speed = settings.crawl_speed
@@ -196,7 +198,7 @@ func _takes_jump(input: MotorInput, delta: float) -> bool:
 	var has_footing: bool = input.on_floor or _coyote_left > 0.0
 	# A jump pressed just before going down must not fire from the buffer.
 	var can_jump: bool = input.can_stand and stance.kind != PlayerStance.Kind.DOWNED
-	if _jump_buffer_left > 0.0 and has_footing and can_jump:
+	if _jump_buffer_left > 0.0 and has_footing and can_jump and not input.is_carrying:
 		_coyote_left = 0.0
 		_jump_buffer_left = 0.0
 		return true

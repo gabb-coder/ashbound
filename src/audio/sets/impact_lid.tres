@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="SoundSet" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://src/audio/sound_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://src/audio/sound_layer.gd" id="2_layer"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/lid_ring_01.wav" id="3_ring1"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/lid_ring_02.wav" id="4_ring2"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/lid_ring_03.wav" id="5_ring3"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/lid_strike_01.wav" id="6_strike1"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/lid_strike_02.wav" id="7_strike2"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/lid_strike_03.wav" id="8_strike3"]
+
+[sub_resource type="Resource" id="Layer_ring"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("3_ring1"), ExtResource("4_ring2"), ExtResource("5_ring3")])
+volume_db = -12.0
+volume_variation_db = 1.0
+pitch_variation_semitones = 0.8
+full_volume_distance = 10.0
+max_distance = 320.0
+
+[sub_resource type="Resource" id="Layer_strike"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("6_strike1"), ExtResource("7_strike2"), ExtResource("8_strike3")])
+volume_db = -14.0
+volume_variation_db = 1.0
+pitch_variation_semitones = 1.0
+full_volume_distance = 6.0
+max_distance = 140.0
+
+[resource]
+script = ExtResource("1_set")
+id = &"impact_lid"
+layers = Array[ExtResource("2_layer")]([SubResource("Layer_ring"), SubResource("Layer_strike")])
+quietest_db = -16.0
+hearing_radius = 160.0

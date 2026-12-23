@@ -27,6 +27,7 @@ func _ready() -> void:
 	EventBus.session_ended.connect(_forget_everyone.unbind(1))
 	EventBus.player_respawned.connect(_on_player_respawned)
 	EventBus.player_condition_changed.connect(_on_player_condition_changed)
+	EventBus.story_carry_changed.connect(_on_story_carry_changed.unbind(4))
 
 
 ## Whether to use the report that `peer_id`'s player was at `world_position`
@@ -89,3 +90,10 @@ func _on_player_condition_changed(peer_id: int, condition: int, _timer_ends_at: 
 	if _judges(peer_id):
 		var is_down: bool = condition != PlayerCondition.Kind.ALIVE
 		_watch(peer_id).judge.set_down(is_down, NetManager.session_time())
+
+
+## Whoever had the lid before is not named, so everyone is looked at.
+func _on_story_carry_changed() -> void:
+	for peer_id: int in _watched:
+		var carries: bool = Story.carried_by(peer_id) != &""
+		_watched[peer_id].judge.set_carrying(carries, NetManager.session_time())

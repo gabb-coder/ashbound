@@ -37,8 +37,10 @@ enum Kind {
 ## The least count, the greatest distance in metres, or the least time in
 ## seconds, by kind.
 @export var amount: float = 0.0
-## The conditions joined by ALL_OF and ANY_OF.
-@export var parts: Array[StoryCondition] = []
+## The StoryConditions joined by ALL_OF and ANY_OF. Not typed as such: a script
+## with an array of its own type keeps itself alive, which Godot reports as a
+## leak at every exit.
+@export var parts: Array[Resource] = []
 
 
 func is_met(state: StoryState, facts: StoryFacts) -> bool:

@@ -138,6 +138,8 @@ func test_orders_are_short_and_need_only_the_state() -> void:
 	for step: StoryStep in _chapter.steps:
 		assert_eq(step.objective == "", step.id == &"end_card", step.id)
 		_check_order(step.objective, step.target)
+		_check_order(step.fetch_objective, step.target)
+		assert_eq(step.fetch_objective != "", step.objective.contains("lid"), step.id)
 		for later: StoryObjective in step.later_objectives:
 			assert_ne(later.text, "")
 			_check_order(later.text, later.target)

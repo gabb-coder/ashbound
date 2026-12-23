@@ -82,6 +82,8 @@ extends Resource
 @export_group("Arms")
 ## Where the hands rest relative to the shoulders with nothing to hold.
 @export var idle_hand_offset: Vector3 = Vector3(0.04, -0.55, -0.08)
+## How long the hands take from one thing they hold to another, s.
+@export var regrip_seconds: float = 0.35
 ## The way the right elbow points as the arm bends: down and out from the
 ## body. Mirrored for the left arm.
 @export var elbow_direction: Vector3 = Vector3(0.7, -1.0, 0.2)

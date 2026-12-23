@@ -2,7 +2,7 @@ class_name HudKillFeed
 extends Control
 ## Announces kills: a line in the corner list for everyone's and, when the
 ## player has arcade feedback on (GameState.arcade_feedback), a banner under
-## the crosshair for their own.
+## the crosshair for their own. What falls without anyone's doing is not a kill.
 
 const BANNER_TEXT: String = "TARGET DOWN"
 ## A line names the killer, then the victim by its display name.
@@ -10,6 +10,8 @@ const OWN_LINE_FORMAT: String = "YOU  ›  %s"
 const OTHER_LINE_FORMAT: String = "%s  ›  %s"
 ## The victim's name when this peer does not know the target.
 const UNKNOWN_VICTIM: String = "TARGET"
+## The killer of what nobody killed.
+const NOBODY: int = 0
 
 @export var own_color: Color = UiPalette.EMBER
 @export var other_color: Color = UiPalette.BONE
@@ -24,8 +26,13 @@ const UNKNOWN_VICTIM: String = "TARGET"
 @export var max_lines: int = 4
 @export var line_font_size: int = 22
 @export var line_font: Font
+## Behind each line, so that it reads over a bright sky.
+@export var shade_color: Color = Color(UiPalette.SOOT, 0.6)
+## How far the shade reaches past a line, px.
+@export var shade_margin: Vector2 = Vector2(12.0, 0.0)
 
 var _banner_tween: Tween
+var _shade: StyleBoxFlat = StyleBoxFlat.new()
 
 @onready var _banner: Control = %Banner
 @onready var _banner_label: Label = %BannerLabel
@@ -35,6 +42,11 @@ var _banner_tween: Tween
 func _ready() -> void:
 	EventBus.enemy_killed.connect(_on_enemy_killed)
 	_banner_label.text = BANNER_TEXT
+	_shade.bg_color = shade_color
+	_shade.content_margin_left = shade_margin.x
+	_shade.content_margin_right = shade_margin.x
+	_shade.content_margin_top = shade_margin.y
+	_shade.content_margin_bottom = shade_margin.y
 	_banner.modulate.a = 0.0
 
 
@@ -66,6 +78,8 @@ func _add_line(text: String, tint: Color) -> void:
 	var line: Label = Label.new()
 	line.text = text
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	line.size_flags_horizontal = Control.SIZE_SHRINK_END
+	line.add_theme_stylebox_override(&"normal", _shade)
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line.add_theme_font_override(&"font", line_font)
 	line.add_theme_font_size_override(&"font_size", line_font_size)
@@ -91,6 +105,8 @@ func _victim_name(enemy_id: int) -> String:
 
 
 func _on_enemy_killed(enemy_id: int, killer_peer_id: int, _world_position: Vector3) -> void:
+	if killer_peer_id == NOBODY:
+		return
 	var victim: String = _victim_name(enemy_id)
 	if killer_peer_id == NetManager.local_peer_id():
 		if GameState.arcade_feedback:

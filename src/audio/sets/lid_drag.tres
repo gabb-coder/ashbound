@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SoundSet" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/audio/sound_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://src/audio/sound_layer.gd" id="2_layer"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/lid_drag_01.wav" id="3_drag1"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/lid_drag_02.wav" id="4_drag2"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/lid_drag_03.wav" id="5_drag3"]
+
+[sub_resource type="Resource" id="Layer_drag"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("3_drag1"), ExtResource("4_drag2"), ExtResource("5_drag3")])
+volume_db = -6.0
+volume_variation_db = 1.5
+pitch_variation_semitones = 1.2
+full_volume_distance = 2.5
+max_distance = 45.0
+
+[resource]
+script = ExtResource("1_set")
+id = &"lid_drag"
+layers = Array[ExtResource("2_layer")]([SubResource("Layer_drag")])
+quietest_db = -14.0
+hearing_radius = 12.0

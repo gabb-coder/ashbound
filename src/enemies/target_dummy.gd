@@ -1,9 +1,36 @@
+class_name TargetDummy
 extends StaticBody3D
 ## Practice target. Takes damage through its hitboxes, rocks with each hit,
 ## drops when its health runs out, and stands back up after a delay. It hums
 ## while it stands, and is heard rocking, dropping and starting up again.
+##
+## The story's StandingMan drives one through what is public here. Left
+## alone, it is the practice target of free roam.
+
+## Every practice target is in this group, on every peer.
+const GROUP: StringName = &"target_dummies"
 
 @export var respawn_seconds: float = 3.0
+## Whether it is gone from sight while it is down. Otherwise it stays, dark,
+## for whoever turned this off to lay down (DroneFigure.lean).
+@export var hides_when_down: bool = true:
+	set(value):
+		hides_when_down = value
+		if is_node_ready():
+			_set_standing(_damageable.is_alive())
+## Whether it stands back up at all. Allowed to while it is down, it does so
+## after respawn_seconds.
+var may_rise: bool = true:
+	set(value):
+		if value == may_rise:
+			return
+		may_rise = value
+		if not is_node_ready():
+			return
+		if not may_rise:
+			_respawn_timer.stop()
+		elif not _damageable.is_alive():
+			_respawn_timer.start(respawn_seconds)
 
 @export_group("Sound")
 ## Its motors catching it as a hit rocks it.
@@ -32,8 +59,28 @@ func _ready() -> void:
 	_damageable.caught_up.connect(_on_caught_up)
 	_respawn_timer.timeout.connect(_on_respawn_timer_timeout)
 	EventBus.arcade_feedback_changed.connect(_show_health_number.unbind(1))
+	add_to_group(GROUP)
 	_on_health_changed(_damageable.health, _damageable.max_health)
 	_set_standing(_damageable.is_alive())
+
+
+func get_damageable() -> Damageable:
+	return _damageable
+
+
+func get_figure() -> DroneFigure:
+	return _visual
+
+
+func get_hum() -> LoopingSound:
+	return _hum
+
+
+## Has it stand back up `seconds` from now, if it is down and may rise. Only
+## the host's word on that counts, as ever.
+func rise_after(seconds: float) -> void:
+	if may_rise and not _damageable.is_alive():
+		_respawn_timer.start(seconds)
 
 
 func _on_health_changed(health: float, max_health: float) -> void:
@@ -51,7 +98,8 @@ func _on_hit_taken(amount: float, zone: StringName, direction: Vector3) -> void:
 
 func _on_died() -> void:
 	_set_standing(false)
-	_respawn_timer.start(respawn_seconds)
+	if may_rise:
+		_respawn_timer.start(respawn_seconds)
 	_make(down_sound, 1.0, "dropping")
 
 
@@ -74,7 +122,9 @@ func _on_respawn_timer_timeout() -> void:
 
 
 func _set_standing(standing: bool) -> void:
-	_visual.visible = standing
+	_visual.visible = standing or not hides_when_down
+	if standing or not hides_when_down:
+		_visual.set_lit(standing)
 	_hum.set_running(standing)
 	_show_health_number()
 	collision_layer = PhysicsLayers.ENEMY_BODY if standing else 0
