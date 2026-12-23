@@ -26,10 +26,6 @@ extends Node
 ## memories, pack slots and tokens, pending strikes) forgets them on this.
 signal peer_forgotten(peer_id: int)
 
-## What each kind spawns.
-const KINDS: Dictionary[StringName, PackedScene] = {
-	&"ashmaw": preload("res://src/enemies/monster.tscn"),
-}
 ## Spawned ids are this plus the serial.
 const ID_BASE: int = 1 << 40
 
@@ -82,7 +78,7 @@ func unregister_container(packs: MonsterPacks) -> void:
 	_roster.container = null
 
 
-## Host: spawns a monster of `kind` at `world_position` (canonical) facing
+## Host: spawns a monster of `kind` (MonsterKinds) at `world_position` (canonical) facing
 ## `yaw` (radians) for den `den_index`, and tells every peer. In the story it
 ## is one certain animal, `roster_number` (Monster.roster_number), and it may
 ## start hurt, with `health` hp (below 0: all it has). Returns it, or null
@@ -92,10 +88,10 @@ func spawn(
 	kind: StringName, den_index: int, world_position: Vector3, yaw: float,
 	roster_number: int = 0, health: float = -1.0,
 ) -> Monster:
-	if not NetRole.is_host(self) or not _roster.has_container() or not KINDS.has(kind):
+	if not NetRole.is_host(self) or not _roster.has_container() or not MonsterKinds.has(kind):
 		return null
 	_serial += 1
-	var monster: Monster = KINDS[kind].instantiate()
+	var monster: Monster = MonsterKinds.scene_of(kind).instantiate()
 	monster.prepare(ID_BASE + _serial, kind, den_index, false, self)
 	monster.roster_number = roster_number
 	_roster.add(monster, world_position, yaw)
@@ -199,9 +195,8 @@ func _set_state(target_id: int, state: int, started_at: float, param: Vector3, a
 
 func _take_spawn(target_id: int, told: HeldSpawn) -> void:
 	var known: bool = _roster.has(target_id) or _held.has(target_id)
-	if NetRole.is_host(self) or known or not told.is_sane() or not KINDS.has(told.kind):
-		return
-	_make_replica(target_id, told)
+	if not NetRole.is_host(self) and not known and told.is_sane() and MonsterKinds.has(told.kind):
+		_make_replica(target_id, told)
 
 
 func _take_despawn(target_id: int) -> void:

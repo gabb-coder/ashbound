@@ -24,6 +24,11 @@ var rake_lift: float = 0.0
 var rake_reach: float = 0.0
 ## How far it has gone over onto its side, 0 to 1.
 var fall: float = 0.0
+## How lame it goes, and how far it has lain down, 0 to 1.
+var limp: float = 0.0
+var lie: float = 0.0
+## It breathes at least as hard as at this effort, 0 to 1.
+var least_effort: float = 0.0
 ## Its chest is held still: the windup's breath in, and what follows it.
 var holds_breath: bool = false
 ## Seconds until its paws must all be still, as they are from an attack's
@@ -31,13 +36,14 @@ var holds_breath: bool = false
 var still_in: float = INF
 
 
-## Lets legs that a new state caught in the air come down at `rate` (shares
-## a second) rather than at once: `raised` is [leap, rake_lift, rake_reach]
-## as they were `delta` s ago.
-func ease_down(raised: Vector3, rate: float, delta: float) -> void:
+## Lets legs that a new state caught in the air come down, and ones folded
+## under it straighten, at `rate` (shares a second) rather than at once:
+## `raised` is [leap, rake_lift, rake_reach, lie] as they were `delta` s ago.
+func ease_down(raised: Vector4, rate: float, delta: float) -> void:
 	leap = maxf(leap, raised.x - rate * delta)
 	rake_lift = maxf(rake_lift, raised.y - rate * delta)
 	rake_reach = maxf(rake_reach, raised.z - rate * delta)
+	lie = maxf(lie, raised.w - rate * delta)
 
 
 ## Works everything out for `state` (a MonsterStateId.Id) with its `param`
@@ -55,6 +61,9 @@ func update(
 	rake_lift = 0.0
 	rake_reach = 0.0
 	fall = 0.0
+	limp = 0.0
+	lie = 0.0
+	least_effort = 0.0
 	holds_breath = false
 	still_in = INF
 	match state:
@@ -83,12 +92,27 @@ func update(
 		MonsterStateId.Id.STAGGER:
 			ears = settings.ears_pinned
 			jaw = settings.stagger_jaw
+		MonsterStateId.Id.YIELD:
+			_yield(archetype, settings, aux, t)
 		MonsterStateId.Id.DEAD:
 			holds_breath = true
 			jaw = settings.windup_jaw
 			# Buckles slowly, then drops.
 			var share: float = clampf(t / maxf(archetype.collapse_seconds, 0.01), 0.0, 1.0)
 			fall = share * share * (3.0 - 2.0 * share)
+
+
+## Beaten: lame and panting on the way home, then down on its belly.
+func _yield(
+	archetype: MonsterArchetype, settings: MonsterFigureSettings, aux: int, t: float
+) -> void:
+	ears = settings.yield_ears
+	if aux == MonsterStateId.YIELD_LYING:
+		lie = smoothstep(0.0, maxf(archetype.lie_down_seconds, 0.01), t)
+	else:
+		limp = 1.0
+	head_pitch = lerpf(settings.yield_head_pitch, settings.lying_head_pitch, lie)
+	least_effort = lerpf(settings.yield_effort, settings.lying_effort, lie)
 
 
 func _wind_up(settings: MonsterFigureSettings, attack: MonsterAttack, t: float) -> void:

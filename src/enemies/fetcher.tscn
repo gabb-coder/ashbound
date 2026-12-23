@@ -1,0 +1,7 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://src/enemies/monster.tscn" id="1_monster"]
+[ext_resource type="Resource" path="res://src/enemies/archetypes/fetcher.tres" id="2_fetcher"]
+
+[node name="Monster" instance=ExtResource("1_monster")]
+archetype = ExtResource("2_fetcher")

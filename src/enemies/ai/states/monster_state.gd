@@ -82,7 +82,11 @@ func _leashed(brain: MonsterBrain, point: Vector3) -> Vector3:
 ## Perception still remembers them and last saw them up (HUNT sorts out the
 ## rest), else another player it has spotted; with none, it leaves the hunt
 ## and looks into the latest hit it remembers, or searches where it stands.
+## One that has given up does none of that: it goes home (YIELD).
 func _resume(brain: MonsterBrain) -> void:
+	if brain.monster.has_given_up():
+		brain.go(MonsterStateId.Id.YIELD)
+		return
 	var quarry: int = brain.quarry
 	var memory: PlayerMemory = brain.perception.memory_of(quarry) if quarry != 0 else null
 	if memory == null or memory.seen_condition != PlayerCondition.Kind.ALIVE:

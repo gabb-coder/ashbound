@@ -155,6 +155,21 @@ extends Resource
 ## A pack howls at most once in this long, s.
 @export var howl_cooldown: float = 20.0
 
+@export_group("Giving up")
+## A hit that leaves it at or below this share of its health makes it give
+## up and go home (YIELD), 0 to 1; 0 for a kind that never does.
+@export_range(0.0, 1.0) var yield_health_share: float = 0.0
+## The same while there is a single player to face.
+@export_range(0.0, 1.0) var yield_health_share_alone: float = 0.0
+## How fast it walks home, m/s.
+@export var yield_speed: float = 1.1
+## How far from its den it lies down, m.
+@export var yield_rest_radius: float = 3.0
+## How long it takes to lie down, s.
+@export var lie_down_seconds: float = 1.6
+## Its body coming to rest on the ground at the end of that.
+@export var settle_sound: SoundSet
+
 @export_group("Alert")
 ## How long it stands still, head up, when it first notices something
 ## before it moves, s.
@@ -198,6 +213,8 @@ extends Resource
 @export var timed_sound_tolerance: float = 0.05
 ## While searching it huffs once every this many strides.
 @export var strides_per_huff_search: int = 6
+## Walking home beaten it huffs once every this many strides.
+@export var strides_per_huff_yield: int = 5
 
 @export_group("Attacks")
 ## What it can do to a victim in reach, by index (WINDUP's and STRIKE's aux).

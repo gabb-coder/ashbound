@@ -104,6 +104,8 @@ static func body_offsets(
 			_strike(offsets, settings, archetype.get_attack(aux), t)
 		MonsterStateId.Id.STAGGER:
 			_stagger(offsets, archetype, aux, param, t)
+		MonsterStateId.Id.YIELD:
+			_yield(offsets, archetype, aux, t)
 	return offsets
 
 
@@ -174,6 +176,24 @@ static func _stagger(
 		- _ease(settings.light_push_seconds, archetype.light_stagger_seconds, t)
 	)
 	offsets[HEAD_PUSH] = param.normalized() * settings.light_head_push * knock
+
+
+## Beaten: head and shoulders sunk. Lying down it goes on from there, its
+## chest first and its haunches after.
+static func _yield(
+	offsets: Dictionary, archetype: MonsterArchetype, aux: int, t: float
+) -> void:
+	var settings: MonsterPoseSettings = archetype.pose
+	if aux != MonsterStateId.YIELD_LYING:
+		var tired: float = _ease(0.0, settings.yield_ease_seconds, t)
+		offsets[CHEST_DROP] = settings.yield_chest_drop * tired
+		offsets[HEAD_RISE] = -settings.yield_head_drop * tired
+		return
+	var seconds: float = archetype.lie_down_seconds
+	var front: float = _ease(0.0, seconds * 0.7, t)
+	offsets[CHEST_DROP] = lerpf(settings.yield_chest_drop, settings.lying_chest_drop, front)
+	offsets[HEAD_RISE] = -lerpf(settings.yield_head_drop, settings.lying_head_drop, front)
+	offsets[HAUNCH_DROP] = settings.lying_haunch_drop * _ease(seconds * 0.3, seconds, t)
 
 
 ## The attack's windup crouch and head turn, `amount` (0 to 1) of the way in.

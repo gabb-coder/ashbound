@@ -23,6 +23,8 @@ extends Resource
 ## Noticing something, and casting about for it.
 @export var huff: SoundSet
 @export_range(0.0, 1.0) var search_huff_loudness: float = 0.6
+## Beaten: as it turns for home, and now and then on the way.
+@export_range(0.0, 1.0) var yield_huff_loudness: float = 0.45
 ## The call its pack answers.
 @export var howl: SoundSet
 ## Staggered: at full loudness by a heavy stagger, at this by a light one.

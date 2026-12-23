@@ -19,7 +19,7 @@ var _sounds: MonsterSounds
 ## Sounds due part-way into the state it is in: the jaws at the contact, the
 ## corpse as it starts to sink. A new state drops them.
 var _due: Array[Due] = []
-## Strides taken since it began to search.
+## Strides taken since it entered the state it is in.
 var _strides: int = 0
 ## The breath in it is taking, where it began (canonical) and when it ends
 ## by itself, host session s.
@@ -78,6 +78,8 @@ func _on_state_entered(
 		_due.append(Due.new(_sounds.sink, sinks_at, "sinking"))
 	elif state == MonsterStateId.Id.STRIKE and attack != null:
 		_due.append(Due.new(attack.contact_sound, started_at + attack.contact_at, "biting"))
+	elif state == MonsterStateId.Id.YIELD and aux == MonsterStateId.YIELD_LYING:
+		_due.append(Due.new(archetype.settle_sound, started_at + archetype.lie_down_seconds, "settling"))
 	var tolerance: float = archetype.late_sound_tolerance
 	if state == MonsterStateId.Id.WINDUP:
 		tolerance = archetype.timed_sound_tolerance
@@ -100,6 +102,8 @@ func _on_state_entered(
 		MonsterStateId.Id.STAGGER:
 			var heavy: bool = aux == MonsterStateId.STAGGER_HEAVY
 			_make(_sounds.hurt, 1.0 if heavy else _sounds.light_hurt_loudness, "staggering")
+		MonsterStateId.Id.YIELD:
+			_make(_sounds.huff, _sounds.yield_huff_loudness, "giving up")
 		MonsterStateId.Id.DEAD:
 			_make(_sounds.death, 1.0, "dying")
 
@@ -122,11 +126,14 @@ func _on_breathed_out(exertion: float) -> void:
 
 
 func _on_strode() -> void:
-	if _monster.state != MonsterStateId.Id.SEARCH:
-		return
 	_strides += 1
-	if _strides % _monster.archetype.strides_per_huff_search == 0:
-		_make(_sounds.huff, _sounds.search_huff_loudness, "searching")
+	var archetype: MonsterArchetype = _monster.archetype
+	if _monster.state == MonsterStateId.Id.SEARCH:
+		if _strides % archetype.strides_per_huff_search == 0:
+			_make(_sounds.huff, _sounds.search_huff_loudness, "searching")
+	elif _monster.state == MonsterStateId.Id.YIELD:
+		if _strides % archetype.strides_per_huff_yield == 0:
+			_make(_sounds.huff, _sounds.yield_huff_loudness, "limping home")
 
 
 ## From the head: it is the voice, or the jaws, or near enough.

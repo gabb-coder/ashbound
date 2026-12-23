@@ -8,12 +8,14 @@ extends RefCounted
 ## Aux: HUNT carries the focus peer, INVESTIGATE the Percept.Kind it looks
 ## into, WINDUP and STRIKE the index of the attack in the archetype's
 ## `attacks`, RECOVER that index after a strike (RECOVER_CALLED_OFF after a
-## windup called off), STAGGER how hard (STAGGER_LIGHT or STAGGER_HEAVY).
+## windup called off), STAGGER how hard (STAGGER_LIGHT or STAGGER_HEAVY),
+## YIELD whether it is on its way home (YIELD_WALKING) or has lain down there
+## (YIELD_LYING).
 ## Param: WINDUP the way to the victim as it began, STRIKE and RECOVER the
 ## way it struck (flat unit vectors, canonical), STAGGER the way the round
 ## that staggered it was going, in the root's space.
 
-enum Id { ROAM, INVESTIGATE, SEARCH, HOWL, HUNT, WINDUP, STRIKE, RECOVER, STAGGER, DEAD }
+enum Id { ROAM, INVESTIGATE, SEARCH, HOWL, HUNT, WINDUP, STRIKE, RECOVER, STAGGER, DEAD, YIELD }
 
 ## STAGGER's aux for a flinch that only rocks the head.
 const STAGGER_LIGHT: int = 0
@@ -23,3 +25,6 @@ const STAGGER_HEAVY: int = 1
 const RECOVER_CALLED_OFF: int = -1
 ## ROAM's param.y while the monster stands with its head down, sniffing.
 const SNIFF_PAUSE: float = 1.0
+## YIELD's aux while it walks home, and once it lies down.
+const YIELD_WALKING: int = 0
+const YIELD_LYING: int = 1

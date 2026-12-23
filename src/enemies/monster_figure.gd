@@ -66,8 +66,11 @@ func _ready() -> void:
 	legs.paws.expression = expression
 	legs.paws.landed.connect(_on_landed)
 	legs.paws.alighted.connect(_on_alighted)
-	# Which side it dies on goes by its id, the same on every peer.
-	var falls_to: float = 1.0 if _monster.get_target_id() % 2 == 0 else -1.0
+	# Which side it dies on, and which foreleg goes lame, goes by its id, the
+	# same on every peer.
+	var even: bool = _monster.get_target_id() % 2 == 0
+	var falls_to: float = 1.0 if even else -1.0
+	gait.lame = MonsterGait.Leg.FORE_LEFT if even else MonsterGait.Leg.FORE_RIGHT
 	trunk = MonsterTrunk.new(settings, _monster.archetype, gait, breath, legs, falls_to)
 	trunk.expression = expression
 	trunk.centres = pose.rest_centres()
@@ -99,12 +102,15 @@ func _process(delta: float) -> void:
 		Basis(Vector3.UP, _view.yaw), WorldOrigin.to_local(_view.position)
 	)
 	_follow_motion(delta)
-	var raised: Vector3 = Vector3(expression.leap, expression.rake_lift, expression.rake_reach)
+	var raised: Vector4 = Vector4(
+		expression.leap, expression.rake_lift, expression.rake_reach, expression.lie
+	)
 	expression.update(
 		_monster.archetype, settings, _monster.state, _view.state_time(),
 		_monster.state_aux, _monster.state_param, breath.exertion
 	)
 	expression.ease_down(raised, settings.limb_drop_rate, delta)
+	gait.limp = lerpf(gait.limp, expression.limp, 1.0 - exp(-settings.limp_rate * delta))
 	_take_pose(delta)
 	trunk.place(_skeleton, delta)
 	legs.paws.root = global_transform
@@ -162,6 +168,7 @@ func _follow_motion(delta: float) -> void:
 		strode.emit()
 	if not expression.holds_breath:
 		var effort: float = speed / maxf(_monster.archetype.run_speed, 0.01)
+		effort = maxf(effort, expression.least_effort)
 		if breath.advance(delta, effort, stride, gait.gallop_share()):
 			breathed_out.emit(breath.exertion)
 

@@ -166,11 +166,18 @@ func pack_leader() -> Monster:
 
 ## Its answer to this tick's hits (the HIT percepts, with their amount, zone
 ## and direction): each takes poise, and a broken poise or a throat hit
-## before a windup's commit staggers it (StaggerState.react). Returns
-## whether it changed the state, which then skips this tick's state. Hits
-## also alert: the calm states look into them.
+## before a windup's commit staggers it (StaggerState.react), unless it gives
+## up over them (YieldState.react). Returns whether it changed the state,
+## which then skips this tick's state. Hits also alert: the calm states look
+## into them.
 func react_to_hits() -> bool:
-	return StaggerState.react(self)
+	return YieldState.react(self) or StaggerState.react(self)
+
+
+## Whether there is a single player to face (MonsterPacks.one_player): it
+## then gives up sooner.
+func faces_one_player() -> bool:
+	return _container != null and _container.one_player
 
 
 ## HUNT asks this each tick it holds an attack token on `peer` while attack

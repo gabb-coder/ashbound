@@ -20,18 +20,26 @@ extends Node3D
 ## nav_source (NavBaker); once that is ready it spawns each den's pack, and
 ## brings back those wiped out (DenPacks). Dens are the Node3Ds in den_group
 ## sorted by name, and a den's index is its place in that order. Taken out of
-## the tree and put back, it bakes and spawns afresh.
+## the tree and put back, it bakes and spawns afresh. In the story it bakes,
+## but spawns nothing (automatic): its animals are fetchers and come when
+## they are called (StoryPacks).
 ##
 ## A client never bakes or spawns: its monsters are the host's, copied. As a
 ## client's session starts its solo packs go (EnemySync frees them); once it
 ## ends, it bakes if it never has and spawns packs of its own. A bake that
 ## finishes while this peer is not the host spawns nothing.
 
+## What lives here in the story.
+const FETCHER: MonsterArchetype = preload("res://src/enemies/archetypes/fetcher.tres")
+
 ## The group whose Node3Ds are this level's dens.
 @export var den_group: StringName = &"monster_dens"
-## What spawns at every den: its id is the kind spawned (EnemySync.KINDS),
+## What spawns at every den: its id is the kind spawned (MonsterKinds),
 ## whose scene carries this same archetype, and it gives pack_size.
 @export var archetype: MonsterArchetype = preload("res://src/enemies/archetypes/ashmaw.tres")
+## Whether it spawns the dens' packs, and brings them back, by itself. Off
+## while the story is played.
+@export var automatic: bool = true
 ## Monsters to a den; 0 takes the archetype's pack_size.
 @export var pack_size_override: int = 0
 ## The level whose collision is baked into the ground monsters walk. Left
@@ -62,7 +70,14 @@ var baker: NavBaker
 ## What its monsters share on the host: their Hearing and each den's
 ## PackCoordinator.
 var minds: PackMinds
+## Host: there is a single player for its monsters to face, so they give up
+## sooner (MonsterArchetype.yield_health_share_alone). StoryPacks keeps it.
+var one_player: bool = false
 
+## While it is set for the story: what lives here in free roam, and whether
+## it is automatic then.
+var _roaming: MonsterArchetype
+var _roaming_automatic: bool = true
 ## Host: the packs it spawned at its dens.
 var _packs: DenPacks = DenPacks.new(self)
 ## Seconds until the bake is due; NAN when none is.
@@ -80,6 +95,7 @@ func _init() -> void:
 
 
 func _enter_tree() -> void:
+	_suit_world_kind()
 	if not get_children().any(func(child: Node) -> bool: return child is OriginShiftFollower):
 		var follower: OriginShiftFollower = OriginShiftFollower.new()
 		follower.name = "OriginShiftFollower"
@@ -103,7 +119,8 @@ func _exit_tree() -> void:
 
 
 func _ready() -> void:
-	MonsterFigure.build_ahead(EnemySync.KINDS[archetype.id])
+	MonsterFigure.build_ahead(MonsterKinds.scene_of(archetype.id))
+	EventBus.world_kind_changed.connect(_on_world_kind_changed.unbind(1))
 	EventBus.session_started.connect(_on_session_started)
 	EventBus.session_ended.connect(_on_session_ended.unbind(1))
 
@@ -115,7 +132,7 @@ func _physics_process(delta: float) -> void:
 		if _bake_in <= 0.0:
 			_bake_in = NAN
 			_start_bake()
-	if NetRole.is_host(self):
+	if automatic and NetRole.is_host(self):
 		_packs.bring_back()
 
 
@@ -164,10 +181,33 @@ func _start_bake() -> void:
 
 
 ## Host, once the ground is baked: a pack at every den, unless there are
-## packs already.
+## packs already or it is not automatic.
 func _spawn_dens() -> void:
-	if NetRole.is_host(self) and baker.is_ready():
+	if automatic and NetRole.is_host(self) and baker.is_ready():
 		_packs.spawn_all()
+
+
+## Fetchers that come when called in the story; as the scene has it in free
+## roam.
+func _suit_world_kind() -> void:
+	var in_story: bool = GameState.world_kind == GameState.WorldKind.STORY
+	if in_story == (_roaming != null):
+		return
+	if in_story:
+		_roaming = archetype
+		_roaming_automatic = automatic
+	archetype = FETCHER if in_story else _roaming
+	automatic = _roaming_automatic and not in_story
+	if not in_story:
+		_roaming = null
+	minds.take_archetype(archetype)
+
+
+## A guest learnt what its host plays, or is back to its own.
+func _on_world_kind_changed() -> void:
+	_suit_world_kind()
+	MonsterFigure.build_ahead(MonsterKinds.scene_of(archetype.id))
+	_spawn_dens()
 
 
 ## A client's solo packs give way to the host's; EnemySync frees them.

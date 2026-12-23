@@ -24,6 +24,9 @@ signal thinking(delta: float)
 ## On the host as it is made and when set_state() is called; on a replica
 ## once its view reaches the start, `late_by` s after it (0 when on time).
 signal state_entered(state: int, started_at: float, param: Vector3, aux: int, late_by: float)
+## It has given up (has_given_up): on the host the moment it does, on a
+## replica as it is first shown walking home.
+signal gave_up
 
 ## What kind of monster this is: health, movement, poses, timings.
 @export var archetype: MonsterArchetype = preload("res://src/enemies/archetypes/ashmaw.tres")
@@ -52,6 +55,7 @@ var state_aux: int = 0
 ## The host moment its hitboxes were last posed at, session s.
 var pose_time: float = NAN
 
+var _given_up: bool = false
 var _queue: MonsterStateQueue = MonsterStateQueue.new()
 var _moved_in_frame: int = -1
 var _corpse: MonsterCorpse = MonsterCorpse.new(self)
@@ -127,6 +131,20 @@ func get_world_position() -> Vector3:
 	return WorldOrigin.to_world(global_position)
 
 
+## Whether it has had enough: walking home or lying there (YIELD), or knocked
+## about on the way. Any other state it enters means it has been roused.
+func has_given_up() -> bool:
+	return _given_up
+
+
+## Host: it has had enough, and will go home once it is over the stagger its
+## brain puts it in. set_state(YIELD) alone sends it home at once.
+func give_up() -> void:
+	if not _given_up:
+		_given_up = true
+		gave_up.emit()
+
+
 ## Host: moves it for one physics tick of `delta` s towards
 ## `desired_velocity` (m/s, only x and z are read) while it turns towards
 ## `desired_facing` (yaw, radians), accelerating, braking and turning at the
@@ -183,6 +201,10 @@ func _enter(new_state: int, started_at: float, param: Vector3, aux: int, late_by
 	state_param = param
 	state_aux = aux
 	_update_collision()
+	if new_state == MonsterStateId.Id.YIELD:
+		give_up()
+	elif new_state != MonsterStateId.Id.STAGGER and new_state != MonsterStateId.Id.DEAD:
+		_given_up = false
 	state_entered.emit(new_state, started_at, param, aux, maxf(late_by, 0.0))
 
 

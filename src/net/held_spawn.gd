@@ -5,7 +5,7 @@ extends RefCounted
 ## replica at once, or, while the client has nowhere to put the monster, held
 ## until a container registers.
 
-## The kind it spawns as (an EnemySync.KINDS key) and its den.
+## The kind it spawns as (MonsterKinds) and its den.
 var kind: StringName = &""
 var den_index: int = -1
 ## Where it stands, canonical, and which way it faces, yaw in radians.

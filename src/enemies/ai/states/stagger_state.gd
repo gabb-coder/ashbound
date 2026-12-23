@@ -14,7 +14,8 @@ extends MonsterState
 ## heavy_stagger_seconds, the body thrown heavy_stagger_slide along the hit
 ## as a sine from rest to rest over the stagger (Monster.travel), on top of
 ## the travel it had, which it brakes away at the archetype's braking.
-## Afterwards it hunts again (MonsterState._resume), and no stagger of any
+## Afterwards it hunts again, or goes on home if it has given up
+## (MonsterState._resume), and no stagger of any
 ## kind can follow for stagger_immunity_seconds (MonsterPoise). Damage lands
 ## all the while: only the knocking about stops.
 
@@ -56,9 +57,15 @@ static func react(brain: MonsterBrain) -> bool:
 			direction = percept.direction
 	if kind < 0:
 		return false
+	knock(brain, direction, kind)
+	return true
+
+
+## Staggers it (STAGGER_LIGHT or STAGGER_HEAVY) from a round that was going
+## `direction` (canonical), whatever its poise.
+static func knock(brain: MonsterBrain, direction: Vector3, kind: int) -> void:
 	var facing: float = brain.monster.motor.facing
 	brain.go(MonsterStateId.Id.STAGGER, direction.rotated(Vector3.UP, -facing), kind)
-	return true
 
 
 func enter(brain: MonsterBrain) -> void:

@@ -17,4 +17,5 @@ static func make() -> Dictionary[int, MonsterState]:
 		MonsterStateId.Id.STRIKE: StrikeState.new(),
 		MonsterStateId.Id.RECOVER: RecoverState.new(),
 		MonsterStateId.Id.STAGGER: StaggerState.new(),
+		MonsterStateId.Id.YIELD: YieldState.new(),
 	}
