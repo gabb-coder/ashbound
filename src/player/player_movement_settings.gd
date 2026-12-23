@@ -12,6 +12,8 @@ extends Resource
 @export var sprint_speed: float = 6.2
 ## Crouch-walking pace, m/s.
 @export var crouch_speed: float = 2.0
+## Walking pace with a heavy load in both hands, m/s.
+@export var carry_speed: float = 3.0
 ## Share of the forward speed kept when moving straight backwards.
 @export_range(0.0, 1.0) var backward_speed_scale: float = 0.7
 ## Share of the forward speed kept when moving straight sideways.

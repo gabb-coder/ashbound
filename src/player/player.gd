@@ -29,6 +29,8 @@ var _remote: PlayerRemote
 ## This player's health as the host reports it: input gate, posture, weapon,
 ## hurt, respawn and revive.
 var _vitals: PlayerVitalsLink
+## What this player's hands do in the story: holding E on things, carrying.
+var _hands: PlayerHandsLink
 
 @onready var _collider: CollisionShape3D = $CollisionShape3D
 @onready var _figure: PlayerFigure = $Body
@@ -61,6 +63,10 @@ func _ready() -> void:
 		EventBus.player_hurt.connect(_on_remote_hurt)
 	_vitals = PlayerVitalsLink.new(self, _input, _head, _locomotion, _remote)
 	add_child(_vitals)
+	var look: CarryLook = CarryLook.new(_weapon, null if _is_local else _figure, _camera)
+	look.movement_state = get_movement_state()
+	_hands = PlayerHandsLink.new(self, _input, _head, _vitals, look, _locomotion, _remote)
+	add_child(_hands)
 
 
 func _exit_tree() -> void:
@@ -75,6 +81,7 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_arms.hands_full = not _hands.allows_weapon()
 	_arms.read_input()
 	_locomotion.sprint_blocked = _arms.blocks_sprint()
 	_locomotion.aim_amount = _weapon.get_aim_amount()
@@ -137,6 +144,16 @@ func is_local() -> bool:
 
 func get_vitals_link() -> PlayerVitalsLink:
 	return _vitals
+
+
+func get_hands_link() -> PlayerHandsLink:
+	return _hands
+
+
+## Fills this peer's own player's weapon with ammunition. Nobody else keeps
+## count of its rounds.
+func refill_weapon() -> void:
+	_weapon.refill()
 
 
 ## Records state received from the peer that owns this player. `sent_at` is

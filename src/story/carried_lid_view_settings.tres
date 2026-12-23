@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ViewmodelSettings" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/weapons/viewmodel_settings.gd" id="1_settings"]
+
+[resource]
+script = ExtResource("1_settings")
+sway_strength = 0.4
+sway_limit_degrees = 3.0
+sway_recover_rate = 6.0
+bob_height_per_speed = 0.005
+bob_side_per_speed = 0.004
+lag_per_speed = 0.008
+lag_limit = 0.03
+lag_frequency = 8.0

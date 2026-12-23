@@ -24,6 +24,11 @@ var _state: MovementState
 var _eyes: Node3D
 ## What the right and left hands hold, or empty.
 var _holds: Array[Node3D] = []
+## How far the hands have got from what they last held to that, 0 to 1, and
+## where each of them (left, right) was then, in the figure's own space.
+var _regrip: float = 1.0
+var _hands_from: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
+var _hands_at: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 var _slide: float = 0.0
 var _air: float = 0.0
 var _sprint: float = 0.0
@@ -55,6 +60,19 @@ func follow(state: MovementState, eyes: Node3D, holds: Array[Node3D]) -> void:
 	_eyes = eyes
 	_holds = holds
 	set_process(true)
+
+
+## The hands let go of what they hold and reach for `holds`: the right hand's
+## grip, then the left's.
+func hold(holds: Array[Node3D]) -> void:
+	_holds = holds
+	_hands_from = _hands_at.duplicate()
+	_regrip = 0.0
+
+
+## What things on the back or against the chest go with.
+func get_back() -> Node3D:
+	return _spine
 
 
 ## For the player's own body, which they never see.
@@ -108,6 +126,7 @@ func _process(delta: float) -> void:
 	var travel: Vector3 = velocity / speed if speed > 0.001 else Vector3.FORWARD
 	_pose_leg(LEFT, travel, stride, _state.stride_phase)
 	_pose_leg(RIGHT, travel, stride, _state.stride_phase + PI)
+	_regrip = minf(_regrip + delta / settings.regrip_seconds, 1.0)
 	_pose_arm(RIGHT, 0)
 	_pose_arm(LEFT, 1)
 
@@ -176,6 +195,9 @@ func _pose_arm(side: float, hold: int) -> void:
 	var hand: Vector3 = shoulder + settings.idle_hand_offset * Vector3(side, 1.0, 1.0)
 	if hold < _holds.size() and _holds[hold] != null:
 		hand = global_transform.affine_inverse() * _holds[hold].global_position
+	if _regrip < 1.0:
+		hand = _hands_from[index].lerp(hand, smoothstep(0.0, 1.0, _regrip))
+	_hands_at[index] = hand
 	# Down, the support hand is planted on the ground ahead of its shoulder,
 	# the wrist as high off the ground as an ankle; the trigger hand stays on
 	# the weapon, which is lowered.

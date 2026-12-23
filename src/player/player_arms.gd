@@ -5,6 +5,10 @@ extends RefCounted
 ## doing allow, and tells the HUD how it is held, how accurate it is and
 ## what is in it.
 
+## True while the player's hands are at something else or hold it: the
+## weapon can be neither aimed, fired nor loaded, and a reload is broken off.
+var hands_full: bool = false
+
 var _weapon: Weapon
 var _input: PlayerInput
 var _head: CameraRig
@@ -32,10 +36,10 @@ func _init(weapon: Weapon, input: PlayerInput, head: CameraRig, body: CollisionO
 ## Reads what the player asks of the weapon on this step. Before the body
 ## moves, which it bears on (`blocks_sprint`).
 func read_input() -> void:
-	_aim_held = _input.is_aim_held()
+	_aim_held = _input.is_aim_held() and not hands_full
 	_wants_fire = (
 		_input.is_fire_held() if _weapon.data.automatic else _input.is_fire_just_pressed()
-	)
+	) and not hands_full
 
 
 func blocks_sprint() -> bool:
@@ -53,13 +57,16 @@ func is_aiming() -> bool:
 ## (`allowed`): it is lowered then, and has to come back up before it can
 ## fire.
 func tick(state: MovementState, eye: Vector3, allowed: bool, delta: float) -> void:
+	allowed = allowed and not hands_full
 	var climbing: bool = state.stance == PlayerStance.Kind.VAULT
 	var running: bool = state.stance == PlayerStance.Kind.SPRINT and state.sprint_share > 0.0
 	_aiming = _aim_held and not climbing and allowed
 	var lowered: bool = climbing or running or not allowed
 	_weapon.update_handling(_aiming, lowered, state.landing_speed, delta)
 	_announce_hold()
-	if _input.is_reload_just_pressed():
+	if hands_full:
+		_weapon.cancel_reload()
+	elif _input.is_reload_just_pressed():
 		_weapon.start_reload()
 	if _wants_fire:
 		_weapon.try_fire(eye, -_head.global_basis.z, [_body.get_rid()])

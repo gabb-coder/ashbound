@@ -12,6 +12,9 @@ var sprint_blocked: bool = false
 ## Share of the usual target speed, 0 to 1. Set by the owner while the body
 ## flinches from a hit; the motor still accelerates toward the lower target.
 var speed_scale: float = 1.0
+## True while the player carries something heavy in both hands: no running,
+## jumping or climbing, and no more than a walk. Set by the owner.
+var is_carrying: bool = false
 
 var _body: CharacterBody3D
 var _collider: CollisionShape3D
@@ -103,15 +106,20 @@ func _read_input() -> void:
 	var move: Vector2 = _input.get_move_vector()
 	_motor_input.wish_direction = _body.global_basis * Vector3(move.x, 0.0, move.y)
 	_motor_input.facing = -_body.global_basis.z
-	_motor_input.wants_sprint = _input.wants_sprint() and not sprint_blocked
+	_motor_input.wants_sprint = (
+		_input.wants_sprint() and not sprint_blocked and not is_carrying
+	)
 	_motor_input.wants_crouch = _input.wants_crouch()
 	_motor_input.aim_amount = aim_amount
 	_motor_input.speed_scale = speed_scale
+	_motor_input.is_carrying = is_carrying
 	_motor_input.on_floor = _ground.grounded
 	_motor_input.floor_normal = _ground.floor_normal
 	_motor_input.steep_normal = _ground.steep_normal
 	_motor_input.can_stand = _can_stand()
-	_motor_input.jump_pressed = _input.is_jump_just_pressed() and not _try_vault()
+	_motor_input.jump_pressed = (
+		_input.is_jump_just_pressed() and not is_carrying and not _try_vault()
+	)
 
 
 ## False when something overhead leaves no room for the standing collider.
