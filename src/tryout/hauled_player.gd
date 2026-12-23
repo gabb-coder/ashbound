@@ -17,6 +17,9 @@ enum Mode { FREE, FALLING, HELD, LYING, RISING }
 const AFTER_THE_OTHERS: int = 20
 ## The eyes are this far beyond the shoulders when lying, m.
 const EYES_BEYOND: float = 0.1
+## The shortest and longest a fall may take, in usual ones.
+const LEAST_FALL: float = 0.6
+const MOST_FALL: float = 1.4
 
 var settings: HaulSettings
 var mode: Mode = Mode.FREE
@@ -32,6 +35,11 @@ var _weapon: Weapon
 var _height: float = 0.0
 var _mode_seconds: float = 0.0
 var _rises_from: float = 0.0
+## How high the shoulders are upright: where a fall starts and a rise ends.
+var _upright: float = 0.0
+## How far over the body is, 0 upright to 1 on its back; and as it rose.
+var _down: float = 0.0
+var _rises_down: float = 0.0
 ## Where the pitch stood as it began, radians, and what has been added since.
 var _pitch_before: float = 0.0
 var _pitch_given: float = 0.0
@@ -42,7 +50,8 @@ var _lump: DampedSpring = DampedSpring.new(16.0)
 ## The body at the last two ticks: [shoulders, hips, feet, facing, roll].
 var _before: Array = []
 var _after: Array = []
-var _drawn_facing: float = 0.0
+## The way the view takes the body to face: it comes round after it.
+var _seen_facing: float = 0.0
 
 
 func _init(player: Player, haul_settings: HaulSettings) -> void:
@@ -62,17 +71,22 @@ func is_free() -> bool:
 	return mode == Mode.FREE
 
 
-## The jaws have closed: from here on the body is not the player's.
-func begin(jolt_from: Vector3) -> void:
+## The jaws have closed: from here on the body is not the player's. It falls
+## from however high it is, crouching or in mid-jump, to `ground`, the height
+## of the ground here.
+func begin(jolt_from: Vector3, ground: float) -> void:
+	var feet: Vector3 = _player.global_position
+	_upright = feet.y - ground + _own_height()
+	_height = _upright
+	_down = 0.0
+	feet.y = ground
 	body = DraggedBody.new(
-		_player.global_position, _player.global_rotation.y, settings.standing_height,
-		settings.body_length, settings.back_length
+		feet, _player.global_rotation.y, _height, settings.body_length, settings.back_length
 	)
-	_height = settings.standing_height
 	height_wanted = settings.held_height
 	_pitch_before = _player.get_pitch()
 	_pitch_given = 0.0
-	_drawn_facing = body.facing
+	_seen_facing = body.facing
 	_before = _snapshot()
 	_after = _before
 	_player.set_physics_process(false)
@@ -105,6 +119,8 @@ func lay_down(height: float) -> void:
 func rise() -> void:
 	if mode == Mode.LYING or mode == Mode.HELD or mode == Mode.FALLING:
 		_rises_from = _height
+		_rises_down = _down
+		_upright = _own_height()
 		speed = 0.0
 		_sway = Vector3.ZERO
 		_enter(Mode.RISING)
@@ -113,7 +129,7 @@ func rise() -> void:
 ## How far through the fall it is, 0 to 1.
 func fallen() -> float:
 	if mode == Mode.FALLING:
-		return clampf(_mode_seconds / settings.fall_seconds, 0.0, 1.0)
+		return clampf(_mode_seconds / _fall_seconds(), 0.0, 1.0)
 	return 0.0 if mode == Mode.FREE else 1.0
 
 
@@ -156,47 +172,66 @@ func _step_height(delta: float) -> void:
 		Mode.FALLING:
 			# As a fall goes: slow to start, and hard at the end.
 			var share: float = fallen()
-			_height = lerpf(settings.standing_height, settings.held_height, share * share)
+			_height = lerpf(_upright, settings.held_height, share * share)
+			_down = share * share
 			if share >= 1.0:
+				_player.get_movement_state().on_floor = true
 				_head.add_shake(1.0)
 				_enter(Mode.HELD)
 				landed.emit()
 		Mode.RISING:
 			var up: float = smoothstep(0.0, 1.0, _mode_seconds / settings.rise_seconds)
-			_height = lerpf(_rises_from, settings.standing_height, up)
+			_height = lerpf(_rises_from, _upright, up)
+			_down = _rises_down * (1.0 - up)
 		_:
 			_height = lerpf(_height, height_wanted, 1.0 - exp(-settings.height_rate * delta))
+			_down = clampf(
+				inverse_lerp(settings.standing_height, settings.held_height, _height), 0.0, 1.0
+			)
+
+
+## How high the shoulders are above the feet, standing or crouching as the
+## player does now.
+func _own_height() -> float:
+	var eyes: float = _player.get_eye_position().y - _player.global_position.y
+	return eyes - settings.eye_above_standing
+
+
+## A fall from higher up takes longer, as falls do.
+func _fall_seconds() -> float:
+	var usual: float = settings.standing_height - settings.held_height
+	var share: float = maxf(_upright - settings.held_height, 0.0) / usual
+	return settings.fall_seconds * clampf(sqrt(share), LEAST_FALL, MOST_FALL)
 
 
 ## Puts the player where the eyes are above, and the eyes over the shoulders.
 func _place(delta: float) -> void:
-	var down: float = clampf(
-		inverse_lerp(settings.standing_height, settings.held_height, _height), 0.0, 1.0
-	)
 	var along: Vector3 = body.along()
 	var aside: Vector3 = along.cross(Vector3.UP)
-	var at: Vector3 = body.shoulders - along * EYES_BEYOND * down + aside * _sway.x
+	var at: Vector3 = body.shoulders - along * EYES_BEYOND * _down + aside * _sway.x
 	at.y = body.feet.y
 	_player.global_position = at
 	_player.velocity = Vector3.ZERO
 	GameState.set_player_position(_player.get_multiplayer_authority(), _player.get_world_position())
-	var above: float = lerpf(settings.eye_above_standing, settings.eye_above_lying, down)
+	var above: float = lerpf(settings.eye_above_standing, settings.eye_above_lying, _down)
 	var bumped: float = _lump.step(delta) * _head.settings.camera_motion
 	_head.physics_update(at, _height + above + bumped + _sway.y, delta)
 
 
-## The view turns with the body under it. What the player adds with the
+## The view turns with the body under it, no faster than a head can bear. What the player adds with the
 ## mouse has gone in already, whole.
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if mode == Mode.FREE:
 		return
 	var now: Array = drawn()
-	var facing: float = now[3]
-	_player.rotate_y(angle_difference(_drawn_facing, facing))
-	_drawn_facing = facing
+	var turn: float = settings.view_turn(
+		angle_difference(_seen_facing, now[3] as float), _head.settings.camera_motion, delta
+	)
+	_player.rotate_y(turn)
+	_seen_facing = wrapf(_seen_facing + turn, -PI, PI)
 	# On its sling, out of the way, until you are up again.
 	_weapon.visible = mode == Mode.FALLING or mode == Mode.RISING
-	var aside: float = angle_difference(facing, _player.global_rotation.y)
+	var aside: float = angle_difference(_seen_facing, _player.global_rotation.y)
 	var most: float = deg_to_rad(settings.most_look_aside)
 	if mode != Mode.RISING and absf(aside) > most:
 		_player.rotate_y(clampf(aside, -most, most) - aside)
@@ -217,7 +252,7 @@ func _pitch_to_give() -> float:
 	var thrown: float = deg_to_rad(settings.fall_pitch) * _head.settings.camera_motion
 	var settle: float = deg_to_rad(settings.lying_pitch) - _pitch_before
 	if mode == Mode.FALLING:
-		return thrown * smoothstep(0.0, settings.fall_seconds, since)
+		return thrown * smoothstep(0.0, _fall_seconds(), since)
 	if mode == Mode.HELD:
 		var eased: float = smoothstep(0.0, settings.fall_seconds * 2.0, since)
 		return lerpf(thrown, settle, eased)

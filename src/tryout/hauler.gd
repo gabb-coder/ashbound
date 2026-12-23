@@ -97,7 +97,9 @@ func _think(delta: float) -> void:
 	_flinch_left = maxf(_flinch_left - delta, 0.0)
 	if _rider.is_free():
 		var state: MovementState = _player.get_movement_state()
-		stillness.step(state.get_horizontal_speed(), state.aim_amount, delta)
+		stillness.step(
+			state.get_horizontal_speed(), state.aim_amount, _player.is_grounded(), delta
+		)
 	match phase:
 		Phase.WATCHING:
 			_watch(delta)

@@ -139,6 +139,11 @@ extends Resource
 @export var most_look_down: float = 40.0
 
 @export_group("What you see and feel")
+## The view follows your body round this quickly, per second, but turns no
+## faster than this, degrees/s: with all camera motion, and with none.
+@export var view_turn_rate: float = 14.0
+@export var view_turn_speed: float = 270.0
+@export var view_turn_speed_calm: float = 110.0
 ## How far your head is thrown back as you go down, degrees, and which way it
 ## then points: along your own legs.
 @export var fall_pitch: float = 24.0
@@ -171,3 +176,12 @@ extends Resource
 @export var end_after: float = 10.5
 ## After you shot it, how long until the card that says so.
 @export var shot_card_after: float = 4.0
+
+
+## How far the view turns in `delta` s with `left` still to turn, radians.
+## `camera_motion` is the player's setting, 0 to 1.
+func view_turn(left: float, camera_motion: float, delta: float) -> float:
+	var fastest: float = deg_to_rad(
+		lerpf(view_turn_speed_calm, view_turn_speed, camera_motion)
+	) * delta
+	return clampf(left * (1.0 - exp(-view_turn_rate * delta)), -fastest, fastest)

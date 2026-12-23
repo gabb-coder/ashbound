@@ -116,12 +116,15 @@ func _spring(delta: float, player_at: Vector3) -> void:
 
 func _take(player_at: Vector3) -> void:
 	has_grip = true
+	# You may be in mid-jump: hauled along the ground all the same, which is
+	# level here and what it stands on.
+	player_at.y = _monster.global_position.y
 	var way: Vector3 = _flat(_lamp - player_at)
 	var to: Vector3 = _lamp - way.normalized() * _settings.lamp_gap
 	to.y = player_at.y
 	route = HaulRoute.new(player_at, _heading, to, _hot, _settings.vent_clearance)
 	pull = HaulPull.new(_settings, route.length())
-	_rider.begin(_monster.global_position + Vector3.UP)
+	_rider.begin(_monster.global_position + Vector3.UP, player_at.y)
 	_expression().doing = HaulExpression.Doing.HAULING
 	_offset = _monster.global_position - _hauling_place(route.direction_at(0.0))
 	_rider.landed.connect(_on_landed, CONNECT_ONE_SHOT)
