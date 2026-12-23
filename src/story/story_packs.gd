@@ -40,10 +40,8 @@ var status_of: Callable = _ask_story
 var packs: MonsterPacks
 
 var _waiting: Array[PackCue] = []
-## The called animals that are here and not dead, by number.
-var _here: Dictionary[int, Monster] = {}
-## When each of those back at rest came back to it, on the clock.
-var _calm_since: Dictionary[int, float] = {}
+## The called animals that are here and not dead.
+var _herd: PackCueHerd = PackCueHerd.new()
 ## Seconds of physics this has run.
 var _clock: float = 0.0
 var _last_busy: float = 0.0
@@ -64,7 +62,8 @@ func _physics_process(delta: float) -> void:
 	_clock += delta
 	var living: int = _watch().players(true).size()
 	container.one_player = living == 1
-	_follow_all()
+	for number: int in _herd.follow(_clock):
+		report.call(number, KILLED)
 	_look_in -= delta
 	if _look_in <= 0.0:
 		_look_in = settings.look_seconds
@@ -113,9 +112,7 @@ func quiet_for() -> float:
 
 ## Animal `number` where it is in the yard, or null.
 func get_animal(number: int) -> Monster:
-	if not is_instance_valid(_here.get(number)):
-		return null
-	return _here[number]
+	return _herd.get_animal(number)
 
 
 ## Host: everyone has fallen. The living go home healed, and nothing that
@@ -124,7 +121,7 @@ func send_home_all() -> void:
 	_waiting.clear()
 	if not NetRole.is_host(self):
 		return
-	for number: int in _here:
+	for number: int in _herd.numbers():
 		var monster: Monster = get_animal(number)
 		if monster == null or not monster.damageable.is_alive():
 			continue
@@ -133,30 +130,16 @@ func send_home_all() -> void:
 			monster.set_state(MonsterStateId.Id.YIELD)
 
 
-## Takes note of who has died, gone, or come back to rest.
-func _follow_all() -> void:
-	for number: int in _here.keys():
-		var monster: Monster = get_animal(number)
-		if monster == null or not monster.damageable.is_alive():
-			_forget(number)
-			if monster != null:
-				report.call(number, KILLED)
-		elif monster.state != MonsterStateId.Id.ROAM:
-			_calm_since.erase(number)
-		elif not _calm_since.has(number):
-			_calm_since[number] = _clock
-
-
 func _take_away_unseen() -> void:
 	var watch: PackCueWatch = _watch()
-	for number: int in _here.keys():
+	for number: int in _herd.numbers():
 		var monster: Monster = get_animal(number)
 		var is_down: bool = (
 			monster.state == MonsterStateId.Id.YIELD
 			and monster.state_aux == MonsterStateId.YIELD_LYING
 		)
 		if is_down and not watch.is_minded(monster):
-			_forget(number)
+			_herd.forget(number)
 			_container().enemy_sync().despawn(monster)
 			report.call(number, HOME)
 
@@ -211,7 +194,7 @@ func _bring_in(cue: PackCue) -> void:
 	)
 	if monster == null:
 		return
-	_here[cue.number] = monster
+	_herd.add(cue.number, monster)
 	monster.gave_up.connect(gave_up.emit.bind(cue.number))
 	_send(monster, cue.ring_position)
 	report.call(cue.number, MET)
@@ -225,22 +208,9 @@ func _send(monster: Monster, ring: Vector3) -> void:
 	monster.set_state(MonsterStateId.Id.INVESTIGATE, ring + off, Percept.Kind.THREAT)
 
 
-## How many are here and neither beaten nor back at rest for calm_seconds.
+## How many are up: neither beaten nor back at rest for calm_seconds.
 func _busy_count() -> int:
-	var busy: int = 0
-	for number: int in _here:
-		var monster: Monster = get_animal(number)
-		if monster == null or monster.has_given_up():
-			continue
-		# One not at rest has yet to come back to it.
-		if _clock - _calm_since.get(number, INF) < settings.calm_seconds:
-			busy += 1
-	return busy
-
-
-func _forget(number: int) -> void:
-	_here.erase(number)
-	_calm_since.erase(number)
+	return _herd.count_up(_clock, settings.calm_seconds)
 
 
 func _watch() -> PackCueWatch:
