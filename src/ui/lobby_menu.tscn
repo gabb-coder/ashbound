@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://src/ui/lobby_menu.gd" id="1_lobby"]
 [ext_resource type="Shader" path="res://src/ui/shaders/menu_backdrop.gdshader" id="2_backdrop"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://src/ui/lobby_roster.gd" id="6_roster"]
 [ext_resource type="Script" path="res://src/ui/address_entry.gd" id="7_address"]
 [ext_resource type="Script" path="res://src/ui/room_entry.gd" id="8_room"]
+[ext_resource type="Script" path="res://src/ui/world_entry.gd" id="9_world"]
 
 [sub_resource type="ShaderMaterial" id="mat_backdrop"]
 shader = ExtResource("2_backdrop")
@@ -73,6 +74,10 @@ script = ExtResource("7_address")
 [node name="RoomEntry" type="Node" parent="."]
 unique_name_in_owner = true
 script = ExtResource("8_room")
+
+[node name="WorldEntry" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("9_world")
 
 [node name="Backdrop" type="ColorRect" parent="."]
 unique_name_in_owner = true
@@ -157,7 +162,7 @@ theme_override_font_sizes/font_size = 22
 text = "CO-OP OPEN-WORLD SHOOTER  //  1-4 PLAYERS"
 
 [node name="Gap" type="Control" parent="Content/Column"]
-custom_minimum_size = Vector2(0, 36)
+custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
 mouse_filter = 2
 
@@ -176,6 +181,69 @@ layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.76, 0.38, 1)
 theme_override_font_sizes/font_size = 24
 autowrap_mode = 3
+
+[node name="Story" type="Button" parent="Content/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "STORY"
+alignment = 0
+
+[node name="StoryPlaying" type="Label" parent="Content/Column/Story"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_top = -14.0
+offset_right = -24.0
+offset_bottom = 14.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.27, 0.9, 0.84, 1)
+theme_override_fonts/font = SubResource("font_spaced")
+theme_override_font_sizes/font_size = 18
+text = "PLAYING NOW"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="FreeRoam" type="Button" parent="Content/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "FREE ROAM"
+alignment = 0
+
+[node name="FreeRoamPlaying" type="Label" parent="Content/Column/FreeRoam"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_top = -14.0
+offset_right = -24.0
+offset_bottom = 14.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.27, 0.9, 0.84, 1)
+theme_override_fonts/font = SubResource("font_spaced")
+theme_override_font_sizes/font_size = 18
+text = "PLAYING NOW"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="WorldNote" type="Label" parent="Content/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.63, 0.6, 1)
+theme_override_font_sizes/font_size = 21
+text = "Start the story, then invite friends."
 
 [node name="AddressRow" type="HBoxContainer" parent="Content/Column"]
 unique_name_in_owner = true
@@ -326,13 +394,6 @@ layout_mode = 2
 text = "RESUME"
 alignment = 0
 
-[node name="ArcadeFeedback" type="CheckButton" parent="Content/Column"]
-unique_name_in_owner = true
-layout_mode = 2
-tooltip_text = "Shows damage numbers, a health number over targets and a banner for your kills. Off: the target's reaction and the hit marker tell you."
-text = "ARCADE HIT FEEDBACK"
-alignment = 0
-
 [node name="Hint" type="Label" parent="Content/Column"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -358,6 +419,25 @@ mouse_filter = 2
 script = ExtResource("6_roster")
 font = ExtResource("5_bold")
 small_font = SubResource("font_spaced")
+
+[node name="ArcadeFeedback" type="CheckButton" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -500.0
+offset_top = 226.0
+offset_right = -140.0
+offset_bottom = 286.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_font_sizes/font_size = 22
+tooltip_text = "Shows damage numbers, a health number over targets and a banner for your kills. Off: the target's reaction and the hit marker tell you."
+text = "ARCADE HIT FEEDBACK"
+alignment = 0
 
 [node name="Footer" type="Label" parent="Content"]
 layout_mode = 1

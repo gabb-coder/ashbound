@@ -220,6 +220,14 @@ func test_a_host_with_another_version_is_named_as_the_reason() -> void:
 	assert_eq(_text_of("Message"), LobbyMenu.MESSAGE_OTHER_VERSION)
 
 
+func test_starts_closed_after_a_story_was_put_in_place() -> void:
+	_menu.free()
+	Story.menu_starts_closed = true
+	_menu = _make_menu(true)
+	assert_false(_menu.is_open())
+	assert_false(Story.menu_starts_closed)
+
+
 func test_leaving_on_purpose_does_not_reopen_the_menu() -> void:
 	_press("Host")
 	_press("Close")
