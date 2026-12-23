@@ -109,6 +109,7 @@ func test_a_strike_leaves_the_surfaces_mark_on_what_was_struck() -> void:
 	wall.set_meta(SurfaceMaterial.META_KEY, STONE)
 	add_child_autofree(wall)
 	var at: Vector3 = Vector3(1.0, 2.0, -3.0)
+	_effects.uses_decals = true
 	_effects.show_impact(_hit(wall, at, Vector3.BACK), Vector3.FORWARD * 800.0, RIFLE)
 	assert_eq(_effects.get_decal_count(), 1)
 	var decal: Decal = wall.get_child(0)
@@ -118,11 +119,54 @@ func test_a_strike_leaves_the_surfaces_mark_on_what_was_struck() -> void:
 	assert_eq(decal.texture_albedo, STONE.decal_texture)
 
 
+func test_a_renderer_without_decals_draws_the_mark_on_a_sheet() -> void:
+	var wall: StaticBody3D = StaticBody3D.new()
+	wall.set_meta(SurfaceMaterial.META_KEY, STONE)
+	add_child_autofree(wall)
+	var at: Vector3 = Vector3(1.0, 2.0, -3.0)
+	_effects.uses_decals = false
+	_effects.decal_fade_seconds = 0.05
+	_effects.show_impact(_hit(wall, at, Vector3.BACK), Vector3.FORWARD * 800.0, RIFLE)
+	assert_eq(_effects.get_decal_count(), 1)
+	var mark: ImpactMark = wall.get_child(0)
+	assert_almost_eq(mark.global_position, at, Vector3.ONE * 0.001)
+	assert_almost_eq(mark.global_basis.y, Vector3.BACK, Vector3.ONE * 0.001, "facing out")
+	var box: AABB = mark.get_aabb()
+	assert_almost_eq(box.size.x, STONE.decal_size, 0.0001)
+	assert_between(box.position.y, 0.001, 0.01, "just off the wall")
+	var look: BaseMaterial3D = mark.material_override
+	assert_eq(look.albedo_texture, STONE.decal_texture)
+	mark.amount = 0.25
+	assert_almost_eq(look.albedo_color.a, 0.25, 0.001, "and it can fade")
+
+
+func test_dust_keeps_its_soft_edge_only_where_the_renderer_can_draw_it() -> void:
+	var scene: PackedScene = load("res://src/weapons/impacts/dirt_impact.tscn")
+	for hardens: bool in [false, true]:
+		var burst: ImpactBurst = scene.instantiate()
+		burst.hardens = hardens
+		var soft: int = 0
+		add_child_autofree(burst)
+		for layer: Node in burst.find_children("*", "GPUParticles3D"):
+			var look: Material = (layer as GPUParticles3D).draw_pass_1.surface_get_material(0)
+			soft += int((look as BaseMaterial3D).proximity_fade_enabled)
+		assert_eq(soft, 0 if hardens else 1)
+		if hardens:
+			_soften(burst)
+
+
+## What a burst hardens is shared: the tests after this get it as it was.
+func _soften(burst: ImpactBurst) -> void:
+	var dust: GPUParticles3D = burst.get_node(^"Dust")
+	(dust.draw_pass_1.surface_get_material(0) as BaseMaterial3D).proximity_fade_enabled = true
+
+
 func test_only_so_many_marks_are_kept() -> void:
 	var wall: StaticBody3D = StaticBody3D.new()
 	wall.set_meta(SurfaceMaterial.META_KEY, STONE)
 	add_child_autofree(wall)
 	_effects.max_decals = 3
+	_effects.uses_decals = true
 	for shot: int in 5:
 		var at: Vector3 = Vector3(float(shot), 0.0, 0.0)
 		_effects.show_impact(_hit(wall, at, Vector3.UP), Vector3.DOWN * 800.0, RIFLE)
