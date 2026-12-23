@@ -1,8 +1,10 @@
 class_name ObjectiveLine
 extends Control
 ## What the crew is to do now, under the compass, with how far away it is;
-## the compass is told its direction. Read from the state alone, so everyone
-## in the session is shown the same. A new order comes in bright and settles.
+## the compass is told its direction. Read from what every peer knows, so
+## everyone in the session is given the same order. While it takes a lid and
+## nobody has one, the order is to fetch one, and the mark is on the nearest
+## that is free. A new order comes in bright and settles.
 
 const DISTANCE_FORMAT: String = "%d M"
 const PLACE_GROUP: StringName = &"story_place"
@@ -29,6 +31,8 @@ var compass: HudCompass
 var _chapter: ChapterData
 var _text: String = ""
 var _target: StringName = &""
+## The mark goes to a lid instead of `_target`.
+var _is_fetching: bool = false
 ## Whole metres to the target; -1 while there is none, or it is not here.
 var _distance: int = -1
 ## Since the order last changed, s.
@@ -40,6 +44,7 @@ var _is_host_silent: bool = false
 func _ready() -> void:
 	EventBus.story_changed.connect(_on_story_changed.unbind(2))
 	EventBus.story_step_changed.connect(_on_story_changed.unbind(2))
+	EventBus.story_carry_changed.connect(_on_story_changed.unbind(4))
 	EventBus.host_silent_changed.connect(_on_host_silent_changed)
 	_is_host_silent = NetManager.is_host_silent()
 
@@ -78,6 +83,22 @@ func find_place(id: StringName) -> Node3D:
 	return null
 
 
+## The nearest lid to `from` (local) that somebody could take, or null.
+func find_free_lid(from: Vector3) -> Lid:
+	var nearest: Lid = null
+	for node: Node in get_tree().get_nodes_in_group(Lid.GROUP):
+		var lid: Lid = node as Lid
+		if not lid.is_free():
+			continue
+		var is_nearer: bool = nearest == null or (
+			from.distance_squared_to(lid.global_position)
+			< from.distance_squared_to(nearest.global_position)
+		)
+		if is_nearer:
+			nearest = lid
+	return nearest
+
+
 func _on_story_changed() -> void:
 	_is_stale = true
 
@@ -95,6 +116,9 @@ func _read_state() -> void:
 		step = _chapter.get_step(Story.state.flag(StoryState.STEP))
 	var order: String = step.objective_text(Story.state) if step != null else ""
 	_target = step.objective_target(Story.state) if step != null else &""
+	_is_fetching = step != null and step.needs_fetching(Story.state, LidPlace.is_any_carried())
+	if _is_fetching:
+		order = step.fetch_objective
 	order = order.trim_suffix(".").to_upper()
 	if order != _text:
 		_text = order
@@ -104,7 +128,11 @@ func _read_state() -> void:
 
 func _point() -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
-	var place: Node3D = find_place(_target)
+	var place: Node3D = null
+	if _is_fetching and camera != null:
+		place = find_free_lid(camera.global_position)
+	elif not _is_fetching:
+		place = find_place(_target)
 	var distance: int = -1
 	if camera == null or place == null or _text.is_empty():
 		compass.point_nowhere()

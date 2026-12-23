@@ -19,6 +19,8 @@ const MOMENT: String = ".at"
 const LIGHT_UNDER_LID: float = 0.3
 ## What the smoke and sparks do when there is this little left of them.
 const TOO_FEW: float = 0.03
+const NEEDS_LID: String = "Needs a lid"
+const NOT_YET: String = "Not this vent yet"
 
 ## What the story calls it: `vent.two`.
 @export var place_id: StringName = &""
@@ -113,6 +115,21 @@ func get_holdables() -> Array[Holdable]:
 	return [_set_hold, _pack_hold]
 
 
+## Whether this is the vent whose turn it is, and it is still open.
+func is_wanted() -> bool:
+	return _is_open() and Story.state.flag(StoryState.STEP) == step
+
+
+## Why `peer_id`, standing at it, can do nothing here; empty when they can,
+## or when there is nothing to say.
+func notice_for(peer_id: int) -> String:
+	if not _is_open():
+		return ""
+	if Story.carried_by(peer_id) == &"":
+		return NEEDS_LID if is_wanted() else ""
+	return "" if is_wanted() else NOT_YET
+
+
 ## How much of the edge is packed now, 0 to 1, also while someone is at it.
 func packed_now() -> float:
 	if _flag() == StoryState.LID_LIDDED or _is_packed:
@@ -144,8 +161,11 @@ func _make_holds() -> void:
 
 
 func _may_set(peer_id: int) -> bool:
-	var is_open: bool = _flag() != StoryState.LID_SET and _flag() != StoryState.LID_LIDDED
-	return is_open and Story.state.flag(StoryState.STEP) == step and Story.carried_by(peer_id) != &""
+	return is_wanted() and Story.carried_by(peer_id) != &""
+
+
+func _is_open() -> bool:
+	return _flag() != StoryState.LID_SET and _flag() != StoryState.LID_LIDDED
 
 
 func _may_pack(peer_id: int) -> bool:

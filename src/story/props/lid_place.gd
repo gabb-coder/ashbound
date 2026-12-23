@@ -37,6 +37,12 @@ static func of(lid_id: StringName, state: StoryState, carry: StoryCarry) -> LidP
 	return place
 
 
+## Whether somebody has a lid in their hands.
+static func is_any_carried() -> bool:
+	return LIDS.any(func(lid_id: StringName) -> bool:
+		return of(lid_id, Story.state, Story.get_carry(lid_id)).kind == Kind.CARRIED)
+
+
 ## The vent lid `lid_id` is on, &"" for none. A covered vent that does not
 ## say by which lid has the first that is on no other.
 static func vent_of(lid_id: StringName, state: StoryState) -> StringName:
