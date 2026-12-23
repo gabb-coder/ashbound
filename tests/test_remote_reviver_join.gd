@@ -14,7 +14,7 @@ const HANDLING_SECONDS: float = 0.6
 
 
 func before_each() -> void:
-	Combat.player_health._reset_entries()
+	Combat.player_health.reset()
 	var now: float = NetManager.session_time()
 	# The catch-up: the reviver is up, the target down with the reviver on it.
 	Combat.player_health._roster.take_catch_up(REMOTE_PEER_ID, ALIVE, 100.0, 0.0, 0, 0.0, 0.0)
@@ -27,7 +27,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	super()
-	Combat.player_health._reset_entries()
+	Combat.player_health.reset()
 
 
 func test_a_reviver_first_seen_mid_revive_is_drawn_with_its_weapon_lowered() -> void:

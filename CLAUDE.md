@@ -14,13 +14,14 @@ project/
 ├── assets/             # Raw models, audio, textures, shaders (read-only unless asked)
 ├── server/             # What api/ is made of: rooms, mailboxes, connection helpers (Node)
 ├── src/
-│   ├── autoload/       # Singletons: GameState, NetManager, EventBus, WorldOrigin, Combat
+│   ├── autoload/       # Singletons: GameState, NetManager, EventBus, WorldOrigin, Combat, Story
 │   ├── player/         # FPS controller, camera, input, client prediction, health/revive
 │   ├── weapons/        # BaseWeapon, hitscan/projectile logic, recoil, ammo, weapon data (.tres)
 │   ├── enemies/        # Monster state machines, AI sensors, nav, archetypes, loot tables
 │   ├── world/          # ChunkManager, terrain generation and drawn tiles, WorldRay, surfaces, nav baking of the level
 │   ├── net/            # Lobby, RPC schemas, authority validation, interpolation buffers
 │   │   └── rooms/      # Browser co-op: room codes, signalling, WebRTC links
+│   ├── story/          # The story: its state and messages, steps, lines, props, content/ (.tres)
 │   ├── audio/          # AudioDirector, SoundSet/SoundPool, occlusion, reverb zones, foley; sets/ (.tres)
 │   └── ui/             # HUD, hitmarkers, world-space healthbars, lobby/inventory screens
 ├── tools/              # Offline scripts that build assets (e.g. audio/build_sounds.py); not loaded by the game

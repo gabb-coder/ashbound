@@ -108,6 +108,11 @@ signal movement_refused(peer_id: int, reason: int)
 @warning_ignore("unused_signal")
 signal ground_seed_changed(ground_seed: int)
 
+## What is played here changed: `kind` is a GameState.WorldKind. A client
+## hears of it before ground_seed_changed, and before any of the story.
+@warning_ignore("unused_signal")
+signal world_kind_changed(kind: int)
+
 @warning_ignore("unused_signal")
 signal chunk_loaded(chunk_coord: Vector2i)
 
@@ -190,3 +195,47 @@ signal enemy_spawned(enemy_id: int, kind: StringName, world_position: Vector3)
 ## started or ended. Every enemy_spawned on a peer is matched by one of these.
 @warning_ignore("unused_signal")
 signal enemy_despawned(enemy_id: int)
+
+# The story. The host decides all of it (/root/Story) and tells every peer,
+# which then fires these. Times are on the session clock, positions
+# canonical. What was so before a scene was made is not told again: read
+# Story as a node enters the tree.
+
+## A fresh main scene is in place after Story.start_story(), continue_from()
+## or start_free_roam(), or because the host left a story this peer goes on
+## with alone. GameState.world_kind says which it is now.
+@warning_ignore("unused_signal")
+signal story_loaded
+
+## `key` of Story.state is now `value`; null once it is no longer there. A
+## guest gets one for each key that the host's word on joining changed.
+@warning_ignore("unused_signal")
+signal story_changed(key: StringName, value: Variant)
+
+## The story went on to `step` of `chapter`. Fires after the story_changed
+## of everything that changed with it.
+@warning_ignore("unused_signal")
+signal story_step_changed(chapter: StringName, step: StringName)
+
+## Line `line_id` is said from `starts_at`, which may be some way off or, for
+## one who joined late, long past. On a guest it waits for a clock to
+## measure that by.
+@warning_ignore("unused_signal")
+signal story_line_started(line_id: StringName, starts_at: float)
+
+## Hold `id` is now done by `peer_ids`, from `started_at` to `ends_at`.
+## Nobody: it was let go. `completed`: it is finished, by those listed.
+@warning_ignore("unused_signal")
+signal story_hold_changed(
+	id: StringName, peer_ids: PackedInt32Array, started_at: float, ends_at: float, completed: bool
+)
+
+## Player `peer_id` now carries lid `lid_id`; 0: it lies at `world_position`,
+## turned to `yaw` (radians).
+@warning_ignore("unused_signal")
+signal story_carry_changed(lid_id: StringName, peer_id: int, world_position: Vector3, yaw: float)
+
+## What the local player could hold E on from where they stand changed: &""
+## for nothing. Local only, for the HUD's prompt.
+@warning_ignore("unused_signal")
+signal local_hold_target_changed(id: StringName)

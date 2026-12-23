@@ -11,7 +11,7 @@
 [ext_resource type="Script" path="res://src/world/terrain_view.gd" id="9_view"]
 [ext_resource type="PackedScene" path="res://src/ui/ground_veil.tscn" id="10_veil"]
 
-[node name="Main" type="Node3D"]
+[node name="Main" type="Node3D" groups=["main_level"]]
 
 [node name="Sandbox" parent="." instance=ExtResource("1_sandbox")]
 
