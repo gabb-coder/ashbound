@@ -9,9 +9,6 @@ extends Resource
 @export_group("Cues")
 ## The animals each cue calls.
 @export var packs: Array[StoryDirectorPack] = []
-## Cue to the Standing Man it has fall, by his place; the state's key by the
-## same name says whether he is down for good.
-@export var falls: Dictionary[StringName, StringName] = {}
 
 @export_group("Standing Men")
 ## Where each stands, canonical m, by the name his falls are counted under

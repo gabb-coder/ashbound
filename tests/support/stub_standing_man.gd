@@ -1,25 +1,23 @@
 class_name StubStandingMan
 extends Node3D
-## Peg's place, for tests: told to fall, she is down for good a while later.
+## Peg's place, for tests: once the story has her fall, she is down for good
+## a while later.
 
 const FALL_SECONDS: float = 7.0
 
-var times_told: int = 0
 ## Off: she never does as she is told.
 var works: bool = true
-var now: float = 0.0
 
 var _down_at: float = INF
 
 
-func fall_on_cue() -> void:
-	times_told += 1
-	if works:
+## Goes on to `now`, s.
+func pass_time(now: float) -> void:
+	if not works or Story.state.flag(&"cue.peg_falls") != StoryCue.FIRED:
+		return
+	if Story.state.flag(&"peg") == &"down":
+		return
+	if _down_at == INF:
 		_down_at = now + FALL_SECONDS
-
-
-func pass_time(to: float) -> void:
-	now = to
-	if now >= _down_at:
-		_down_at = INF
+	elif now >= _down_at:
 		Story.change({&"peg": &"down"})

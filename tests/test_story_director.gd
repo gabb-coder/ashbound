@@ -23,7 +23,6 @@ func test_plays_from_start_to_end_card_and_answers_every_cue_once() -> void:
 	for line: StoryLine in chapter.lines:
 		assert_eq(said.count(line.id), 1, line.id)
 	assert_eq(packs.calls.size(), 3)
-	assert_eq(peg.times_told, 1)
 	assert_eq(Story.state.flag(&"peg"), &"down")
 
 

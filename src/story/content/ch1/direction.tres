@@ -28,9 +28,6 @@ delay = 25.0
 script = ExtResource("1_settings")
 chapter = ExtResource("3_chapter")
 packs = Array[ExtResource("2_pack")]([SubResource("Pack_two_arch"), SubResource("Pack_six_east"), SubResource("Pack_six_arch")])
-falls = Dictionary[StringName, StringName]({
-&"peg_falls": &"peg"
-})
 men = Dictionary[StringName, Vector3]({
 &"corrie": Vector3(0, 0, -10),
 &"tam": Vector3(4, 0, -20),

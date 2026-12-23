@@ -2,18 +2,18 @@ class_name StoryDirector
 extends Node
 ## Plays the story out in the yard, on the host: each physics tick it looks
 ## at the crew and the animals (StoryFacts), has StepRunner move the chapter
-## on, answers each cue that fires, once, and has Pask's lines printed in
-## turn. Everyone, this peer too, then hears of it from Story. Child
-## "Director" of the story level, beside "Packs" (StoryPacks).
+## on, calls the animals of each cue that fires, once, and has Pask's lines
+## printed in turn. Everyone, this peer too, then hears of it from Story.
+## Child "Director" of the story level, beside "Packs" (StoryPacks).
 ##
-## What a cue sets off is in the chapter's StoryDirectorSettings: the animals
-## it calls and the Standing Man it has fall (`fall_on_cue()` of his place).
-## Sounds and looks are nobody's to be told: they follow the state.
+## Which animals a cue calls is in the chapter's StoryDirectorSettings. What
+## else it sets off (sounds, looks, Peg's falls) is not told anyone here: the
+## props follow the state.
 ##
 ## In a fresh scene, whether a story starts or goes on after its host has
 ## left, it takes over on its first tick: lines that were still waiting are
-## said, a man who was falling falls again, and a lid that was not sealed is
-## off its vent, so that setting it once more brings its animals once more.
+## said, and a lid that was not sealed is off its vent, so that setting it
+## once more brings its animals once more.
 ##
 ## With nobody left on their feet the animals go home, unsealed lids come off
 ## with their packing kept, and no quiet is counted until someone is up.
@@ -22,7 +22,6 @@ extends Node
 
 const DIRECTION_PATH: String = "res://src/story/content/%s/direction.tres"
 const ROSTER: FetcherRoster = preload("res://src/enemies/fetcher_roster.tres")
-const FALL_ON_CUE: StringName = &"fall_on_cue"
 const VENT_PREFIX: String = "vent."
 const LID_SUFFIX: String = ".lid"
 const KNOCKED_PREFIX: String = "knocked."
@@ -76,7 +75,7 @@ func advance(now: float) -> void:
 	_take_up_lines(changes, now)
 	for cue: StoryCue in _settings.chapter.cues:
 		if changes.get(StoryCue.flag_key(cue.id), &"") == StoryCue.FIRED:
-			_answer(cue.id)
+			_call_packs(cue.id)
 	var line: StringName = _lines.next(now, _is_quiet())
 	if line != &"":
 		Story.play_line(line, now)
@@ -98,12 +97,6 @@ func _take_over(now: float) -> bool:
 	_take_on_packs()
 	Story.change(_unsealed_lids_off())
 	_take_up_lines(Story.state.values, now)
-	for cue_id: StringName in _settings.falls:
-		if (
-			Story.state.flag(StoryCue.flag_key(cue_id)) == StoryCue.FIRED
-			and Story.state.flag(_settings.falls[cue_id]) != &"down"
-		):
-			_have_fall(_settings.falls[cue_id])
 	return true
 
 
@@ -142,12 +135,10 @@ func _take_up_lines(values: Dictionary, now: float) -> void:
 		_lines.add(cued.line, now + cued.delay)
 
 
-func _answer(cue_id: StringName) -> void:
+func _call_packs(cue_id: StringName) -> void:
 	for pack: StoryDirectorPack in _settings.packs:
 		if pack.cue == cue_id:
 			_call(pack)
-	if _settings.falls.has(cue_id):
-		_have_fall(_settings.falls[cue_id])
 
 
 func _call(pack: StoryDirectorPack) -> void:
@@ -159,15 +150,6 @@ func _call(pack: StoryDirectorPack) -> void:
 		ROSTER.den_of(pack.numbers[0]), WorldOrigin.to_world(place.global_position),
 		pack.numbers, pack.health_share, pack.delay,
 	)
-
-
-## The chapter goes on by itself if he does not.
-func _have_fall(place_id: StringName) -> void:
-	var man: Node3D = _watch.place(place_id)
-	if man != null and man.has_method(FALL_ON_CUE):
-		man.call(FALL_ON_CUE)
-	else:
-		push_warning("There is nobody at %s to fall" % place_id)
 
 
 func _see_to_falls(now: float) -> void:

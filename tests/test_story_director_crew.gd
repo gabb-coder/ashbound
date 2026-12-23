@@ -46,15 +46,15 @@ func test_peg_falls_when_a_living_player_looks_her_way() -> void:
 	host.rotation.y = PI * 0.5
 	_go_to_peg()
 	_play_for(12.0)
-	assert_eq(peg.times_told, 0, "quiet, and nobody looks")
+	assert_does_not_have(fired, &"peg_falls", "quiet, and nobody looks")
 	var late: Player = _player(LATE, Vector3(-10.0, 0.0, -20.0))
 	_face(late, PLACES[&"peg"])
 	_set_condition(LATE, PlayerCondition.Kind.DEAD)
 	_play_for(1.0)
-	assert_eq(peg.times_told, 0, "the dead see nothing")
+	assert_does_not_have(fired, &"peg_falls", "the dead see nothing")
 	_set_condition(LATE, PlayerCondition.Kind.ALIVE)
 	_play_for(1.0)
-	assert_eq(peg.times_told, 1)
+	assert_has(fired, &"peg_falls")
 
 
 func test_peg_is_not_seen_through_a_wall_nor_from_far_off() -> void:

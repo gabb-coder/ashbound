@@ -89,7 +89,6 @@ func _put_level() -> void:
 		_level.add_child(place)
 		if id == &"peg":
 			peg = place
-			peg.now = now
 	packs = StubStoryPacks.new()
 	packs.name = "Packs"
 	packs.now = now

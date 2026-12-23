@@ -40,7 +40,7 @@ func test_an_end_card_stays_the_end() -> void:
 	_change_host(3.0)
 	_play_for(20.0)
 	assert_eq(steps.size(), 0)
-	assert_eq([packs.calls.size(), peg.times_told], [0, 0])
+	assert_eq(packs.calls.size(), 0)
 
 
 func test_the_fight_at_a_vent_not_sealed_comes_again() -> void:
@@ -66,20 +66,12 @@ func test_the_fight_at_a_sealed_vent_does_not_come_again() -> void:
 	assert_eq(packs.calls.size(), 0)
 
 
-func test_peg_falls_afresh_for_a_new_host() -> void:
+func test_a_new_host_while_peg_falls_sees_it_through() -> void:
 	assert_true(_play_until(&"cue.peg_falls", &"fired"))
 	_play_for(2.0)
 	_change_host(3.0)
-	_tick()
-	assert_eq(peg.times_told, 1)
 	assert_true(_play_to(&"end_card", 20.0))
-
-
-func test_peg_once_down_is_not_told_to_fall_again() -> void:
-	assert_true(_play_until(&"peg", &"down"))
-	_change_host(3.0)
-	_play_for(3.0)
-	assert_eq(peg.times_told, 0)
+	assert_eq(fired.count(&"peg_falls"), 1)
 
 
 func _start_over() -> void:
