@@ -106,7 +106,8 @@ lid. With one in your hands you walk, cannot fire, and put it down with E.
 At a vent, hold E to set it, and then again to pack clay round its edge;
 two at it are twice as quick, and what is packed stays packed if you let go.
 The sledge also has ammunition. Friends join as in free roam, at any point.
-What you carry when you fall or leave stays where you were, and if the host
+What you carry when you fall or leave stays where you were; a lid left far
+outside the yard is back beside the sledge once nobody is near it. If the host
 leaves, everyone else can go on alone from there.
 
 ### Playing together
