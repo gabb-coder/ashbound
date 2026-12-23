@@ -9,6 +9,8 @@ const FETCHER: String = "res://src/enemies/fetcher.tscn"
 const LUNGE: int = 0
 ## Its network id: clear of the ids EnemySync gives out.
 const TARGET_ID: int = 1 << 41
+## How far its throat sits up and back from an Ashmaw's, m.
+const THROAT_TUCK: Vector3 = Vector3(0.0, 0.09, 0.05)
 ## From the head's centre to where its teeth meet, in the head's space, m.
 const JAWS: Vector3 = Vector3(0.0, -0.05, -0.17)
 
@@ -24,6 +26,7 @@ static func make(settings: HaulSettings, take_sound: SoundSet, sigh: SoundSet) -
 	archetype.max_head_yaw = settings.max_head_yaw
 	archetype.lie_down_seconds = settings.sit_seconds
 	archetype.settle_sound = sigh
+	archetype.sounds = archetype.sounds.duplicate()
 	archetype.pose = _pose(archetype.pose, settings)
 	var attacks: Array[MonsterAttack] = [_spring(archetype.get_attack(LUNGE), settings, take_sound)]
 	archetype.attacks = attacks
@@ -51,8 +54,24 @@ static func jaws(archetype: MonsterArchetype, settings: HaulSettings, head_yaw: 
 	return pivot + turn * (head - pivot + nose_down * JAWS)
 
 
+## It has you beside it: from here on its howl is kept down, as one made an
+## arm's length from somebody's ear.
+static func hush_howl(monster: Monster, settings: HaulSettings) -> void:
+	var howl: SoundSet = monster.archetype.sounds.howl.duplicate()
+	var layers: Array[SoundLayer] = []
+	for layer: SoundLayer in howl.layers:
+		var quieter: SoundLayer = layer.duplicate()
+		quieter.volume_db += settings.near_howl_db
+		layers.append(quieter)
+	howl.layers = layers
+	monster.archetype.sounds.howl = howl
+
+
 static func _pose(from: MonsterPoseSettings, settings: HaulSettings) -> MonsterPoseSettings:
 	var pose: MonsterPoseSettings = from.duplicate()
+	# Tucked under the jaw, where it stays with the head as that hangs.
+	pose.throat_centre += THROAT_TUCK
+	pose.throat_radius = settings.throat_slack
 	pose.throat_inflated_radius = settings.throat_radius
 	pose.sniff_head_drop = settings.haul_head_drop
 	# Lying down, for this one, is sitting.

@@ -15,12 +15,17 @@ const PROFILE: Array[Vector2] = [
 	Vector2(0.0, 0.0), Vector2(0.13, 0.035), Vector2(0.27, 0.004), Vector2(0.5, 0.001),
 	Vector2(0.73, 0.004), Vector2(0.87, 0.035), Vector2(1.0, 0.0),
 ]
+const DIRT_PUFF: String = "res://src/weapons/impacts/dirt_impact.tscn"
+## Slower than this, m/s, the heels raise none.
 const DUST_SPEED: float = 1.0
+const DUST_COLOR: Color = Color(0.62, 0.55, 0.5, 0.42)
+const DUST_PUFFS: int = 30
+const DUST_SECONDS: float = 1.5
 
 var _points: PackedVector3Array = []
 var _sides: PackedVector3Array = []
 var _built: ArrayMesh = ArrayMesh.new()
-var _dust: CPUParticles3D
+var _dust: GPUParticles3D
 
 
 func _init() -> void:
@@ -30,38 +35,51 @@ func _init() -> void:
 	var ash: StandardMaterial3D = StandardMaterial3D.new()
 	ash.vertex_color_use_as_albedo = true
 	ash.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	ash.roughness = 0.95
+	ash.roughness = 1.0
+	ash.metallic_specular = 0.1
 	material_override = ash
 
 
 func _ready() -> void:
-	_dust = CPUParticles3D.new()
+	# The puff a round raises from dirt, kept up for as long as the heels move.
+	var struck: Node = (load(DIRT_PUFF) as PackedScene).instantiate()
+	_dust = struck.get_node(^"Dust") as GPUParticles3D
+	struck.remove_child(_dust)
+	_dust.owner = null
+	struck.free()
+	_dust.one_shot = false
+	_dust.explosiveness = 0.0
 	_dust.emitting = false
-	_dust.amount = 26
-	_dust.lifetime = 1.5
+	_dust.amount = DUST_PUFFS
+	_dust.lifetime = DUST_SECONDS
 	_dust.local_coords = false
-	_dust.mesh = _puff()
-	_dust.direction = Vector3.UP
-	_dust.spread = 55.0
-	_dust.initial_velocity_min = 0.25
-	_dust.initial_velocity_max = 0.9
-	_dust.gravity = Vector3(0.0, -0.12, 0.0)
-	_dust.damping_min = 0.6
-	_dust.damping_max = 1.2
-	_dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	_dust.emission_sphere_radius = 0.16
-	_dust.scale_amount_min = 0.5
-	_dust.scale_amount_max = 1.5
-	var grow: Curve = Curve.new()
-	grow.add_point(Vector2(0.0, 0.3))
-	grow.add_point(Vector2(1.0, 1.0))
-	_dust.scale_amount_curve = grow
+	var drift: ParticleProcessMaterial = _dust.process_material.duplicate()
+	drift.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	drift.emission_sphere_radius = 0.18
+	drift.initial_velocity_min = 0.2
+	drift.initial_velocity_max = 0.9
+	drift.damping_min = 0.6
+	drift.damping_max = 1.2
+	drift.gravity = Vector3(0.0, -0.1, 0.0)
+	drift.spread = 60.0
+	drift.scale_max = 2.0
+	_dust.process_material = drift
 	var fade: Gradient = Gradient.new()
-	fade.offsets = PackedFloat32Array([0.0, 0.12, 1.0])
-	fade.colors = PackedColorArray([
-		Color(0.4, 0.37, 0.35, 0.0), Color(0.4, 0.37, 0.35, 0.34), Color(0.4, 0.37, 0.35, 0.0)
-	])
-	_dust.color_ramp = fade
+	fade.offsets = PackedFloat32Array([0.0, 0.15, 1.0])
+	fade.colors = PackedColorArray([Color(DUST_COLOR, 0.0), DUST_COLOR, Color(DUST_COLOR, 0.0)])
+	var ramp: GradientTexture1D = GradientTexture1D.new()
+	ramp.gradient = fade
+	drift.color_ramp = ramp
+	var puff: QuadMesh = _dust.draw_pass_1.duplicate()
+	puff.size = Vector2(0.55, 0.55)
+	var look: StandardMaterial3D = puff.material.duplicate()
+	# The browser's renderer draws nothing at all of a puff that fades where
+	# it meets the ground (Godot 4.4.1).
+	look.proximity_fade_enabled = false
+	# A low sun shines through dust.
+	look.backlight = Color(0.9, 0.9, 0.9)
+	puff.material = look
+	_dust.draw_pass_1 = puff
 	add_child(_dust)
 
 
@@ -110,7 +128,7 @@ func _rebuild() -> void:
 			var out: float = (column.x - 0.5) * WIDTH * ragged
 			var edge: float = 1.0 - absf(column.x - 0.5) * 2.0
 			var tone: float = lerpf(0.055, 0.12, clampf(column.y / 0.035, 0.0, 1.0))
-			tool.set_color(Color(tone, tone * 0.93, tone * 0.87, minf(edge * 4.0, 0.88) * fade))
+			tool.set_color(Color(tone, tone * 0.93, tone * 0.87, minf(edge * 4.0, 0.7) * fade))
 			tool.add_vertex(
 				_points[row] + _sides[row] * out + Vector3.UP * (LIFT + column.y * ragged)
 			)
@@ -122,30 +140,3 @@ func _rebuild() -> void:
 	tool.generate_normals()
 	_built.clear_surfaces()
 	tool.commit(_built)
-
-
-func _puff() -> QuadMesh:
-	var dot: Gradient = Gradient.new()
-	dot.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
-	dot.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.5), Color(1, 1, 1, 0)])
-	var soft: GradientTexture2D = GradientTexture2D.new()
-	soft.gradient = dot
-	soft.width = 32
-	soft.height = 32
-	soft.fill = GradientTexture2D.FILL_RADIAL
-	soft.fill_from = Vector2(0.5, 0.5)
-	soft.fill_to = Vector2(1.0, 0.5)
-	var look: StandardMaterial3D = StandardMaterial3D.new()
-	look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	look.albedo_texture = soft
-	look.vertex_color_use_as_albedo = true
-	look.roughness = 1.0
-	look.backlight_enabled = true
-	look.backlight = Color(0.45, 0.45, 0.45)
-	look.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	look.proximity_fade_enabled = true
-	look.proximity_fade_distance = 0.15
-	var quad: QuadMesh = QuadMesh.new()
-	quad.size = Vector2(0.6, 0.6)
-	quad.material = look
-	return quad

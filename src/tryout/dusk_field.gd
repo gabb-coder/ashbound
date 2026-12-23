@@ -14,14 +14,14 @@ const HOT_COLOR: Color = Color(1.0, 0.36, 0.0)
 @export_group("Dusk")
 ## The sun's height over the horizon and its bearing, degrees.
 @export var sun_elevation: float = 4.5
-@export var sun_bearing: float = 156.0
-@export var sun_color: Color = Color(1.0, 0.56, 0.27)
-@export var sun_energy: float = 1.0
-@export var haze_color: Color = Color(0.86, 0.72, 0.66)
-@export var haze_energy: float = 0.36
+@export var sun_bearing: float = 26.0
+@export var sun_color: Color = Color(1.0, 0.5, 0.2)
+@export var sun_energy: float = 0.75
+@export var haze_color: Color = Color(0.8, 0.6, 0.52)
+@export var haze_energy: float = 0.17
 ## Extinction, 1/m: half of what is 32 m off is gone.
 @export var haze_density: float = 0.021
-@export var exposure: float = 1.55
+@export var exposure: float = 1.35
 @export_group("Vent")
 @export var vent_at: Vector3 = Vector3(3.1, 0.0, 12.0)
 

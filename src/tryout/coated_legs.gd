@@ -18,7 +18,9 @@ const FOOT_HEIGHT: float = 0.09
 const TOES_OUT: float = 0.45
 const FEET_APART: float = 0.15
 const LYING_HIPS: float = 0.13
-const COAT_COLOR: Color = Color(0.2, 0.165, 0.125)
+const COAT_COLOR: Color = Color(0.24, 0.205, 0.165)
+## The suit's cloth, whose weave the coat's is.
+const CLOTH_OF: String = "ShinMeshLeft"
 const STRAP_COLOR: Color = Color(0.09, 0.075, 0.06)
 
 var _rider: HauledPlayer
@@ -39,23 +41,23 @@ func _init(rider: HauledPlayer) -> void:
 
 
 func _ready() -> void:
-	_coat = _quilting()
 	_strap = StandardMaterial3D.new()
 	_strap.albedo_color = STRAP_COLOR
 	_strap.roughness = 0.7
 	var figure: Node = (load(FIGURE) as PackedScene).instantiate()
+	_coat = _cloth(figure.get_node(^"ShinLeft"))
 	for side: String in ["Left", "Right"]:
 		_thighs.append(_borrow(figure, "Thigh" + side))
 		_shins.append(_borrow(figure, "Shin" + side))
 		_feet.append(_borrow(figure, "Foot" + side))
-		_pad(_thighs[-1], 0.125, 0.46, Vector3(0.0, -0.19, 0.0))
+		_roll_up(_thighs[-1], 0.135, 0.12, 0.04, 0.36, 3, Vector3.ONE)
 		for arm: Array[Node3D] in [_upper_arms, _forearms]:
 			var part: Node3D = Node3D.new()
 			add_child(part)
 			arm.append(part)
-		_pad(_upper_arms[-1], 0.085, 0.42, Vector3(0.0, -0.14, 0.0))
-		_pad(_forearms[-1], 0.075, 0.36, Vector3(0.0, -0.13, 0.0))
-		_ring(_forearms[-1], 0.05, 0.085, Vector3(0.0, -0.27, 0.0))
+		_roll_up(_upper_arms[-1], 0.085, 0.078, 0.0, UPPER_ARM, 3, Vector3.ONE)
+		_roll_up(_forearms[-1], 0.078, 0.066, 0.0, FOREARM, 3, Vector3.ONE)
+		_ring(_forearms[-1], 0.045, 0.072, Vector3(0.0, -FOREARM, 0.0), Vector3.ONE)
 	figure.free()
 	_trunk = Node3D.new()
 	add_child(_trunk)
@@ -115,40 +117,42 @@ func _trail_arm(
 	_forearms[index].global_transform = TwoBoneIk.segment(elbow, end, Vector3.UP)
 
 
-## Hangs down its own -Y from the shoulders to the hips, its front -Z.
+## Hangs down its own -Y from the shoulders to the hips, its front -Z:
+## padding sewn across in rolls, and a belt.
 func _build_trunk() -> void:
-	var chest: MeshInstance3D = _pad(_trunk, 0.17, 0.62, Vector3(0.0, -0.3, 0.0))
-	chest.scale = Vector3(1.3, 1.0, 0.72)
-	var skirt: MeshInstance3D = _pad(_trunk, 0.19, 0.42, Vector3(0.0, -0.52, 0.02))
-	skirt.scale = Vector3(1.15, 1.0, 0.66)
+	_roll_up(_trunk, 0.17, 0.15, -0.09, 0.66, 6, Vector3(1.25, 1.0, 0.7))
 	for side: float in [-1.0, 1.0]:
-		var shoulder: MeshInstance3D = _pad(_trunk, 0.115, 0.27, Vector3(side * 0.21, -0.05, 0.0))
-		shoulder.rotation.z = side * 0.9
-	for down: float in [0.16, 0.33, 0.48]:
-		var strap: MeshInstance3D = MeshInstance3D.new()
-		var box: BoxMesh = BoxMesh.new()
-		box.size = Vector3(0.24, 0.035, 0.02)
-		box.material = _strap
-		strap.mesh = box
-		strap.position = Vector3(0.0, -down, -0.128)
-		_trunk.add_child(strap)
+		var shoulder: Node3D = Node3D.new()
+		shoulder.position = Vector3(side * 0.17, -0.09, 0.03)
+		shoulder.rotation.z = side * 0.95
+		_trunk.add_child(shoulder)
+		_roll_up(shoulder, 0.09, 0.085, 0.0, 0.16, 2, Vector3.ONE)
+	_ring(_trunk, 0.125, 0.165, Vector3(0.0, -0.5, 0.0), Vector3(1.27, 1.6, 0.74))
 
 
-func _pad(under: Node3D, radius: float, height: float, at: Vector3) -> MeshInstance3D:
-	var pad: MeshInstance3D = MeshInstance3D.new()
-	var capsule: CapsuleMesh = CapsuleMesh.new()
-	capsule.radius = radius
-	capsule.height = height
-	capsule.radial_segments = 24
-	capsule.rings = 6
-	capsule.material = _coat
-	pad.mesh = capsule
-	pad.position = at
-	under.add_child(pad)
-	return pad
+## `count` rolls of padding down `under`'s -Y from `top`, over `length` m,
+## narrowing from `wide` to `narrow` m.
+func _roll_up(
+	under: Node3D, wide: float, narrow: float, top: float, length: float, count: int,
+	shape: Vector3
+) -> void:
+	var each: float = length / count
+	for index: int in count:
+		var roll: MeshInstance3D = MeshInstance3D.new()
+		var ball: SphereMesh = SphereMesh.new()
+		ball.radius = lerpf(wide, narrow, float(index) / maxf(count - 1.0, 1.0))
+		# Fatter than its share, so that the seams are creases and not gaps.
+		ball.height = each * 1.75
+		ball.radial_segments = 28
+		ball.rings = 10
+		ball.material = _coat
+		roll.mesh = ball
+		roll.position.y = top - each * (index + 0.5)
+		roll.scale = shape
+		under.add_child(roll)
 
 
-func _ring(under: Node3D, inner: float, outer: float, at: Vector3) -> void:
+func _ring(under: Node3D, inner: float, outer: float, at: Vector3, shape: Vector3) -> void:
 	var ring: MeshInstance3D = MeshInstance3D.new()
 	var torus: TorusMesh = TorusMesh.new()
 	torus.inner_radius = inner
@@ -156,6 +160,7 @@ func _ring(under: Node3D, inner: float, outer: float, at: Vector3) -> void:
 	torus.material = _strap
 	ring.mesh = torus
 	ring.position = at
+	ring.scale = shape
 	under.add_child(ring)
 
 
@@ -167,32 +172,10 @@ func _borrow(figure: Node, part_name: String) -> Node3D:
 	return part
 
 
-## Thick cloth stitched across: the seams are in the normal map.
-func _quilting() -> StandardMaterial3D:
-	var noise: FastNoiseLite = FastNoiseLite.new()
-	noise.noise_type = FastNoiseLite.TYPE_CELLULAR
-	noise.frequency = 0.022
-	noise.fractal_octaves = 2
-	var seams: NoiseTexture2D = NoiseTexture2D.new()
-	seams.width = 256
-	seams.height = 256
-	seams.seamless = true
-	seams.as_normal_map = true
-	seams.bump_strength = 6.0
-	seams.noise = noise
-	var worn: Gradient = Gradient.new()
-	worn.colors = PackedColorArray([Color(0.78, 0.78, 0.78), Color(0.98, 0.98, 0.98)])
-	var rough: NoiseTexture2D = NoiseTexture2D.new()
-	rough.width = 256
-	rough.height = 256
-	rough.seamless = true
-	rough.color_ramp = worn
-	rough.noise = noise
-	var cloth: StandardMaterial3D = StandardMaterial3D.new()
+## The suit's cloth in the coat's own colour.
+func _cloth(shin: Node) -> StandardMaterial3D:
+	var suit: MeshInstance3D = shin.get_node(NodePath(CLOTH_OF)) as MeshInstance3D
+	var cloth: StandardMaterial3D = suit.mesh.surface_get_material(0).duplicate()
 	cloth.albedo_color = COAT_COLOR
-	cloth.roughness_texture = rough
-	cloth.normal_enabled = true
-	cloth.normal_texture = seams
-	cloth.uv1_triplanar = true
-	cloth.uv1_scale = Vector3(3.0, 3.0, 3.0)
+	cloth.normal_scale = 0.9
 	return cloth

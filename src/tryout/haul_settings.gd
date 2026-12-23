@@ -46,16 +46,17 @@ extends Resource
 @export var close_speed: float = 2.5
 @export var last_speed: float = 1.1
 @export var last_stretch: float = 3.0
-@export var stand_off: float = 2.25
+@export var stand_off: float = 2.8
 ## The breath it draws lasts this long (the length of its recordings), and is
 ## then held until this moment.
 @export var breath_seconds: float = 0.55
 @export var held_until: float = 1.45
-## Its throat swells to this radius.
+## Its throat, slack, and swollen: radius.
+@export var throat_slack: float = 0.11
 @export var throat_radius: float = 0.27
 ## Its spring lasts this long, and its jaws close this long into it.
-@export var spring_seconds: float = 0.5
-@export var grip_at: float = 0.26
+@export var spring_seconds: float = 0.52
+@export var grip_at: float = 0.29
 
 @export_group("Hauling")
 ## How far it hauls when nothing is in the way; only the lamp decides, and
@@ -104,7 +105,7 @@ extends Resource
 @export var haul_stride: float = 1.25
 @export var haul_bob: float = 0.05
 ## Looking you over, it steps back this far so that you see its face.
-@export var look_step_back: float = 0.62
+@export var look_step_back: float = 0.9
 ## Sitting, how far its haunches are down and its chest is up, and how far
 ## its hind paws come forward.
 @export var sit_haunch_drop: float = 0.34
@@ -162,6 +163,8 @@ extends Resource
 ## After it lets go: until it howls, until the answer comes from far off,
 ## until it looks round at you, and until the end card.
 @export var howl_after: float = 1.6
+## How much quieter it howls next to you than across the field, dB.
+@export var near_howl_db: float = -7.0
 @export var answer_after: float = 3.4
 @export var answer_distance: float = 95.0
 @export var look_back_after: float = 5.0

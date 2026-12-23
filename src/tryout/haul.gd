@@ -17,6 +17,9 @@ const STEP_RATE: float = 4.0
 ## In its look: when it blows at you, and when it looks up at the dark, s.
 const SNIFFS: Array[float] = [0.55, 1.15]
 const LOOKS_UP_AT: float = 1.75
+## and how far it then turns its head away from you, degrees.
+const LOOKS_OUT_YAW: float = -20.0
+const EYES_PAST_SHOULDERS: float = 0.1
 
 var pull: HaulPull
 var route: HaulRoute
@@ -129,7 +132,7 @@ func _place_monster(delta: float) -> void:
 	var looking: bool = pull.beat == HaulPull.Beat.LOOK
 	var turned: float = _settings.haul_head_yaw
 	if looking:
-		turned = _settings.max_head_yaw if pull.beat_seconds < LOOKS_UP_AT else -20.0
+		turned = _to_your_face() if pull.beat_seconds < LOOKS_UP_AT else LOOKS_OUT_YAW
 		if pull.beat_seconds > _settings.regrip_seconds - 0.55:
 			turned = _settings.haul_head_yaw
 	var wanted: float = deg_to_rad(turned) * _side
@@ -155,6 +158,14 @@ func _hauling_place(way: Vector3) -> Vector3:
 	)
 	var place: Vector3 = shoulder - Basis(Vector3.UP, MonsterMotor.yaw_of(way)) * jaws
 	return Vector3(place.x, _monster.global_position.y, place.z)
+
+
+## How far it turns its head to look at your face, degrees.
+func _to_your_face() -> float:
+	var pivot: Vector3 = _monster.global_transform * _monster.archetype.head_pivot
+	var way: Vector3 = _rider.body.shoulders - _rider.body.along() * EYES_PAST_SHOULDERS - pivot
+	var yaw: float = angle_difference(_monster.motor.facing, MonsterMotor.yaw_of(way))
+	return clampf(rad_to_deg(yaw) * _side, 0.0, _settings.max_head_yaw)
 
 
 ## It blows at your face, twice, to see how you are.

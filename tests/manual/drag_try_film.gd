@@ -13,6 +13,7 @@ extends Node
 ##
 ##   --stills=FOLDER  only draws the frames it keeps, as pictures: many times
 ##                quicker without a graphics card
+##   --warm=2     how many frames are drawn for each: dust needs 30 or so
 ##   --every=1.0  seconds between pictures, and
 ##   --from=, --to=  the part of the film they are of
 ##
@@ -22,8 +23,9 @@ const TRY: PackedScene = preload("res://src/tryout/drag_try.tscn")
 const CARD_SECONDS: float = 2.0
 const END_CARD_SECONDS: float = 2.5
 const MOST_SECONDS: float = 110.0
+const FILM_FPS: float = 30.0
 const RUN_SECONDS: float = 1.6
-const SIDE_VIEW: Vector3 = Vector3(5.2, 1.7, 1.2)
+const SIDE_VIEW: Vector3 = Vector3(-4.2, 1.5, 1.2)
 const LOOK_RATE: float = 2.2
 
 var _try: DragTry
@@ -38,6 +40,7 @@ var _ended_at: float = -1.0
 var _last: String = ""
 var _stills: String = ""
 var _every: float = 1.0
+var _warm: float = 2.0
 var _from: float = 0.0
 var _to: float = INF
 var _next_still: float = 0.0
@@ -49,7 +52,7 @@ func _ready() -> void:
 			_act = argument.trim_prefix("--act=")
 		_side = _side or argument == "--side"
 		_looks = _looks or argument == "--look"
-		for option: StringName in [&"every", &"from", &"to", &"stills"]:
+		for option: StringName in [&"every", &"from", &"to", &"warm", &"stills"]:
 			var flag: String = "--%s=" % option
 			if argument.begins_with(flag):
 				var value: Variant = argument.trim_prefix(flag)
@@ -97,12 +100,11 @@ func _physics_process(delta: float) -> void:
 		get_tree().quit()
 
 
-## Draws this frame only if it is one to keep. Two are drawn for each, so
-## that what is spread over frames has a chance to catch up.
+## Draws this frame only if it, or one just after it, is one to keep.
 func _process(_delta: float) -> void:
 	if _stills != "":
 		var early: float = _next_still - _seconds
-		RenderingServer.render_loop_enabled = early < 0.05 and _seconds <= _to
+		RenderingServer.render_loop_enabled = early < _warm / FILM_FPS and _seconds <= _to
 	if not _side or not is_instance_valid(_try) or not _started:
 		return
 	var at: Vector3 = _try.player.global_position
@@ -174,19 +176,21 @@ func _aim_at_it() -> void:
 	_try.player.apply_look(Vector2(-yaw, -pitch))
 
 
-## Turns the head to the animal, back, and once over the shoulder.
+## Turns the head to the animal, back, and once over the shoulder at the lamp.
 func _look_about(delta: float) -> void:
-	var covered: float = _try.hauler.haul().pull.covered if _try.hauler.haul().has_grip else 0.0
+	var haul: Haul = _try.hauler.haul()
+	if not haul.has_grip:
+		return
+	var covered: float = haul.pull.covered
 	var wanted: float = 0.0
-	if covered > 5.0 and covered < 12.0 or _try.hauler.haul().has_grip and _try.hauler.haul().pull.beat == HaulPull.Beat.LOOK:
-		wanted = 0.9
+	if haul.pull.beat == HaulPull.Beat.LOOK or (covered > 5.0 and covered < 12.0):
+		wanted = 0.75
 	elif covered > 20.0 and covered < 26.0:
 		wanted = 2.0
+	# It is on your left when it keeps to the right of the way back.
 	var aside: float = angle_difference(_try.rider.drawn()[3], _try.player.global_rotation.y)
-	# The animal is on the side of the hot ground.
-	var side: float = _try.hauler.haul().side()
-	var turn: float = clampf(-aside * side * -1.0 + wanted, -LOOK_RATE * delta, LOOK_RATE * delta)
-	_try.player.apply_look(Vector2(turn * -side, 0.0))
+	var turn: float = clampf(wanted * haul.side() - aside, -LOOK_RATE * delta, LOOK_RATE * delta)
+	_try.player.apply_look(Vector2(-turn, 0.0))
 
 
 func _note() -> void:

@@ -45,11 +45,13 @@ var _is_over: bool = false
 
 func _ready() -> void:
 	for path: NodePath in UNUSED_HUD:
-		(_hud.get_node(path) as CanvasItem).visible = false
+		(_hud.get_node(path) as CanvasItem).modulate.a = 0.0
 	var lamp: Node3D = (load(STANDING_MAN) as PackedScene).instantiate()
 	# It faces where you will be lying.
 	lamp.rotation.y = PI
 	add_child(lamp)
+	# Nobody's target here.
+	(lamp.find_child("HealthBar", true, false) as VisualInstance3D).layers = 0
 	groove = DragGroove.new()
 	add_child(groove)
 	player = (load(PLAYER) as PackedScene).instantiate()
@@ -92,7 +94,7 @@ func _physics_process(delta: float) -> void:
 		groove.trail(rider.body.feet, haul.pull.speed)
 	else:
 		groove.stop()
-	(_hud.get_node(^"Root") as CanvasItem).visible = rider.is_free()
+	_hud.visible = rider.is_free()
 	card.hint(_help())
 	_step_ending(delta)
 

@@ -23,6 +23,8 @@ const ANSWER_LOUDNESS: float = 0.8
 
 var beat: Beat = Beat.TURNING
 
+var _far_howl: SoundSet
+
 var _monster: Monster
 var _body: DraggedBody
 var _settings: HaulSettings
@@ -35,6 +37,8 @@ func _init(monster: Monster, body: DraggedBody, settings: HaulSettings, side: fl
 	_body = body
 	_settings = settings
 	_side = side
+	_far_howl = monster.archetype.sounds.howl
+	HaulerBody.hush_howl(monster, settings)
 
 
 ## Seconds since it sat down; 0 before.
@@ -66,8 +70,7 @@ func step(delta: float) -> void:
 			if _seconds >= _settings.howl_after + _settings.answer_after:
 				beat = Beat.ANSWERED
 				var far: Vector3 = _monster.global_position + along * _settings.answer_distance
-				var howl: SoundSet = _monster.archetype.sounds.howl
-				Sounds.make(howl, WorldOrigin.to_world(far), ANSWER_LOUDNESS, 0, "an answer")
+				Sounds.make(_far_howl, WorldOrigin.to_world(far), ANSWER_LOUDNESS, 0, "an answer")
 	var looks_round: bool = beat == Beat.ANSWERED and _seconds >= _settings.look_back_after
 	_turn_head(deg_to_rad(_settings.max_head_yaw) * _side if looks_round else 0.0, delta)
 

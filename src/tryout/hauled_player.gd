@@ -194,6 +194,8 @@ func _process(_delta: float) -> void:
 	var facing: float = now[3]
 	_player.rotate_y(angle_difference(_drawn_facing, facing))
 	_drawn_facing = facing
+	# On its sling, out of the way, until you are up again.
+	_weapon.visible = mode == Mode.FALLING or mode == Mode.RISING
 	var aside: float = angle_difference(facing, _player.global_rotation.y)
 	var most: float = deg_to_rad(settings.most_look_aside)
 	if mode != Mode.RISING and absf(aside) > most:
@@ -233,5 +235,6 @@ func _enter(new_mode: Mode) -> void:
 func _hand_back() -> void:
 	mode = Mode.FREE
 	_head.rotation.z = 0.0
+	_weapon.visible = true
 	_player.place(_player.get_world_position())
 	_player.set_physics_process(true)
