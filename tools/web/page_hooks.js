@@ -14,12 +14,14 @@
 	const createDataChannel = RTCPeerConnection.prototype.createDataChannel;
 
 	// Godot 4.4 misspells the option that lets a late packet be dropped, and the
-	// browser then resends every unreliable packet until it arrives.
+	// browser then resends every unreliable packet until it arrives. It also asks
+	// for some of these in order, and the browser then holds everything back behind
+	// a lost packet for up to a second. The game drops what is older than what it has.
 	RTCPeerConnection.prototype.createDataChannel = function (label, options) {
 		for (const link of links) if (link.connectionState === 'closed') links.delete(link);
 		links.add(this);
 		if (options && 'maxPacketLifetime' in options) {
-			options = { ...options, maxPacketLifeTime: options.maxPacketLifetime };
+			options = { ...options, maxPacketLifeTime: options.maxPacketLifetime, ordered: false };
 		}
 		const channel = createDataChannel.call(this, label, options);
 		// Added before the engine's own listener, so it runs first.

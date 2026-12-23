@@ -148,16 +148,18 @@ describe('frames', () => {
 });
 
 describe('links', () => {
-	test('the engine\'s spelling of the packet lifetime reaches the browser', async () => {
+	test('packets that may be lost never hold back the ones after them', async () => {
 		const channels = await tab.evaluate(() => {
 			const link = new RTCPeerConnection();
 			const late = link.createDataChannel('unreliable', { ordered: false, maxPacketLifetime: 100 });
+			const inOrder = link.createDataChannel('unreliable ordered', { ordered: true, maxPacketLifetime: 100 });
 			const all = link.createDataChannel('reliable', { ordered: true });
 			const plain = link.createDataChannel('plain');
-			return [late, all, plain].map((c) => [c.label, c.ordered, c.maxPacketLifeTime]);
+			return [late, inOrder, all, plain].map((c) => [c.label, c.ordered, c.maxPacketLifeTime]);
 		});
 		assert.deepEqual(channels, [
 			['unreliable', false, 100],
+			['unreliable ordered', false, 100],
 			['reliable', true, null],
 			['plain', true, null],
 		]);
