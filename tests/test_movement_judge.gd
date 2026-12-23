@@ -347,6 +347,43 @@ func test_a_cliff_can_be_jumped_onto_but_not_climbed() -> void:
 	assert_eq(_go(_player.judge.place, Vector3.UP * 2.5, 2.0), ACCEPTED)
 
 
+## Small hops, each ending where it began, as on a face a body only just slides
+## off.
+func test_hopping_on_the_spot_on_a_steep_face_is_no_offence() -> void:
+	_ground.is_box_there = true
+	_ground.is_cliff = true
+	_report(Vector3.ZERO)
+	for step: int in 30 * 20:
+		_now += EVERY
+		assert_eq(_report(Vector3.UP * 0.8 * sin(PI * (step % 12) / 12.0)), ACCEPTED, str(step))
+		if _player.verdict != ACCEPTED:
+			return
+
+
+## Rising and dropping back in any rhythm, with stamps that are off by turns.
+func test_no_rhythm_of_hops_gets_a_player_up_a_steep_face() -> void:
+	_ground.is_box_there = true
+	_ground.is_cliff = true
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 4
+	for attempt: int in 40:
+		_player = WatchedPlayer.new(LIMITS, MOVEMENT)
+		_player.judge.expect(Vector3.ZERO, _now)
+		_go(Vector3.ZERO, Vector3.ZERO, 3.0)
+		var rise: float = rng.randf_range(0.05, 1.0)
+		var drop: float = rng.randf_range(0.0, 3.0)
+		var every: int = rng.randi_range(2, 12)
+		var skew: float = rng.randf_range(-0.2, 0.2)
+		var highest: float = 0.0
+		for step: int in 20 * 20:
+			_now += EVERY
+			var up: float = -drop if step % every == 0 else rise
+			var at: Vector3 = Vector3.UP * maxf(_player.judge.place.y + up, 0.0)
+			if _player.take(_now + skew * (step % 2), at, STAND, _now, _ground):
+				highest = maxf(highest, at.y)
+		assert_lt(highest, LIMITS.climb_slack + 0.7, "%.2f up, %.2f down" % [rise, drop])
+
+
 func test_something_to_stand_on_holds_a_player_up() -> void:
 	_ground.is_box_there = true
 	assert_eq(_go(Vector3.UP * 1.0, Vector3.UP * 1.0, 3.0), ACCEPTED)

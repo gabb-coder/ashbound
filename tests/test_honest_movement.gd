@@ -19,6 +19,26 @@ func test_running_and_jumping_over_hills_and_moves_of_the_origin() -> void:
 	await assert_believed("hills")
 
 
+## These ways lead onto faces a fraction of a degree too steep to stand on,
+## where a player still gets a foothold here and there to hop from.
+func test_hopping_about_on_faces_just_too_steep_to_stand_on() -> void:
+	for way: int in [1, 6, 9]:
+		track = MovementTrack.new()
+		arrive(HILLS, OVER_HILLS)
+		hold(&"move_forward")
+		hold(&"sprint")
+		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+		rng.seed = way
+		for _stretch: int in 60:
+			player.rotate_y(rng.randf_range(-0.5, 0.5))
+			hold(&"crouch", rng.randf() < 0.15)
+			await record(20)
+			hold(&"jump", rng.randf() < 0.5)
+			await record(20)
+		await assert_believed("steep face, way %d" % way)
+		player.free()
+
+
 func test_down_a_cliff_and_hopping_down_it() -> void:
 	for hops: bool in [false, true]:
 		track = MovementTrack.new()

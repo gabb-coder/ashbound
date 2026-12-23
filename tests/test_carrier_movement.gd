@@ -2,10 +2,6 @@ extends MovementCase
 ## The host believes how a player with a lid in their hands moves, through
 ## every kind of connection: taking it up and putting it down at a run and
 ## in mid-jump included.
-##
-## The way taken here keeps out of gullies with both sides too steep to stand
-## on. There MovementJudge refuses anyone who hops about, lid or no lid: small
-## rises use up its climb_slack and the drops between give none of it back.
 
 const LID: StringName = &"lid.a"
 
