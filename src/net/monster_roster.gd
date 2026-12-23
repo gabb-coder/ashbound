@@ -27,11 +27,12 @@ func add(monster: Monster, world_position: Vector3, yaw: float) -> void:
 
 
 ## Makes a replica of the host's monster `target_id` as `held` describes it
-## (its kind, den, place, health and the states sent since), spawned through
+## (its kind, den, number, place, health and the states sent since), spawned through
 ## `sync`, and puts it under the container.
 func add_replica(target_id: int, held: HeldSpawn, sync: EnemySync) -> Monster:
 	var monster: Monster = EnemySync.KINDS[held.kind].instantiate()
 	monster.prepare(target_id, held.kind, held.den_index, true, sync)
+	monster.roster_number = held.roster_number
 	add(monster, held.world_position, held.yaw)
 	monster.damageable.catch_up(held.health)
 	for entry: MonsterStateQueue.Entry in held.states.take_due(INF):

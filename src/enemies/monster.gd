@@ -33,6 +33,9 @@ var is_replica: bool = false
 ## The kind EnemySync spawned it as, and the den it belongs to (-1: none).
 var kind: StringName = &""
 var den_index: int = -1
+## Which of the story's animals it is (FetcherRoster), the same on every
+## peer; 0 for a monster that is nobody in particular. Set as kind is.
+var roster_number: int = 0
 ## The EnemySync that spawned it; left null, Combat's is used.
 var sync: EnemySync
 ## Where the head looks from straight ahead, radians, positive to the left.

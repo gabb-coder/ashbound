@@ -13,17 +13,22 @@ var world_position: Vector3 = Vector3.ZERO
 var yaw: float = 0.0
 ## Its health when the host sent it, hp.
 var health: float = 0.0
+## Which of the story's animals it is (Monster.roster_number); 0 for none.
+var roster_number: int = 0
 var states: MonsterStateQueue = MonsterStateQueue.new()
 
 
-func _init(of: StringName, den: int, at: Vector3, facing: float, with_health: float) -> void:
+func _init(
+	of: StringName, den: int, at: Vector3, facing: float, with_health: float, number: int = 0
+) -> void:
 	kind = of
 	den_index = den
 	world_position = at
 	yaw = facing
 	health = with_health
+	roster_number = number
 
 
 ## Whether its numbers can be real.
 func is_sane() -> bool:
-	return world_position.is_finite() and is_finite(yaw) and is_finite(health)
+	return roster_number >= 0 and world_position.is_finite() and is_finite(yaw) and is_finite(health)

@@ -63,9 +63,11 @@ func _until(done: Callable, ticks: int = RPC_TICKS) -> bool:
 
 
 ## The host sends the client a spawn of `id` at MOVER_AT, with `health`, in
-## `state` since `started_at` (session s).
-func _send_copy(id: int, health: float, state: int, started_at: float) -> void:
+## `state` since `started_at` (session s), as animal `roster_number`.
+func _send_copy(
+	id: int, health: float, state: int, started_at: float, roster_number: int = 0
+) -> void:
 	Combat.enemies._spawn.rpc_id(
 		_client_id(), id, ASHMAW, DEN, MOVER_AT, MOVER_YAW, health, state, started_at,
-		Vector3.ZERO, 0,
+		Vector3.ZERO, 0, roster_number,
 	)

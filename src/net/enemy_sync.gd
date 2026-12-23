@@ -83,16 +83,24 @@ func unregister_container(packs: MonsterPacks) -> void:
 
 
 ## Host: spawns a monster of `kind` at `world_position` (canonical) facing
-## `yaw` (radians) for den `den_index`, and tells every peer. Returns it, or
-## null when this peer is not the host, no container is registered or the
-## kind is unknown.
-func spawn(kind: StringName, den_index: int, world_position: Vector3, yaw: float) -> Monster:
+## `yaw` (radians) for den `den_index`, and tells every peer. In the story it
+## is one certain animal, `roster_number` (Monster.roster_number), and it may
+## start hurt, with `health` hp (below 0: all it has). Returns it, or null
+## when this peer is not the host, no container is registered or the kind is
+## unknown.
+func spawn(
+	kind: StringName, den_index: int, world_position: Vector3, yaw: float,
+	roster_number: int = 0, health: float = -1.0,
+) -> Monster:
 	if not NetRole.is_host(self) or not _roster.has_container() or not KINDS.has(kind):
 		return null
 	_serial += 1
 	var monster: Monster = KINDS[kind].instantiate()
 	monster.prepare(ID_BASE + _serial, kind, den_index, false, self)
+	monster.roster_number = roster_number
 	_roster.add(monster, world_position, yaw)
+	if health > 0.0:
+		monster.damageable.catch_up(health)
 	if not multiplayer.get_peers().is_empty():
 		_send_spawn(MultiplayerPeer.TARGET_PEER_BROADCAST, monster)
 	EventBus.enemy_spawned.emit(monster.get_target_id(), kind, world_position)
@@ -159,15 +167,18 @@ func forget_peer(peer_id: int) -> void:
 	peer_forgotten.emit(peer_id)
 
 
-## `world_position` is canonical, `yaw` radians, `health` hp and
-## `started_at` the host moment the state started, session s.
+## `world_position` is canonical, `yaw` radians, `health` hp, `started_at`
+## the host moment the state started, session s, and `roster_number` the
+## story animal it is (0: none).
 @rpc("authority", "call_remote", "reliable")
 func _spawn(
 	target_id: int, kind: StringName, den_index: int, world_position: Vector3, yaw: float,
-	health: float, state: int, started_at: float, param: Vector3, aux: int,
+	health: float, state: int, started_at: float, param: Vector3, aux: int, roster_number: int,
 ) -> void:
 	var sender: int = multiplayer.get_remote_sender_id()
-	var told: HeldSpawn = HeldSpawn.new(kind, den_index, world_position, yaw, health)
+	var told: HeldSpawn = HeldSpawn.new(
+		kind, den_index, world_position, yaw, health, roster_number
+	)
 	told.states.push(state, started_at, param, aux)
 	NetManager.links.deliver(sender, _take_spawn.bind(target_id, told), true)
 
@@ -214,6 +225,7 @@ func _send_spawn(peer_id: int, monster: Monster) -> void:
 		peer_id, monster.get_target_id(), monster.kind, monster.den_index,
 		monster.get_world_position(), monster.global_rotation.y, monster.damageable.health,
 		monster.state, monster.state_started_at, monster.state_param, monster.state_aux,
+		monster.roster_number,
 	)
 
 
