@@ -14,11 +14,16 @@ const REPATH_SECONDS: float = 0.5
 const CORNER_PASSED: float = 0.7
 ## A round goes off with the sights this near the middle of the target, m.
 const AIM_LEEWAY: float = 0.25
+## It stops this much inside a thing's reach, m.
+const REACH_TO_SPARE: float = 0.4
 ## A hold that has had no answer is asked for again after this, s.
 const ASK_AGAIN_SECONDS: float = 1.0
+## E is up this long between two presses, and down this long for a tap, s.
+const FINGER_SECONDS: float = 0.1
 
-## Holds are done by pressing E at the thing, as HoldSearch finds it, instead
-## of by asking for them.
+## Holds are done by pressing E at the thing, for the player to find, instead
+## of by asking for them. Has to be so wherever the player does look for
+## things to hold: it lets go of holds it did not ask for itself.
 var press_e: bool = false
 ## The hold it is at, &"" for none.
 var holding: StringName = &""
@@ -73,6 +78,16 @@ func go_to(point: Vector3, near: float) -> bool:
 	return false
 
 
+## Walks until `thing` is within reach of its eyes, as what stands on
+## something solid is before one is at it. True once it is.
+func go_to_reach(thing: Holdable) -> bool:
+	var there: Vector3 = WorldOrigin.to_world(thing.global_position)
+	if eyes().distance_to(there) > thing.reach - REACH_TO_SPARE:
+		return go_to(there, 0.0)
+	_press(&"move_forward", false)
+	return true
+
+
 ## Turns towards `point` with the mouse, and returns how far off it still
 ## is, radians.
 func look_at_point(point: Vector3) -> float:
@@ -115,28 +130,31 @@ func hold(thing: Holdable) -> void:
 	var now: float = NetManager.local_time()
 	var is_answered: bool = Story.get_hold(thing.id) != null
 	if holding == thing.id and (is_answered or now < _asked_at + ASK_AGAIN_SECONDS):
+		if press_e:
+			_press(&"interact", now >= _asked_at + FINGER_SECONDS)
 		return
 	stop_holding()
 	holding = thing.id
 	_asked_at = now
-	if press_e:
-		_press(&"interact", true)
-	else:
+	if not press_e:
 		Story.request_hold(thing.id, true)
 
 
 func stop_holding() -> void:
-	if holding == &"":
-		return
 	if press_e:
 		_press(&"interact", false)
-	elif Story.get_hold(holding) != null:
+	elif holding != &"":
 		Story.request_hold(holding, false)
 	holding = &""
 
 
+## Puts down what it carries. To be called every tick until that is done.
 func put_down() -> void:
-	Story.request_hold(&"put_down", true)
+	if press_e:
+		var is_down: bool = fmod(NetManager.local_time(), 2.0 * FINGER_SECONDS) < FINGER_SECONDS
+		_press(&"interact", is_down)
+	else:
+		Story.request_hold(&"put_down", true)
 
 
 func _next_corner(point: Vector3) -> Vector3:

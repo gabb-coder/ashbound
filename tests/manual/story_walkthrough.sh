@@ -13,7 +13,7 @@
 #
 # Usage: tests/manual/story_walkthrough.sh [plain] [fall] [carry_on]
 # (all three by default; set GODOT to the Godot 4 binary, ARGS to more
-# arguments for story_walkthrough.gd, such as --press-e)
+# arguments for story_walkthrough.gd)
 set -u
 
 GODOT="${GODOT:-godot}"

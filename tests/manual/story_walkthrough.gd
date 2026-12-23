@@ -13,8 +13,7 @@ extends Node
 ## User arguments (after `--`): --until=SECONDS, --fall-at=STEP (it lets the
 ## animals of that step have it, once), --carry-on-at=STEP (goes on from a
 ## copy of the state in a fresh scene, as someone left by their host does;
-## `lid_six:set` waits for that step's vent to be set), --press-e (real
-## presses of E instead of Story.request_hold()).
+## `lid_six:set` waits for that step's vent to be set).
 ##
 ## Still to be written: from 600 m out with 20 health; free roam, story, free
 ## roam.
@@ -39,7 +38,7 @@ const FIGHT_RANGE: float = 45.0
 const CHEST: float = 0.7
 ## Fewer rounds than this and it goes for more, between fights.
 const FEW_ROUNDS: int = 45
-## How near it walks to what it works at, m.
+## How near it walks to where it shoots from, m.
 const AT_HAND: float = 1.2
 const NEAR_SLEDGE: float = 4.0
 
@@ -57,7 +56,6 @@ func _ready() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		var parts: PackedStringArray = argument.trim_prefix("--").split("=", true, 1)
 		_options[parts[0]] = parts[1] if parts.size() > 1 else ""
-	_walker.press_e = _options.has("press-e")
 	EventBus.story_loaded.connect(_on_story_loaded)
 	EventBus.story_step_changed.connect(func(_chapter: StringName, step: StringName) -> void:
 		_log("step:%s" % step))
@@ -137,7 +135,7 @@ func _work_on(vent: StringName) -> void:
 
 func _hold(id: String) -> void:
 	var thing: Holdable = _level.call(&"get_holdable", StringName(id))
-	if thing != null and _walker.go_to(WorldOrigin.to_world(thing.global_position), AT_HAND):
+	if thing != null and _walker.go_to_reach(thing):
 		_walker.hold(thing)
 
 
@@ -208,6 +206,7 @@ func _on_story_loaded() -> void:
 
 func _stand_in_for_what_is_missing() -> void:
 	var real_level: Node = _level
+	_walker.press_e = real_level.has_method(&"get_holdable")
 	if not real_level.has_method(&"get_holdable"):
 		var yard: Node3D = Yard.new()
 		_level.add_child(yard)
