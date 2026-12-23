@@ -58,11 +58,15 @@ func put_down(peer_id: int) -> void:
 	Story.set_carry(lid_id, 0, WorldOrigin.to_world(place), yaw)
 
 
+## Not once it is being taken away: players who go with the same scene still
+## let go of what they held.
 func _judges() -> bool:
-	return Story.is_active() and Story.is_host()
+	return is_inside_tree() and Story.is_active() and Story.is_host()
 
 
 func _on_hold_requested(peer_id: int, id: StringName, holding: bool) -> void:
+	if not _judges():
+		return
 	if id == Carry.PUT_DOWN:
 		if holding and _may_act(peer_id):
 			put_down(peer_id)
@@ -175,6 +179,6 @@ func _on_story_hold_changed(
 	id: StringName, peer_ids: PackedInt32Array, _started_at: float, _ends_at: float,
 	completed: bool,
 ) -> void:
-	var thing: Holdable = Carry.find(get_tree(), id) if completed else null
+	var thing: Holdable = Carry.find(get_tree(), id) if completed and is_inside_tree() else null
 	if thing != null:
 		thing.completed.emit(peer_ids)

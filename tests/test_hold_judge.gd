@@ -250,6 +250,16 @@ func test_a_carrier_who_revives_puts_the_lid_down_first() -> void:
 	assert_eq(Story.carried_by(A), &"")
 
 
+func test_letting_go_as_the_scene_goes_is_not_judged() -> void:
+	ask(A, LID)
+	remove_child(yard)
+	ask(A, LID, false)
+	assert_eq(holders(LID), PackedInt32Array([A]), "Whoever takes the scene away forgets it")
+	EventBus.player_left.emit(A)
+	assert_eq(holders(LID), PackedInt32Array(), "Story sees to those who leave")
+	add_child(yard)
+
+
 func test_nothing_is_judged_in_free_roam() -> void:
 	end_story()
 	ask(A, LID)

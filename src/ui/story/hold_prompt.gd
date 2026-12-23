@@ -17,20 +17,20 @@ const TAP_FORMAT: String = "Tap %s  -  Put the lid down"
 @export var font: Font
 @export var detail_font: Font
 @export var text_color: Color = UiPalette.BONE
-@export var detail_color: Color = UiPalette.ASH
+@export var detail_color: Color = Color(UiPalette.BONE, 0.85)
 @export var fill_color: Color = UiPalette.EMBER_HOT
 @export var track_color: Color = Color(1.0, 1.0, 1.0, 0.18)
 @export var outline_color: Color = UiPalette.OUTLINE
 
 @export_group("Layout")
 @export var font_size: int = 26
-@export var detail_font_size: int = 20
+@export var detail_font_size: int = 22
 ## Below the centre of the screen, px: the baseline of the prompt (as the
 ## revive prompt's), the top of the bar, and the baseline of the line on
 ## putting the lid down.
 @export var prompt_offset: float = 162.0
 @export var bar_offset: float = 176.0
-@export var detail_offset: float = 208.0
+@export var detail_offset: float = 212.0
 @export var bar_size: Vector2 = Vector2(220.0, 5.0)
 
 var _thing: Holdable
