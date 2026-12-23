@@ -14,6 +14,7 @@ const AMMO: StringName = &"ammo"
 var place_id: StringName = PLACE_ID
 
 @onready var _racks: Node3D = $Racks
+@onready var _spots: Node3D = $Spots
 @onready var _ammo_hold: Holdable = $AmmoHold
 
 
@@ -29,6 +30,11 @@ func _ready() -> void:
 ## Where lid number `index` stands.
 func get_rack(index: int) -> Node3D:
 	return _racks.get_child(index) as Node3D
+
+
+## Where lid number `index` lies on the ground beside it, once brought back.
+func get_spot(index: int) -> Node3D:
+	return _spots.get_child(index) as Node3D
 
 
 ## Every peer is told, and each fills up its own player's weapon.
