@@ -480,6 +480,8 @@ leans towards believing, so that nobody honest is put back):
   saying where they are.
 - Running on for up to 18 s after being downed, by keeping silent for most of
   that time.
+- Running with a lid in their hands for the first 6 s of carrying it, and
+  jumping with it.
 - Getting up a cliff by 2 m at a time, from one ledge that can be stood on to
   the next.
 

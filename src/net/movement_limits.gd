@@ -100,6 +100,11 @@ func run_speed(movement: PlayerMovementSettings) -> float:
 	return movement.get_top_ground_speed(movement.sprint_speed) * speed_margin
 
 
+## Fastest a player with a lid in their hands may move across the ground, m/s.
+func carry_speed(movement: PlayerMovementSettings) -> float:
+	return movement.get_top_ground_speed(movement.carry_speed) * speed_margin
+
+
 ## Fastest a downed player may move across the ground, m/s.
 func crawl_speed(movement: PlayerMovementSettings) -> float:
 	return movement.get_top_ground_speed(movement.crawl_speed) * speed_margin
