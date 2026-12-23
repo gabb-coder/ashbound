@@ -21,6 +21,7 @@ WorldOrigin="*res://src/autoload/world_origin.gd"
 GameState="*res://src/autoload/game_state.gd"
 NetManager="*res://src/autoload/net_manager.gd"
 Combat="*res://src/autoload/combat.gd"
+Story="*res://src/autoload/story.gd"
 
 [display]
 

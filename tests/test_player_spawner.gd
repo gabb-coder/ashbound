@@ -135,3 +135,21 @@ func test_state_sync_sits_under_the_same_name_on_every_peer() -> void:
 	assert_eq(sync.get_parent(), _spawner)
 	assert_eq(sync.name, PlayerSpawner.STATE_SYNC_NAME)
 	assert_eq(_spawner.get_node(NodePath(PlayerSpawner.STATE_SYNC_NAME)), sync)
+
+
+func test_a_story_starts_south_of_the_arch_and_only_at_its_walk_in() -> void:
+	GameState.world_kind = GameState.WorldKind.STORY
+	Story.state = StoryState.new_story(&"ch1")
+	var spawner: PlayerSpawner = SPAWNER_SCRIPT.new()
+	spawner.player_scene = PLAYER_SCENE
+	add_child_autofree(spawner)
+	var player: Player = spawner.get_local_player()
+	assert_eq(player.get_world_position(), Vector3(-10.0, 0.0, 100.0))
+	assert_almost_eq(-player.global_basis.z, Vector3.FORWARD, Vector3.ONE * 0.001, "to the arch")
+	assert_eq(spawner._slot_position(3), Vector3(-4.0, 0.0, 100.0))
+	Story.state.apply({StoryState.STEP: &"lid_two"})
+	assert_eq(spawner._slot_position(3), Vector3(6.0, 0.0, 0.0), "later on, as in free roam")
+	Story.state.apply({StoryState.STEP: PlayerSpawner.WALK_IN_STEP})
+	GameState.world_kind = GameState.WorldKind.FREE
+	assert_eq(spawner._slot_position(3), Vector3(6.0, 0.0, 0.0))
+	Story.state = StoryState.new()
