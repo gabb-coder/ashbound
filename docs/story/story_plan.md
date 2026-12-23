@@ -523,7 +523,7 @@ A rifle is heard 210 m away in the open, and both dens are under 90 m from the d
 | `lid_two` | Objective: *Take a lid to Vent Two* | Two is sealed, its pack has been called, and it is quiet |
 | `lid_five` | Objective: *Vent Five* | The stone has fallen, the glow has flared and died, Pask's four lines are done |
 | `lid_six` | Objective: *Vent Six* | Six is sealed, both packs have been called with none still waiting, and it is quiet |
-| `peg` | Quiet for 5 s and a living player has Peg in view, or 30 s at the most | Peg has fallen the third time and stayed down 6 s |
+| `peg` | Quiet for 5 s and a living player has Peg in view, or 30 s at the most | Peg has fallen the third time and stayed down 6 s (or 40 s have passed since her first fall), no line is waiting and it has been quiet for 2 s; 120 s at the most |
 | `end_card` | Black, one drop in the hum, the card | Any key: back to the menu, or stay in the yard |
 
 **Quiet** means every animal called so far is dead, has given up (`YIELD`, wherever it is), or has been back in `ROAM` for 5 s.
