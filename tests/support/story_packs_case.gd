@@ -13,6 +13,7 @@ const ARCH_THREE: PackedInt32Array = [1, 2, 3]
 const EAST_THREE: PackedInt32Array = [4, 5, 6]
 const YIELD: int = MonsterStateId.Id.YIELD
 const LYING: int = MonsterStateId.YIELD_LYING
+const RISING: int = MonsterStateId.YIELD_RISING
 const INVESTIGATE: int = MonsterStateId.Id.INVESTIGATE
 const HOST: int = 1
 

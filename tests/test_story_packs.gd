@@ -57,7 +57,7 @@ func test_one_called_for_later_comes_later() -> void:
 func test_one_in_the_yard_is_never_made_twice_and_the_killed_never_come() -> void:
 	await _yard()
 	_player(2, FAR_OFF)
-	_player(3, FAR_OFF + Vector3.RIGHT)
+	var friend: Player = _player(3, FAR_OFF + Vector3.RIGHT)
 	story.call_pack(NORTH, VENT_TWO, ARCH_THREE)
 	story.call_pack(NORTH, VENT_TWO, ARCH_THREE)
 	assert_eq(story.waiting_count(), 3, "called twice, coming once")
@@ -71,7 +71,9 @@ func test_one_in_the_yard_is_never_made_twice_and_the_killed_never_come() -> voi
 	hunting.set_state(MonsterStateId.Id.SEARCH, FAR_OFF)
 	_kill_share(lying, 0.6)
 	_lay_down(lying)
-	await wait_physics_frames(2)
+	# By it, so that it is not taken away meanwhile.
+	friend.global_position = lying.global_position + Vector3(0.0, 0.0, 6.0)
+	await wait_physics_frames(_ticks(lying.archetype.lie_down_seconds) + 2)
 	story.call_pack(NORTH, VENT_SIX, ARCH_THREE, SHARE)
 	assert_eq(story.waiting_count(), 2, "not the one that was killed")
 	await _until_all_came()
@@ -80,10 +82,14 @@ func test_one_in_the_yard_is_never_made_twice_and_the_killed_never_come() -> voi
 	assert_almost_eq(_share(hunting), 0.8, 0.001, "it joins in as it is")
 	assert_ne(hunting.state, INVESTIGATE, "busy as it was")
 	assert_eq(story.get_animal(2), lying)
-	assert_eq(lying.state, INVESTIGATE, "the beaten one gets up")
+	assert_eq([lying.state, lying.state_aux], [YIELD, RISING], "the beaten one gets up")
 	assert_false(lying.has_given_up())
+	assert_eq(story._busy_count(), 2, "and counts as up from then on")
+	assert_false(story.is_quiet())
 	assert_almost_eq(_share(lying), SHARE, 0.001)
 	assert_lt(lying.state_param.distance_to(VENT_SIX), HEARING_ERROR)
+	await wait_seconds(lying.archetype.get_up_seconds + 0.1)
+	assert_ne(lying.state, YIELD, "then it is on its feet, and sees who is there")
 
 
 ## Takes `share` of `monster`'s health.
@@ -311,12 +317,19 @@ func test_when_all_fall_the_living_go_home_healed_and_nothing_more_comes() -> vo
 	_kill(story.get_animal(1))
 	_kill_share(story.get_animal(2), 0.4)
 	await wait_physics_frames(2)
+	watch_signals(story)
+	var rising: Monster = story.get_animal(3)
+	rising.set_state(YIELD, VENT_TWO, RISING)
 	story.send_home_all()
 	assert_eq(story.waiting_count(), 0)
 	for number: int in [2, 3]:
 		var monster: Monster = story.get_animal(number)
 		assert_eq([monster.state, _share(monster)], [YIELD, 1.0])
-	await wait_physics_frames(2)
+	assert_eq(rising.state_aux, RISING, "not dropped where it stood half up")
+	assert_signal_not_emitted(story, "gave_up", "nobody has beaten them")
+	assert_true(story.is_quiet())
+	await wait_seconds(rising.archetype.get_up_seconds + 0.1)
+	assert_eq([rising.state, rising.state_aux], [YIELD, MonsterStateId.YIELD_WALKING])
 	assert_true(story.is_quiet())
 
 
