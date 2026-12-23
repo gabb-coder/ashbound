@@ -37,6 +37,14 @@ func is_holding(peer_id: int, id: StringName) -> bool:
 	return _holds.has(id) and _holds[id].peer_ids.has(peer_id)
 
 
+## Whether `peer_id` is at a hold, or carries a lid.
+func has_hands_full(peer_id: int) -> bool:
+	for id: StringName in _holds:
+		if is_holding(peer_id, id):
+			return true
+	return carried_by(peer_id) != &""
+
+
 ## `peer_ids` empty, or `completed`, ends the hold.
 func take_hold(
 	id: StringName, peer_ids: PackedInt32Array, started_at: float, ends_at: float, completed: bool

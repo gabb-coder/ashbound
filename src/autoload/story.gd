@@ -82,6 +82,11 @@ func carried_by(peer_id: int) -> StringName:
 	return _messages.live.carried_by(peer_id)
 
 
+## Whether `peer_id` holds E on something or carries a lid: nobody fires then.
+func has_hands_full(peer_id: int) -> bool:
+	return _messages.live.has_hands_full(peer_id)
+
+
 ## Starts `chapter` from its beginning, in a fresh scene at the end of this
 ## frame (EventBus.story_loaded). Only while offline: friends join after.
 ## Returns whether it will.
