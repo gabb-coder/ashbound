@@ -53,7 +53,9 @@ func is_up(number: int, now: float, calm_seconds: float) -> bool:
 	var monster: Monster = get_animal(number)
 	if monster == null or monster.has_given_up():
 		return false
-	# One not at rest has yet to come back to it.
+	# One sent off since follow() is up from that moment.
+	if monster.state != MonsterStateId.Id.ROAM:
+		return true
 	return now - _calm_since.get(number, INF) < calm_seconds
 
 

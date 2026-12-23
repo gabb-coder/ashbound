@@ -14,9 +14,9 @@ extends Node
 ##
 ## With one living player it goes easier: they give up sooner
 ## (MonsterPacks.one_player), and only so many are up at once
-## (PackCueSettings.most_at_once_alone), the rest waiting; those back at rest
-## do not hold a place. Someone down still counts as living. While nobody is,
-## nothing comes.
+## (PackCueSettings.most_at_once_alone), the rest waiting; one back at rest
+## holds no place, and called again it waits for one like any other. Someone
+## down still counts as living. While nobody is, nothing comes.
 
 ## Animal `number` has had enough and turns for home.
 signal gave_up(number: int)
@@ -68,9 +68,11 @@ func _physics_process(delta: float) -> void:
 	if _look_in <= 0.0:
 		_look_in = settings.look_seconds
 		_take_away_unseen()
+	# One that is due breaks the quiet even if nothing comes of it.
+	var was_quiet: bool = is_quiet()
 	if container.baker.is_ready() and living > 0:
 		_call_next(living == 1)
-	if not is_quiet():
+	if not (was_quiet and is_quiet()):
 		_last_busy = _clock
 
 
@@ -154,8 +156,8 @@ func _call_next(alone: bool) -> void:
 			_waiting.erase(cue)
 			return
 		var monster: Monster = get_animal(cue.number)
-		var joins: bool = monster != null and not monster.has_given_up()
-		if alone and not joins and _busy_count() >= settings.most_at_once_alone:
+		var is_up: bool = _herd.is_up(cue.number, _clock, settings.calm_seconds)
+		if alone and not is_up and _busy_count() >= settings.most_at_once_alone:
 			continue
 		if monster == null:
 			_bring_in(cue)
@@ -170,13 +172,13 @@ func _call_next(alone: bool) -> void:
 func _rouse(monster: Monster, cue: PackCue) -> bool:
 	if not monster.has_given_up():
 		if monster.state == MonsterStateId.Id.ROAM:
-			_send(monster, cue.ring_position)
+			_send(monster, cue)
 		return true
 	if monster.state != MonsterStateId.Id.YIELD:
 		return false
 	var health: float = monster.archetype.max_health * cue.health_share
 	_container().enemy_sync().set_health(monster, health)
-	_send(monster, cue.ring_position)
+	_send(monster, cue)
 	report.call(cue.number, MET)
 	return true
 
@@ -196,13 +198,14 @@ func _bring_in(cue: PackCue) -> void:
 		return
 	_herd.add(cue.number, monster)
 	monster.gave_up.connect(gave_up.emit.bind(cue.number))
-	_send(monster, cue.ring_position)
+	_send(monster, cue)
 	report.call(cue.number, MET)
 
 
-## `monster` goes to look into what it heard at `ring`, misplaced as a sound
-## that far off is.
-func _send(monster: Monster, ring: Vector3) -> void:
+## `monster`, called by `cue`, goes to look into what it heard, misplaced as
+## a sound that far off is.
+func _send(monster: Monster, cue: PackCue) -> void:
+	var ring: Vector3 = cue.ring_position
 	var distance: float = monster.get_world_position().distance_to(ring)
 	var off: Vector3 = NoiseRules.misplacement(distance, _rng, monster.archetype.perception)
 	monster.set_state(MonsterStateId.Id.INVESTIGATE, ring + off, Percept.Kind.THREAT)

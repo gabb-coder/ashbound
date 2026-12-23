@@ -150,17 +150,126 @@ func test_it_is_quiet_once_each_is_dead_beaten_or_back_at_rest() -> void:
 	assert_signal_emitted_with_parameters(story, "gave_up", [2])
 	await wait_physics_frames(2)
 	assert_false(story.is_quiet(), "one is still about")
-	# Out of its mind, so that it stays at rest.
-	var last: Monster = story.get_animal(3)
-	last.get_node(^"Brain").process_mode = Node.PROCESS_MODE_DISABLED
-	last.thinking.disconnect(MonsterBrain.of(last).think)
-	last.set_state(MonsterStateId.Id.ROAM)
+	_rest(story.get_animal(3))
 	await wait_physics_frames(2)
 	assert_false(story.is_quiet(), "back at rest, but only just")
 	story._clock += story.settings.calm_seconds
 	assert_true(story.is_quiet())
 	await wait_physics_frames(_ticks(0.5))
 	assert_between(story.quiet_for(), 0.4, 0.4 + story.settings.calm_seconds + 0.2)
+
+
+## `monster` is back at rest, and out of its mind, so that it stays there.
+func _rest(monster: Monster) -> void:
+	monster.thinking.disconnect(MonsterBrain.of(monster).think)
+	monster.set_state(MonsterStateId.Id.ROAM)
+
+
+## Has every animal in `numbers` back at rest for long enough to be calm.
+func _calm(numbers: PackedInt32Array) -> void:
+	for number: int in numbers:
+		_rest(story.get_animal(number))
+	await wait_physics_frames(2)
+	story._clock += story.settings.calm_seconds
+	assert_true(story.is_quiet(), "all calm")
+
+
+func test_a_calm_one_called_again_is_not_quiet_from_that_moment_on() -> void:
+	await _yard()
+	_player(2, FAR_OFF)
+	_player(3, FAR_OFF + Vector3.RIGHT)
+	story.call_pack(NORTH, VENT_TWO, [1])
+	await _until_all_came()
+	await _calm([1])
+	await wait_physics_frames(_ticks(0.3))
+	assert_gt(story.quiet_for(), 0.2)
+	story.call_pack(NORTH, VENT_SIX, [1])
+	assert_eq([story.is_quiet(), story.quiet_for()], [false, 0.0], "due")
+	story._physics_process(0.01)
+	assert_eq([story.waiting_count(), story.get_animal(1).state], [0, INVESTIGATE], "roused")
+	assert_eq([story.is_quiet(), story.quiet_for()], [false, 0.0], "in that same tick")
+
+
+func test_a_calm_one_that_hunts_again_is_not_quiet() -> void:
+	await _yard()
+	_player(2, FAR_OFF)
+	_player(3, FAR_OFF + Vector3.RIGHT)
+	story.call_pack(NORTH, VENT_TWO, [1])
+	await _until_all_came()
+	await _calm([1])
+	story.get_animal(1).set_state(MonsterStateId.Id.HUNT, Vector3.ZERO, 2)
+	assert_false(story.is_quiet(), "at once")
+	await wait_physics_frames(2)
+	assert_eq([story.is_quiet(), story.quiet_for()], [false, 0.0])
+	story.get_animal(1).set_state(MonsterStateId.Id.ROAM)
+	await wait_physics_frames(2)
+	assert_false(story.is_quiet(), "and its rest is counted afresh")
+
+
+func test_quiet_is_counted_from_when_one_that_could_not_come_was_due() -> void:
+	await _yard()
+	_player(2, FAR_OFF)
+	await wait_physics_frames(_ticks(0.3))
+	status[1] = StoryPacks.MET
+	story.call_pack(NORTH, VENT_TWO, [1])
+	status[1] = StoryPacks.KILLED
+	story._physics_process(0.01)
+	assert_eq([story.waiting_count(), story.is_quiet()], [0, true])
+	assert_lt(story.quiet_for(), 0.02, "it was not quiet while one was due")
+
+
+func test_alone_a_calm_one_called_again_waits_for_a_place_too() -> void:
+	await _yard()
+	_player(2, FAR_OFF)
+	story.call_pack(NORTH, VENT_TWO, ARCH_THREE)
+	await _until_all_came()
+	await _calm(ARCH_THREE)
+	story.call_pack(EAST, VENT_SIX, EAST_THREE)
+	await wait_physics_frames(5)
+	assert_eq(story.waiting_count(), 0, "the calm hold no place")
+	story.call_pack(NORTH, VENT_SIX, ARCH_THREE)
+	await wait_physics_frames(10)
+	assert_eq([story._busy_count(), story.waiting_count()], [4, 2])
+	_lay_down(story.get_animal(4))
+	await wait_physics_frames(3)
+	assert_eq([story._busy_count(), story.waiting_count()], [4, 1], "one down, one more")
+
+
+func test_one_knocked_about_is_roused_only_once_it_is_over_it() -> void:
+	await _yard()
+	_player(2, FAR_OFF)
+	_player(3, FAR_OFF + Vector3.RIGHT)
+	story.call_pack(NORTH, VENT_TWO, [1])
+	await _until_all_came()
+	var monster: Monster = story.get_animal(1)
+	monster.give_up()
+	monster.set_state(MonsterStateId.Id.STAGGER, Vector3.BACK, MonsterStateId.STAGGER_HEAVY)
+	story.call_pack(NORTH, VENT_SIX, [1], SHARE)
+	await wait_physics_frames(3)
+	assert_eq([monster.state, story.waiting_count()], [MonsterStateId.Id.STAGGER, 1])
+	await _until_all_came()
+	assert_eq([monster.state, monster.state_aux], [INVESTIGATE, Percept.Kind.THREAT])
+	assert_almost_eq(_share(monster), SHARE, 0.001)
+
+
+func test_a_guest_brings_nothing_in() -> void:
+	await _yard()
+	_player(2, FAR_OFF)
+	story.get_parent().remove_child(story)
+	_client_branch().add_child(story)
+	story.call_pack(NORTH, VENT_TWO, [1])
+	await wait_physics_frames(5)
+	assert_eq(story.waiting_count(), 1)
+	assert_eq(Combat.enemies.get_monsters().size(), 0)
+
+
+func test_one_player_is_forgotten_once_the_story_goes() -> void:
+	await _yard()
+	_player(2, FAR_OFF)
+	await wait_physics_frames(2)
+	assert_true(container.one_player)
+	remove_child(story)
+	assert_false(container.one_player)
 
 
 func test_a_beaten_one_is_taken_away_only_when_no_living_player_minds() -> void:
