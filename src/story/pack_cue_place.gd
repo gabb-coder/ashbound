@@ -1,9 +1,10 @@
 class_name PackCuePlace
 extends RefCounted
 ## Finds where a called animal comes in: on ground it can walk from to what
-## it heard, `nearest` to `furthest` m from that, where nobody can see it,
-## and of those places the one nearest its den, so that a pack comes from its
-## own side. With no such place, the one furthest from every player.
+## it heard, `nearest` to `furthest` m from that, where nobody can see it and
+## nobody is within `clear_of_players` m, and of those places the one nearest
+## its den, so that a pack comes from its own side. With no such place, the
+## one furthest from every player: a hidden one if there is any.
 ##
 ## Pure: the ground, the way over it and the eyes are Callables. Points are
 ## canonical.
@@ -34,6 +35,7 @@ func find(
 	ring: Vector3, den: Vector3, taken: PackedVector3Array, eyes: PackedVector3Array
 ) -> Vector3:
 	var goal: Vector3 = _ground.call(ring)
+	var hidden: Array[Vector3] = []
 	var open: Array[Vector3] = []
 	for wish: Vector3 in _wishes(ring, den):
 		var place: Vector3 = _ground.call(wish)
@@ -41,16 +43,15 @@ func find(
 			continue
 		if is_seen(place, ring, eyes):
 			open.append(place)
+		elif _nearest_eye(place, eyes) < settings.clear_of_players:
+			hidden.append(place)
 		elif _leads_to(place, goal):
 			return place
-	var from_eyes: Callable = func(place: Vector3) -> float:
-		var nearest: float = INF
-		for eye: Vector3 in eyes:
-			nearest = minf(nearest, eye.distance_to(place))
-		return nearest
-	open.sort_custom(func(a: Vector3, b: Vector3) -> bool:
-		return from_eyes.call(a) > from_eyes.call(b))
-	for place: Vector3 in open:
+	var further: Callable = func(a: Vector3, b: Vector3) -> bool:
+		return _nearest_eye(a, eyes) > _nearest_eye(b, eyes)
+	hidden.sort_custom(further)
+	open.sort_custom(further)
+	for place: Vector3 in hidden + open:
 		if _leads_to(place, goal):
 			return place
 	return Vector3.INF
@@ -70,6 +71,14 @@ func is_seen(place: Vector3, towards: Vector3, eyes: PackedVector3Array) -> bool
 			if not _is_blocked.call(eye, place + part):
 				return true
 	return false
+
+
+## How far `place` is from the nearest of `eyes`, m; INF with none.
+static func _nearest_eye(place: Vector3, eyes: PackedVector3Array) -> float:
+	var nearest: float = INF
+	for eye: Vector3 in eyes:
+		nearest = minf(nearest, eye.distance_to(place))
+	return nearest
 
 
 ## Points try_spacing apart all round `ring`, nearest to `den` first.

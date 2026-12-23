@@ -10,6 +10,7 @@ try_spacing = 5.0
 ground_leeway = 1.0
 way_end_leeway = 4.0
 apart = 2.5
+clear_of_players = 20.0
 body_height = 1.25
 body_half_length = 1.4
 most_at_once_alone = 4

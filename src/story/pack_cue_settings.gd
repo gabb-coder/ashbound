@@ -15,6 +15,8 @@ extends Resource
 @export var way_end_leeway: float = 4.0
 ## They start no nearer to each other than this, m.
 @export var apart: float = 2.5
+## They start no nearer to any player than this, seen or not, m.
+@export var clear_of_players: float = 20.0
 ## What of an animal must be out of sight: up to this height, and this far
 ## ahead of and behind its middle, m.
 @export var body_height: float = 1.25

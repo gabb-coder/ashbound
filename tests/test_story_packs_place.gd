@@ -89,6 +89,43 @@ func test_it_takes_the_hidden_place_nearest_the_den() -> void:
 	assert_between(second.distance_to(first), 2.5, 7.5, "beside the first, not on it")
 
 
+func test_it_never_comes_in_a_few_steps_from_anyone() -> void:
+	var den: Vector3 = Vector3(0.0, 0.0, -60.0)
+	var by_den: PackedVector3Array = [Vector3(0.0, 1.6, 0.0), Vector3(4.0, 1.6, -62.0)]
+	var at: Vector3 = _place(true).find(Vector3.ZERO, den, [], by_den)
+	assert_lt(at.z, -50.0, "hidden")
+	assert_gte(at.distance_to(by_den[1]), SETTINGS.clear_of_players, "though one is at the den")
+	assert_lt(at.distance_to(den), SETTINGS.clear_of_players + 8.0, "and still from its side")
+
+
+func test_with_everywhere_hidden_near_someone_it_is_the_furthest_hidden_place() -> void:
+	var place: PackCuePlace = _place(true)
+	place._is_blocked = func(_from: Vector3, to: Vector3) -> bool:
+		return to.z < -40.0 and to.z > -60.0 and absf(to.x) < 8.0
+	var eyes: PackedVector3Array = [Vector3(1.0, 1.6, -49.0)]
+	var at: Vector3 = place.find(Vector3.ZERO, Vector3(0.0, 0.0, -50.0), [], eyes)
+	assert_almost_eq(at, Vector3(-5.0, 0.0, -55.0), Vector3.ONE * 0.01, "hidden before far")
+
+
+func test_one_by_the_arch_does_not_have_a_pack_come_in_beside_them() -> void:
+	await _yard()
+	_player(2, VENT_TWO + ROUND[0])
+	var guard: Player = _player(3, Vector3(-8.0, 0.0, -75.0))
+	await wait_physics_frames(2)
+	for number: int in ARCH_THREE:
+		if number == ARCH_THREE[-1]:
+			# The dead still see the yard.
+			_set_dead(3)
+		story.call_pack(NORTH, VENT_TWO, [number])
+		await _until_all_came()
+		var at: Vector3 = _starts[story.get_animal(number).get_target_id()]
+		assert_gte(at.distance_to(guard.get_eye_position()), SETTINGS.clear_of_players)
+		assert_false(_sees(guard, at, VENT_TWO))
+		# Round the back of where that one came in.
+		guard.global_position = at + Vector3(0.0, 0.0, -4.0)
+		await wait_physics_frames(2)
+
+
 func test_with_nowhere_hidden_it_is_as_far_from_every_eye_as_can_be() -> void:
 	var eyes: PackedVector3Array = [Vector3(0.0, 1.6, 0.0), Vector3(20.0, 1.6, 0.0)]
 	var at: Vector3 = _place(false).find(Vector3.ZERO, Vector3(40.0, 0.0, 0.0), [], eyes)
