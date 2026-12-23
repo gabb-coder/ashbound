@@ -179,11 +179,19 @@ static func _stagger(
 
 
 ## Beaten: head and shoulders sunk. Lying down it goes on from there, its
-## chest first and its haunches after.
+## chest first and its haunches after. It gets up to its full height in the
+## same order.
 static func _yield(
 	offsets: Dictionary, archetype: MonsterArchetype, aux: int, t: float
 ) -> void:
 	var settings: MonsterPoseSettings = archetype.pose
+	if aux == MonsterStateId.YIELD_RISING:
+		var up: float = archetype.get_up_seconds
+		var front_down: float = 1.0 - _ease(0.0, up * 0.7, t)
+		offsets[CHEST_DROP] = settings.lying_chest_drop * front_down
+		offsets[HEAD_RISE] = -settings.lying_head_drop * front_down
+		offsets[HAUNCH_DROP] = settings.lying_haunch_drop * (1.0 - _ease(up * 0.3, up, t))
+		return
 	if aux != MonsterStateId.YIELD_LYING:
 		var tired: float = _ease(0.0, settings.yield_ease_seconds, t)
 		offsets[CHEST_DROP] = settings.yield_chest_drop * tired

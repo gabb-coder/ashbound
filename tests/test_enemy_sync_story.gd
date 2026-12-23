@@ -80,12 +80,18 @@ func test_a_copy_has_the_number_and_gives_up_once_it_is_seen_to() -> void:
 	assert_signal_emit_count(copy, "gave_up", 1)
 	var stagger: int = MonsterStateId.Id.STAGGER
 	var hunt: int = MonsterStateId.Id.INVESTIGATE
-	for step: Array in [[stagger, true], [YIELD, true], [hunt, false]]:
+	var rising: int = MonsterStateId.YIELD_RISING
+	for step: Array in [
+		[stagger, 0, true], [YIELD, 0, true], [hunt, 0, false], [YIELD, LYING, true],
+		[YIELD, rising, false],
+	]:
 		var at: float = NetManager.session_time()
-		Combat.enemies._set_state.rpc_id(_client_id(), COPY_ID, step[0], at, Vector3.ZERO, 0)
-		var entered: Callable = func() -> bool: return copy.state == step[0]
+		var sent: Array = [step[0], at, Vector3.ZERO, step[1]]
+		Combat.enemies._set_state.rpc_id.callv([_client_id(), COPY_ID] + sent)
+		var entered: Callable = func() -> bool:
+			return copy.state == step[0] and copy.state_aux == step[1]
 		assert_true(await _until(entered, DRAW_TICKS))
-		assert_eq(copy.has_given_up(), step[1], "in state %d" % step[0])
+		assert_eq(copy.has_given_up(), step[2], "in state %d, aux %d" % [step[0], step[1]])
 
 
 func test_a_spawn_with_a_number_that_cannot_be_is_passed_over() -> void:

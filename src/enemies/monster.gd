@@ -132,13 +132,15 @@ func get_world_position() -> Vector3:
 
 
 ## Whether it has had enough: walking home or lying there (YIELD), or knocked
-## about on the way. Any other state it enters means it has been roused.
+## about on the way. Any other state it enters, or getting up (YIELD_RISING),
+## means it has been roused.
 func has_given_up() -> bool:
 	return _given_up
 
 
 ## Host: it has had enough, and will go home once it is over the stagger its
-## brain puts it in. set_state(YIELD) alone sends it home at once.
+## brain puts it in, or up from the ground if it was getting up.
+## set_state(YIELD) alone sends it home at once.
 func give_up() -> void:
 	if not _given_up:
 		_given_up = true
@@ -201,7 +203,7 @@ func _enter(new_state: int, started_at: float, param: Vector3, aux: int, late_by
 	state_param = param
 	state_aux = aux
 	_update_collision()
-	if new_state == MonsterStateId.Id.YIELD:
+	if new_state == MonsterStateId.Id.YIELD and aux != MonsterStateId.YIELD_RISING:
 		give_up()
 	elif new_state != MonsterStateId.Id.STAGGER and new_state != MonsterStateId.Id.DEAD:
 		_given_up = false

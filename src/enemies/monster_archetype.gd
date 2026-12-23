@@ -167,6 +167,8 @@ extends Resource
 @export var yield_rest_radius: float = 3.0
 ## How long it takes to lie down, s.
 @export var lie_down_seconds: float = 1.6
+## How long it takes to get up again when it is roused, s.
+@export var get_up_seconds: float = 1.2
 ## Its body coming to rest on the ground at the end of that.
 @export var settle_sound: SoundSet
 

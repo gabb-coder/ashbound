@@ -6,6 +6,7 @@ extends FigureCase
 const YIELD: int = MonsterStateId.Id.YIELD
 const WALKING: int = MonsterStateId.YIELD_WALKING
 const LYING: int = MonsterStateId.YIELD_LYING
+const RISING: int = MonsterStateId.YIELD_RISING
 const LIMPING: Vector3 = Vector3(0.0, 0.0, -1.1)
 const FETCHER: MonsterArchetype = preload("res://src/enemies/archetypes/fetcher.tres")
 ## A drawn part may differ from its hitbox by this much, m: the nod and the
@@ -71,6 +72,38 @@ func test_the_hitboxes_go_low_and_then_down_without_a_jump() -> void:
 	assert_gt(last[MonsterPose.HEAD].y, 0.15, "its head on the ground, not in it")
 	for slot: int in [MonsterPose.CHEST, MonsterPose.BELLY, MonsterPose.HAUNCH]:
 		assert_lt(last[slot].y, 0.45, "its body lies")
+
+
+func test_it_gets_up_from_lying_to_standing_without_a_jump() -> void:
+	var step: float = 1.0 / Engine.physics_ticks_per_second
+	var last: PackedVector3Array = _centres(LYING, 60.0)
+	for tick: int in roundi(FETCHER.get_up_seconds / step) + 1:
+		var now: PackedVector3Array = _centres(RISING, tick * step)
+		for slot: int in MonsterPose.COUNT:
+			assert_lte(now[slot].distance_to(last[slot]) / step, FASTEST_DROP)
+		last = now
+	assert_eq(last, FETCHER.pose.rest_centres(), "as the state after it begins")
+
+
+func test_it_is_seen_and_heard_to_get_up() -> void:
+	var monster: Monster = _fetcher()
+	monster.set_state(YIELD, Vector3.ZERO, LYING)
+	await _drive(monster, Vector3.ZERO, 2.5)
+	_heard.clear()
+	var heights: Array[float] = []
+	var worst: Array[float] = [0.0]
+	var watch: Callable = func() -> void:
+		var head: Vector3 = _bone(monster, MonsterBones.Bone.HEAD).origin
+		heights.append(head.y)
+		worst[0] = maxf(worst[0], head.distance_to(_figure(monster).trunk.centres[MonsterPose.HEAD]))
+	monster.set_state(YIELD, Vector3.ZERO, RISING)
+	await _drive(monster, Vector3.ZERO, FETCHER.get_up_seconds, watch)
+	assert_lt(heights[0], 0.4, "from the ground")
+	assert_gt(heights[-1], 0.85, "to its feet")
+	assert_between(heights[heights.size() / 4], 0.4, 0.8, "by degrees")
+	assert_lt(worst[0], LEEWAY, "its hitboxes with it")
+	assert_eq(_count("ashmaw_huff"), 1)
+	gut.p("steps %d breaths %d" % [_count("ashmaw_step"), _count("ashmaw_breath")])
 
 
 func test_it_is_drawn_where_its_hitboxes_are() -> void:

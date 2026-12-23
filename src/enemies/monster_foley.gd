@@ -103,7 +103,8 @@ func _on_state_entered(
 			var heavy: bool = aux == MonsterStateId.STAGGER_HEAVY
 			_make(_sounds.hurt, 1.0 if heavy else _sounds.light_hurt_loudness, "staggering")
 		MonsterStateId.Id.YIELD:
-			_make(_sounds.huff, _sounds.yield_huff_loudness, "giving up")
+			var rising: bool = aux == MonsterStateId.YIELD_RISING
+			_make(_sounds.huff, _sounds.yield_huff_loudness, "getting up" if rising else "giving up")
 		MonsterStateId.Id.DEAD:
 			_make(_sounds.death, 1.0, "dying")
 

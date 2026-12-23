@@ -13,6 +13,8 @@ const DEN_OFF: Vector3 = Vector3(9.0, 0.0, 6.0)
 ## The heavy stagger, and the walk home at yield_speed, with time to spare, s.
 const STAGGER_LIMIT: float = 1.5
 const HOME_LIMIT: float = 20.0
+const LYING: int = MonsterStateId.YIELD_LYING
+const RISING: int = MonsterStateId.YIELD_RISING
 
 
 func before_each() -> void:
@@ -20,6 +22,7 @@ func before_each() -> void:
 	archetype.yield_health_share = SHARE
 	archetype.yield_health_share_alone = SHARE_ALONE
 	archetype.stagger_immunity_seconds = 0.0
+	archetype.settle_sound = MonsterPacks.FETCHER.settle_sound
 	# Its den is there for it to go home to, but no pack is.
 	packs.automatic = false
 	var den: Node3D = Node3D.new()
@@ -156,3 +159,73 @@ func test_roused_it_is_itself_again() -> void:
 	assert_false(monster.has_given_up())
 	await wait_physics_frames(3)
 	assert_ne(monster.state, YIELD)
+
+
+func test_beaten_in_a_windup_it_leaves_the_hunt() -> void:
+	var monster: Monster = await _engaged()
+	assert_true(await _until_in(monster, WINDUP, SPOT_SECONDS))
+	var brain: MonsterBrain = _brain(monster)
+	assert_eq(brain.coordinator._members[brain.id].peer, PEER, "in the hunt")
+	_hurt(monster, SHARE)
+	assert_true(await _until_in(monster, YIELD, STAGGER_LIMIT))
+	assert_false(_states_of(monster).has(STRIKE), "beaten before it struck")
+	assert_eq(brain.coordinator._members[brain.id].peer, 0)
+
+
+func test_with_no_way_home_it_lies_down_where_it_is() -> void:
+	var monster: Monster = await _beaten()
+	var no_way: Callable = func(_from: Vector3, _to: Vector3) -> PackedVector3Array:
+		return PackedVector3Array()
+	_brain(monster).steering.follower._find_path = no_way
+	assert_true(await _until_in(monster, YIELD, STAGGER_LIMIT))
+	var at: Vector3 = monster.get_world_position()
+	await wait_physics_frames(SETTLE)
+	assert_eq([monster.state, monster.state_aux], [YIELD, LYING])
+	assert_lt(_flat(monster.get_world_position() - at), 0.3)
+
+
+## A beaten monster that has lain down, long enough ago to be down.
+func _lying() -> Monster:
+	var monster: Monster = await _beaten()
+	monster.set_state(YIELD, Vector3.ZERO, LYING)
+	await wait_seconds(archetype.lie_down_seconds + 0.1)
+	return monster
+
+
+func test_roused_lying_down_it_first_gets_up() -> void:
+	var monster: Monster = await _beaten()
+	var point: Vector3 = STAND_AT + Vector3(-5.0, 0.0, 5.0)
+	assert_eq(monster.state, STAGGER)
+	assert_false(YieldState.rouse(monster, point), "not while it is knocked about")
+	monster.set_state(YIELD, Vector3.ZERO, LYING)
+	await wait_seconds(archetype.lie_down_seconds * 0.5)
+	assert_false(YieldState.rouse(monster, point), "nor half-way down")
+	await wait_seconds(archetype.lie_down_seconds * 0.6)
+	assert_true(YieldState.rouse(monster, point))
+	assert_eq([monster.state, monster.state_aux, monster.state_param], [YIELD, RISING, point])
+	assert_false(monster.has_given_up(), "it is itself again")
+	assert_false(YieldState.rouse(monster, point), "once is enough")
+	var since: float = monster.state_started_at
+	assert_true(await _until_in(monster, MonsterStateId.Id.INVESTIGATE, STAGGER_LIMIT))
+	assert_almost_eq(monster.state_started_at - since, archetype.get_up_seconds, 0.02)
+	assert_eq([monster.state_param, monster.state_aux], [point, Percept.Kind.THREAT])
+
+
+func test_down_on_the_ground_no_hit_staggers_it() -> void:
+	var monster: Monster = await _lying()
+	Combat.damage_target(monster.get_target_id(), 25.0, &"throat", HOST, Vector3.BACK)
+	await wait_physics_frames(2)
+	assert_eq([monster.state, monster.state_aux], [YIELD, LYING])
+	monster.damageable.set_health(archetype.max_health)
+	assert_true(YieldState.rouse(monster, STAND_AT))
+	await wait_physics_frames(2)
+	watch_signals(monster)
+	_hurt(monster, SHARE)
+	await wait_physics_frames(2)
+	assert_eq([monster.state, monster.state_aux], [YIELD, RISING], "it gets up first")
+	assert_signal_emit_count(monster, "gave_up", 1, "but has had enough again")
+	await wait_seconds(archetype.get_up_seconds)
+	assert_eq([monster.state, monster.state_aux], [YIELD, MonsterStateId.YIELD_WALKING])
+	_hurt(monster, 1.0)
+	await wait_physics_frames(2)
+	assert_eq(monster.state, MonsterStateId.Id.DEAD, "and it can be killed")

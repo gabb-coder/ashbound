@@ -270,6 +270,7 @@ yield_health_share_alone = 0.65
 yield_speed = 1.1
 yield_rest_radius = 3.0
 lie_down_seconds = 1.6
+get_up_seconds = 1.2
 settle_sound = SubResource("Settle_fetcher")
 notice_seconds = 0.6
 perception = SubResource("Perception_fetcher")

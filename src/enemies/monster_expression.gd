@@ -102,11 +102,18 @@ func update(
 			fall = share * share * (3.0 - 2.0 * share)
 
 
-## Beaten: lame and panting on the way home, then down on its belly.
+## Beaten: lame and panting on the way home, then down on its belly. Roused,
+## it gets its legs under it again with its ears up.
 func _yield(
 	archetype: MonsterArchetype, settings: MonsterFigureSettings, aux: int, t: float
 ) -> void:
 	ears = settings.yield_ears
+	if aux == MonsterStateId.YIELD_RISING:
+		lie = 1.0 - smoothstep(0.0, maxf(archetype.get_up_seconds, 0.01), t)
+		ears = lerpf(settings.ears_up, settings.yield_ears, lie)
+		head_pitch = lerpf(settings.carried_head_pitch, settings.lying_head_pitch, lie)
+		least_effort = settings.lying_effort * lie
+		return
 	if aux == MonsterStateId.YIELD_LYING:
 		lie = smoothstep(0.0, maxf(archetype.lie_down_seconds, 0.01), t)
 	else:
