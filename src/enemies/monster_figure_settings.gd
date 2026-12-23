@@ -136,6 +136,31 @@ extends Resource
 ## How high a fallen head rests, m.
 @export var fallen_head_height: float = 0.15
 
+@export_group("Giving up")
+## Beaten and walking home, and lying there: how far its nose points down,
+## degrees, and how out of breath it stays, 0 to 1.
+@export var yield_head_pitch: float = -30.0
+@export var lying_head_pitch: float = -4.0
+@export_range(0.0, 1.0) var yield_effort: float = 0.65
+@export_range(0.0, 1.0) var lying_effort: float = 0.3
+## Its ears hang back, degrees from flat.
+@export var yield_ears: float = 8.0
+## It is lame on one foreleg: how far its head and shoulders dip as the
+## sound one takes its weight and lift as the lame one does, m, how far they
+## roll off the lame side, degrees, how much shorter the lame leg's time on
+## the ground is, as a share of it, and how much sooner the sound one comes
+## down to relieve it, in strides.
+@export var limp_nod: float = 0.05
+@export var limp_roll: float = 4.0
+@export_range(0.0, 0.9) var limp_shorten: float = 0.4
+@export_range(0.0, 0.25) var limp_hurry: float = 0.12
+## How quickly the limp comes on and goes, per second.
+@export var limp_rate: float = 3.0
+## Lying down, how far ahead of where they stand its fore and hind paws
+## rest, m.
+@export var lying_fore_reach: float = 0.34
+@export var lying_hind_reach: float = 0.3
+
 @export_group("Drawing")
 ## It fades out over the margin beyond this far from the camera, m, and past
 ## that is neither posed nor drawn. By then it is a few pixels tall and has

@@ -68,6 +68,11 @@ func place(skeleton: Skeleton3D, delta: float) -> void:
 	# with the gallop; the head is carried steadier than all of that.
 	var rise: float = _gait.bob() * clampf(speed / _settings.trot_from, 0.0, 1.0)
 	rise += expression.leap * _settings.leap_height * 0.5
+	# A lame one throws its head up off the bad leg, and rolls away from it.
+	var walking: float = clampf(speed / maxf(_archetype.yield_speed, 0.01), 0.0, 1.0)
+	var favour: float = _gait.favour() * walking
+	var nod: float = favour * _settings.limp_nod
+	var off_lame: float = -1.0 if MonsterBones.is_left(_gait.lame) else 1.0
 	var pitch: float = deg_to_rad(clampf(
 		drive * _settings.pitch_per_acceleration, -_settings.max_pitch, _settings.max_pitch
 	))
@@ -75,9 +80,10 @@ func place(skeleton: Skeleton3D, delta: float) -> void:
 		turning * _settings.lean_per_yaw_rate,
 		-deg_to_rad(_settings.max_lean), deg_to_rad(_settings.max_lean)
 	)
+	lean += off_lame * deg_to_rad(_settings.limp_roll) * maxf(favour, 0.0)
 	var lifted: Transform3D = whole * Transform3D(Basis.IDENTITY, Vector3.UP * rise)
 	var trunk: Transform3D = lifted * _about(middle, Basis(Vector3.RIGHT, pitch))
-	var chest_at: Vector3 = centres[MonsterPose.CHEST]
+	var chest_at: Vector3 = centres[MonsterPose.CHEST] + Vector3.UP * nod * 0.5
 	var haunch_at: Vector3 = centres[MonsterPose.HAUNCH]
 	var spine: float = _slope(haunch_at, chest_at) - _slope(pose.haunch_centre, pose.chest_centre)
 	var flex: float = deg_to_rad(_settings.spine_flex) * _gait.flex() * 0.5
@@ -89,7 +95,7 @@ func place(skeleton: Skeleton3D, delta: float) -> void:
 	skeleton.set_bone_pose(Bone.CHEST, chest * Transform3D(heaved, Vector3.ZERO))
 	skeleton.set_bone_pose(Bone.HAUNCH, haunch)
 	skeleton.set_bone_pose(Bone.BELLY, trunk * _bone(middle, spine, lean))
-	var steadied: Vector3 = Vector3.UP * rise * _settings.head_bob_share
+	var steadied: Vector3 = Vector3.UP * (rise * _settings.head_bob_share + nod)
 	_place_head(skeleton, whole * Transform3D(Basis.IDENTITY, steadied), chest)
 	_place_tail(skeleton, haunch, delta)
 

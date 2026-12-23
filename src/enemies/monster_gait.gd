@@ -29,6 +29,12 @@ var level: float = 0.0
 ## Whole strides it has finished.
 var strides: int = 0
 
+## The foreleg it goes lame on, and how lame it is, 0 to 1: that paw spends
+## less of the stride on the ground (limp_shorten), and the other fore paw
+## comes down sooner to relieve it (limp_hurry).
+var lame: int = Leg.FORE_LEFT
+var limp: float = 0.0
+
 var _settings: MonsterFigureSettings
 
 
@@ -53,6 +59,8 @@ func advance(distance: float, speed: float, delta: float) -> float:
 ## duty(), in the air from there to 1.
 func leg_phase(leg: int) -> float:
 	var offset: float = MonsterFigureSettings.by_gait(level, WALK[leg], TROT[leg], GALLOP[leg])
+	if leg == sound_leg():
+		offset -= _settings.limp_hurry * limp
 	return fposmod(phase - offset, 1.0)
 
 
@@ -63,7 +71,21 @@ func duty() -> float:
 
 ## Whether `leg` should be on the ground.
 func is_down(leg: int) -> bool:
-	return leg_phase(leg) < duty()
+	var share: float = duty()
+	if leg == lame:
+		share *= 1.0 - _settings.limp_shorten * limp
+	return leg_phase(leg) < share
+
+
+## The foreleg it is not lame on.
+func sound_leg() -> int:
+	return Leg.FORE_RIGHT if lame == Leg.FORE_LEFT else Leg.FORE_LEFT
+
+
+## Which foreleg has its weight now, for the nod of a lame walk: from 1, all
+## on the lame one, to -1, all on the sound one; 0 when it is not lame.
+func favour() -> float:
+	return limp * cos((leg_phase(lame) - 0.5 * duty() * (1.0 - _settings.limp_shorten)) * TAU)
 
 
 ## How much of a gallop it is in, 0 to 1.

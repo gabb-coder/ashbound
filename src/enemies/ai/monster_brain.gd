@@ -91,7 +91,7 @@ static func of(of_monster: Monster) -> MonsterBrain:
 func _ready() -> void:
 	monster = get_parent() as Monster
 	perception = get_node(^"Perception") as Perception
-	_states = _make_states()
+	_states = StateTable.make()
 	poise = MonsterPoise.new(monster.archetype)
 	id = monster.get_target_id()
 	rng.seed = id
@@ -166,11 +166,20 @@ func pack_leader() -> Monster:
 
 ## Its answer to this tick's hits (the HIT percepts, with their amount, zone
 ## and direction): each takes poise, and a broken poise or a throat hit
-## before a windup's commit staggers it (StaggerState.react). Returns
+## before a windup's commit staggers it (StaggerState.react), unless it gives
+## up over them (YieldState.react) or is down on the ground already. Returns
 ## whether it changed the state, which then skips this tick's state. Hits
 ## also alert: the calm states look into them.
 func react_to_hits() -> bool:
-	return StaggerState.react(self)
+	if YieldState.react(self):
+		return true
+	return not YieldState.is_down(monster) and StaggerState.react(self)
+
+
+## Whether there is a single player to face (MonsterPacks.one_player): it
+## then gives up sooner.
+func faces_one_player() -> bool:
+	return _container != null and _container.one_player
 
 
 ## HUNT asks this each tick it holds an attack token on `peer` while attack
@@ -179,21 +188,6 @@ func react_to_hits() -> bool:
 ## attack began (WINDUP, WindupState.begin).
 func begin_attack(attack_index: int, peer: int) -> bool:
 	return WindupState.begin(self, attack_index, peer)
-
-
-## The states it runs, by MonsterStateId.Id.
-func _make_states() -> Dictionary[int, MonsterState]:
-	return {
-		MonsterStateId.Id.ROAM: RoamState.new(),
-		MonsterStateId.Id.INVESTIGATE: InvestigateState.new(),
-		MonsterStateId.Id.SEARCH: SearchState.new(),
-		MonsterStateId.Id.HOWL: HowlState.new(),
-		MonsterStateId.Id.HUNT: HuntState.new(),
-		MonsterStateId.Id.WINDUP: WindupState.new(),
-		MonsterStateId.Id.STRIKE: StrikeState.new(),
-		MonsterStateId.Id.RECOVER: RecoverState.new(),
-		MonsterStateId.Id.STAGGER: StaggerState.new(),
-	}
 
 
 ## The first time it thinks: its den's coordinator, its home, its steering.

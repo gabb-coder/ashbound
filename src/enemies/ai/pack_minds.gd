@@ -30,7 +30,8 @@ var _coordinators: Dictionary[int, PackCoordinator] = {}
 var _members: Array[Monster] = []
 var _ids: PackedInt64Array = PackedInt64Array()
 var _member_coordinators: Array[PackCoordinator] = []
-## Each den's leader as of this tick: its living member with the lowest id.
+## Each den's leader as of this tick: its living member with the lowest id,
+## of those that have not given up.
 var _leaders: Dictionary[int, Monster] = {}
 
 
@@ -45,7 +46,7 @@ func _enter_tree() -> void:
 	_packs = get_parent() as MonsterPacks
 	if _packs == null:
 		return
-	hearing.settings = _packs.archetype.perception
+	take_archetype(_packs.archetype)
 	_members.clear()
 	_ids.clear()
 	_member_coordinators.clear()
@@ -89,6 +90,8 @@ func _physics_process(_delta: float) -> void:
 		var state: int = monster.state
 		var at: Vector3 = monster.global_position + origin
 		_member_coordinators[index].update_member(id, at, motor.facing, state, now)
+		if monster.has_given_up():
+			continue
 		if state != MonsterStateId.Id.DEAD and id < leader_ids.get(den, id + 1):
 			leader_ids[den] = id
 			_leaders[den] = monster
@@ -102,7 +105,8 @@ func members() -> Array[Monster]:
 
 
 ## Den `den_index`'s leader as of this tick, on the host: its living member
-## with the lowest id; null before the first tick or when none lives.
+## with the lowest id that has not given up (nobody follows one home); null
+## before the first tick or when there is none.
 func leader_of(den_index: int) -> Monster:
 	var leader: Monster = _leaders.get(den_index)
 	return leader if is_instance_valid(leader) else null
@@ -114,6 +118,14 @@ func coordinator_for(den_index: int) -> PackCoordinator:
 		var archetype: MonsterArchetype = _packs.archetype if _packs != null else null
 		_coordinators[den_index] = PackCoordinator.new(archetype)
 	return _coordinators[den_index]
+
+
+## What lives here is now `archetype`: its hearing, and the packs that form
+## from now on, go by that.
+func take_archetype(archetype: MonsterArchetype) -> void:
+	hearing.settings = archetype.perception
+	if _members.is_empty():
+		_coordinators.clear()
 
 
 ## Player `peer` has left: no den's pack hunts them any more. While

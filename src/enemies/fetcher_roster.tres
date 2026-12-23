@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="FetcherRoster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/enemies/fetcher_roster.gd" id="1_roster"]
+
+[resource]
+script = ExtResource("1_roster")
+names = PackedStringArray("Captain", "Juniper", "Mrs Pell", "Biscuit", "Old Thursday", "Nettle", "Dimity", "Sexton", "Plum", "Bramble", "Halfpenny", "Goose", "Tinker", "Magpie", "Ladle", "Cobb", "Dove", "Ferry", "Thimble", "Old Kit")
+dens = PackedInt32Array(1, 1, 1, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1)

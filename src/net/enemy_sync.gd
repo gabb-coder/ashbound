@@ -26,10 +26,6 @@ extends Node
 ## memories, pack slots and tokens, pending strikes) forgets them on this.
 signal peer_forgotten(peer_id: int)
 
-## What each kind spawns.
-const KINDS: Dictionary[StringName, PackedScene] = {
-	&"ashmaw": preload("res://src/enemies/monster.tscn"),
-}
 ## Spawned ids are this plus the serial.
 const ID_BASE: int = 1 << 40
 
@@ -82,21 +78,39 @@ func unregister_container(packs: MonsterPacks) -> void:
 	_roster.container = null
 
 
-## Host: spawns a monster of `kind` at `world_position` (canonical) facing
-## `yaw` (radians) for den `den_index`, and tells every peer. Returns it, or
-## null when this peer is not the host, no container is registered or the
-## kind is unknown.
-func spawn(kind: StringName, den_index: int, world_position: Vector3, yaw: float) -> Monster:
-	if not NetRole.is_host(self) or not _roster.has_container() or not KINDS.has(kind):
+## Host: spawns a monster of `kind` (MonsterKinds) at `world_position` (canonical) facing
+## `yaw` (radians) for den `den_index`, and tells every peer. In the story it
+## is one certain animal, `roster_number` (Monster.roster_number), and it may
+## start hurt, with `health` hp (below 0: all it has). Returns it, or null
+## when this peer is not the host, no container is registered or the kind is
+## unknown.
+func spawn(
+	kind: StringName, den_index: int, world_position: Vector3, yaw: float,
+	roster_number: int = 0, health: float = -1.0,
+) -> Monster:
+	if not NetRole.is_host(self) or not _roster.has_container() or not MonsterKinds.has(kind):
 		return null
 	_serial += 1
-	var monster: Monster = KINDS[kind].instantiate()
+	var monster: Monster = MonsterKinds.scene_of(kind).instantiate()
 	monster.prepare(ID_BASE + _serial, kind, den_index, false, self)
+	monster.roster_number = roster_number
 	_roster.add(monster, world_position, yaw)
+	if health > 0.0:
+		monster.damageable.catch_up(health)
 	if not multiplayer.get_peers().is_empty():
 		_send_spawn(MultiplayerPeer.TARGET_PEER_BROADCAST, monster)
 	EventBus.enemy_spawned.emit(monster.get_target_id(), kind, world_position)
 	return monster
+
+
+## Host: `monster` now has `health` hp, on every peer, without a hit.
+func set_health(monster: Monster, health: float) -> void:
+	var id: int = monster.get_target_id()
+	if not NetRole.is_host(self) or _roster.get_monster(id) != monster:
+		return
+	monster.damageable.set_health(health)
+	if not multiplayer.get_peers().is_empty():
+		_set_health.rpc(id, health)
 
 
 ## Host: tells every peer that `monster` entered `state` at `started_at`
@@ -131,6 +145,11 @@ func hold_health(target_id: int, health: float) -> void:
 		_held[target_id].health = health
 
 
+## Where monsters live on this peer: the registered container, or null.
+func get_container() -> MonsterPacks:
+	return _roster.container if _roster.has_container() else null
+
+
 ## The monster with target id `id` on this peer, or null.
 func get_monster(id: int) -> Monster:
 	return _roster.get_monster(id)
@@ -159,18 +178,20 @@ func forget_peer(peer_id: int) -> void:
 	peer_forgotten.emit(peer_id)
 
 
-## `world_position` is canonical, `yaw` radians, `health` hp and
-## `started_at` the host moment the state started, session s.
+## `world_position` is canonical, `yaw` radians, `health` hp, `started_at`
+## the host moment the state started, session s, and `roster_number` the
+## story animal it is (0: none).
 @rpc("authority", "call_remote", "reliable")
 func _spawn(
 	target_id: int, kind: StringName, den_index: int, world_position: Vector3, yaw: float,
-	health: float, state: int, started_at: float, param: Vector3, aux: int,
+	health: float, state: int, started_at: float, param: Vector3, aux: int, roster_number: int,
 ) -> void:
 	var sender: int = multiplayer.get_remote_sender_id()
-	var take: Callable = _take_spawn.bind(
-		target_id, kind, den_index, world_position, yaw, health, state, started_at, param, aux
+	var told: HeldSpawn = HeldSpawn.new(
+		kind, den_index, world_position, yaw, health, roster_number
 	)
-	NetManager.links.deliver(sender, take, true)
+	told.states.push(state, started_at, param, aux)
+	NetManager.links.deliver(sender, _take_spawn.bind(target_id, told), true)
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -187,17 +208,16 @@ func _set_state(target_id: int, state: int, started_at: float, param: Vector3, a
 	NetManager.links.deliver(sender, take, true)
 
 
-func _take_spawn(
-	target_id: int, kind: StringName, den_index: int, world_position: Vector3, yaw: float,
-	health: float, state: int, started_at: float, param: Vector3, aux: int,
-) -> void:
+@rpc("authority", "call_remote", "reliable")
+func _set_health(target_id: int, health: float) -> void:
+	var sender: int = multiplayer.get_remote_sender_id()
+	NetManager.links.deliver(sender, _take_health.bind(target_id, health), true)
+
+
+func _take_spawn(target_id: int, told: HeldSpawn) -> void:
 	var known: bool = _roster.has(target_id) or _held.has(target_id)
-	var sane: bool = world_position.is_finite() and is_finite(yaw) and is_finite(health)
-	if NetRole.is_host(self) or known or not sane or not KINDS.has(kind):
-		return
-	var held: HeldSpawn = HeldSpawn.new(kind, den_index, world_position, yaw, health)
-	held.states.push(state, started_at, param, aux)
-	_make_replica(target_id, held)
+	if not NetRole.is_host(self) and not known and told.is_sane() and MonsterKinds.has(told.kind):
+		_make_replica(target_id, told)
 
 
 func _take_despawn(target_id: int) -> void:
@@ -215,12 +235,21 @@ func _take_state(target_id: int, state: int, started_at: float, param: Vector3, 
 		_roster.get_monster(target_id).queue_state(state, started_at, param, aux)
 
 
+func _take_health(target_id: int, health: float) -> void:
+	if NetRole.is_host(self) or not is_finite(health):
+		return
+	hold_health(target_id, health)
+	if _roster.has(target_id):
+		_roster.get_monster(target_id).damageable.set_health(health)
+
+
 ## Sends `monster` as it is now to `peer_id`; 0 sends it to every peer.
 func _send_spawn(peer_id: int, monster: Monster) -> void:
 	_spawn.rpc_id(
 		peer_id, monster.get_target_id(), monster.kind, monster.den_index,
 		monster.get_world_position(), monster.global_rotation.y, monster.damageable.health,
 		monster.state, monster.state_started_at, monster.state_param, monster.state_aux,
+		monster.roster_number,
 	)
 
 

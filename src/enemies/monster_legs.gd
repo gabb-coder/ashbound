@@ -2,8 +2,8 @@ class_name MonsterLegs
 extends RefCounted
 ## Bends each of a monster's legs to reach its paw (TwoBoneIk). Where the
 ## paws are is MonsterPaws' business; on top of that this stretches them out
-## in a leap, raises the one that rakes, and folds them on a body that has
-## gone down. Legs are bent in the root's own space, where the bones are.
+## in a leap, raises the one that rakes, lays them under a body that has lain
+## down, and folds them on one that has fallen. Legs are bent in the root's own space, where the bones are.
 
 ## Where the paws are; what the body is doing is given to it.
 var paws: MonsterPaws
@@ -56,6 +56,9 @@ func _bend(skeleton: Skeleton3D, leg: int, swing: float) -> void:
 		)
 		paw = paw.lerp(raised, expression.rake_lift)
 		fold = lerpf(fold, full_fold * (1.0 - 1.6 * reach), expression.rake_lift)
+	if expression.lie > 0.0:
+		var ahead_by: float = _settings.lying_fore_reach if fore else _settings.lying_hind_reach
+		paw = paw.lerp(paws.home_of(leg) + Vector3.FORWARD * ahead_by, expression.lie)
 	if expression.fall > 0.0:
 		paw = paw.lerp(_lying(leg), expression.fall)
 	var turn: Basis = Basis(Vector3.RIGHT, -fold)

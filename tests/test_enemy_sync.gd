@@ -34,7 +34,7 @@ func test_enemies_runs_last_under_combat_with_host_only_reliable_rpcs() -> void:
 		assert_eq(mode["rpc_mode"], MultiplayerAPI.RPC_MODE_AUTHORITY, "%s from the host" % method)
 		assert_eq(mode["transfer_mode"], MultiplayerPeer.TRANSFER_MODE_RELIABLE, "%s" % method)
 		assert_false(mode["call_local"], "%s goes to the others" % method)
-	assert_eq(EnemySync.KINDS[ASHMAW].resource_path, "res://src/enemies/monster.tscn")
+	assert_eq(MonsterKinds.scene_of(ASHMAW).resource_path, "res://src/enemies/monster.tscn")
 
 
 func test_a_spawn_reaches_the_client_with_its_kind_place_health_and_states() -> void:
@@ -156,7 +156,7 @@ func test_spawns_wait_for_a_container_then_are_made_there_with_their_states() ->
 
 func test_a_client_session_starting_frees_its_solo_monsters_and_stale_holds() -> void:
 	_register_client_packs()
-	var solo: Monster = (EnemySync.KINDS[ASHMAW] as PackedScene).instantiate()
+	var solo: Monster = MonsterKinds.scene_of(ASHMAW).instantiate()
 	solo.prepare(SOLO_ID, ASHMAW, DEN, false, _client_sync)
 	_client_sync._roster.add(solo, MOVER_AT, MOVER_YAW)
 	_send_copy(COPY_ID, 180.0, MonsterStateId.Id.ROAM, NetManager.session_time())

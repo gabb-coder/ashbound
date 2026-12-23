@@ -72,6 +72,17 @@ extends Resource
 ## How far it drops the head, m.
 @export var heavy_head_drop: float = 0.20
 
+@export_group("Giving up")
+## Walking home beaten it carries its head and chest this much lower, m, and
+## sinks to that over this long, s.
+@export var yield_head_drop: float = 0.34
+@export var yield_chest_drop: float = 0.08
+@export var yield_ease_seconds: float = 0.6
+## Lying down, how far below standing its head, chest and haunches rest, m.
+@export var lying_head_drop: float = 0.66
+@export var lying_chest_drop: float = 0.4
+@export var lying_haunch_drop: float = 0.33
+
 
 ## Hitbox centres at rest, in MonsterPose's order: Throat, Head, Chest,
 ## Belly, Haunch, m.

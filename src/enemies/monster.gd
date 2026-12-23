@@ -13,8 +13,8 @@ extends CharacterBody3D
 ## Only MonsterPose poses hitboxes, so a round the host rewinds meets the
 ## body its shooter saw. A replica is hidden, and nothing can strike it,
 ## until it is first drawn. Dead, it stops colliding on every peer and meets
-## only the world, so the living cannot shove it; the host's corpse lies
-## corpse_seconds, sinks sink_depth over sink_seconds and is despawned.
+## only the world, so the living cannot shove it; the host's lies, sinks
+## (MonsterCorpse) and is despawned.
 
 ## Host: once each physics tick, before it moves. Its brain decides here and
 ## moves it with drive() or travel(); left unmoved it brakes to a stand.
@@ -24,6 +24,9 @@ signal thinking(delta: float)
 ## On the host as it is made and when set_state() is called; on a replica
 ## once its view reaches the start, `late_by` s after it (0 when on time).
 signal state_entered(state: int, started_at: float, param: Vector3, aux: int, late_by: float)
+## It has given up (has_given_up): on the host the moment it does, on a
+## replica as it is first shown walking home.
+signal gave_up
 
 ## What kind of monster this is: health, movement, poses, timings.
 @export var archetype: MonsterArchetype = preload("res://src/enemies/archetypes/ashmaw.tres")
@@ -33,6 +36,9 @@ var is_replica: bool = false
 ## The kind EnemySync spawned it as, and the den it belongs to (-1: none).
 var kind: StringName = &""
 var den_index: int = -1
+## Which of the story's animals it is (FetcherRoster), the same on every
+## peer; 0 for a monster that is nobody in particular. Set as kind is.
+var roster_number: int = 0
 ## The EnemySync that spawned it; left null, Combat's is used.
 var sync: EnemySync
 ## Where the head looks from straight ahead, radians, positive to the left.
@@ -49,10 +55,10 @@ var state_aux: int = 0
 ## The host moment its hitboxes were last posed at, session s.
 var pose_time: float = NAN
 
+var _given_up: bool = false
 var _queue: MonsterStateQueue = MonsterStateQueue.new()
 var _moved_in_frame: int = -1
-## Where the corpse started to sink, canonical; INF until it does.
-var _sink_from: Vector3 = Vector3.INF
+var _corpse: MonsterCorpse = MonsterCorpse.new(self)
 ## A replica: where it was last drawn, canonical; INF until it is.
 var _drawn_at: Vector3 = Vector3.INF
 
@@ -105,7 +111,9 @@ func _physics_process(delta: float) -> void:
 	if is_replica or not multiplayer.is_server():
 		return
 	if state == MonsterStateId.Id.DEAD:
-		_lie_dead(delta)
+		var sunk: bool = _corpse.lie(_pose_stamp() - state_started_at, delta)
+		if sunk and not is_queued_for_deletion():
+			_sync().despawn(self)
 	else:
 		thinking.emit(delta)
 		if _moved_in_frame != Engine.get_physics_frames():
@@ -121,6 +129,22 @@ func get_target_id() -> int:
 ## The root's canonical position.
 func get_world_position() -> Vector3:
 	return WorldOrigin.to_world(global_position)
+
+
+## Whether it has had enough: walking home or lying there (YIELD), or knocked
+## about on the way. Any other state it enters, or getting up (YIELD_RISING),
+## means it has been roused.
+func has_given_up() -> bool:
+	return _given_up
+
+
+## Host: it has had enough, and will go home once it is over the stagger its
+## brain puts it in, or up from the ground if it was getting up.
+## set_state(YIELD) alone sends it home at once.
+func give_up() -> void:
+	if not _given_up:
+		_given_up = true
+		gave_up.emit()
 
 
 ## Host: moves it for one physics tick of `delta` s towards
@@ -179,6 +203,10 @@ func _enter(new_state: int, started_at: float, param: Vector3, aux: int, late_by
 	state_param = param
 	state_aux = aux
 	_update_collision()
+	if new_state == MonsterStateId.Id.YIELD and aux != MonsterStateId.YIELD_RISING:
+		give_up()
+	elif new_state != MonsterStateId.Id.STAGGER and new_state != MonsterStateId.Id.DEAD:
+		_given_up = false
 	state_entered.emit(new_state, started_at, param, aux, maxf(late_by, 0.0))
 
 
@@ -200,22 +228,6 @@ func _on_posed(view_time: float) -> void:
 	head_yaw = motion.get_aux()
 	_drawn_at = get_world_position()
 	pose_hitboxes(view_time)
-
-
-## The corpse lies where it fell, then sinks through the ground, placed (not
-## driven) by a smoothstep of the time since it began, at any tick rate.
-func _lie_dead(delta: float) -> void:
-	var sinking_for: float = _pose_stamp() - state_started_at - archetype.corpse_seconds
-	if sinking_for < 0.0:
-		drive(Vector3.ZERO, motor.facing, delta)
-		return
-	if not _sink_from.is_finite():
-		_sink_from = get_world_position()
-		collision_mask = 0
-	var depth: float = archetype.sink_depth * smoothstep(0.0, archetype.sink_seconds, sinking_for)
-	global_position = WorldOrigin.to_local(_sink_from + Vector3.DOWN * depth)
-	if sinking_for >= archetype.sink_seconds and not is_queued_for_deletion():
-		_sync().despawn(self)
 
 
 func _on_died() -> void:
