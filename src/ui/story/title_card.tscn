@@ -17,7 +17,7 @@ spacing_glyph = 8
 [sub_resource type="Gradient" id="grad_shade"]
 interpolation_mode = 2
 offsets = PackedFloat32Array(0, 0.3, 0.6, 1)
-colors = PackedColorArray(0.035, 0.035, 0.045, 0, 0.035, 0.035, 0.045, 0.4, 0.035, 0.035, 0.045, 0.4, 0.035, 0.035, 0.045, 0)
+colors = PackedColorArray(0.035, 0.035, 0.045, 0, 0.035, 0.035, 0.045, 0.58, 0.035, 0.035, 0.045, 0.5, 0.035, 0.035, 0.045, 0)
 
 [sub_resource type="GradientTexture2D" id="tex_shade"]
 gradient = SubResource("grad_shade")
@@ -59,7 +59,7 @@ theme_override_constants/separation = 14
 
 [node name="Story" type="Label" parent="Words"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.76, 0.38, 1)
+theme_override_colors/font_color = Color(0.94, 0.91, 0.86, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.55)
 theme_override_constants/outline_size = 6
 theme_override_fonts/font = SubResource("font_spaced")

@@ -210,7 +210,9 @@ func _since() -> float:
 
 
 func _wanted() -> VentLook:
-	return VentLook.of(_flag(), packed_now(), _since(), flares, feel)
+	var look: VentLook = VentLook.of(_flag(), packed_now(), _since(), flares, feel)
+	look.plume = feel.wanted_plume if is_wanted() else 1.0
+	return look
 
 
 func _show() -> void:
@@ -225,6 +227,7 @@ func _show() -> void:
 	_fire.pitch_semitones = _shown.fire_semitones
 	_fire.set_running(_fire.level_db > feel.fire_silent_db)
 	_let_out(_smoke, _shown.smoke)
+	_smoke.scale = Vector3.ONE * _shown.plume
 	_let_out(_sparks, _shown.sparks)
 	_clay.show_share(packed_now())
 	_hear_clods()

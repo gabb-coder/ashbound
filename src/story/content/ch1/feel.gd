@@ -35,6 +35,11 @@ extends Resource
 ## How loud a lid laid down on open ground is, 0 to 1.
 @export var lay_down_loudness: float = 0.25
 
+@export_group("Open vent")
+## The vent whose turn it is smokes this much taller and wider than the
+## others, so that it is told from them across the yard.
+@export var wanted_plume: float = 1.8
+
 @export_group("Vent under a lid")
 ## The glow of the ground round a lid that is set but not packed, and how
 ## much further out it reaches: the fire is pressed out at the sides.
