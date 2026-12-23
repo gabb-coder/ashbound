@@ -3,7 +3,9 @@ extends GutTest
 const SETS_FOLDER: String = "res://src/audio/sets"
 const AUDIO_FOLDER: String = "res://assets/audio"
 ## Recordings played some other way than through a set.
-const NOT_IN_A_SET: Array[String] = ["res://assets/audio/drone/hum.wav"]
+const NOT_IN_A_SET: Array[String] = [
+	"res://assets/audio/drone/hum.wav", "res://assets/audio/story/vent_fire.wav",
+]
 
 
 func _all_sets() -> Array[SoundSet]:

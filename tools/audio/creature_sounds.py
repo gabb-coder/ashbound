@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds the sounds of bodies being hurt: a player's here, and then the
-Ashmaw's (ashmaw_sounds.py).
+Ashmaw's (ashmaw_sounds.py). Last it has the story's built (story_sounds.py).
 
 Every file here is derived from recordings already under assets/audio (all
 CC0, see assets/audio/README.md) or synthesised, so nothing has to be
@@ -153,8 +153,10 @@ def build(out_dir):
     already there."""
     # Imported here: it uses this module's own functions.
     import ashmaw_sounds
+    import story_sounds
     player(out_dir)
     ashmaw_sounds.build(out_dir)
+    story_sounds.build(out_dir)
 
 
 if __name__ == "__main__":

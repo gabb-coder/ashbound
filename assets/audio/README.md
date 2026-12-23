@@ -9,14 +9,16 @@ can be traced.
 All files are 44.1 kHz 16-bit mono WAV, built by
 `tools/audio/build_sounds.py` from the packs below. To rebuild, download and
 unpack each pack into the folder the script names for it and run the script.
-The files under `player/` and `ashmaw/` are derived from files already in this
-folder, by `tools/audio/creature_sounds.py` (which `build_sounds.py` runs last)
-and the `tools/audio/ashmaw_sounds.py` it runs, with numpy pitch shifts,
-filters, envelopes and mixes and some synthesis: no download is needed to
-rebuild them, and they are CC0 like their sources.
+The files under `player/`, `ashmaw/` and `story/` are derived from files
+already in this folder, by `tools/audio/creature_sounds.py` (which
+`build_sounds.py` runs last) and the `tools/audio/ashmaw_sounds.py` and
+`tools/audio/story_sounds.py` it runs, with numpy pitch shifts, filters,
+envelopes and mixes and some synthesis: no download is needed to rebuild them,
+and they are CC0 like their sources.
 Nothing here has been mixed by ear yet: levels were set by measuring a
 recording of the game's output (`--write-movie`), not by listening. The
-`player/` files have so far only been measured as files (peak, RMS, length).
+`player/` and `story/` files have so far only been measured as files (peak,
+RMS, length).
 
 ## Packs
 
@@ -88,6 +90,17 @@ Each page was checked on 2026-12-17 and showed CC0 as its only licence.
 | `ashmaw/death_rattle` | synthesised: a slow voiced rattle over a long breath out |
 | `ashmaw/death_thud` | derived: `foley/land_01` to `03`, lowered nine semitones, low-passed 700 Hz |
 | `ashmaw/sink` | derived: `foley/slide_01` to `03`, lowered eight semitones, low-passed 700 Hz, under synthesised trickling grit |
+| `story/lid_ring` | synthesised: the many disagreeing notes of a thin steel sheet, from about 95 Hz up, over three seconds |
+| `story/lid_strike` | derived: `impacts/armor_01` to `03`, lowered five semitones, with a synthesised slap and thud |
+| `story/lid_drag` | derived: `foley/slide_01` to `03`, lowered three semitones, sounding through a synthesised steel sheet |
+| `story/lid_pack` | derived: `impacts/flesh_01` to `04` and `foley/cloth_01` to `05`, lowered and low-passed, with a synthesised slap |
+| `story/vent_fire` | synthesised: a fluttering low roar with spits; loops |
+| `story/vent_choke` | synthesised: that roar in weakening gulps, and a hiss |
+| `story/vent_flare` | synthesised: that roar swelling for 1.5 s, held 1 s, dying over 3 s |
+| `story/stone_fall` | derived: `impacts/stone_02` to `04`, lowered, three strikes each further down, with synthesised echoes |
+| `story/howl_far` | synthesised: a voiced glide from about 220 to 410 Hz and back, low-passed 1.1 kHz, with a valley's echo |
+| `story/printer_tick` | synthesised: a pin on paper over a roller |
+| `story/man_fall` | derived: `foley/land_01` to `03`, lowered six semitones, with `drone/clatter_01` to `03`, lowered four |
 
 ## Not used
 

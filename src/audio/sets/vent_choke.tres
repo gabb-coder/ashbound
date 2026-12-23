@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SoundSet" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/audio/sound_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://src/audio/sound_layer.gd" id="2_layer"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/vent_choke_01.wav" id="3_choke1"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/vent_choke_02.wav" id="4_choke2"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/vent_choke_03.wav" id="5_choke3"]
+
+[sub_resource type="Resource" id="Layer_choke"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("3_choke1"), ExtResource("4_choke2"), ExtResource("5_choke3")])
+volume_db = -2.0
+volume_variation_db = 1.0
+pitch_variation_semitones = 0.8
+full_volume_distance = 4.0
+max_distance = 90.0
+
+[resource]
+script = ExtResource("1_set")
+id = &"vent_choke"
+layers = Array[ExtResource("2_layer")]([SubResource("Layer_choke")])
+quietest_db = -14.0
+hearing_radius = 0.0
