@@ -86,6 +86,9 @@ func _ready() -> void:
 		_fit_to_browser()
 	set_open(open_on_start and not Story.menu_starts_closed)
 	Story.menu_starts_closed = false
+	if is_open() and not Story.is_active() and _entry.first_control() == null:
+		# Nothing has been played yet that RESUME could go back to.
+		_world.offer_story()
 
 
 func _exit_tree() -> void:

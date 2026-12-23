@@ -50,6 +50,11 @@ func refresh(busy: bool) -> void:
 		_note.text = NOTE_INVITE if in_story else NOTE_START
 
 
+## Marks the story as what the menu suggests.
+func offer_story() -> void:
+	_story_button.grab_focus()
+
+
 ## Takes back a first press.
 func forget_press() -> void:
 	if _patience != null:
