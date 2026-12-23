@@ -120,8 +120,8 @@ func get_animal(number: int) -> Monster:
 	return _herd.get_animal(number)
 
 
-## Host: everyone has fallen. The living go home healed, and nothing that
-## was still to come does.
+## Host: everyone has fallen, or the chapter is over. The living go home
+## healed, and nothing that was still to come does.
 func send_home_all() -> void:
 	_waiting.clear()
 	if not NetRole.is_host(self):

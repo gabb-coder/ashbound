@@ -430,32 +430,32 @@ kind = 10
 key = &"peg_stays_down"
 amount = 6.0
 
-[sub_resource type="Resource" id="If_praise_too_long"]
-script = ExtResource("4_story_condition")
-kind = 10
-key = &"peg_stays_down"
-amount = 15.0
-
-[sub_resource type="Resource" id="If_praised_or_late"]
-script = ExtResource("4_story_condition")
-kind = 9
-parts = Array[Resource]([SubResource("If_lines_done"), SubResource("If_praise_too_long")])
-
-[sub_resource type="Resource" id="If_peg_down_and_told"]
-script = ExtResource("4_story_condition")
-kind = 8
-parts = Array[Resource]([SubResource("If_peg_down_a_while"), SubResource("If_praised_or_late")])
-
 [sub_resource type="Resource" id="If_peg_never_settled"]
 script = ExtResource("4_story_condition")
 kind = 10
 key = &"peg_falls"
 amount = 40.0
 
+[sub_resource type="Resource" id="If_peg_settled_or_late"]
+script = ExtResource("4_story_condition")
+kind = 9
+parts = Array[Resource]([SubResource("If_peg_down_a_while"), SubResource("If_peg_never_settled")])
+
+[sub_resource type="Resource" id="If_peg_over_in_peace"]
+script = ExtResource("4_story_condition")
+kind = 8
+parts = Array[Resource]([SubResource("If_peg_settled_or_late"), SubResource("If_lines_done"), SubResource("If_quiet")])
+
+[sub_resource type="Resource" id="If_never_at_peace"]
+script = ExtResource("4_story_condition")
+kind = 10
+key = &"peg_falls"
+amount = 120.0
+
 [sub_resource type="Resource" id="If_peg_done"]
 script = ExtResource("4_story_condition")
 kind = 9
-parts = Array[Resource]([SubResource("If_peg_down_and_told"), SubResource("If_peg_never_settled")])
+parts = Array[Resource]([SubResource("If_peg_over_in_peace"), SubResource("If_never_at_peace")])
 
 [sub_resource type="Resource" id="Step_peg"]
 script = ExtResource("2_story_step")

@@ -33,6 +33,14 @@ func test_a_line_waits_for_its_time() -> void:
 	assert_eq(_queue.next(10.0, true), &"first")
 
 
+func test_what_is_dropped_is_named_and_not_said() -> void:
+	_queue.add(&"first", 0.0)
+	_queue.add(&"alarm", 0.0)
+	assert_eq(_queue.drop_all(), [&"first", &"alarm"] as Array[StringName])
+	assert_eq(_queue.next(1.0, true), &"")
+	assert_true(_queue.is_idle(1.0))
+
+
 func test_one_at_a_time_with_a_pause_between() -> void:
 	_queue.add(&"first", 0.0)
 	_queue.add(&"second", 0.0)
