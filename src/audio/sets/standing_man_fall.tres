@@ -9,10 +9,10 @@
 [sub_resource type="Resource" id="Layer_fall"]
 script = ExtResource("2_layer")
 streams = Array[AudioStream]([ExtResource("3_fall1"), ExtResource("4_fall2"), ExtResource("5_fall3")])
-volume_db = -4.0
+volume_db = 1.0
 volume_variation_db = 1.0
 pitch_variation_semitones = 1.0
-full_volume_distance = 4.0
+full_volume_distance = 6.0
 max_distance = 90.0
 
 [resource]

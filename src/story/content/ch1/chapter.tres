@@ -460,10 +460,18 @@ script = ExtResource("4_story_condition")
 kind = 9
 parts = Array[Resource]([SubResource("If_peg_down_and_told"), SubResource("If_peg_never_settled")])
 
+[sub_resource type="Resource" id="Order_peg_after"]
+script = ExtResource("6_story_objective")
+when = SubResource("If_peg_down")
+text = "Wait for word from Pask."
+target = &"peg"
+
 [sub_resource type="Resource" id="Step_peg"]
 script = ExtResource("2_story_step")
 id = &"peg"
-objective = "Wait for word from Pask."
+objective = "Look back to Peg."
+target = &"peg"
+later_objectives = Array[ExtResource("6_story_objective")]([SubResource("Order_peg_after")])
 done = SubResource("If_peg_done")
 next = &"end_card"
 

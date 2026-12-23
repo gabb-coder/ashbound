@@ -197,7 +197,12 @@ func test_the_compass_marks_the_way_to_the_place() -> void:
 	Story.set_carry(&"lid.a", 7, Vector3.ZERO, 0.0)
 	await wait_process_frames(2)
 	assert_eq(parts.objective.get_distance(), 12)
+	_place(&"peg", Vector3(0.0, 0.0, 19.0))
 	go_to(&"peg")
+	await wait_process_frames(2)
+	assert_eq(parts.objective.get_distance(), 19, "nobody is to miss her fall")
+	Story.change({&"vent.five": StoryState.LID_LIDDED})
+	go_to(&"lid_five")
 	await wait_process_frames(2)
 	assert_false(_compass().has_goal(), "that order names no place")
 
