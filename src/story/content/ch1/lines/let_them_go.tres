@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StoryLine" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/story/story_line.gd" id="1_line"]
+
+[resource]
+script = ExtResource("1_line")
+id = &"let_them_go"
+speaker = "PASK"
+text = "If they turn and go, let them. You are not there for them."
+hold_seconds = 5.0
+urgent = true
