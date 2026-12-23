@@ -14,6 +14,9 @@ signal hold_asked(peer_id: int, id: StringName, holding: bool)
 ## The least time between two times a guest asks for everything, and between
 ## two times it is sent it, s.
 @export var catch_up_interval: float = 1.0
+## How long a guest that has joined waits to be sent everything before it
+## asks, s: longer than that takes on any link worth playing on.
+@export var first_wait: float = 4.0
 ## How many hold requests a second each guest is listened to, after a few
 ## at once.
 @export var hold_requests_per_second: float = 10.0
@@ -44,7 +47,7 @@ func _process(delta: float) -> void:
 func expect_host() -> void:
 	is_caught_up = false
 	_wants_catch_up = true
-	_ask_in = catch_up_interval
+	_ask_in = first_wait
 
 
 ## As a session ends: nothing more comes from its host or its guests.

@@ -337,6 +337,17 @@ With `CHEAT` the client breaks the rules in the middle of its run, and has to
 be put back, once, where every peer then sees it, and be able to walk on:
 `speed`, `teleport`, `fly` or `under` (into the ground).
 
+Multi-process story check (the host starts the story and then hosts; a friend
+hears of every change and gets over one that was lost, another who joins late
+is told everything, what a leaver carried lies where they stood, a host whose
+story is another version turns nobody's game upside down, and a guest whose
+host has left goes on alone with its own copy):
+
+```bash
+tests/manual/story_net_smoke.sh
+LAG=120 JITTER=40 LOSS=10 tests/manual/story_net_smoke.sh
+```
+
 The monsters' sounds, recorded as the game mixes them three metres off and
 measured: a breath, a walk, each attack, the huff, the howl, a stagger, a
 death and the corpse sinking are each heard, and each breath in before an

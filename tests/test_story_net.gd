@@ -118,6 +118,16 @@ func test_a_guest_asks_again_and_not_too_often() -> void:
 	assert_eq(_guest.state.values, Story.state.values)
 
 
+## Should the host's word never come, a guest asks for it.
+func test_a_guest_that_is_told_nothing_asks() -> void:
+	Story._messages._sent_at.clear()
+	_guest_messages.first_wait = 0.1
+	_guest_messages.expect_host()
+	assert_false(_guest_messages.is_caught_up)
+	await wait_seconds(0.4)
+	assert_true(_guest_messages.is_caught_up)
+
+
 func test_a_repeated_change_does_no_harm() -> void:
 	var before: Dictionary = _guest.state.values.duplicate()
 	Story._messages._apply_changes.rpc_id(_client_id(), Story.state.revision, {&"step": &"peg"})
