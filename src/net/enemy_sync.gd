@@ -105,8 +105,12 @@ func spawn(
 
 ## Host: `monster` now has `health` hp, on every peer, without a hit.
 func set_health(monster: Monster, health: float) -> void:
-	if NetRole.is_host(self) and _roster.get_monster(monster.get_target_id()) == monster:
-		Combat._set_target_health.rpc(monster.get_target_id(), health)
+	var id: int = monster.get_target_id()
+	if not NetRole.is_host(self) or _roster.get_monster(id) != monster:
+		return
+	monster.damageable.set_health(health)
+	if not multiplayer.get_peers().is_empty():
+		_set_health.rpc(id, health)
 
 
 ## Host: tells every peer that `monster` entered `state` at `started_at`
@@ -204,6 +208,12 @@ func _set_state(target_id: int, state: int, started_at: float, param: Vector3, a
 	NetManager.links.deliver(sender, take, true)
 
 
+@rpc("authority", "call_remote", "reliable")
+func _set_health(target_id: int, health: float) -> void:
+	var sender: int = multiplayer.get_remote_sender_id()
+	NetManager.links.deliver(sender, _take_health.bind(target_id, health), true)
+
+
 func _take_spawn(target_id: int, told: HeldSpawn) -> void:
 	var known: bool = _roster.has(target_id) or _held.has(target_id)
 	if not NetRole.is_host(self) and not known and told.is_sane() and MonsterKinds.has(told.kind):
@@ -223,6 +233,14 @@ func _take_state(target_id: int, state: int, started_at: float, param: Vector3, 
 		_held[target_id].states.push(state, started_at, param, aux)
 	elif _roster.has(target_id):
 		_roster.get_monster(target_id).queue_state(state, started_at, param, aux)
+
+
+func _take_health(target_id: int, health: float) -> void:
+	if NetRole.is_host(self) or not is_finite(health):
+		return
+	hold_health(target_id, health)
+	if _roster.has(target_id):
+		_roster.get_monster(target_id).damageable.set_health(health)
 
 
 ## Sends `monster` as it is now to `peer_id`; 0 sends it to every peer.

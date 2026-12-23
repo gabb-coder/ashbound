@@ -35,6 +35,9 @@ func test_an_animal_keeps_its_number_and_the_health_it_came_with() -> void:
 	var held: HeldSpawn = _client_sync._held[id]
 	assert_eq([held.kind, held.roster_number], [FETCHER, NUMBER])
 	assert_almost_eq(held.health, full * SHARE, EXACT)
+	Combat.enemies.set_health(monster, full)
+	assert_eq(monster.damageable.health, full, "healed without a hit")
+	assert_true(await _until(func() -> bool: return is_equal_approx(held.health, full)), "there too")
 
 
 func test_an_ordinary_monster_is_nobody_and_whole() -> void:
@@ -66,6 +69,8 @@ func test_a_copy_has_the_number_and_gives_up_once_it_is_seen_to() -> void:
 	assert_true(await _until(func() -> bool: return _client_sync.get_monster(COPY_ID) != null))
 	var copy: Monster = _client_sync.get_monster(COPY_ID)
 	assert_eq(copy.roster_number, NUMBER)
+	Combat.enemies._set_health.rpc_id(_client_id(), COPY_ID, 100.0)
+	assert_true(await _until(func() -> bool: return copy.damageable.health == 100.0), "healed")
 	assert_false(copy.has_given_up(), "not before it is drawn")
 	watch_signals(copy)
 	_host_mover(COPY_ID)
