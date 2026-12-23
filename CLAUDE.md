@@ -22,6 +22,7 @@ project/
 │   ├── net/            # Lobby, RPC schemas, authority validation, interpolation buffers
 │   │   └── rooms/      # Browser co-op: room codes, signalling, WebRTC links
 │   ├── story/          # The story: its state and messages, steps, lines, props, content/ (.tres)
+│   ├── story/          # Story steps, cues, lines, vents and lids, packs on cue; content/ (.tres). Plan: docs/story/
 │   ├── audio/          # AudioDirector, SoundSet/SoundPool, occlusion, reverb zones, foley; sets/ (.tres)
 │   └── ui/             # HUD, hitmarkers, world-space healthbars, lobby/inventory screens
 ├── tools/              # Offline scripts that build assets (e.g. audio/build_sounds.py); not loaded by the game

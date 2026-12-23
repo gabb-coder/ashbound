@@ -1,9 +1,9 @@
 # Ashbound: THE MARRABLE COUNT
 
-**Proposal, waiting for the owner's approval. Nothing here is built. It gives away the whole story, twist and ending included.**
+**Approved by the owner. Phase 1a (Chapter 1's first playable slice) is being built; the rest is still a plan. It gives away the whole story, twist and ending included.**
 Final story bible and build plan. Code references are in `code_map.md`, in the same folder.
 
-Design only. Nothing here has been built or tried, and nothing in the repository was changed. Playing times are guesses until people play it.
+Playing times are guesses until people play it. Where the code and this plan differ, the code's own comments say why.
 
 - Parts 1 to 5: the story, in plain English.
 - Part 6: what only the owner can decide.
