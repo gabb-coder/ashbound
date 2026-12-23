@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PackCueSettings" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/story/pack_cue_settings.gd" id="1_settings"]
+
+[resource]
+script = ExtResource("1_settings")
+nearest = 35.0
+furthest = 90.0
+try_spacing = 5.0
+ground_leeway = 1.0
+way_end_leeway = 4.0
+apart = 2.5
+body_height = 1.25
+body_half_length = 1.4
+most_at_once_alone = 4
+calm_seconds = 5.0
+leave_alone_radius = 18.0
+look_seconds = 0.5

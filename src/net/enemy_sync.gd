@@ -103,6 +103,12 @@ func spawn(
 	return monster
 
 
+## Host: `monster` now has `health` hp, on every peer, without a hit.
+func set_health(monster: Monster, health: float) -> void:
+	if NetRole.is_host(self) and _roster.get_monster(monster.get_target_id()) == monster:
+		Combat._set_target_health.rpc(monster.get_target_id(), health)
+
+
 ## Host: tells every peer that `monster` entered `state` at `started_at`
 ## (session s) with `param` and `aux`. Monster.set_state calls this.
 func broadcast_state(
@@ -133,6 +139,11 @@ func despawn(monster: Monster) -> void:
 func hold_health(target_id: int, health: float) -> void:
 	if _held.has(target_id):
 		_held[target_id].health = health
+
+
+## Where monsters live on this peer: the registered container, or null.
+func get_container() -> MonsterPacks:
+	return _roster.container if _roster.has_container() else null
 
 
 ## The monster with target id `id` on this peer, or null.
