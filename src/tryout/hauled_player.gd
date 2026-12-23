@@ -218,8 +218,8 @@ func _place(delta: float) -> void:
 	_head.physics_update(at, _height + above + bumped + _sway.y, delta)
 
 
-## The view turns with the body under it, no faster than a head can bear. What the player adds with the
-## mouse has gone in already, whole.
+## The view turns with the body under it, no faster than a head can bear. What
+## the player adds with the mouse has gone in already, whole.
 func _process(delta: float) -> void:
 	if mode == Mode.FREE:
 		return

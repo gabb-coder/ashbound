@@ -136,3 +136,14 @@ func test_a_round_fired_while_at_a_hold_does_not_count() -> void:
 	await wait_physics_frames(SETTLE_TICKS)
 	_claim(now() - SINCE_FIRED)
 	assert_eq(_rejected(), ["HANDS_FULL"], "the other goes on alone")
+
+
+## As when the drag try-out is chosen with a lid in the hands.
+func test_hands_are_free_once_the_story_is_given_up() -> void:
+	GameState.world_kind = GameState.WorldKind.STORY
+	Story.set_carry(&"lid.a", LOCAL, Vector3.ZERO, 0.0)
+	await wait_physics_frames(LONG_TICKS)
+	Story.forget()
+	await wait_physics_frames(SETTLE_TICKS)
+	_claim(now() - SINCE_FIRED)
+	assert_eq(_rejected(), [])

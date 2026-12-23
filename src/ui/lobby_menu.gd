@@ -161,7 +161,7 @@ func _on_host_pressed() -> void:
 
 
 func _on_join_pressed() -> void:
-	if _world.may_join(_join_button):
+	if _world.may_leave(_join_button):
 		_entry.join()
 	_refresh()
 

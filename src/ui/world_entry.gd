@@ -58,8 +58,9 @@ func offer_story() -> void:
 	_story_button.grab_focus()
 
 
-## Whether `button`, which puts something else in place of the game, may do so
-## now. If not, it says that it has to be pressed again.
+## Whether `button`, which puts something else in place of the game or goes to
+## a friend's session, may do so now. If not, it says that it has to be
+## pressed again.
 func may_leave(button: Button) -> bool:
 	return _is_sure(button)
 
@@ -72,12 +73,6 @@ func forget_press() -> void:
 		_asked.text = _asked_text
 		_asked = null
 		refresh(_story_button.disabled)
-
-
-## Whether `button`, which goes to a friend's session, may do so now. If not,
-## it says that it has to be pressed again.
-func may_join(button: Button) -> bool:
-	return _is_sure(button)
 
 
 func _on_story_pressed() -> void:

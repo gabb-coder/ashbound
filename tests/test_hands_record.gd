@@ -49,3 +49,15 @@ func test_a_peer_that_left_is_forgotten() -> void:
 	_hands.note(A, true, 10.0)
 	_hands.forget_peer(A)
 	assert_true(_hands.were_free_at(A, 20.0))
+
+
+## Joining a friend, or leaving them, drops all that was in anybody's hands
+## without a word about each.
+func test_everybodys_are_free_where_a_session_begins_or_ends() -> void:
+	_hands.listen()
+	_hands.note(A, true, 10.0)
+	EventBus.session_started.emit()
+	assert_true(_hands.were_free_at(A, 20.0))
+	_hands.note(A, true, 30.0)
+	EventBus.session_ended.emit(NetManager.END_LEFT)
+	assert_true(_hands.were_free_at(A, 40.0))

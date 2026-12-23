@@ -22,11 +22,16 @@ class Times:
 var _times: Dictionary[int, Times] = {}
 
 
-## Follows what the story says of everyone's hands from now on.
+## Follows what the story says of everyone's hands from now on. It does not
+## say so of each when it is given up, or left for a session or by the end of
+## one: there everybody's are free.
 func listen() -> void:
 	EventBus.story_hold_changed.connect(_on_story_hold_changed)
 	EventBus.story_carry_changed.connect(_on_story_carry_changed)
 	EventBus.story_loaded.connect(_forget_everyone)
+	EventBus.world_kind_changed.connect(_forget_everyone.unbind(1))
+	EventBus.session_started.connect(_forget_everyone)
+	EventBus.session_ended.connect(_forget_everyone.unbind(1))
 
 
 ## The hands of `peer_id` are full, or free, as of `now`.
@@ -57,7 +62,6 @@ func forget_peer(peer_id: int) -> void:
 	_times.erase(peer_id)
 
 
-## In a fresh scene nobody has anything in their hands.
 func _forget_everyone() -> void:
 	_times.clear()
 

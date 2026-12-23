@@ -4,7 +4,8 @@ extends RefCounted
 ## host's own catalog, never trusting numbers a client sent, gathers the
 ## claim's context from lag compensation, spends the shooter's rate budget,
 ## judges it (HitValidator.judge), and turns down a hit that was fired while
-## its shooter was down or had their hands full. Combat applies the damage of an accepted claim.
+## its shooter was down or had their hands full. Combat applies the damage of
+## an accepted claim.
 
 ## Weapons the host will accept claims for, looked up by WeaponData.id. The
 ## host uses its own copy of the data, never numbers sent by a client.
