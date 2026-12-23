@@ -1,0 +1,22 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/ui/story/objective_line.gd" id="1_objective"]
+[ext_resource type="FontFile" path="res://assets/fonts/rajdhani/Rajdhani-Bold.ttf" id="2_bold"]
+
+[sub_resource type="FontVariation" id="font_spaced"]
+base_font = ExtResource("2_bold")
+spacing_glyph = 3
+
+[node name="ObjectiveLine" type="Control"]
+layout_mode = 3
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -480.0
+offset_top = 112.0
+offset_right = 480.0
+offset_bottom = 148.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("1_objective")
+text_font = SubResource("font_spaced")

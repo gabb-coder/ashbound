@@ -36,6 +36,10 @@ signal host_silent_changed(is_silent: bool)
 @warning_ignore("unused_signal")
 signal menu_visibility_changed(is_open: bool)
 
+## Something else on this peer asks for the menu to be opened.
+@warning_ignore("unused_signal")
+signal menu_requested
+
 ## This peer turned arcade hit feedback (damage numbers, target health
 ## numbers, kill banner) on or off. See GameState.arcade_feedback.
 @warning_ignore("unused_signal")
