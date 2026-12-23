@@ -136,6 +136,18 @@ func test_running_puts_it_off_and_it_tries_again() -> void:
 	await _wait_for(Hauler.Phase.BREATHING, 10.0)
 
 
+func test_running_as_it_springs_leaves_it_with_nothing() -> void:
+	var tuning: HaulSettings = _hurried()
+	tuning.grip_at = 1.0
+	_open(tuning)
+	_try.card.chosen.emit(DragTryCard.Choice.START)
+	await _wait_for(Hauler.Phase.HAULING, 8.0)
+	Input.action_press(&"sprint")
+	Input.action_press(&"move_forward")
+	await _wait_for(Hauler.Phase.CIRCLING, 0.9)
+	assert_true(_try.rider.is_free())
+
+
 func test_the_view_is_yours_while_it_hauls() -> void:
 	_open(_hurried())
 	_try.card.chosen.emit(DragTryCard.Choice.START)

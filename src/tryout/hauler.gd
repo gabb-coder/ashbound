@@ -187,6 +187,11 @@ func _breathe(delta: float) -> void:
 
 
 func _haul_on(delta: float) -> void:
+	if not _haul.has_grip and stillness.scares():
+		# Gone, or a shot in its face, before its jaws closed.
+		_shy_away()
+		_enter(Phase.CIRCLING)
+		return
 	_haul.step(delta, _player.global_position)
 	if _haul.is_done():
 		_rider.lay_down(settings.propped_height)
@@ -235,7 +240,8 @@ func _enter(new_phase: Phase) -> void:
 		Phase.CLOSING:
 			_set_look(MonsterStateId.Id.SEARCH)
 		Phase.BREATHING:
-			_monster.set_state(MonsterStateId.Id.WINDUP, _way.to_player().normalized(), HaulerBody.LUNGE)
+			var at_you: Vector3 = _way.to_player().normalized()
+			_monster.set_state(MonsterStateId.Id.WINDUP, at_you, HaulerBody.LUNGE)
 		Phase.HAULING:
 			_haul = Haul.new(
 				_monster, _rider, settings, sounds, _player.global_position, _way.lamp, _way.hot
