@@ -4,10 +4,14 @@ extends BoneAttachment3D
 ## its teeth when it means no harm, and wet eyes, which catch what light there
 ## is. On its head bone; drawn from its HaulExpression.
 
-## Where the right eye is from the head's centre and its size each way from
-## its middle, m: over an Ashmaw's own, which is coarser and dull.
-const EYE_AT: Vector3 = Vector3(0.098, 0.05, -0.08)
-const EYE_SIZE: Vector3 = Vector3(0.025, 0.033, 0.048)
+## The right eye's lids, closed over an Ashmaw's own dull bulge of an eye: where
+## from the head's centre, and their size each way from their middle, m.
+const LIDS_AT: Vector3 = Vector3(0.094, 0.052, -0.08)
+const LIDS_SIZE: Vector3 = Vector3(0.029, 0.036, 0.056)
+## The eye that looks out between them: where, and its size, m. It is seen from
+## a hand's breadth away, so it is no larger than a big animal's.
+const EYE_AT: Vector3 = Vector3(0.111, 0.053, -0.092)
+const EYE_SIZE: Vector3 = Vector3(0.014, 0.013, 0.019)
 const EYE_ROUGHNESS: float = 0.3
 const EYE_COLOR: Color = Color(0.07, 0.04, 0.02)
 ## How quickly the lips close and part, per second.
@@ -42,6 +46,7 @@ func _init(expression: HaulExpression, hide: Material) -> void:
 	_lips.mesh = shape
 	_lips.visible = false
 	add_child(_lips)
+	_add_lids(hide)
 	_add_eyes()
 
 
@@ -54,6 +59,17 @@ static func put_on(figure: MonsterFigure) -> HaulerFace:
 	skeleton.add_child(face)
 	face.bone_idx = MonsterBones.Bone.HEAD
 	return face
+
+
+func _add_lids(hide: Material) -> void:
+	var balls: TubeBuilder = TubeBuilder.new()
+	for side: float in [-1.0, 1.0]:
+		balls.add_ball(0, LIDS_AT * Vector3(side, 1.0, 1.0), LIDS_SIZE, SIDES)
+	var shape: ArrayMesh = ArrayMesh.new()
+	balls.commit(shape, hide)
+	var lids: MeshInstance3D = MeshInstance3D.new()
+	lids.mesh = shape
+	add_child(lids)
 
 
 func _add_eyes() -> void:
