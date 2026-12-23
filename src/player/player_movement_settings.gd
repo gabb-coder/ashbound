@@ -44,6 +44,21 @@ extends Resource
 ## Tallest ledge walked over without jumping, m.
 @export var max_step_height: float = 0.35
 
+@export_group("Steep Ground")
+## Ground steeper than `max_floor_angle_degrees` is slid down, not stood on,
+## up to this steepness, degrees. Anything steeper is a wall.
+@export_range(0.0, 89.0, 0.1, "degrees") var steepest_slide_angle_degrees: float = 75.0
+## Friction of a body on such a face, as a share of its weight on it. Below
+## the tangent of `max_floor_angle_degrees`, or it would stop on the face.
+@export var steep_friction: float = 0.7
+## The speed a long slide down a face settles at, m/s along the face.
+@export var steep_slide_speed: float = 7.0
+## Most a body that lands on a face faster than that is slowed by, m/s².
+@export var steep_slide_braking: float = 12.0
+## How long a body is on a face before it goes down into a slide, and off it
+## before it gets up, s, so that a bump does neither.
+@export var steep_slide_seconds: float = 0.15
+
 @export_group("Air")
 ## Gravity, m/s².
 @export var gravity: float = 9.81
@@ -136,6 +151,23 @@ func get_jump_speed() -> float:
 	return sqrt(2.0 * gravity * jump_height)
 
 
+## Fastest a body that makes for `speed` on the flat goes across any ground it
+## can stand on, m/s: straight down the steepest.
+func get_top_ground_speed(speed: float) -> float:
+	return speed * (1.0 + downhill_bonus * sin(deg_to_rad(max_floor_angle_degrees)))
+
+
+## Share of its speed a body loses that meets the ground at `landing_speed`
+## m/s.
+func get_landing_loss(landing_speed: float) -> float:
+	return landing_speed_loss * smoothstep(soft_landing_speed, hard_landing_speed, landing_speed)
+
+
 ## Smallest upward component a ground normal can have.
 func get_min_floor_normal_y() -> float:
 	return cos(deg_to_rad(max_floor_angle_degrees))
+
+
+## Smallest upward component of the normal of a face that is slid down.
+func get_min_face_normal_y() -> float:
+	return cos(deg_to_rad(steepest_slide_angle_degrees))

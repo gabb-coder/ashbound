@@ -11,4 +11,4 @@ agent_height = 1.0
 agent_max_climb = 0.2
 agent_max_slope = 40.0
 max_source_retries = 10
-default_bounds = AABB(-130, -2, -170, 260, 24, 300)
+default_bounds = AABB(-128, -2, -170, 256, 24, 298)

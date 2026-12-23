@@ -25,6 +25,13 @@ extends Resource
 ## The lines stop this far short of the source, m, so the surface a sound
 ## comes from does not block it.
 @export var source_clearance: float = 0.2
+## A sound is taken to come from this far above where it is made, m. A footfall
+## is made at ground level, where the least unevenness of open ground is in the
+## way, but sound bends over a rise this low. Monsters hear by the same value.
+@export var source_lift: float = 0.5
+## Beyond this only the straight line is tried, m. From far off the lines to
+## the sides run almost along it and would cost much to say the same.
+@export var straight_line_distance: float = 100.0
 
 
 ## Seconds a sound made `distance` metres away takes to arrive; 0 when it

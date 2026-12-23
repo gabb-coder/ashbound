@@ -206,11 +206,6 @@ static func _is_path_blocked(
 		var to: Vector3 = sweep.contact_point
 		if step < sweep.contact_step:
 			to = local_origin + flight.offset_at(time + Ballistics.STEP_SECONDS)
-		if from.is_equal_approx(to):
-			continue
-		var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
-			from, to, PhysicsLayers.WORLD
-		)
-		if not space.intersect_ray(query).is_empty():
+		if not from.is_equal_approx(to) and WorldRay.is_blocked(space, from, to):
 			return true
 	return false

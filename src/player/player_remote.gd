@@ -119,9 +119,12 @@ func update(now: float, delta: float) -> bool:
 	var drawn_at: float = now - _delay
 	if not _snapshots.sample(drawn_at):
 		return false
-	if _snapshots.just_snapped(drawn_at):
+	var jumped: bool = _snapshots.just_snapped(drawn_at)
+	if jumped:
 		movement.reset_stride()
 	_pose(delta)
+	if jumped:
+		BodyPlacement.settle(_body)
 	while not _waiting_shots.is_empty() and _shot_times[0] <= now - _delay:
 		_shot_times.pop_front()
 		_weapon.show_remote_shot(_waiting_shots.pop_front())

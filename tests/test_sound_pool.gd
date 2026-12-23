@@ -160,3 +160,34 @@ func test_a_sound_cut_short_on_its_way_never_arrives() -> void:
 	assert_eq(_pool.get_on_the_way_count(), 1)
 	_pool.cut(sound, FAR)
 	assert_eq(_pool.get_on_the_way_count(), 0)
+
+
+func test_a_sound_made_too_far_off_to_hear_costs_nothing() -> void:
+	_add_listener(Vector3(0.0, 1.0, 0.0))
+	var sound: SoundSet = SoundFixtures.sound()
+	sound.layers.append(SoundFixtures.layer())
+	sound.layers[0].max_distance = 20.0
+	sound.layers[1].max_distance = 40.0
+	_pool.play_at(sound, Vector3(0.0, 1.0, -41.0), 1.0)
+	assert_eq(_pool.get_on_the_way_count(), 0, "beyond the part that carries farthest")
+	assert_eq(_pool.get_playing_count(), 0)
+	_pool.play_at(sound, Vector3(0.0, 1.0, -39.0), 1.0)
+	assert_eq(_pool.get_on_the_way_count(), 1, "that part is still heard")
+
+
+func test_sounds_too_far_off_take_no_voice_from_one_that_is_heard() -> void:
+	_add_listener(Vector3(0.0, 1.0, 0.0))
+	var near: SoundSet = SoundFixtures.sound()
+	_pool.play_at(near, Vector3(0.0, 1.0, -2.0), 1.0)
+	for index: int in _pool.world_voices * 2:
+		_pool.play_at(SoundFixtures.sound(), Vector3(0.0, 1.0, -SoundFixtures.CARRY - 1.0), 1.0)
+	_pool._process(10.0)
+	assert_eq(_pool.get_playing_count_of(near), 1)
+	assert_eq(_pool.get_playing_count(), 1)
+
+
+func test_how_far_off_is_measured_from_where_the_origin_now_is() -> void:
+	_add_listener(Vector3(0.0, 1.0, 0.0))
+	WorldOrigin.update_origin(Vector3(600.0, 0.0, 0.0))
+	_pool.play_at(SoundFixtures.sound(), Vector3(602.0, 1.0, 0.0), 1.0)
+	assert_eq(_pool.get_playing_count(), 1)

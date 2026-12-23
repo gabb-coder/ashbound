@@ -10,19 +10,28 @@ extends RefCounted
 ##
 ## The engine's own floor snap is not used: pressed against a wall it sweeps
 ## the body through the ground it is standing on.
+##
+## Ground too steep to stand on is no floor, but the body can lie against it:
+## `steep_normal` says so, and the motor then slides it down the face.
 
 ## Height gains below this are contact noise, in metres.
 const MIN_GAIN: float = 0.005
-## How far past the touched edge to look for the top of the step, in metres.
+## How far past the point touched to look at what was touched, in metres.
 const PROBE_INSET: float = 0.05
 ## Extra reach when looking for the slope under the body, in metres.
 const SNAP_MARGIN: float = 0.01
+## Ground that turns by no more than this under a body is one face, degrees.
+## Over a sharper edge a sliding body flies off.
+const FACE_TURN_DEGREES: float = 20.0
 
 var settings: PlayerMovementSettings
 ## True when the body ended its latest move supported by ground.
 var grounded: bool = false
 ## Normal of the ground under the body; straight up when there is none.
 var floor_normal: Vector3 = Vector3.UP
+## Which way the face looks that the body lies against and is too steep to
+## stand on; zero when there is none, and always while `grounded`.
+var steep_normal: Vector3 = Vector3.ZERO
 
 ## Height gained so far in the climb under way, in metres. One climb can take
 ## several physics steps; together they may not exceed the step height.
@@ -36,6 +45,8 @@ func _init(movement_settings: PlayerMovementSettings) -> void:
 ## Moves `body` by one step of its velocity and updates `grounded`.
 func move(body: CharacterBody3D, delta: float) -> void:
 	var was_grounded: bool = grounded
+	var was_on: Vector3 = steep_normal
+	steep_normal = Vector3.ZERO
 	if was_grounded and _step_up(body, delta):
 		grounded = true
 		floor_normal = Vector3.UP
@@ -45,7 +56,7 @@ func move(body: CharacterBody3D, delta: float) -> void:
 		# One step of gravity into the ground, so the move itself touches it
 		# and the body knows it is standing on something.
 		body.velocity.y = -settings.gravity * delta
-	body.move_and_slide()
+	_slide(body, not was_on.is_zero_approx())
 	if body.is_on_floor():
 		grounded = true
 		floor_normal = body.get_floor_normal()
@@ -54,6 +65,7 @@ func move(body: CharacterBody3D, delta: float) -> void:
 		grounded = pressing and _snap_down(body, delta)
 		if not grounded:
 			floor_normal = Vector3.UP
+			_lie_against(_find_face(body, was_on, delta))
 	if grounded and pressing:
 		body.velocity.y = 0.0
 
@@ -62,7 +74,12 @@ func move(body: CharacterBody3D, delta: float) -> void:
 func reset() -> void:
 	grounded = false
 	floor_normal = Vector3.UP
+	steep_normal = Vector3.ZERO
 	_climbed = 0.0
+
+
+func is_on_steep() -> bool:
+	return not steep_normal.is_zero_approx()
 
 
 ## Moves the body up onto a low ledge, if a ledge is what blocks it. Returns
@@ -140,5 +157,73 @@ func _snap_down(body: CharacterBody3D, delta: float) -> bool:
 	return true
 
 
+## The engine stops a body that moves at a wall, which every steep face is to
+## it. One already sliding along a face has to keep its way across it.
+func _slide(body: CharacterBody3D, along_face: bool) -> void:
+	var blocks: bool = body.floor_block_on_wall
+	body.floor_block_on_wall = blocks and not along_face
+	body.move_and_slide()
+	body.floor_block_on_wall = blocks
+
+
+## The normal of the steep ground the body touched on its latest move, all of
+## it taken together, or zero. A body that was sliding down a face (`was_on`,
+## zero for none) is first brought back onto it if it has just left it.
+func _find_face(body: CharacterBody3D, was_on: Vector3, delta: float) -> Vector3:
+	var touched: Vector3 = Vector3.ZERO
+	for index: int in body.get_slide_collision_count():
+		var contact: KinematicCollision3D = body.get_slide_collision(index)
+		if _is_face(body, contact):
+			touched += contact.get_normal()
+	if touched.is_zero_approx() and not was_on.is_zero_approx():
+		var turn: float = tan(deg_to_rad(FACE_TURN_DEGREES))
+		var reach: float = body.velocity.length() * delta * turn + SNAP_MARGIN
+		var near: KinematicCollision3D = KinematicCollision3D.new()
+		if (
+			body.test_move(body.global_transform, -was_on * reach, near) and _is_face(body, near)
+		):
+			body.global_position += near.get_travel()
+			touched = near.get_normal()
+	return touched.normalized()
+
+
+## Takes in what `_find_face` found. Between two faces that lean against each
+## other the body is held as on a floor.
+func _lie_against(face: Vector3) -> void:
+	if face.is_zero_approx():
+		return
+	if _is_walkable(face):
+		grounded = true
+		floor_normal = face
+	else:
+		steep_normal = face
+
+
+## Whether `contact` is with ground too steep to stand on. The edge of a
+## ledge meets the round base of a capsule at such an angle too, so what
+## counts is which way the ground itself faces there.
+func _is_face(body: CharacterBody3D, contact: KinematicCollision3D) -> bool:
+	var normal: Vector3 = contact.get_normal()
+	if not _is_steep(normal):
+		return false
+	var at: Vector3 = contact.get_position()
+	var hit: Dictionary = body.get_world_3d().direct_space_state.intersect_ray(
+		PhysicsRayQueryParameters3D.create(
+			at + normal * PROBE_INSET, at - normal * PROBE_INSET, PhysicsLayers.WORLD
+		)
+	)
+	if hit.is_empty():
+		return false
+	var faces: Vector3 = hit["normal"]
+	return (
+		faces.y >= settings.get_min_face_normal_y()
+		and faces.angle_to(normal) <= deg_to_rad(FACE_TURN_DEGREES)
+	)
+
+
 func _is_walkable(normal: Vector3) -> bool:
 	return normal.y >= settings.get_min_floor_normal_y()
+
+
+func _is_steep(normal: Vector3) -> bool:
+	return not _is_walkable(normal) and normal.y >= settings.get_min_face_normal_y()

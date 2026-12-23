@@ -29,6 +29,16 @@ func hearing_distance(loudness: float) -> float:
 	return hearing_radius * clampf(loudness, 0.0, 1.0)
 
 
+## Distance beyond which a listener hears none of it, m; INF when one of its
+## parts carries without limit.
+func carry_distance() -> float:
+	var farthest: float = 0.0
+	for layer: SoundLayer in layers:
+		if layer != null:
+			farthest = maxf(farthest, layer.max_distance if layer.max_distance > 0.0 else INF)
+	return farthest
+
+
 ## What is wrong with this set, one line each; empty when it is sound.
 func get_problems() -> PackedStringArray:
 	var problems: PackedStringArray = []

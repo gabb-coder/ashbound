@@ -20,7 +20,7 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 ## A round of `weapon` moving at `velocity` struck what `hit` describes.
 func show_impact(hit: HitscanResult, velocity: Vector3, weapon: WeaponData) -> void:
-	var surface: SurfaceMaterial = SurfaceMaterial.of(hit.collider)
+	var surface: SurfaceMaterial = SurfaceMaterial.at(hit.collider, hit.normal)
 	if surface == null:
 		return
 	var facing: Basis = basis_facing(hit.normal)

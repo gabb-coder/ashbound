@@ -125,8 +125,9 @@ func get_movement_state() -> MovementState:
 	return _locomotion.get_state() if _is_local else _remote.movement.state
 
 
-## True when the body is standing on something. Unlike `is_on_floor`, this
-## also holds while it steps over a ledge or follows a slope down.
+## True when something holds the body up. Unlike `is_on_floor`, this also
+## holds while it steps over a ledge, follows a slope down or slides down a
+## face too steep to stand on.
 func is_grounded() -> bool:
 	return _locomotion.is_grounded() if _is_local else _remote.movement.state.on_floor
 
@@ -156,6 +157,16 @@ func push_remote_state(
 	flags: int,
 ) -> void:
 	_remote.push(sent_at, arrived_at, world_position, yaw, pitch, flags)
+	GameState.set_player_position(get_multiplayer_authority(), world_position)
+
+
+## Puts this peer's own player at `world_position` (canonical, the feet), at
+## rest, on ground that is there: a spawn, a respawn or a correction. The
+## only way anything but its own movement moves it.
+func place(world_position: Vector3) -> void:
+	if ChunkManager.active != null:
+		ChunkManager.active.require(world_position)
+	_locomotion.teleport(WorldOrigin.to_local(world_position))
 	GameState.set_player_position(get_multiplayer_authority(), world_position)
 
 

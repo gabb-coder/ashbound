@@ -13,8 +13,7 @@ extends Node
 ## - lowers the weapon while not ALIVE or while reviving someone;
 ## - when hurt, kicks the camera (CameraRig.add_hurt, cosmetic) and slows
 ##   the motor a moment (PlayerLocomotion.speed_scale), never a push;
-## - moves the body where the host respawns it: a teleport, one of the few
-##   direct position writes;
+## - moves the body where the host respawns it (Player.place);
 ## - each physics tick looks for a downed teammate's trigger in reach, for
 ##   the HUD's prompt (local_revive_target_changed), and while interact is
 ##   held asks the host to let it revive them.
@@ -198,5 +197,5 @@ func _on_player_hurt(
 func _on_player_respawned(peer_id: int, world_position: Vector3) -> void:
 	if peer_id != _peer_id or not is_inside_tree():
 		return
-	_locomotion.teleport(WorldOrigin.to_local(world_position))
+	_player.place(world_position)
 	_end_flinch()

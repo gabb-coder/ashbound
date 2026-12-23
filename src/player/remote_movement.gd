@@ -28,6 +28,7 @@ func update(velocity: Vector3, flags: int, delta: float) -> void:
 	state.velocity = velocity
 	state.on_floor = on_floor
 	state.stance = stance.kind
+	state.advance_slide(delta)
 	state.crouch_amount = stance.get_crouch_amount()
 	state.downed_amount = stance.get_downed_amount()
 	var speed: float = state.get_horizontal_speed()

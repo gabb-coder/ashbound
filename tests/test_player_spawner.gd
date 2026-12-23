@@ -109,7 +109,9 @@ func test_peer_leaving_removes_its_player_and_position() -> void:
 	NetManager.host_game(TEST_PORT)
 	GameState.add_player(OTHER)
 	await _wait_for_refresh()
-	_spawner.get_state_sync().apply_player_state(OTHER, 0.0, REPORTED_POSITION, 0.0, 0.0, 0)
+	_spawner.get_state_sync().apply_player_state(
+		OTHER, NetManager.session_time(), REPORTED_POSITION, 0.0, 0.0, 0
+	)
 	assert_true(GameState.has_player_position(OTHER))
 	GameState.remove_player(OTHER)
 	await _wait_for_refresh()

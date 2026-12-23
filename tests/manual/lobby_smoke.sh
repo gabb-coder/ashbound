@@ -70,6 +70,7 @@ has "guest: Join button starts connecting" \
 	"$(lines guest pressed)" "status=[Connecting to 127.0.0.1:$PORT ...]"
 has "guest: status shows the session with three players" \
 	"$(lines guest tick)" "players=3 "
+has "guest: makes the host's ground, not its own" "$(lines guest tick)" "ground=77 "
 has "guest: connected status names the host" \
 	"$(lines guest tick)" "status=[Connected to 127.0.0.1:$PORT  -  3 / 4 players]"
 check "guest: stood still while the menu was open" \

@@ -27,8 +27,6 @@ var _settings: PerceptionSettings
 var _memory: PerceptionMemory
 ## Returns the PlayerHealth whose word decides who is dead.
 var _health: Callable
-## The one ray query it casts, aimed afresh for each ray.
-var _query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.new()
 ## Feet further than this from the eye (sight_range plus the highest chest)
 ## are out of sight's range, m.
 var _out_of_range: float = INF
@@ -41,7 +39,6 @@ func _init(
 	_settings = settings
 	_memory = memory
 	_health = health
-	_query.collision_mask = PhysicsLayers.WORLD
 	var chest: float = maxf(settings.chest_height_stand, settings.chest_height_crouch)
 	_out_of_range = settings.sight_range + maxf(chest, settings.chest_height_downed)
 
@@ -132,6 +129,4 @@ func _can_see(eye: Vector3, chest: Vector3, index: int) -> bool:
 
 func _clear(from: Vector3, to: Vector3) -> bool:
 	rays_cast += 1
-	_query.from = from
-	_query.to = to
-	return _monster.get_world_3d().direct_space_state.intersect_ray(_query).is_empty()
+	return not WorldRay.is_blocked(_monster.get_world_3d().direct_space_state, from, to)

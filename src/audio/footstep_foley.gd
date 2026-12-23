@@ -22,6 +22,8 @@ var _downed_seen: float = -1.0
 ## A fall whose posture has reached the ground while the body was in the
 ## air, heard when it lands.
 var _fall_pending: bool = false
+## How far into the slide under way it was last heard, m.
+var _scraped_at: float = 0.0
 
 
 func _init(settings: FoleySettings) -> void:
@@ -55,13 +57,22 @@ func update(state: MovementState) -> Array[Footwork]:
 		done.append(Footwork.new(Kind.FALL, _settings.fall_loudness))
 	if _was_on_floor and not state.on_floor and state.velocity.y >= _settings.jump_min_speed:
 		done.append(Footwork.new(Kind.JUMP, _settings.jump_loudness))
-	if state.stance == PlayerStance.Kind.SLIDE and _stance != PlayerStance.Kind.SLIDE:
-		var speed: float = state.get_horizontal_speed()
+	if _is_scrape_due(state):
+		_scraped_at = state.slid
+		var speed: float = state.velocity.length()
 		done.append(Footwork.new(Kind.SLIDE, clampf(speed / _settings.slide_full_speed, 0.0, 1.0)))
 	_steps_seen = state.step_count
 	_was_on_floor = state.on_floor
 	_stance = state.stance
 	return done
+
+
+## A slide is heard as it starts and then every so far along the ground.
+func _is_scrape_due(state: MovementState) -> bool:
+	if state.stance != PlayerStance.Kind.SLIDE:
+		return false
+	var begins: bool = _stance != PlayerStance.Kind.SLIDE
+	return begins or state.slid - _scraped_at >= _settings.slide_scrape_distance
 
 
 ## Loudness of a footfall for a body moving as `state` says: louder the

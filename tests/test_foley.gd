@@ -118,6 +118,28 @@ func test_a_slide_is_heard_as_it_starts_and_louder_the_faster() -> void:
 	assert_eq(_feet.update(_state).size(), 0, "not again while it lasts")
 
 
+func test_a_long_slide_goes_on_being_heard_by_how_far_it_goes() -> void:
+	_state.stance = PlayerStance.Kind.SLIDE
+	_state.velocity = Vector3(3.0, -4.0, 0.0)
+	var delta: float = 1.0 / 60.0
+	var at: PackedFloat32Array = []
+	for _step: int in roundi(SETTINGS.slide_scrape_distance * 4.5 / 5.0 / delta):
+		_state.advance_slide(delta)
+		for work: FootstepFoley.Footwork in _feet.update(_state):
+			assert_eq(work.kind, FootstepFoley.Kind.SLIDE)
+			assert_almost_eq(work.loudness, 5.0 / SETTINGS.slide_full_speed, 0.0001, "down the face")
+			at.append(_state.slid)
+	assert_eq(at.size(), 5, "as it starts and four times on the way")
+	assert_almost_eq(at[4] - at[3], SETTINGS.slide_scrape_distance, 0.1)
+	_state.on_floor = false
+	var slid: float = _state.slid
+	_state.advance_slide(delta)
+	assert_eq(_state.slid, slid, "it does not scrape on air")
+	_state.stance = PlayerStance.Kind.STAND
+	_state.advance_slide(delta)
+	assert_eq(_state.slid, 0.0)
+
+
 func test_coming_down_off_a_climb_is_a_footfall() -> void:
 	_state.stance = PlayerStance.Kind.VAULT
 	assert_eq(_feet.update(_state).size(), 0)

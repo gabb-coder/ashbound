@@ -1,0 +1,122 @@
+extends StreamingCase
+## The darkness that hides ground which is not there yet.
+
+const TICK: float = 1.0 / 60.0
+
+var veil: GroundVeil
+
+
+func before_each() -> void:
+	super()
+	veil = load("res://src/ui/ground_veil.tscn").instantiate()
+	veil.set_process(false)
+
+
+func after_each() -> void:
+	veil.free()
+	super()
+
+
+func test_it_is_dark_until_there_is_ground_and_then_it_lifts() -> void:
+	stream()
+	add_child(veil)
+	_run_veil()
+	assert_true(veil.is_down(), "no player yet")
+	GameState.set_player_position(LOCAL, on_ground(FAR))
+	_run_veil()
+	assert_true(veil.is_down(), "no ground yet")
+	assert_eq(_darkness(), 1.0)
+	assert_true(manager.is_covered, "so the ground is made faster")
+	settle()
+	_run_veil()
+	assert_false(veil.is_down())
+	assert_false(manager.is_covered)
+	assert_between(_darkness(), 0.5, 0.999, "it lifts slowly")
+	for frame: int in ceili(veil.lift_seconds / TICK):
+		_run_veil()
+	assert_eq(_darkness(), 0.0)
+	assert_false(veil.get_node("Cover").visible, "costs nothing once gone")
+
+
+func test_it_falls_at_once_when_the_player_is_put_down_far_off() -> void:
+	_stand_on(FAR)
+	GameState.set_player_position(LOCAL, on_ground(-FAR))
+	_run_veil()
+	assert_true(veil.is_down())
+	assert_eq(_darkness(), 1.0)
+	settle()
+	_run_veil()
+	assert_false(veil.is_down())
+
+
+func test_it_stays_away_when_the_ground_there_is_ready() -> void:
+	_stand_on(FAR)
+	# As when the player comes back to life in the arena.
+	manager.require(Vector3.ZERO)
+	GameState.set_player_position(LOCAL, Vector3.ZERO)
+	settle()
+	_run_veil()
+	assert_false(veil.is_down())
+
+
+func test_walking_never_brings_it_back() -> void:
+	_stand_on(FAR)
+	GameState.set_player_position(LOCAL, on_ground(FAR, Vector2(20, 0)))
+	_run_veil()
+	assert_false(veil.is_down())
+
+
+func test_a_moment_without_a_player_changes_nothing() -> void:
+	_stand_on(FAR)
+	GameState.clear_player_position(LOCAL)
+	_run_veil()
+	assert_false(veil.is_down())
+	GameState.set_player_position(LOCAL, on_ground(FAR))
+	_run_veil()
+	assert_false(veil.is_down())
+
+
+func test_another_world_hides_until_its_ground_is_there() -> void:
+	_stand_on(FAR)
+	GameState.ground_seed = SEED + 1
+	EventBus.ground_seed_changed.emit(SEED + 1)
+	assert_eq(_darkness(), 1.0, "before anything of it is seen")
+	_run_veil()
+	assert_true(veil.is_down())
+	settle()
+	_run_veil()
+	assert_false(veil.is_down())
+
+
+func test_it_lifts_in_a_level_without_streamed_ground() -> void:
+	add_child(veil)
+	GameState.set_player_position(LOCAL, Vector3.ZERO)
+	_run_veil()
+	assert_false(veil.is_down())
+
+
+func test_it_takes_no_clicks_and_lies_under_the_menus() -> void:
+	add_child(veil)
+	assert_eq(veil.get_node("Cover").mouse_filter, Control.MOUSE_FILTER_IGNORE)
+	for path: String in ["res://src/ui/hud.tscn", "res://src/ui/lobby_menu.tscn"]:
+		var menu: CanvasLayer = load(path).instantiate()
+		assert_lt(veil.layer, menu.layer, path)
+		menu.free()
+
+
+func _stand_on(coord: Vector2i) -> void:
+	stream()
+	add_child(veil)
+	GameState.set_player_position(LOCAL, on_ground(coord))
+	settle()
+	for frame: int in 60:
+		_run_veil()
+	assert_eq(_darkness(), 0.0)
+
+
+func _run_veil() -> void:
+	veil._process(TICK)
+
+
+func _darkness() -> float:
+	return veil.get_node("Cover").color.a

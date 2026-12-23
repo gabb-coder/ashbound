@@ -13,12 +13,16 @@ extends Node
 ## is left waits for the next physics tick, at most hearing_rays_per_tick of
 ## it: more than that and the oldest waiting is dropped. Each physics tick
 ## then casts one WORLD ray for each waiting sound, from where it was made
-## (nudged noise_ray_offset towards the head) to the monster's head. Through
-## something solid the sound carries only occluded_hearing_factor as far,
-## judged on the same ray. A sound heard is placed off by up to
-## NoiseRules.error_radius, by the monster's own ear, and delivered. Its
-## time, as a sound is made and as it casts, counts towards
+## (nudged noise_ray_offset towards the head, and up as far as for a player
+## who hears it, source_lift) to the monster's head. Through something solid
+## the sound carries only
+## occluded_hearing_factor as far, judged on the same ray. A sound heard is
+## placed off by up to NoiseRules.error_radius, by the monster's own ear, and
+## delivered. Its time, as a sound is made and as it casts, counts towards
 ## MonsterBrain.think_usec.
+
+## How sound gets past what is in its way, to players as to monsters.
+const PROPAGATION: SoundPropagation = preload("res://src/audio/default_sound_propagation.tres")
 
 ## The monsters it listens for, as a Callable that returns them (an Array of
 ## Monster, such as EnemySync.get_monsters). Set with listen_for().
@@ -147,12 +151,10 @@ func _judge(heard: Heard) -> void:
 	var head: Vector3 = perception.head_position()
 	var source: Vector3 = WorldOrigin.to_local(heard.position)
 	var start: Vector3 = source.move_toward(head, rules.noise_ray_offset)
+	start += Vector3.UP * PROPAGATION.source_lift
 	rays_cast += 1
-	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
-		start, head, PhysicsLayers.WORLD
-	)
 	var space: PhysicsDirectSpaceState3D = perception.monster.get_world_3d().direct_space_state
-	var blocked: bool = not space.intersect_ray(query).is_empty()
+	var blocked: bool = WorldRay.is_blocked(space, start, head)
 	if blocked and heard.distance > NoiseRules.occluded_reach(heard.reach, rules):
 		return
 	var placed: Vector3 = heard.position + perception.ear.misplacement(heard.distance, rules)

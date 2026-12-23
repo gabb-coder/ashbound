@@ -29,6 +29,9 @@ var previous_stride_phase: float = 0.0
 var landing_speed: float = 0.0
 ## Footfalls completed since spawning.
 var step_count: int = 0
+## How far the body has scraped along the ground in the slide under way, m; 0
+## while it does not slide.
+var slid: float = 0.0
 
 
 func get_horizontal_speed() -> float:
@@ -49,6 +52,15 @@ func advance_stride(distance: float, speed: float, settings: PlayerMovementSetti
 ## Leaves the stride where it is for this step.
 func hold_stride() -> void:
 	previous_stride_phase = stride_phase
+
+
+## Counts what the slide under way, if any, covers in a step of `delta` s.
+## Once `velocity`, `on_floor` and `stance` are those of the step.
+func advance_slide(delta: float) -> void:
+	if stance != PlayerStance.Kind.SLIDE:
+		slid = 0.0
+	elif on_floor:
+		slid += velocity.length() * delta
 
 
 ## Aim amount part-way between the last two physics steps.

@@ -1,0 +1,212 @@
+extends StreamingCase
+## The drawn ground: the same as the solid one, wherever the floating origin
+## is, never missing where a traveller looks, and made in the time it is given.
+
+const TICK: float = 1.0 / 60.0
+## Faster than anyone runs, m/s.
+const FAST: float = 12.0
+
+var view: TerrainView
+var camera: Camera3D
+
+
+func before_each() -> void:
+	super()
+	camera = Camera3D.new()
+	add_child_autofree(camera)
+	camera.make_current()
+
+
+func after_each() -> void:
+	if is_instance_valid(view):
+		view.free()
+	view = null
+	super()
+
+
+func test_the_drawn_ground_is_the_solid_ground() -> void:
+	_look_from(on_ground(FAR))
+	_draw_all()
+	settle()
+	var checked: int = 0
+	for key: Vector3i in view._drawn:
+		if key.z == 0 and manager.has_chunk(_chunk_under(key)):
+			_assert_lies_on_solid(key)
+			checked += 1
+	assert_gt(checked, 8, "small tiles over solid ground")
+
+
+func test_drawn_and_solid_ground_move_together_with_the_origin() -> void:
+	_look_from(on_ground(FAR))
+	_draw_all()
+	settle()
+	assert_true(WorldOrigin.update_origin(camera.global_position), "far enough to shift")
+	var checked: int = 0
+	for key: Vector3i in view._drawn:
+		if key.z == 0 and manager.has_chunk(_chunk_under(key)):
+			_assert_lies_on_solid(key)
+			checked += 1
+	assert_gt(checked, 8)
+	# Ground made from here on lies right too.
+	var shifted: Vector3 = on_ground(FAR + Vector2i(4, 0))
+	_look_from(shifted)
+	_draw_all()
+	settle()
+	for key: Vector3i in view._drawn:
+		_assert_is_ground(key)
+		assert_almost_eq(
+			WorldOrigin.to_world(view._tiles[key].global_position),
+			Vector3(view._tree.area_of(key).position.x, 0.0, view._tree.area_of(key).position.y),
+			Vector3.ONE * 0.01
+		)
+
+
+func test_a_traveller_never_outruns_the_drawn_ground() -> void:
+	var at: Vector3 = on_ground(Vector2i(6, 0))
+	_look_from(at)
+	_draw_all()
+	for frame: int in 600:
+		at.x += FAST * TICK
+		camera.global_position = WorldOrigin.to_local(at)
+		manager._process(TICK)
+		view._process(TICK)
+		if not view.is_ready_round(at):
+			fail_test("ground missing after %.1f m" % (frame * FAST * TICK))
+			return
+	pass_test("all there")
+
+
+func test_ground_is_ready_once_all_but_the_far_haze_is_there() -> void:
+	var at: Vector3 = on_ground(FAR)
+	_look_from(at)
+	assert_false(view.is_ready_round(at), "nothing looked at yet")
+	view._process(TICK)
+	assert_false(view.is_ready_round(at), "begun")
+	_draw_all()
+	assert_true(view.is_ready_round(at))
+	assert_false(view.is_ready_round(at + Vector3(500, 0, 0)), "elsewhere")
+
+
+func test_another_seed_starts_over() -> void:
+	_look_from(on_ground(FAR))
+	_draw_all()
+	GameState.ground_seed = SEED + 1
+	EventBus.ground_seed_changed.emit(SEED + 1)
+	manager._process(TICK)
+	view._process(TICK)
+	assert_lt(view.tile_count(), 100, "nothing of the old ground is kept")
+	_draw_all()
+	for key: Vector3i in view._drawn:
+		_assert_is_ground(key)
+
+
+func test_nodes_are_used_again() -> void:
+	_look_from(on_ground(FAR))
+	_draw_all()
+	var before: int = view.tile_count() + view._spare.size()
+	for step: int in 6:
+		_look_from(on_ground(FAR + Vector2i(step * 8, 0)))
+		_draw_all()
+	assert_lt(view.tile_count() + view._spare.size(), before * 2)
+
+
+func test_what_is_culled_by_is_as_high_as_the_ground() -> void:
+	_look_from(on_ground(FAR))
+	_draw_all()
+	var ground: TerrainGenerator = GroundFixtures.ground(SEED)
+	for key: Vector3i in view._drawn:
+		var box: AABB = view._tiles[key].custom_aabb
+		var area: Rect2 = view._tree.area_of(key)
+		assert_eq(Vector2(box.size.x, box.size.z), area.size)
+		for part: Vector2 in [Vector2(0.5, 0.5), Vector2.ZERO, Vector2.ONE, Vector2(0.25, 0.75)]:
+			var at: Vector2 = area.position + area.size * part
+			var height: float = ground.ground_height(at.x, at.y)
+			if not is_equal_approx(clampf(height, box.position.y, box.end.y), height):
+				fail_test("%s: %f outside %s" % [key, height, box])
+	pass_test("all inside")
+
+
+## Ground tiles and the ground under the arena are one surface, so their ash
+## must look the same.
+func test_the_ash_is_that_of_the_level() -> void:
+	var sandbox: Node = load("res://src/world/sandbox.tscn").instantiate()
+	var level: ShaderMaterial = sandbox.get_node("Ground").material
+	var open: ShaderMaterial = load("res://src/world/terrain_ground.tres")
+	var shared: int = 0
+	for uniform: Dictionary in level.shader.get_shader_uniform_list():
+		var name_: StringName = uniform["name"]
+		if open.shader.get_shader_uniform_list().any(func(other): return other["name"] == name_):
+			assert_eq(open.get_shader_parameter(name_), level.get_shader_parameter(name_), name_)
+			shared += 1
+	assert_gt(shared, 10)
+	sandbox.free()
+
+
+func test_rock_starts_where_the_ground_says() -> void:
+	_look_from(on_ground(FAR))
+	view._process(TICK)
+	var facing: Vector2 = view._look.get_shader_parameter(TerrainView.ROCK_FACING)
+	var terrain: TerrainSettings = manager.terrain
+	for slope: float in range(0, 60, 3):
+		var normal: Vector3 = Vector3.UP.rotated(Vector3.RIGHT, deg_to_rad(slope))
+		var in_shader: float = 1.0 - smoothstep(facing.x, facing.y, normal.y)
+		assert_almost_eq(in_shader, manager.generator.rock_share(normal), 0.001, "%d deg" % slope)
+	assert_lt(facing.x, facing.y, str(terrain.rock_slope_full))
+
+
+func _look_from(canonical: Vector3) -> void:
+	if manager == null:
+		stream()
+		view = TerrainView.new()
+		add_child(view)
+		view.set_process(true)
+	GameState.set_player_position(LOCAL, canonical)
+	camera.global_position = WorldOrigin.to_local(canonical + Vector3.UP * 1.7)
+
+
+func _draw_all() -> void:
+	for frame: int in ENOUGH_FRAMES:
+		manager.is_covered = true
+		manager._process(TICK)
+		view._process(TICK)
+		if view._missing.is_empty() and not view._has_news:
+			manager.is_covered = false
+			return
+	fail_test("the ground was never drawn")
+
+
+## Each vertex of a small tile, as the shader places it, against the body
+## that is hit there.
+func _assert_lies_on_solid(key: Vector3i) -> void:
+	var tile: TerrainTile = view._tiles[key]
+	var heights: PackedFloat32Array = tile._height_map.get_image().get_data().to_float32_array()
+	var space: PhysicsDirectSpaceState3D = get_viewport().world_3d.direct_space_state
+	for z: int in range(1, TerrainTile.QUADS, 6):
+		for x: int in range(1, TerrainTile.QUADS, 6):
+			var row: int = z + TerrainTile.BORDER
+			var drawn_height: float = heights[row * TerrainTile.SIDE + x + TerrainTile.BORDER]
+			var at: Vector3 = tile.global_transform * Vector3(x, drawn_height, z)
+			var ray := PhysicsRayQueryParameters3D.create(
+				at + Vector3.UP * 5.0, at + Vector3.DOWN * 5.0, PhysicsLayers.WORLD
+			)
+			var hit: Dictionary = space.intersect_ray(ray)
+			if hit.is_empty() or absf(hit["position"].y - at.y) > 0.01:
+				fail_test("%s: drawn at %s, solid %s" % [key, at, hit.get("position")])
+				return
+	pass_test("%s fits" % key)
+
+
+## The tile was given the heights of the ground it covers. The headless
+## renderer does not keep what a texture is updated to, so this goes by what
+## the tile is culled by.
+func _assert_is_ground(key: Vector3i) -> void:
+	var ground: TerrainGenerator = GroundFixtures.ground(GameState.ground_seed)
+	var job: HeightJob = TerrainTile.plan(ground, view._tree.area_of(key))
+	job.finish()
+	var highest: float = Array(job.get_heights()).max()
+	assert_almost_eq(view._tiles[key].custom_aabb.end.y, highest, 0.001, str(key))
+
+
+func _chunk_under(key: Vector3i) -> Vector2i:
+	var middle: Vector2 = view._tree.area_of(key).get_center()
+	return TerrainSettings.chunk_at(middle.x, middle.y)

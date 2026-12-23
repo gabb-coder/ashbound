@@ -87,3 +87,14 @@ func test_every_recording_is_used_and_has_its_licence_beside_it() -> void:
 		if not licence.contains(named):
 			fail_test("%s is not accounted for in assets/audio/README.md" % named)
 			return
+
+
+func test_a_set_carries_as_far_as_its_farthest_part() -> void:
+	var sound: SoundSet = SoundFixtures.sound()
+	sound.layers.append(SoundFixtures.layer())
+	sound.layers[0].max_distance = 35.0
+	sound.layers[1].max_distance = 90.0
+	assert_eq(sound.carry_distance(), 90.0)
+	sound.layers[0].max_distance = 0.0
+	assert_eq(sound.carry_distance(), INF, "0 is no limit to the engine")
+	assert_eq(SoundSet.new().carry_distance(), 0.0, "nothing to hear")

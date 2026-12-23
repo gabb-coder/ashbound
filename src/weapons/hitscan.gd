@@ -25,11 +25,7 @@ static func cast_between(
 	result.direction = from.direction_to(to)
 	result.end_position = to
 
-	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
-		from, to, PhysicsLayers.HITSCAN_MASK, exclude
-	)
-	query.collide_with_areas = true
-	var hit: Dictionary = space.intersect_ray(query)
+	var hit: Dictionary = WorldRay.cast(space, from, to, PhysicsLayers.HITSCAN_MASK, exclude, true)
 	if not hit.is_empty():
 		result.did_hit = true
 		result.end_position = hit["position"]

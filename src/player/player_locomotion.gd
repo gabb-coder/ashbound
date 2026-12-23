@@ -49,10 +49,11 @@ func tick(delta: float) -> void:
 	fit_collider()
 
 
-## True when the body is standing on something. Unlike the body's own floor
-## check, this also holds while it steps over a ledge or follows a slope down.
+## True when something holds the body up. Unlike the body's own floor check,
+## this also holds while it steps over a ledge, follows a slope down or
+## slides down a face too steep to stand on.
 func is_grounded() -> bool:
-	return _ground.grounded
+	return _ground.grounded or _ground.is_on_steep()
 
 
 ## What the body did on the latest physics step.
@@ -71,12 +72,15 @@ func set_downed(downed: bool) -> void:
 
 
 ## Places the body at `local_position` (feet, local space) at rest. For
-## respawns: one of the few direct position writes. The ground under the old
-## place is forgotten, so the next step finds the ground under the new one.
+## Player.place: one of the few direct position writes. The ground under the
+## old place is forgotten, so the next step finds the ground under the new
+## one, and whatever the body was in the middle of there ends.
 func teleport(local_position: Vector3) -> void:
 	_body.global_position = local_position
+	BodyPlacement.settle(_body)
 	_body.velocity = Vector3.ZERO
 	_ground.reset()
+	motor.reset()
 
 
 ## Fits the collider to the current posture. The feet stay where they are.
@@ -105,6 +109,7 @@ func _read_input() -> void:
 	_motor_input.speed_scale = speed_scale
 	_motor_input.on_floor = _ground.grounded
 	_motor_input.floor_normal = _ground.floor_normal
+	_motor_input.steep_normal = _ground.steep_normal
 	_motor_input.can_stand = _can_stand()
 	_motor_input.jump_pressed = _input.is_jump_just_pressed() and not _try_vault()
 

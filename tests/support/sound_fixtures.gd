@@ -3,6 +3,9 @@ extends RefCounted
 ## Sounds for tests: short silent recordings, so nothing depends on the
 ## game's own sound files.
 
+## How far a test sound is heard, m.
+const CARRY: float = 200.0
+
 
 ## `seconds` of silence.
 static func recording(seconds: float = 0.5) -> AudioStreamWAV:
@@ -15,13 +18,15 @@ static func recording(seconds: float = 0.5) -> AudioStreamWAV:
 	return stream
 
 
-## A layer of `count` recordings that plays exactly as recorded.
+## A layer of `count` recordings that plays exactly as recorded and carries
+## CARRY m.
 static func layer(count: int = 3, seconds: float = 0.5) -> SoundLayer:
 	var made: SoundLayer = SoundLayer.new()
 	for index: int in count:
 		made.streams.append(recording(seconds))
 	made.volume_variation_db = 0.0
 	made.pitch_variation_semitones = 0.0
+	made.max_distance = CARRY
 	return made
 
 

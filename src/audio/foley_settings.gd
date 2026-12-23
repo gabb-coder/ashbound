@@ -32,10 +32,14 @@ extends Resource
 @export var hard_landing_speed: float = 7.0
 
 @export_group("Slide")
-## The body scraping along the ground as a slide starts.
+## The body scraping along the ground: as a slide starts, and again and again
+## for as long as it goes on.
 @export var slide: SoundSet
-## Speed from which a slide starts at full loudness, m/s.
+## Speed along the ground from which a scrape is at full loudness, m/s.
 @export var slide_full_speed: float = 7.0
+## How far a body slides from one scrape to the next, m. A recording lasts 0.6
+## s, so the next one comes in before it ends from about 4 m/s up.
+@export var slide_scrape_distance: float = 2.5
 
 @export_group("Down on the ground")
 ## A downed body dragging itself along, once a stride's length.

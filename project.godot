@@ -118,3 +118,7 @@ world_origin_offset={
 "type": "vec3",
 "value": Vector3(0, 0, 0)
 }
+terrain_eye={
+"type": "vec2",
+"value": Vector2(0, 0)
+}

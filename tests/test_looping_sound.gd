@@ -57,6 +57,17 @@ func test_a_wall_in_the_way_lowers_and_muffles_it_and_it_comes_back() -> void:
 	assert_eq(_sound.bus, SoundPool.BUS_WORLD)
 
 
+func test_what_is_in_the_way_does_not_matter_out_of_earshot() -> void:
+	_sound.max_distance = 8.0
+	_sound.set_running(true)
+	add_child_autofree(SoundFixtures.wall(-5.0))
+	await wait_seconds(0.3)
+	assert_eq(_sound.get_blocked(), 0.0, "10 m off, heard to 8: no ray is cast")
+	_sound.max_distance = 12.0
+	await wait_seconds(0.3)
+	assert_almost_eq(_sound.get_blocked(), 1.0, 0.001, "in earshot again")
+
+
 func test_its_level_eases_rather_than_jumps() -> void:
 	_sound.set_running(true)
 	add_child_autofree(SoundFixtures.wall(-5.0))
