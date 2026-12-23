@@ -17,15 +17,10 @@ extends Node3D
 ##
 ## The host owns world spawning, so only it (offline too) bakes and spawns.
 ## bake_delay_seconds after it enters the tree it bakes the ground under
-## nav_source (NavBaker); once that is ready it spawns each den's pack,
-## pack_size monsters on the baked ground a few metres around the den (spawn),
-## at points drawn by a generator seeded with the den's index: a den's pack
-## starts in the same places every time, unless something stands there. Dens
-## are the Node3Ds in den_group sorted by name, and a den's index is its place
-## in that order. A wiped-out pack comes back once respawn_seconds have passed
-## and no player (by the positions GameState holds) is within
-## respawn_clear_radius of its den, so nobody sees it appear. Taken out of the
-## tree and put back, it bakes and spawns afresh.
+## nav_source (NavBaker); once that is ready it spawns each den's pack, and
+## brings back those wiped out (DenPacks). Dens are the Node3Ds in den_group
+## sorted by name, and a den's index is its place in that order. Taken out of
+## the tree and put back, it bakes and spawns afresh.
 ##
 ## A client never bakes or spawns: its monsters are the host's, copied. As a
 ## client's session starts its solo packs go (EnemySync frees them); once it
@@ -68,13 +63,10 @@ var baker: NavBaker
 ## PackCoordinator.
 var minds: PackMinds
 
-## Host: one per den, in den order, once the dens have been spawned.
-var _packs: Array[DenPack] = []
+## Host: the packs it spawned at its dens.
+var _packs: DenPacks = DenPacks.new(self)
 ## Seconds until the bake is due; NAN when none is.
 var _bake_in: float = NAN
-## Seconds of physics this has run, the clock packs are wiped and come back
-## on.
-var _clock: float = 0.0
 
 
 func _init() -> void:
@@ -99,13 +91,13 @@ func _enter_tree() -> void:
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_POST_ENTER_TREE:
 		return
-	_sync().register_container(self)
+	enemy_sync().register_container(self)
 	if NetRole.is_host(self):
 		_bake_in = bake_delay_seconds
 
 
 func _exit_tree() -> void:
-	_sync().unregister_container(self)
+	enemy_sync().unregister_container(self)
 	_packs.clear()
 	_bake_in = NAN
 
@@ -117,18 +109,14 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_clock += delta
+	_packs.advance(delta)
 	if is_finite(_bake_in):
 		_bake_in -= delta
 		if _bake_in <= 0.0:
 			_bake_in = NAN
 			_start_bake()
-	if not NetRole.is_host(self):
-		return
-	for pack: DenPack in _packs:
-		var gone_for: float = pack.wiped_for(_clock, _sync())
-		if gone_for >= respawn_seconds and not _anyone_near(pack.den_position):
-			_spawn_pack(pack)
+	if NetRole.is_host(self):
+		_packs.bring_back()
 
 
 ## The dens in den-index order: the Node3Ds in den_group, sorted by name.
@@ -143,11 +131,7 @@ func get_dens() -> Array[Node3D]:
 
 ## Host: the monsters of den `den_index`'s pack still here and alive.
 func get_pack(den_index: int) -> Array[Monster]:
-	for pack: DenPack in _packs:
-		if pack.den_index == den_index:
-			return pack.living(_sync())
-	var none: Array[Monster] = []
-	return none
+	return _packs.living(den_index)
 
 
 ## Monsters to a den.
@@ -155,16 +139,14 @@ func pack_size() -> int:
 	return pack_size_override if pack_size_override > 0 else archetype.pack_size
 
 
-## Host: where den `den_index`'s pack starts, canonical: points on the
-## baked ground around its den, drawn by a generator seeded with the index,
-## clear of every monster here.
+## Host: where den `den_index`'s pack starts, canonical (DenPacks).
 func spawn_points(den_index: int, den: Vector3) -> PackedVector3Array:
-	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	rng.seed = den_index
-	var taken: PackedVector3Array = PackedVector3Array()
-	for monster: Monster in _sync().get_monsters():
-		taken.append(monster.get_world_position())
-	return spawn.pick(den, pack_size(), rng, baker.closest_point, taken)
+	return _packs.spawn_points(den_index, den)
+
+
+## The EnemySync its monsters are spawned through.
+func enemy_sync() -> EnemySync:
+	return sync if sync != null else Combat.enemies
 
 
 func _start_bake() -> void:
@@ -184,42 +166,8 @@ func _start_bake() -> void:
 ## Host, once the ground is baked: a pack at every den, unless there are
 ## packs already.
 func _spawn_dens() -> void:
-	if not NetRole.is_host(self) or not baker.is_ready() or not _packs.is_empty():
-		return
-	var dens: Array[Node3D] = get_dens()
-	for index: int in dens.size():
-		var pack: DenPack = DenPack.new(index, WorldOrigin.to_world(dens[index].global_position))
-		_packs.append(pack)
-		_spawn_pack(pack)
-
-
-func _spawn_pack(pack: DenPack) -> void:
-	var points: PackedVector3Array = spawn_points(pack.den_index, pack.den_position)
-	if points.size() < pack_size():
-		push_warning("Den %d has room for %d of its %d monsters" % [
-			pack.den_index, points.size(), pack_size()
-		])
-	var spawned: Array[Monster] = []
-	for point: Vector3 in points:
-		var facing: float = MonsterMotor.yaw_of(point - pack.den_position)
-		var monster: Monster = _sync().spawn(archetype.id, pack.den_index, point, facing)
-		if monster != null:
-			spawned.append(monster)
-	pack.restart(spawned)
-
-
-## Whether any player stands within respawn_clear_radius of `point`
-## (canonical): every listed player, and this peer's own, which has a place
-## before any session does.
-func _anyone_near(point: Vector3) -> bool:
-	var players: Array[int] = GameState.get_player_ids()
-	players.append(NetManager.local_player_id())
-	for peer_id: int in players:
-		if not GameState.has_player_position(peer_id):
-			continue
-		if GameState.get_player_position(peer_id).distance_to(point) < respawn_clear_radius:
-			return true
-	return false
+	if NetRole.is_host(self) and baker.is_ready():
+		_packs.spawn_all()
 
 
 ## A client's solo packs give way to the host's; EnemySync frees them.
@@ -234,7 +182,3 @@ func _on_session_started() -> void:
 func _on_session_ended() -> void:
 	if _packs.is_empty():
 		_bake_in = bake_delay_seconds
-
-
-func _sync() -> EnemySync:
-	return sync if sync != null else Combat.enemies

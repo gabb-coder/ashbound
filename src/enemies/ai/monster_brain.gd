@@ -91,7 +91,7 @@ static func of(of_monster: Monster) -> MonsterBrain:
 func _ready() -> void:
 	monster = get_parent() as Monster
 	perception = get_node(^"Perception") as Perception
-	_states = _make_states()
+	_states = StateTable.make()
 	poise = MonsterPoise.new(monster.archetype)
 	id = monster.get_target_id()
 	rng.seed = id
@@ -179,21 +179,6 @@ func react_to_hits() -> bool:
 ## attack began (WINDUP, WindupState.begin).
 func begin_attack(attack_index: int, peer: int) -> bool:
 	return WindupState.begin(self, attack_index, peer)
-
-
-## The states it runs, by MonsterStateId.Id.
-func _make_states() -> Dictionary[int, MonsterState]:
-	return {
-		MonsterStateId.Id.ROAM: RoamState.new(),
-		MonsterStateId.Id.INVESTIGATE: InvestigateState.new(),
-		MonsterStateId.Id.SEARCH: SearchState.new(),
-		MonsterStateId.Id.HOWL: HowlState.new(),
-		MonsterStateId.Id.HUNT: HuntState.new(),
-		MonsterStateId.Id.WINDUP: WindupState.new(),
-		MonsterStateId.Id.STRIKE: StrikeState.new(),
-		MonsterStateId.Id.RECOVER: RecoverState.new(),
-		MonsterStateId.Id.STAGGER: StaggerState.new(),
-	}
 
 
 ## The first time it thinks: its den's coordinator, its home, its steering.

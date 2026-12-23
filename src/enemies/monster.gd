@@ -13,8 +13,8 @@ extends CharacterBody3D
 ## Only MonsterPose poses hitboxes, so a round the host rewinds meets the
 ## body its shooter saw. A replica is hidden, and nothing can strike it,
 ## until it is first drawn. Dead, it stops colliding on every peer and meets
-## only the world, so the living cannot shove it; the host's corpse lies
-## corpse_seconds, sinks sink_depth over sink_seconds and is despawned.
+## only the world, so the living cannot shove it; the host's lies, sinks
+## (MonsterCorpse) and is despawned.
 
 ## Host: once each physics tick, before it moves. Its brain decides here and
 ## moves it with drive() or travel(); left unmoved it brakes to a stand.
@@ -51,8 +51,7 @@ var pose_time: float = NAN
 
 var _queue: MonsterStateQueue = MonsterStateQueue.new()
 var _moved_in_frame: int = -1
-## Where the corpse started to sink, canonical; INF until it does.
-var _sink_from: Vector3 = Vector3.INF
+var _corpse: MonsterCorpse = MonsterCorpse.new(self)
 ## A replica: where it was last drawn, canonical; INF until it is.
 var _drawn_at: Vector3 = Vector3.INF
 
@@ -105,7 +104,9 @@ func _physics_process(delta: float) -> void:
 	if is_replica or not multiplayer.is_server():
 		return
 	if state == MonsterStateId.Id.DEAD:
-		_lie_dead(delta)
+		var sunk: bool = _corpse.lie(_pose_stamp() - state_started_at, delta)
+		if sunk and not is_queued_for_deletion():
+			_sync().despawn(self)
 	else:
 		thinking.emit(delta)
 		if _moved_in_frame != Engine.get_physics_frames():
@@ -200,22 +201,6 @@ func _on_posed(view_time: float) -> void:
 	head_yaw = motion.get_aux()
 	_drawn_at = get_world_position()
 	pose_hitboxes(view_time)
-
-
-## The corpse lies where it fell, then sinks through the ground, placed (not
-## driven) by a smoothstep of the time since it began, at any tick rate.
-func _lie_dead(delta: float) -> void:
-	var sinking_for: float = _pose_stamp() - state_started_at - archetype.corpse_seconds
-	if sinking_for < 0.0:
-		drive(Vector3.ZERO, motor.facing, delta)
-		return
-	if not _sink_from.is_finite():
-		_sink_from = get_world_position()
-		collision_mask = 0
-	var depth: float = archetype.sink_depth * smoothstep(0.0, archetype.sink_seconds, sinking_for)
-	global_position = WorldOrigin.to_local(_sink_from + Vector3.DOWN * depth)
-	if sinking_for >= archetype.sink_seconds and not is_queued_for_deletion():
-		_sync().despawn(self)
 
 
 func _on_died() -> void:
