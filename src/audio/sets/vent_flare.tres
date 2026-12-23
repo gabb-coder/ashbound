@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SoundSet" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/audio/sound_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://src/audio/sound_layer.gd" id="2_layer"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/vent_flare_01.wav" id="3_flare1"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/vent_flare_02.wav" id="4_flare2"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/vent_flare_03.wav" id="5_flare3"]
+
+[sub_resource type="Resource" id="Layer_flare"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("3_flare1"), ExtResource("4_flare2"), ExtResource("5_flare3")])
+volume_db = 0.0
+volume_variation_db = 0.5
+pitch_variation_semitones = 0.2
+full_volume_distance = 4.0
+max_distance = 90.0
+
+[resource]
+script = ExtResource("1_set")
+id = &"vent_flare"
+layers = Array[ExtResource("2_layer")]([SubResource("Layer_flare")])
+quietest_db = -14.0
+hearing_radius = 0.0
