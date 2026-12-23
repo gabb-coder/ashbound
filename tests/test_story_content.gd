@@ -160,6 +160,14 @@ func test_lines_are_short_and_stay_long_enough_to_read() -> void:
 		assert_eq(line.speaker, "PASK", line.id)
 
 
+func test_only_the_lines_about_a_fight_print_during_one() -> void:
+	var urgent: Array[StringName] = []
+	for line: StoryLine in _chapter.lines:
+		if line.urgent:
+			urgent.append(line.id)
+	assert_eq(urgent, [&"heard_that", &"let_them_go"] as Array[StringName])
+
+
 func test_nothing_shown_names_an_animal() -> void:
 	var words: RegEx = RegEx.create_from_string(
 		"(?i)\\b(%s)\\b" % "|".join(HIDDEN_WORDS))
