@@ -216,6 +216,20 @@ func start_reload() -> bool:
 	return true
 
 
+## Breaks off a reload under way; the rounds stay where they were.
+func cancel_reload() -> void:
+	if _ammunition.cancel_reload():
+		_show_own_reload(false)
+
+
+## Fills the magazine and the reserve. Only for a weapon this peer's own
+## player holds: nobody else keeps count of its rounds.
+func refill() -> void:
+	cancel_reload()
+	_ammunition.refill()
+	ammo_changed.emit(ammo_in_magazine, ammo_in_reserve)
+
+
 ## Look rotation from recoil to apply to the wielder's view this frame.
 func step_recoil(delta: float) -> Vector2:
 	return _recoil.step(delta)

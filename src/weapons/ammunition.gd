@@ -34,6 +34,20 @@ func start_reload() -> bool:
 	return true
 
 
+## Ends a reload under way with nothing moved. Returns whether there was one.
+func cancel_reload() -> bool:
+	var was_reloading: bool = is_reloading()
+	_reload_left = 0.0
+	return was_reloading
+
+
+## As much as the weapon holds, in the magazine and in reserve. Never takes
+## away from either. A reload under way has nothing left to do.
+func refill() -> void:
+	in_magazine = maxi(in_magazine, _data.magazine_size)
+	in_reserve = maxi(in_reserve, _data.reserve_ammo)
+
+
 ## Moves a reload on by `delta` seconds. Returns true on the step it is done,
 ## which is when the rounds move.
 func step(delta: float) -> bool:
