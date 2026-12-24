@@ -106,9 +106,9 @@ func test_the_door_leaf_the_posts_and_the_manger_stop_a_round_as_wood() -> void:
 	await wait_physics_frames(2)
 	for line: Array in [
 		[Vector3(9.6, 1.2, -10.6), Vector3(8.0, 1.2, -10.6), "the leaf"],
-		[Vector3(-10.6, 0.7, -15.2), Vector3(-10.6, 0.7, -19.6), "a post"],
-		[Vector3(-7.4, 0.7, -15.2), Vector3(-7.4, 0.7, -19.6), "the lowest post"],
-		[Vector3(-9.0, 0.4, -15.2), Vector3(-9.0, 0.4, -19.6), "the manger"],
+		[Vector3(-10.6, 0.2, -15.2), Vector3(-10.6, 0.2, -18.4), "a post"],
+		[Vector3(-7.4, 0.2, -15.2), Vector3(-7.4, 0.2, -18.4), "the lowest post"],
+		[Vector3(-9.0, 0.2, -15.2), Vector3(-9.0, 0.2, -19.0), "the manger"],
 	]:
 		var hit: Dictionary = _ray(line[0], line[1])
 		assert_eq(SurfaceMaterial.of(hit["collider"] as Node).id, &"wood", line[2])

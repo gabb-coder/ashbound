@@ -204,15 +204,21 @@ func _build_byre(wood: FarmMesh) -> void:
 		wood.board(
 			foot, foot + Vector3(rng.randf_range(-0.1, 0.1), reach * 0.62, reach * 0.8), 0.09, 0.14, Vector3.RIGHT, Vector2(0.35, 1.0)
 		)
+	# Low, all of it: nobody may get from there up onto the walls.
+	var manger: AABB = _plan.box("Byre/Stalls/Manger")
+	var brim: float = manger.end.y
 	for path: String in _plan.names("Byre/Stalls"):
 		if path.ends_with("Manger"):
 			continue
 		var post: AABB = _plan.box(path)
 		var x: float = post.get_center().x
-		var tall: float = post.end.y
+		var z: float = post.get_center().z
 		wood.tint = FarmHouse.DARK * 1.1
-		wood.board(Vector3(x, -0.1, -18.2), Vector3(x + rng.randf_range(-0.06, 0.06), tall, -18.2), 0.13, 0.13, Vector3.RIGHT, Vector2(0.1, 0.95))
-		wood.board(Vector3(x, 0.5, -19.0), Vector3(x, 0.52, -18.2), 0.18, 0.035, Vector3.UP, Vector2(0.2, 0.55))
+		wood.board(Vector3(x, -0.1, z), Vector3(x + rng.randf_range(-0.02, 0.02), post.end.y, z), 0.13, 0.13, Vector3.RIGHT, Vector2(0.1, 0.95))
+		wood.board(Vector3(x, brim - 0.05, -19.0), Vector3(x, brim - 0.03, z), 0.18, 0.035, Vector3.UP, Vector2(0.2, 0.55))
 	wood.tint = FarmHouse.DARK * 1.2
-	wood.board(Vector3(-12.6, 0.52, -18.72), Vector3(0.4, 0.5, -18.72), 0.3, 0.04, Vector3.UP, Vector2(0.15, 0.6))
-	wood.board(Vector3(-12.6, 0.36, -18.88), Vector3(0.4, 0.34, -18.88), 0.34, 0.04, Vector3.BACK, Vector2(0.15, 0.6))
+	var from: Vector3 = Vector3(manger.position.x, brim - 0.02, manger.end.z - 0.15)
+	var to: Vector3 = Vector3(manger.end.x, brim - 0.04, from.z)
+	wood.board(from, to, 0.3, 0.04, Vector3.UP, Vector2(0.15, 0.6))
+	var foot: Vector3 = Vector3(0.0, -0.17, -0.16)
+	wood.board(from + foot, to + foot, 0.34, 0.04, Vector3.BACK, Vector2(0.15, 0.6))

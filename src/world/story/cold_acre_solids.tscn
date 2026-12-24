@@ -184,19 +184,19 @@ size = Vector3(1.7, 1.32, 0.4)
 size = Vector3(0.05, 1.93, 0.944)
 
 [sub_resource type="BoxShape3D" id="ByreStallsManger"]
-size = Vector3(13, 0.38, 0.48)
+size = Vector3(13, 0.44, 0.48)
 
 [sub_resource type="BoxShape3D" id="ByreStallsPost1"]
-size = Vector3(0.13, 1.55, 0.13)
+size = Vector3(0.13, 0.56, 0.13)
 
 [sub_resource type="BoxShape3D" id="ByreStallsPost2"]
-size = Vector3(0.13, 1.15, 0.13)
+size = Vector3(0.13, 0.46, 0.13)
 
 [sub_resource type="BoxShape3D" id="ByreStallsPost3"]
-size = Vector3(0.13, 1.9, 0.13)
+size = Vector3(0.13, 0.58, 0.13)
 
 [sub_resource type="BoxShape3D" id="ByreStallsPost4"]
-size = Vector3(0.13, 1.35, 0.13)
+size = Vector3(0.13, 0.51, 0.13)
 
 [node name="ColdAcreSolids" type="Node3D"]
 editor_description = "Every solid of Cold Acre, in plain boxes and nothing to see: walls, floors, roofs and furniture, each body with its surface. Its (0, 0, 0) is the farm's middle on the ground, x east, z south. What is drawn (cold_acre.tscn) keeps to these. The animals' map is baked from them (tools/story/bake_site_nav.gd): bake it again after every change. Ways wide enough for an animal are 1.5 m or more."
@@ -468,23 +468,23 @@ collision_mask = 0
 metadata/surface = ExtResource("wood")
 
 [node name="Post1" type="CollisionShape3D" parent="Byre/Stalls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.6, 0.575, -18.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.6, 0.08, -18.2)
 shape = SubResource("ByreStallsPost1")
 
 [node name="Post2" type="CollisionShape3D" parent="Byre/Stalls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 0.375, -18.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 0.03, -18.2)
 shape = SubResource("ByreStallsPost2")
 
 [node name="Post3" type="CollisionShape3D" parent="Byre/Stalls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.75, -18.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.09, -18.2)
 shape = SubResource("ByreStallsPost3")
 
 [node name="Post4" type="CollisionShape3D" parent="Byre/Stalls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.475, -18.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.055, -18.2)
 shape = SubResource("ByreStallsPost4")
 
 [node name="Manger" type="CollisionShape3D" parent="Byre/Stalls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.1, 0.36, -18.81)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.1, 0.12, -18.81)
 shape = SubResource("ByreStallsManger")
 
 [node name="Barn" type="Node3D" parent="."]
