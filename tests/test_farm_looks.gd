@@ -3,6 +3,7 @@ extends GutTest
 ## it may cost, and with nothing in it that the chapter needs missing.
 
 const FARM: PackedScene = preload("res://src/world/story/cold_acre.tscn")
+const SOLIDS: PackedScene = preload("res://src/world/story/cold_acre_solids.tscn")
 const COAT: PackedScene = preload("res://src/story/props/torn_coat.tscn")
 const BOX: PackedScene = preload("res://src/story/props/supply_box.tscn")
 const FAR_TRIANGLES: int = 400
@@ -155,6 +156,46 @@ func test_what_was_dragged_left_no_tile_in_its_way() -> void:
 	for index: int in pieces.instance_count:
 		var at: Vector3 = pieces.get_instance_transform(index).origin
 		assert_gt(FarmYard.from_drag(Vector2(at.x, at.z)), 0.4)
+
+
+## Whoever looks up at the west gable sees the lower side of the tiles that
+## reach out over it, and not only their edges against the sky.
+func test_from_below_no_tile_of_the_west_gable_is_seen_through() -> void:
+	var solids: Node3D = SOLIDS.instantiate()
+	autofree(solids)
+	var plan: FarmPlan = FarmPlan.new(solids)
+	var tiles: Mesh = (_farm.get_node(^"House/Tiles") as MeshInstance3D).mesh
+	var faces: PackedVector3Array = tiles.get_faces()
+	var counted: int = 0
+	for slope: String in ["House/Roof/North", "House/Roof/South"]:
+		var at: Transform3D = plan.frame(slope)
+		var size: Vector3 = plan.size(slope)
+		var length: float = size.z * absf(at.basis.z.z)
+		for step: int in range(1, 60):
+			var from: Vector3 = at.origin
+			from.x += -size.x * 0.5 - 0.03
+			from.z += (step / 60.0 - 0.5) * length
+			from.y = 0.0
+			var first: Vector2 = _first_face_above(faces, from)
+			if first.x == INF:
+				continue
+			counted += 1
+			assert_lt(first.y, 0.0, "%s, %d" % [slope, step])
+	assert_gt(counted, 90, "they reach out over it nearly everywhere")
+
+
+## How far over `from` the first face is, INF for none, and how far up it
+## looks, -1 to 1.
+func _first_face_above(faces: PackedVector3Array, from: Vector3) -> Vector2:
+	var found: Vector2 = Vector2(INF, 0.0)
+	for index: int in range(0, faces.size(), 3):
+		var hit: Variant = Geometry3D.ray_intersects_triangle(
+			from, Vector3.UP, faces[index], faces[index + 1], faces[index + 2]
+		)
+		if hit != null and (hit as Vector3).y - from.y < found.x:
+			var side: Vector3 = faces[index + 2] - faces[index]
+			found = Vector2(hit.y - from.y, side.cross(faces[index + 1] - faces[index]).normalized().y)
+	return found
 
 
 func test_the_roof_is_kept_out_of_the_kitchens_light() -> void:

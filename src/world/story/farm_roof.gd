@@ -14,6 +14,9 @@ const RAFTER: Vector2 = Vector2(0.07, 0.13)
 const TILE: Vector2 = Vector2(0.24, 0.31)
 ## One in so many has slipped away.
 const TILES_GONE: float = 0.035
+## The rows reach this far out over the west gable, m, and are so thick, m.
+const OVERHANG: float = 0.08
+const TILE_THICK: float = 0.024
 
 var _plan: FarmPlan
 var _wood: FarmMesh
@@ -83,9 +86,10 @@ func _lay_tiles(ridge: Vector3, down: Vector3, out: Vector3, west: float, size: 
 		var end: float = size.x + rng.randf_range(-0.55, 0.12)
 		var x: float = -0.06 if row % 2 == 0 else -0.06 - TILE.x * 0.5
 		while x < end:
+			var is_outermost: bool = x < 0.0
 			var top: Vector3 = ridge + down * (row * TILE.y)
-			top.x = west + maxf(x, -0.08)
-			var wide: float = x + TILE.x - maxf(x, -0.08)
+			top.x = west + maxf(x, -OVERHANG)
+			var wide: float = x + TILE.x - maxf(x, -OVERHANG)
 			x += TILE.x
 			if rng.randf() < TILES_GONE and row > 0:
 				continue
@@ -98,20 +102,27 @@ func _lay_tiles(ridge: Vector3, down: Vector3, out: Vector3, west: float, size: 
 			var b: Vector3 = a + Vector3.RIGHT * (wide - 0.007)
 			var c: Vector3 = b + down * (TILE.y + 0.03) + out * lift + turn
 			var d: Vector3 = a + down * (TILE.y + 0.03) + out * lift + turn
-			var under: Vector3 = out * 0.024
+			var under: Vector3 = out * TILE_THICK
 			var uv: Vector2 = Vector2(rng.randf(), rng.randf()) * 4.0
 			# Only some lie so that one sees how thick they are.
-			var shows_edge: bool = row == rows - 1 or rng.randf() < 0.35
+			var shows_edge: bool = row == rows - 1 or rng.randf() < 0.35 or is_outermost
 			var is_seen_from_east: bool = down.z < 0.0
 			if is_seen_from_east:
 				# Seen from the north, west is to the right.
 				_tiles.quad(b, a, d, c, uv)
 				if shows_edge:
 					_tiles.quad(c, d, d - under, c - under, uv)
+				if is_outermost:
+					_tiles.quad(d, a, a - under, d - under, uv)
+					_tiles.quad(a - under, b - under, c - under, d - under, uv)
 			else:
 				_tiles.quad(a, b, c, d, uv)
 				if shows_edge:
 					_tiles.quad(d, c, c - under, d - under, uv)
+				if is_outermost:
+					# Out over the gable: seen from below, and from the west.
+					_tiles.quad(a, d, d - under, a - under, uv)
+					_tiles.quad(b - under, a - under, d - under, c - under, uv)
 	_tiles.burn = 0.0
 
 
@@ -133,7 +144,7 @@ func _build_ridge() -> void:
 	for index: int in 6:
 		var x: float = west + 0.25 + (index * 2 + 1) * RAFTER_STEP
 		_wood.board(Vector3(x + 0.07, 3.55, -10.0), Vector3(x + 0.07, 3.55, -6.0), 0.12, 0.045, Vector3.UP)
-	var x: float = west - 0.08
+	var x: float = west - OVERHANG
 	while x < west + slope.x - 0.35:
 		_tiles.ash = 0.8
 		_tiles.tint = Color.WHITE * _tiles.rng.randf_range(0.7, 0.95)
@@ -145,5 +156,6 @@ func _build_ridge() -> void:
 				var radius: float = 0.14 + 0.012 * end
 				row.append(Vector3(x + end * 0.4, top - 0.06 + cos(angle) * radius, RIDGE_Z + sin(angle) * radius))
 			rows.append(row)
-		_tiles.skin(rows, true)
+		# Seen from within only at the gable and where the roof is torn.
+		_tiles.skin(rows, x < west or x > WALL_X - 0.8)
 		x += 0.37
