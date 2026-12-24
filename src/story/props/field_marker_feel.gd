@@ -22,6 +22,10 @@ extends Resource
 ## head, m.
 @export var hold_height: float = 0.9
 @export var hold_along: float = 0.7
+## He comes up in so many heaves, each heard as it begins.
+@export var heaves: int = 3
+@export var heave_sound: SoundSet
+## His foot going back into the ground once he stands.
 @export var raise_sound: SoundSet
 
 @export_group("Falling")

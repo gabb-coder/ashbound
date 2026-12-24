@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SoundSet" load_steps=16 format=3]
+[gd_resource type="Resource" script_class="SoundSet" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://src/audio/sound_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://src/audio/sound_layer.gd" id="2_layer"]
@@ -9,9 +9,6 @@
 [ext_resource type="AudioStream" path="res://assets/audio/story/marker_creak_01.wav" id="7_marker_creak_01"]
 [ext_resource type="AudioStream" path="res://assets/audio/story/marker_creak_02.wav" id="8_marker_creak_02"]
 [ext_resource type="AudioStream" path="res://assets/audio/story/marker_creak_03.wav" id="9_marker_creak_03"]
-[ext_resource type="AudioStream" path="res://assets/audio/story/marker_tread_01.wav" id="10_marker_tread_01"]
-[ext_resource type="AudioStream" path="res://assets/audio/story/marker_tread_02.wav" id="11_marker_tread_02"]
-[ext_resource type="AudioStream" path="res://assets/audio/story/marker_tread_03.wav" id="12_marker_tread_03"]
 
 [sub_resource type="Resource" id="Layer_marker_seat"]
 script = ExtResource("2_layer")
@@ -25,24 +22,15 @@ max_distance = 50.0
 [sub_resource type="Resource" id="Layer_marker_creak"]
 script = ExtResource("2_layer")
 streams = Array[AudioStream]([ExtResource("7_marker_creak_01"), ExtResource("8_marker_creak_02"), ExtResource("9_marker_creak_03")])
-volume_db = -14.0
+volume_db = -20.0
 volume_variation_db = 2.0
 pitch_variation_semitones = 1.5
 full_volume_distance = 3.0
 max_distance = 45.0
 
-[sub_resource type="Resource" id="Layer_marker_tread"]
-script = ExtResource("2_layer")
-streams = Array[AudioStream]([ExtResource("10_marker_tread_01"), ExtResource("11_marker_tread_02"), ExtResource("12_marker_tread_03")])
-volume_db = -12.0
-volume_variation_db = 2.0
-pitch_variation_semitones = 1.5
-full_volume_distance = 2.0
-max_distance = 30.0
-
 [resource]
 script = ExtResource("1_set")
 id = &"marker_raise"
-layers = Array[ExtResource("2_layer")]([SubResource("Layer_marker_seat"), SubResource("Layer_marker_creak"), SubResource("Layer_marker_tread")])
+layers = Array[ExtResource("2_layer")]([SubResource("Layer_marker_seat"), SubResource("Layer_marker_creak")])
 quietest_db = -10.0
 hearing_radius = 10.0

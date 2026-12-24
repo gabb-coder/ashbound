@@ -121,6 +121,29 @@ func test_he_comes_up_with_the_hands_that_lift_him_and_falls_when_let_go() -> vo
 	assert_false(man.is_standing())
 
 
+## One heave as it begins and one at each further third of the way, by how far
+## up he is; his foot is heard going in when he stands, not before.
+func test_the_lifting_is_heard_as_he_comes_up() -> void:
+	_begin_chapter_two()
+	var now: float = NetManager.session_time()
+	Story.set_hold(&"raise.three", [ME], now, now + FIELD_FEEL.raise_seconds, false)
+	assert_eq(_heard.count(&"marker_lift"), 1, "as the hands take him")
+	await wait_seconds(FIELD_FEEL.raise_seconds * 0.5)
+	assert_eq(_heard.count(&"marker_lift"), 2)
+	assert_eq(_heard.count(&"marker_raise"), 0, "he does not stand yet")
+	(_level.get_holdable(&"raise.three").keep_progress as Callable).call(0.5)
+	Story.set_hold(&"raise.three", [], 0.0, 0.0, false)
+	await wait_seconds(0.2)
+	now = NetManager.session_time()
+	Story.set_hold(&"raise.three", [ME], now, now + FIELD_FEEL.raise_seconds * 0.5, false)
+	assert_eq(_heard.count(&"marker_lift"), 2, "tapping E is no louder")
+	await wait_seconds(FIELD_FEEL.raise_seconds * 0.5 - 0.1)
+	assert_eq(_heard.count(&"marker_lift"), 3)
+	_complete(&"raise.three")
+	assert_eq(_heard.count(&"marker_raise"), 1)
+	assert_eq(_heard.count(&"marker_lift"), 3)
+
+
 func test_whoever_comes_later_finds_each_as_the_story_has_him() -> void:
 	_begin_chapter_two()
 	_fell(_man(&"man.five"), Vector3.BACK)
@@ -142,6 +165,55 @@ func test_told_down_he_lies_and_told_up_he_waits_for_the_host() -> void:
 	assert_false(man.is_standing())
 	Story.change({&"man.four": &"up"})
 	assert_true(man.is_standing())
+
+
+## Combat tells a newcomer his health before the story says which way he fell.
+func test_told_of_his_health_first_he_still_lies_as_he_fell() -> void:
+	_begin_chapter_two()
+	var man: FieldMarker = _man(&"man.two")
+	var hold: Holdable = _level.get_holdable(&"raise.two")
+	_heard.clear()
+	man.drone.get_damageable().catch_up(0.0)
+	Story.change({&"man.two": &"down", &"man.two.lies": Vector3.BACK})
+	assert_gt(_head(man).z, 1.0, "his head")
+	assert_almost_eq(hold.global_position.z - man.global_position.z, FIELD_FEEL.hold_along, 0.01, "the hold")
+	assert_eq(man.get_angle(), man._topple.lying, "nothing falls")
+	assert_false(_heard.has(&"standing_man_fall"))
+
+
+## A friend may stand where his foot is. Nobody is moved: he is solid once
+## they have stepped away. Rounds meet him at once.
+func test_standing_up_he_throws_nobody_aside() -> void:
+	_begin_chapter_two()
+	var man: FieldMarker = _man(&"man.one")
+	var ground: StaticBody3D = StaticBody3D.new()
+	var under: CollisionShape3D = CollisionShape3D.new()
+	under.shape = BoxShape3D.new()
+	(under.shape as BoxShape3D).size = Vector3(8.0, 1.0, 8.0)
+	ground.add_child(under)
+	add_child_autofree(ground)
+	ground.global_position = man.global_position + Vector3.DOWN * 0.5
+	for off: float in [0.0, 0.1, 0.3]:
+		Story.change({&"man.one": &"down"})
+		var player: Player = preload("res://src/player/player.tscn").instantiate()
+		player.position = man.global_position + Vector3(off, 0.05, 0.0)
+		add_child_autofree(player)
+		await wait_physics_frames(20)
+		assert_almost_eq(player.global_position.y, man.global_position.y, 0.05, "on the ground")
+		var before: Vector3 = player.global_position
+		var worst: float = 0.0
+		_complete(&"raise.one")
+		assert_true(man.is_standing())
+		for tick: int in 20:
+			await get_tree().physics_frame
+			worst = maxf(worst, player.global_position.distance_to(before))
+			before = player.global_position
+		assert_lt(worst, 0.1, "%.1f m from his foot: %.2f m in one tick" % [off, worst])
+		assert_eq(man.drone.collision_layer, 0, "not solid yet")
+		player.place(WorldOrigin.to_world(man.global_position + Vector3(1.5, 0.05, 0.0)))
+		await wait_physics_frames(4)
+		assert_eq(man.drone.collision_layer, PhysicsLayers.ENEMY_BODY, "and then he is")
+		player.free()
 
 
 func test_the_last_man_is_silent_until_the_wind_and_one_hums_low() -> void:
