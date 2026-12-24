@@ -28,6 +28,9 @@ const STRIDE: float = 0.7
 ## One holds E at the coat from so far off at most, m.
 const COAT_REACH: float = 2.5
 const A_WAY_OFF: Vector2 = Vector2(300, -5)
+## How far their map reaches each way, m: beyond every place that sees the
+## yard but a few between the hills.
+const HALF: int = 112
 
 
 func test_the_map_is_that_of_the_farm_as_it_is_now() -> void:
@@ -36,7 +39,7 @@ func test_the_map_is_that_of_the_farm_as_it_is_now() -> void:
 	assert_eq(map.origin, MIDDLE)
 	var solids: Node3D = autofree(SOLIDS.instantiate())
 	var now: NavigationMeshSourceGeometryData3D = SiteNavBaking.gather(
-		manager.generator, MIDDLE, 80, solids
+		manager.generator, MIDDLE, HALF, solids
 	)
 	assert_eq(
 		NavSource.hash_of(now), map.source_hash,
@@ -52,7 +55,7 @@ func test_the_map_is_that_of_the_farm_as_it_is_now() -> void:
 func test_everywhere_they_go_is_on_it_and_joined() -> void:
 	var places: Dictionary[String, Vector2] = {
 		"coat": COAT, "tag": TAG, "gate": Vector2(-4, 2), "kitchen": Vector2(12, -6),
-		"byre": Vector2(-1, -17), "ledge road": Vector2(38, 5),
+		"byre": Vector2(-1, -17), "ledge road": Vector2(38, 5), "ledge": LEDGE, "behind the box": Vector2(105, -5),
 	}
 	for index: int in SPOTS.size():
 		places["spot %d" % index] = SPOTS[index]

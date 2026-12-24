@@ -6,7 +6,19 @@ extends AcreCase
 const SHOT: SoundSet = preload("res://src/audio/sets/rifle_fire.tres")
 const HOLE: SoundSet = preload("res://src/audio/sets/impact_stone.tres")
 const DOORWAY: Vector2 = Vector2(8.6, -6)
-const BEYOND_THE_MAP: Vector2 = Vector2(90, -5)
+const BEYOND_THE_MAP: Vector2 = Vector2(122, -5)
+const BEHIND_THE_BOX: Array[Vector2] = [
+	Vector2(84, -5), Vector2(88, -5), Vector2(100, -5), Vector2(112, -5), Vector2(118, -5),
+]
+## Aimed fire: for so long, s, a round every so many ticks, thirty of them
+## between reloads, half of which hit at so many metres.
+const AIMED_FOR: float = 60.0
+const ROUND_TICKS: int = 12
+const MAGAZINE_SECONDS: float = 6.0
+const RELOAD_SECONDS: float = 1.8
+const HALF_HIT_AT: float = 40.0
+const EYES: float = 1.62
+const CHEST: float = 0.72
 const DIRECTION: Resource = preload("res://src/story/content/ch2/direction.tres")
 const WIND: StringName = &"wind"
 const MUZZLE: float = 1.5
@@ -42,20 +54,88 @@ func test_shots_bring_all_three_to_the_shooter_not_to_the_bullet_holes() -> void
 func test_shots_from_beyond_their_map_leave_none_standing_in_sight() -> void:
 	set_fast(true)
 	var pack: Array[Monster] = await all_stand()
-	var stood: Dictionary[int, float] = {}
+	assert_gt(_off_map(BEYOND_THE_MAP), 4.0, "out there is none of it")
+	var nearest: Dictionary[int, float] = {}
+	var turned_to_it: Dictionary[int, bool] = {}
 	for shot: int in roundi(45.0 / SHOT_EVERY):
 		_fire(BEYOND_THE_MAP)
 		for tick: int in roundi(SHOT_EVERY * 60.0):
 			await get_tree().physics_frame
 			for monster: Monster in pack:
-				if offset_of(monster).distance_to(BEYOND_THE_MAP) < 20.0:
-					stood[monster.roster_number] = stood.get(monster.roster_number, 0.0) + 1.0 / 60.0
-	for number: int in stood:
-		assert_lt(stood[number], 10.0, "%d stood there" % number)
-	assert_eq(stood.size(), 3, "they do come to see")
-	var is_back: bool = await until(func() -> bool:
-		return pack.all(func(m: Monster) -> bool: return offset_of(m).x < 30.0), 20.0)
-	assert_true(is_back, "and go home")
+				var number: int = monster.roster_number
+				nearest[number] = minf(nearest.get(number, INF), offset_of(monster).distance_to(BEYOND_THE_MAP))
+				if monster.state == Id.INVESTIGATE:
+					turned_to_it[number] = true
+	assert_eq(turned_to_it.size(), 3, "they do hear it")
+	for number: int in nearest:
+		assert_gt(nearest[number], 60.0, "%d comes to be shot at the edge" % number)
+
+
+## How far `offset` is from the ground they can walk, across the ground, m.
+func _off_map(offset: Vector2) -> float:
+	var at: Vector3 = ground_at(offset)
+	var ground: Vector3 = farm.baker.closest_point(at)
+	return Vector2(ground.x - at.x, ground.z - at.z).length()
+
+
+## Behind the supply box and further back, with a line of fire to the yard:
+## whoever stays there and beats one of them has been bitten for it.
+func test_nobody_beats_them_from_behind_the_box_without_being_bitten() -> void:
+	for from: Vector2 in BEHIND_THE_BOX:
+		await _shoot_from(from)
+
+
+func _shoot_from(from: Vector2) -> void:
+	set_fast(false)
+	Combat.player_health.reset()
+	var pack: Array[Monster] = await all_stand()
+	var player: Player = person(from)
+	set_fast(true)
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 3
+	var whole: float = Combat.player_health.get_health(LOCAL)
+	var is_bitten: bool = false
+	var beaten: int = 0
+	for tick: int in roundi(AIMED_FOR * 60.0):
+		var is_loaded: bool = fmod(tick / 60.0, MAGAZINE_SECONDS + RELOAD_SECONDS) < MAGAZINE_SECONDS
+		if tick % ROUND_TICKS == 0 and is_loaded:
+			_aim_at_nearest(player, from, pack, rng)
+		await get_tree().physics_frame
+		is_bitten = is_bitten or Combat.player_health.get_health(LOCAL) < whole
+		beaten = pack.filter(func(m: Monster) -> bool:
+			return not is_instance_valid(m) or m.has_given_up() or not m.damageable.is_alive()).size()
+		if is_bitten:
+			break
+	gut.p("From %s: bitten %s, %d beaten by then" % [from, is_bitten, beaten])
+	assert_true(is_bitten or beaten == 0, "%d beaten from %s and never bitten" % [beaten, from])
+	player.free()
+	animals.send_home_all()
+	status = {}
+	await pass_time(0.5)
+
+
+## One round at the nearest in the open, which hits the less often the further
+## off it is; the first is only a noise if there is none.
+func _aim_at_nearest(
+	player: Player, from: Vector2, pack: Array[Monster], rng: RandomNumberGenerator
+) -> void:
+	var eye: Vector3 = player.global_position + Vector3.UP * EYES
+	var foe: Monster = null
+	for monster: Monster in pack:
+		if monster.has_given_up() or not monster.damageable.is_alive():
+			continue
+		var chest: Vector3 = WorldOrigin.to_local(monster.get_world_position() + Vector3.UP * CHEST)
+		if WorldRay.is_blocked(player.get_world_3d().direct_space_state, eye, chest):
+			continue
+		if foe == null or offset_of(monster).distance_to(from) < offset_of(foe).distance_to(from):
+			foe = monster
+	_fire(from)
+	if foe == null:
+		return
+	var far: float = offset_of(foe).distance_to(from)
+	if rng.randf() < clampf(HALF_HIT_AT * 0.5 / far, 0.05, 0.9):
+		var way: Vector3 = WorldOrigin.to_local(foe.get_world_position()) - player.global_position
+		Combat.damage_target(foe.get_target_id(), 20.0, &"body", LOCAL, way.normalized())
 
 
 ## From rooms where the way in is one doorway, several times over.

@@ -57,9 +57,15 @@ func _lead(brain: MonsterBrain, since: float) -> Percept:
 	if brain.now() >= brain.shuns_until:
 		return Leads.lead(brain.percepts, brain.perception.memory, since)
 	var within: Array[Percept] = brain.percepts.filter(
-		func(percept: Percept) -> bool: return not _is_off_map(brain, percept.position)
+		func(percept: Percept) -> bool: return not _is_off_map(
+			brain, _further_out(brain, percept.position, brain.archetype.off_map_doubt))
 	)
 	return Leads.lead(within, brain.perception.memory, since)
+
+
+## `point`, moved `by` m away from its home.
+static func _further_out(brain: MonsterBrain, point: Vector3, by: float) -> Vector3:
+	return point + (point - brain.home).normalized() * by
 
 
 ## Whether `point` is too far beyond the ground it can walk to be worth

@@ -10,9 +10,10 @@ extends MonsterState
 ## with no way there), it goes to SEARCH round it. A kind that
 ## digs goes from a sound it cannot leave alone (LURE) to DIG instead, once it
 ## is near and there is a place at a wall there for it. A player it spots sends
-## it to HOWL or HUNT. A kind that does not wait for ever at the edge of the
-## ground it can walk (off_map_seconds) runs home from there instead, and
-## until it is there no shot or hit turns it round.
+## it to HOWL or HUNT. A kind that keeps to the ground it can walk
+## (off_map_seconds) does not go after what is beyond that: it only looks
+## that way for so long, wherever it is, and runs home, and until it is there
+## no shot or hit turns it round.
 
 var _point: Vector3 = Vector3.INF
 var _kind: int = Percept.Kind.NONE
@@ -20,11 +21,11 @@ var _kind: int = Percept.Kind.NONE
 var _moves_at: float = INF
 ## The last tick's Perception clock: suspicions newer than this move it.
 var _since: float = -INF
-## The edge of the ground it can walk, where that ends short of the point;
-## INF where it does not. When it came near there, now(); INF before that. And
-## whether it has had enough of that and runs home.
-var _edge: Vector3 = Vector3.INF
-var _at_edge_at: float = INF
+## Whether the point is beyond the ground it can walk; since when it stands
+## and looks that way, now(), INF before that; and whether it has had enough
+## of that and runs home.
+var _is_beyond: bool = false
+var _looks_since: float = INF
 var _goes_home: bool = false
 
 
@@ -33,7 +34,7 @@ func enter(brain: MonsterBrain) -> void:
 	_kind = brain.monster.state_aux
 	_moves_at = brain.now() + brain.archetype.notice_seconds
 	_since = brain.perception.now()
-	_at_edge_at = INF
+	_looks_since = INF
 	_goes_home = false
 
 
@@ -55,8 +56,8 @@ func tick(brain: MonsterBrain, delta: float) -> void:
 	var reached: bool = _off(brain.position, _point) <= brain.settings.reach_point_distance
 	if _picks_place(brain, off, reached):
 		return
-	if _edge.is_finite() and _off(brain.position, _edge) <= brain.archetype.off_map_margin:
-		_wait_at_edge(brain, delta)
+	if _is_beyond:
+		_look_that_way(brain, delta)
 		return
 	if not reached:
 		reached = brain.steering.move_to(_point, _speed(brain.archetype), delta)
@@ -71,21 +72,25 @@ func look_target(_brain: MonsterBrain) -> Vector3:
 
 func _aim(brain: MonsterBrain, point: Vector3) -> void:
 	_point = point
-	_edge = brain.steering.ground_point(point) if _is_off_map(brain, point) else Vector3.INF
+	# From far off it may have heard it further out than it was: only what is
+	# out there all the same is given up.
+	var misheard: float = brain.archetype.perception.localization_error_fraction * _off(brain.position, point)
+	_is_beyond = _is_off_map(brain, _further_out(brain, point, -misheard))
 
 
 static func _off(from: Vector3, to: Vector3) -> float:
 	return Vector2(to.x - from.x, to.z - from.z).length()
 
 
-## It cannot get at what it hears out there. After a while it leaves it.
-func _wait_at_edge(brain: MonsterBrain, delta: float) -> void:
-	_at_edge_at = minf(_at_edge_at, brain.now())
-	if brain.now() < _at_edge_at + brain.archetype.off_map_seconds:
+## It cannot get at what it hears out there, and to go and stand at the edge
+## would only show it to whoever shoots from there.
+func _look_that_way(brain: MonsterBrain, delta: float) -> void:
+	_looks_since = minf(_looks_since, brain.now())
+	if brain.now() < _looks_since + brain.archetype.off_map_seconds:
 		brain.steering.stand(delta)
 		return
 	brain.shuns_until = brain.now() + brain.archetype.off_map_shuns
-	_at_edge_at = INF
+	_looks_since = INF
 	_goes_home = true
 	_aim(brain, brain.home)
 	_kind = Percept.Kind.THREAT

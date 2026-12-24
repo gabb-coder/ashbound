@@ -4,7 +4,7 @@ extends SceneTree
 ##   godot --headless --path . -s tools/story/bake_site_nav.gd -- \
 ##     --scene=res://src/world/story/cold_acre_solids.tscn \
 ##     --sites=res://src/world/sites/story_sites.tres --at=-620,-600 \
-##     --half=80 --out=res://assets/story/nav/cold_acre.res
+##     --half=112 --out=res://assets/story/nav/cold_acre.res
 ##
 ## --scene is the place's solids, its own (0, 0, 0) being the ground at --at
 ## (canonical x and z, whole metres). Left out, only the land is baked.
