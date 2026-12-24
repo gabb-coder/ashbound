@@ -13,6 +13,8 @@ extends Node
 ##   careful  from the ledge into the house by the north door; rings the water
 ##            house from the doorway, looks at the coat while they dig, and
 ##            goes along the drag marks to the note
+##   miss     the same, but its round goes into the house's own wall: they come
+##            to the shot, and it defends itself from the kitchen
 ##   in       goes in from the yard by the west doorway
 ##   ring     rings the barn from the ledge and watches
 ##   walk     walks over the tiles to the coat, ringing nothing, and defends
@@ -31,12 +33,15 @@ const MIDDLE: Vector3 = Vector3(-620, 14, -600)
 const NUMBERS: PackedInt32Array = [7, 8, 9]
 const LEDGE: Vector2 = Vector2(75, -5)
 const NORTH_DOOR: Vector2 = Vector2(9.5, -14.5)
-const KITCHEN: Vector2 = Vector2(9.8, -6)
+## From where the doorway's middle is on the line to the water house.
+const KITCHEN: Vector2 = Vector2(9.8, -5.7)
 const DOORWAY: Vector2 = Vector2(6.6, -6)
 const COAT: Vector2 = Vector2(-11.2, -5.2)
 const GATE: Vector2 = Vector2(-4, 3.5)
 const TAG: Vector2 = Vector2(22, 28)
 const SHEET: Vector3 = Vector3(-9.5, 5, 29)
+## Beside the west doorway, seen from inside: no tin.
+const HOUSE_WALL: Vector3 = Vector3(8.0, 1.6, -4.2)
 const WATER_WALL: Vector3 = Vector3(-30.5, 1.9, -13.4)
 const BARN_WALL: Vector3 = Vector3(5, 2.5, 26)
 const COLOURS: Dictionary[StringName, Color] = {
@@ -114,6 +119,26 @@ func _ready() -> void:
 
 
 func _play_careful() -> void:
+	await _into_the_kitchen()
+	await _ring(WATER_WALL)
+	await _until(func() -> bool: return _digging() == 3, 14.0)
+	_log("they_dig", "n=%d" % _digging())
+	await _walk([DOORWAY, Vector2(0, -5.5), COAT], &"")
+	await _wait(1.5)
+	_log("coat_seen")
+	await _walk([Vector2(-6, 0), GATE, Vector2(7, 13), TAG], &"")
+	_log("at_the_note")
+	await _wait(6.0)
+
+
+func _play_miss() -> void:
+	await _into_the_kitchen()
+	await _ring(HOUSE_WALL)
+	await _until(func() -> bool: return _hunting() > 0, 10.0)
+	await _defend()
+
+
+func _into_the_kitchen() -> void:
 	await _walk([Vector2(38, 3), Vector2(27, -14)], &"")
 	await _walk([NORTH_DOOR + Vector2(0, -2.5)], &"crouch")
 	# The animals' map has no way through this door. Crouched, its step can
@@ -124,15 +149,6 @@ func _play_careful() -> void:
 	await _walk([Vector2(9.5, -9), KITCHEN], &"crouch")
 	_walker.is_straight = false
 	await _wait(1.5)
-	await _ring(WATER_WALL)
-	await _until(func() -> bool: return _digging() == 3, 14.0)
-	_log("they_dig", "n=%d" % _digging())
-	await _walk([DOORWAY, Vector2(0, -5.5), COAT], &"")
-	await _wait(1.5)
-	_log("coat_seen")
-	await _walk([Vector2(-6, 0), GATE, Vector2(7, 13), TAG], &"")
-	_log("at_the_note")
-	await _wait(6.0)
 
 
 func _play_ring() -> void:
@@ -164,7 +180,12 @@ func _play_crouch() -> void:
 
 func _play_sprint() -> void:
 	await _to_the_doorway()
-	await _walk([DOORWAY, Vector2(0, -5.5), COAT, GATE, Vector2(7, 13), TAG], &"sprint")
+	await _walk([DOORWAY, Vector2(0, -5.5), COAT], &"sprint")
+	# As long as one holds E at the coat.
+	await _wait(1.5)
+	_log("coat_seen")
+	await _walk([GATE, Vector2(7, 13), TAG], &"sprint")
+	_log("at_the_note")
 	await _walk([Vector2(38, 6), LEDGE], &"sprint")
 	await _wait(5.0)
 
