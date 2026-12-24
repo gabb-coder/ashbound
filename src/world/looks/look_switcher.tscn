@@ -1,3 +1,10 @@
-[gd_scene format=3]
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/world/looks/look_switcher.gd" id="1_switcher"]
 
 [node name="LookSwitcher" type="Node"]
+script = ExtResource("1_switcher")
+
+[node name="SkySun" type="DirectionalLight3D" parent="."]
+visible = false
+sky_mode = 2

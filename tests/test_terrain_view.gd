@@ -154,6 +154,35 @@ func test_rock_starts_where_the_ground_says() -> void:
 	assert_lt(facing.x, facing.y, str(terrain.rock_slope_full))
 
 
+func test_levelled_ground_has_no_cracks_and_free_roam_has_them_all() -> void:
+	_look_from(on_ground(FAR))
+	view._process(TICK)
+	assert_eq(view._look.get_shader_parameter(TerrainView.LEVELLED_COUNT), 0, "free roam")
+	assert_eq(_cracking(Vector2(-620, -600)), 1.0)
+	GameState.enter_world(GameState.WorldKind.STORY, manager.story_sites.world_seed)
+	manager._process(TICK)
+	view._process(TICK)
+	assert_eq(_cracking(Vector2(-620, -600)), 0.0, "the middle of the farm")
+	assert_eq(_cracking(Vector2(-581, -600)), 0.0, "its last level metre")
+	assert_between(_cracking(Vector2(-567, -600)), 0.01, 0.99, "where it goes over into the hill")
+	assert_eq(_cracking(Vector2(-545, -605)), 1.0, "the last man's ledge")
+	assert_eq(_cracking(Vector2(-125, -934)), 0.0, "the far end of a cutting")
+	GameState.enter_world(GameState.WorldKind.FREE, SEED)
+
+
+## The same sum as cracking_at() in terrain_tile.gdshader, with its uniforms.
+func _cracking(at: Vector2) -> float:
+	var places: PackedVector4Array = view._look.get_shader_parameter(TerrainView.LEVELLED_PLACES)
+	var reach: PackedVector2Array = view._look.get_shader_parameter(TerrainView.LEVELLED_REACH)
+	var share: float = 1.0
+	for i: int in view._look.get_shader_parameter(TerrainView.LEVELLED_COUNT):
+		var off: Vector2 = at - Vector2(places[i].x, places[i].y)
+		var run: Vector2 = Vector2(places[i].z, places[i].w)
+		var along: float = clampf(off.dot(run) / maxf(run.dot(run), 1.0), 0.0, 1.0)
+		share = minf(share, smoothstep(reach[i].x, reach[i].y, (off - along * run).length()))
+	return share
+
+
 func _look_from(canonical: Vector3) -> void:
 	if manager == null:
 		stream()
