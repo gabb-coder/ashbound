@@ -177,6 +177,41 @@ func test_one_who_went_to_the_menu_finds_no_card_after_it() -> void:
 	assert_false(GameState.menu_open)
 
 
+func test_a_menu_over_the_card_has_the_keys_and_gives_them_back() -> void:
+	# The host's session ends while everyone looks at the card, say.
+	await _end()
+	_add_menu(true)
+	press_key(_card(), KEY_ENTER)
+	press_key(_card(), KEY_ESCAPE)
+	assert_true(_card().is_up())
+	assert_eq(Story.state.flag(StoryState.CHAPTER), &"ch1", "Enter was meant for the menu")
+	_menu.set_open(false)
+	await wait_process_frames(2)
+	assert_true(GameState.menu_open, "the card has the game again")
+	assert_eq(_card().get_node("%Choices").marked(), EndChoices.Choice.GO_ON)
+	press_key(_card(), KEY_ENTER)
+	assert_eq(Story.state.flag(StoryState.CHAPTER), &"ch2")
+
+
+func test_losing_the_mouse_in_a_browser_opens_the_menu_over_the_black() -> void:
+	Story.state = StoryChapters.prepared(&"ch2")
+	make_hud()
+	_menu = MENU_SCENE.instantiate()
+	_menu.open_on_start = false
+	_menu.in_browser = true
+	add_child(_menu)
+	var pointer: BrowserPointer = _menu.find_children("*", "BrowserPointer", true, false)[0]
+	pointer.set_held(true)
+	pointer.set_held(false)
+	assert_true(_menu.is_open())
+	assert_true(_opening().is_black())
+	assert_lt((parts.get_node(^"Cards") as CanvasLayer).layer, _menu.layer, "under the menu")
+	_opening()._show_at(_opening().least_seconds)
+	press_key(_opening(), KEY_W)
+	_opening()._show_at(_opening().least_seconds + 0.1)
+	assert_true(_opening().is_black(), "a key pressed in the menu does not lift it")
+
+
 func test_a_chapter_started_from_the_menu_opens_on_black_at_once() -> void:
 	Story.state = StoryChapters.prepared(&"ch2")
 	make_hud()

@@ -93,7 +93,7 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not _is_up or not _is_key_press(event):
+	if not _is_up or not _is_key_press(event) or LobbyMenu.is_open_in(get_tree()):
 		return
 	if can_answer() and _is_moving_the_mark(event):
 		return
@@ -212,6 +212,9 @@ func _take_over() -> void:
 		return
 	if _is_up:
 		GameState.menu_open = true
+		if _choices.visible:
+			# What was marked lost its mark to the menu.
+			_choices.mark_first()
 	else:
 		_look()
 
