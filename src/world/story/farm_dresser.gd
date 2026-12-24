@@ -1,7 +1,7 @@
 class_name FarmDresser
 extends RefCounted
 ## The north side of the kitchen at Cold Acre, between the door and the
-## window: two shelves of jars and plates, the curtains tied back, the broom
+## window: two shelves of jars and plates, the curtains, the broom
 ## stood by the door after the floor was swept, a rag rug, a bucket turned
 ## over.
 
@@ -11,6 +11,16 @@ const WALL_Z: float = -11.05
 const SHELF: Vector2 = Vector2(10.45, 12.15)
 const HEIGHTS: Array[float] = [1.42, 1.8]
 const DEEP: float = 0.21
+## The curtains: how far below the sill they hang, how far from the wall, m,
+## how many folds of what depth, m, and how far down the tie is (0 to 1).
+const CURTAIN: Color = Color(0.2, 0.24, 0.29)
+const BELOW_SILL: float = 0.34
+const ROD_OUT: float = 0.105
+const FOLDS: float = 3.4
+const FOLD: float = 0.038
+const FOLD_COLUMNS: int = 16
+const FOLD_ROWS: int = 6
+const TIE: float = 0.5
 
 var _plan: FarmPlan
 var _wood: FarmMesh
@@ -80,41 +90,42 @@ func _fill_shelves() -> void:
 	_ware.frame = Transform3D.IDENTITY
 
 
-## Each side gathered to the wall by a tie at a third of its height.
+## The one to the west still tied back, the other let down: two lengths of the
+## blue the double bed has, deep in folds, to below the sill.
 func _hang_curtains() -> void:
 	var under: AABB = _plan.box("House/Walls/UnderWindow")
 	var top: float = _plan.box("House/Walls/OverWindow").position.y + 0.08
-	var low: float = under.end.y - 0.12
-	var z: float = WALL_Z + 0.06
+	var low: float = under.end.y - BELOW_SILL
+	var z: float = WALL_Z + ROD_OUT
 	_ware.tint = FarmKitchen.IRON
 	_ware.gloss = 0.2
-	_ware.board(Vector3(under.position.x - 0.2, top, z), Vector3(under.end.x + 0.2, top, z), 0.014, 0.014, Vector3.UP)
+	_ware.board(Vector3(under.position.x - 0.26, top, z), Vector3(under.end.x + 0.26, top, z), 0.016, 0.016, Vector3.UP)
 	_cloth.ash = 0.1
 	for side: float in [-1.0, 1.0]:
-		var outer: float = under.get_center().x + side * (under.size.x * 0.5 + 0.13)
+		var is_tied: bool = side < 0.0
+		var outer: float = under.get_center().x + side * (under.size.x * 0.5 + 0.2)
 		var rows: Array[PackedVector3Array] = []
-		for step: int in 9:
-			var down: float = step / 8.0
-			var y: float = lerpf(top + 0.015, low, down)
-			# Drawn in at the tie, loose again below it.
-			var gathered: float = exp(-pow((down - 0.62) / 0.16, 2.0))
-			var wide: float = lerpf(lerpf(0.42, 0.3, down), 0.09, gathered)
-			var row: PackedVector3Array = PackedVector3Array()
-			for column: int in 13:
-				var across: float = column / 12.0
-				var fold: float = 0.02 * sin(across * 26.0 + down * 1.4) * lerpf(1.0, 0.6, gathered)
-				row.append(Vector3(outer - side * across * wide, y, z + fold + 0.006))
-			rows.append(row)
 		var tints: PackedColorArray = PackedColorArray()
-		for step: int in 9:
-			for column: int in 13:
-				var band: float = 0.72 if step == 7 else 1.0
-				tints.append(Color(0.52 * band, 0.44 * band, 0.31 * band))
+		for step: int in FOLD_ROWS + 1:
+			var down: float = float(step) / FOLD_ROWS
+			var y: float = lerpf(top + 0.02, low, down)
+			# Drawn in at the tie, loose again below it.
+			var gathered: float = exp(-pow((down - TIE) / 0.17, 2.0)) if is_tied else 0.0
+			var wide: float = lerpf(lerpf(0.46, 0.36, down) if is_tied else lerpf(0.33, 0.39, down), 0.1, gathered)
+			var row: PackedVector3Array = PackedVector3Array()
+			for column: int in FOLD_COLUMNS + 1:
+				var across: float = float(column) / FOLD_COLUMNS
+				var turn: float = across * TAU * FOLDS + 0.7 * sin(down * 2.4 + side)
+				var deep: float = FOLD * lerpf(0.75, 1.0, down) * lerpf(1.0, 0.45, gathered)
+				row.append(Vector3(outer - side * across * wide, y, z + deep * sin(turn) + 0.006))
+				# Faded where it stands out, dark in the folds.
+				var light: float = lerpf(0.5, 1.12, 0.5 + 0.5 * sin(turn))
+				tints.append(Color(CURTAIN.r * light, CURTAIN.g * light, CURTAIN.b * light))
+			rows.append(row)
 		_cloth.skin(rows, true, tints)
-		_cloth.tint = Color(0.42, 0.2, 0.15)
-		_cloth.box(
-			Vector3(outer - side * 0.045, lerpf(top, low, 0.62), z + 0.004), Vector3(0.105, 0.028, 0.06), Basis.IDENTITY, 0.003
-		)
+		if is_tied:
+			_cloth.tint = Color(0.42, 0.2, 0.15)
+			_cloth.box(Vector3(outer - side * 0.05, lerpf(top, low, TIE), z + 0.004), Vector3(0.115, 0.03, 0.085), Basis.IDENTITY, 0.003)
 
 
 func _stand_broom() -> void:

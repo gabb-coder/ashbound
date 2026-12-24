@@ -5,6 +5,7 @@ extends Node3D
 ## ammunition. It does with them what the real props do, all of it taken
 ## from the story's state, and nothing for the eye.
 
+const AMMO_SOUND: SoundSet = preload("res://src/audio/sets/rifle_mag_in.tres")
 const LIDS: Array[StringName] = [&"lid.a", &"lid.b", &"lid.c"]
 const VENT: StringName = &"vent.two"
 const PACKED: StringName = &"vent.two.packed"
@@ -41,6 +42,7 @@ func _ready() -> void:
 	_add_vent()
 	var ammo: Holdable = add_thing(&"ammo", "Take ammunition", AMMO_SECONDS, ammo_at)
 	ammo.completed.connect(_on_ammo_taken)
+	HoldSound.put_on(ammo, AMMO_SOUND, "taking ammunition", AmmoStore.MAGAZINE_SECONDS)
 	EventBus.story_carry_changed.connect(_on_carry_changed)
 	for lid: StringName in LIDS:
 		var carry: StoryCarry = Story.get_carry(lid)

@@ -5,21 +5,25 @@ extends RefCounted
 ## often as one likes, with free hands.
 
 
+## One magazine goes into its pouch in this time, s.
+const MAGAZINE_SECONDS: float = 0.65
+
+
 ## Has `hold` give ammunition under the name `id`, taking `seconds`, with
-## `sound` as it is taken.
+## `sound` for each magazine that is taken.
 static func open(hold: Holdable, id: StringName, seconds: float, sound: SoundSet) -> void:
 	hold.id = id
 	hold.prompt = "Take ammunition"
 	hold.seconds = seconds
 	hold.is_open_to = func(peer_id: int) -> bool: return Story.carried_by(peer_id) == &""
 	hold.completed.connect(
-		func(peer_ids: PackedInt32Array) -> void: _hand_out(hold, peer_ids, sound)
+		func(peer_ids: PackedInt32Array) -> void: _hand_out(hold, peer_ids)
 	)
+	HoldSound.put_on(hold, sound, "taking ammunition", MAGAZINE_SECONDS)
 
 
 ## Every peer is told, and each fills up its own player's weapon.
-static func _hand_out(hold: Holdable, peer_ids: PackedInt32Array, sound: SoundSet) -> void:
-	Sounds.make(sound, WorldOrigin.to_world(hold.global_position), 1.0, 0, "taking ammunition")
+static func _hand_out(hold: Holdable, peer_ids: PackedInt32Array) -> void:
 	for node: Node in hold.get_tree().get_nodes_in_group(Player.GROUP):
 		var player: Player = node as Player
 		if player == null or not player.is_local():

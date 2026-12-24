@@ -28,6 +28,18 @@ func test_each_keeps_its_name_and_its_reach_and_is_layered() -> void:
 		assert_eq(sound.get_problems(), PackedStringArray(), "%s is sound" % id)
 
 
+func test_a_man_is_heard_all_the_while_he_is_lifted() -> void:
+	var feel: FieldMarkerFeel = load("res://src/story/props/field_marker_feel.tres")
+	assert_almost_eq(_longest(_set_named(&"marker_lift")), feel.raise_seconds, 0.3)
+
+
+func test_a_falling_man_is_quieter_than_a_shot() -> void:
+	# What that comes to in dB(A), tests/manual/acre_sounds_capture.sh measures.
+	var fall: SoundLayer = _set_named(&"standing_man_fall").layers[0]
+	assert_lte(fall.volume_db, -4.0)
+	assert_lte(fall.full_volume_distance, 3.0)
+
+
 func test_tin_rings_on_and_a_tile_cracks_dry() -> void:
 	assert_gt(_longest(_set_named(&"impact_tin")), 2.0)
 	assert_gt(_longest(_set_named(&"impact_tin_roof")), 2.0)

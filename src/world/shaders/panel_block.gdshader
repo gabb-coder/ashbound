@@ -8,6 +8,8 @@ shader_type spatial;
 #include "res://src/world/shaders/world_lattice.gdshaderinc"
 
 global uniform vec3 world_origin_offset;
+/** How far Compatibility is told that it works in sRGB here: at 1 a block is as bright there as in the other renderers, at 0 albedo_gain is laid on the sRGB value, which makes it several times too bright. The Look's. */
+global uniform float block_gain_linear;
 
 group_uniforms surface;
 /** Surface albedo (sRGB photo). */
@@ -83,7 +85,12 @@ void fragment() {
 
 	vec2 uv = coord / tile_m + seed * 17.0;
 	vec3 albedo = texture(surface_albedo, uv).rgb;
-	albedo = mix(vec3(dot(albedo, LUMA)), albedo, saturation) * albedo_gain;
+	vec3 gain = albedo_gain;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	// Compatibility works in sRGB until after this shader (gles3/shaders/scene.glsl).
+	gain = mix(gain, pow(gain, vec3(1.0 / 2.2)), block_gain_linear);
+#endif
+	albedo = mix(vec3(dot(albedo, LUMA)), albedo, saturation) * gain;
 	vec3 arm = texture(surface_arm, uv).rgb;
 	vec2 n_xy = texture(surface_normal, uv).xy * 2.0 - 1.0;
 	vec3 n_ts = vec3(n_xy * normal_strength, sqrt(max(0.0, 1.0 - dot(n_xy, n_xy))));

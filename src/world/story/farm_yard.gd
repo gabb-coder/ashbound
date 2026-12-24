@@ -22,7 +22,7 @@ const TILE: Vector2 = Vector2(0.24, 0.31)
 @export var drag_half_width: float = 0.42
 @export var coat_radius: float = 0.75
 ## Pieces are drawn no further than this, m.
-@export var pieces_seen_to: float = 120.0
+@export var pieces_seen_to: float = 41.0
 
 var _plan: FarmPlan
 
@@ -117,7 +117,7 @@ func _strew_pieces() -> void:
 	var strewn: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	strewn.name = "Pieces"
 	strewn.multimesh = many
-	strewn.visibility_range_end = pieces_seen_to
+	FarmMesh.end_at(strewn, pieces_seen_to)
 	add_child(strewn)
 
 

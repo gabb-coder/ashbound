@@ -9,7 +9,8 @@ Reads looks/<name>.json, what is asked for: haze.py says what its words mean, an
     haze_dust       share of its red, green and blue light that the haze near the
                     ground keeps once dust lies in it. It reddens the fog and the
                     band above the horizon and leaves the sky overhead alone
-    sun_azimuth, horizon_band, exposure
+    sun_azimuth, horizon_band, exposure, haze_glow_share, sun_halo,
+    sun_halo_reach, sun_bloom, sun_bloom_reach, crack_shine, block_gain_linear
                     as in look.gd
     keep            false to print the numbers and write nothing
 --run follows the light (haze.py) and keeps what it finds in looks/<name>.grid.json;
@@ -48,6 +49,9 @@ HAZE_FROM = 83.0
 LOW_FROM = 70.0
 LOW_WEIGHT = 3.0
 SCATTER_POWER = 8.0
+# Not the model's: chosen in the game, beside the other renderer.
+BY_EYE = ("haze_glow_share", "sun_halo", "sun_halo_reach", "sun_bloom", "sun_bloom_reach",
+          "crack_shine", "block_gain_linear")
 
 
 class Pieces:
@@ -175,6 +179,7 @@ def make_numbers(asked, grid):
         "perez_a": sky["a"], "perez_b": sky["b"], "perez_c": sky["c"], "perez_d": sky["d"],
         "perez_e": sky["e"], "perez_scale": sky["scale"], "sky_irradiance_ratio": sky_ratio,
         "horizon_band": asked["horizon_band"], "exposure": asked["exposure"],
+        **{name: asked[name] for name in BY_EYE},
     }
     rounded = {}
     for name, value in numbers.items():

@@ -89,6 +89,8 @@ material = SubResource("StandardMaterial3D_plate")
 top_radius = 0.4
 bottom_radius = 0.44
 height = 0.06
+radial_segments = 32
+rings = 0
 
 [sub_resource type="TorusMesh" id="TorusMesh_BaseRing"]
 material = SubResource("StandardMaterial3D_hazard")
@@ -102,23 +104,31 @@ material = SubResource("StandardMaterial3D_dark")
 top_radius = 0.1
 bottom_radius = 0.16
 height = 0.4
+radial_segments = 32
+rings = 0
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_Body"]
 material = SubResource("StandardMaterial3D_plate")
 radius = 0.3
 height = 1.02
+radial_segments = 32
+rings = 4
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_Belt"]
 material = SubResource("StandardMaterial3D_dark")
 top_radius = 0.315
 bottom_radius = 0.315
 height = 0.07
+radial_segments = 32
+rings = 0
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_Collar"]
 material = SubResource("StandardMaterial3D_dark")
 top_radius = 0.2
 bottom_radius = 0.29
 height = 0.1
+radial_segments = 32
+rings = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_PauldronLeft"]
 material = SubResource("StandardMaterial3D_plate")
@@ -162,6 +172,10 @@ mesh = SubResource("CylinderMesh_Base")
 
 [node name="BaseRing" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.065, 0)
+cast_shadow = 0
+visibility_range_end = 41.0
+visibility_range_end_margin = 4.0
+visibility_range_fade_mode = 1
 mesh = SubResource("TorusMesh_BaseRing")
 
 [node name="Stem" type="MeshInstance3D" parent="."]
@@ -174,6 +188,10 @@ mesh = SubResource("CapsuleMesh_Body")
 
 [node name="Belt" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+cast_shadow = 0
+visibility_range_end = 90.0
+visibility_range_end_margin = 5.0
+visibility_range_fade_mode = 1
 mesh = SubResource("CylinderMesh_Belt")
 
 [node name="Collar" type="MeshInstance3D" parent="."]
@@ -194,10 +212,17 @@ mesh = SubResource("SphereMesh_Head")
 
 [node name="EyeBand" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, -0.125)
+cast_shadow = 0
+visibility_range_end = 90.0
+visibility_range_end_margin = 5.0
+visibility_range_fade_mode = 1
 mesh = SubResource("BoxMesh_EyeBand")
 
 [node name="Fin" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.03)
+visibility_range_end = 90.0
+visibility_range_end_margin = 5.0
+visibility_range_fade_mode = 1
 mesh = SubResource("BoxMesh_Fin")
 
 [node name="Core" type="MeshInstance3D" parent="."]

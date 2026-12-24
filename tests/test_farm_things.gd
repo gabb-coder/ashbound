@@ -66,10 +66,43 @@ func test_the_coat_is_looked_at_once() -> void:
 	_begin(&"tile_yard")
 	assert_true(_is_open(&"look.coat"))
 	assert_eq(_level.get_holdable(&"look.coat").seconds, 1.5)
+	_hold(&"look.coat", 1.5)
+	assert_eq(_heard.count(&"coat_cloth"), 1, "it begins as the hands do")
+	assert_eq(Story.state.flag(&"coat"), &"unseen")
 	_complete(&"look.coat")
 	assert_eq(Story.state.flag(&"coat"), &"seen")
-	assert_eq(_heard.count(&"coat_cloth"), 1)
+	assert_eq(_heard.count(&"coat_cloth"), 1, "and is over with them")
 	assert_false(_is_open(&"look.coat"))
+
+
+func test_what_takes_long_is_heard_for_as_long() -> void:
+	_begin(&"uphill")
+	_hold(&"dress.supply", 3.0)
+	_hold(&"dress.supply", 3.0, [ME, 77])
+	assert_eq(_heard.count(&"dress_wound"), 1, "whoever joins in begins nothing anew")
+	await wait_seconds(1.7)
+	assert_eq(_heard.count(&"dress_wound"), 2, "another strip")
+	_let_go(&"dress.supply")
+	await wait_seconds(1.6)
+	assert_eq(_heard.count(&"dress_wound"), 2, "nobody is at it")
+
+
+func test_who_lets_go_is_not_heard_to_the_end_nor_by_tapping() -> void:
+	_begin(&"marks")
+	var cut: Array[StringName] = []
+	var note_cut: Callable = func(sound: SoundSet, _at: Vector3) -> void: cut.append(sound.id)
+	EventBus.noise_cut.connect(note_cut)
+	for tap: int in 3:
+		_hold(&"read.tag", 1.0)
+		_let_go(&"read.tag")
+	EventBus.noise_cut.disconnect(note_cut)
+	assert_eq(_heard.count(&"note_paper"), 1, "tapping E is no louder")
+	assert_has(cut, &"note_paper")
+
+
+func test_the_note_can_be_read_from_a_little_way_off() -> void:
+	var paper: StandardMaterial3D = load("res://src/story/props/materials/note_paper.tres")
+	assert_true(paper.albedo_texture.get_image().has_mipmaps(), "or its writing glitters")
 
 
 func test_the_note_read_in_its_time_is_left_to_the_story_to_print() -> void:
@@ -107,6 +140,9 @@ func test_the_box_gives_ammunition_to_free_hands_and_dresses_only_the_hurt() -> 
 	_begin(&"uphill")
 	assert_true(_is_open(&"ammo.supply"))
 	assert_false(_is_open(&"dress.supply"), "nobody is hurt")
+	_hold(&"ammo.supply", 2.0)
+	assert_eq(_heard.count(&"rifle_mag_in"), 1, "it begins as the hands do")
+	_let_go(&"ammo.supply", true)
 	_complete(&"ammo.supply")
 	assert_eq(_heard.count(&"rifle_mag_in"), 1)
 	assert_eq(_level.get_holdable(&"ammo.supply").seconds, 2.0)

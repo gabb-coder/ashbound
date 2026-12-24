@@ -128,6 +128,11 @@ check "nobody is drawn with a lid any more" \
 
 check "guest: had fired" "$(within "$(field "$(at guest 30)" ammo)" 1 29)" "yes"
 check "guest: fills up" "$(field "$(at guest 32.8)" ammo)" "30"
+for label in host guest; do
+	check "$label: hears the ammunition taken while it is taken" \
+		"$(awk -v a="$(when "$label" magazine)" -v b="$(when "$label" finished:ammo:1)" \
+			'BEGIN { print (a != "" && a < b - 0.3) ? "yes" : "no: " a " " b }')" "yes"
+done
 check "the host believed every step" "$(field "$(at host 33)" refused)" "0"
 check "no errors or warnings logged" "$(cat "$LOGS"/*.log | grep -c -E 'ERROR|WARNING')" "0"
 

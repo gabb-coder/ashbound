@@ -33,6 +33,10 @@ const POINTS: Dictionary[int, String] = {
 @export_group("Heading")
 @export var heading_font_size: int = 22
 @export var marker_size: float = 8.0
+## With a goal on the strip somebody steers by the number, in whatever light:
+## it is drawn in the strip's own colour then, with this round it.
+@export var steering_outline_color: Color = Color(UiPalette.OUTLINE, 0.92)
+@export var steering_outline: int = 7
 ## Height of the strip's tick line above the bottom of the control.
 @export var baseline_from_bottom: float = 30.0
 
@@ -89,6 +93,15 @@ func has_goal() -> bool:
 ## strip, where it stays while the goal is further round than the strip shows.
 func get_goal_offset() -> float:
 	return clampf(_degrees_to_goal() * pixels_per_degree, -_goal_reach(), _goal_reach())
+
+
+## What the heading is written in, and what is round it.
+func get_heading_color() -> Color:
+	return color if has_goal() else marker_color
+
+
+func get_heading_outline() -> Color:
+	return steering_outline_color if has_goal() else outline_color
 
 
 func _draw() -> void:
@@ -170,10 +183,11 @@ func _draw_heading(centre_x: float, baseline: float) -> void:
 	).x
 	var at: Vector2 = Vector2(centre_x - width * 0.5, size.y)
 	draw_string_outline(
-		heading_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, heading_font_size, 4, outline_color
+		heading_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, heading_font_size,
+		steering_outline if has_goal() else 4, get_heading_outline()
 	)
 	draw_string(
-		heading_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, heading_font_size, marker_color
+		heading_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, heading_font_size, get_heading_color()
 	)
 
 

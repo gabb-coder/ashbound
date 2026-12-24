@@ -56,6 +56,37 @@ func test_a_look_is_worn_whole() -> void:
 	)
 
 
+func test_what_every_surface_is_told_is_taken_back() -> void:
+	_add_switcher()
+	_switcher.wear(LOOK)
+	assert_lt(LOOK.crack_shine, 0.5, "the floor of a crack does not shine")
+	assert_eq(LOOK.block_gain_linear, 1.0, "a block is as dark in the browser")
+	for term: StringName in LookSwitcher.SURFACE_TERMS:
+		assert_eq(_switcher.get_surfaces()[term], LOOK.get(term), term)
+	_sandbox.remove_child(_switcher)
+	for term: StringName in LookSwitcher.SURFACE_TERMS:
+		var own: Dictionary = ProjectSettings.get_setting("shader_globals/%s" % term)
+		assert_eq(_switcher.get_surfaces()[term], own["value"], "%s is free roam's again" % term)
+		assert_eq((Look.new()).get(term), own["value"], "%s: a Look asks for nothing by itself" % term)
+
+
+func test_the_surfaces_do_as_they_are_told() -> void:
+	for told: Array in [
+		["terrain_tile", "mix(1.0, crack_shine, ground.crack)"], ["ash_ground", "mix(1.0, crack_shine, ground.crack)"],
+		["panel_block", "pow(gain, vec3(1.0 / 2.2)), block_gain_linear)"],
+	]:
+		var shader: Shader = load("res://src/world/shaders/%s.gdshader" % told[0])
+		assert_string_contains(shader.code, told[1])
+
+
+func test_only_a_look_draws_the_glow_the_browser_leaves_out() -> void:
+	var sky: ShaderMaterial = _air.environment.sky.sky_material
+	for term: StringName in [&"haze_glow_share", &"sun_halo", &"sun_bloom"]:
+		var own: Variant = sky.get_shader_parameter(term)
+		assert_true(own == null or own == 0.0, "free roam has none of %s" % term)
+		assert_gt(LOOK.get(term), 0.0, term)
+
+
 func test_the_sun_of_a_look_is_lit_as_a_point_and_seen_at_its_size() -> void:
 	var size: float = _sun.light_angular_distance
 	assert_gt(size, 0.0)

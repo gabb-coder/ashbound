@@ -7,6 +7,9 @@ const COAT: PackedScene = preload("res://src/story/props/torn_coat.tscn")
 const BOX: PackedScene = preload("res://src/story/props/supply_box.tscn")
 const FAR_TRIANGLES: int = 400
 const NEAR_TRIANGLES: int = 50000
+## What of the near farm may still be drawn further than SMALL_TO from it.
+const FAR_OFF_TRIANGLES: int = 27000
+const SMALL_TO: float = 45.0
 const NEAR_DRAWS: int = 24
 const MOST_PIECES: int = 900
 ## Nothing of the farm lies further from its middle than this, m.
@@ -70,6 +73,73 @@ func test_near_and_far_change_over_and_cost_what_they_may() -> void:
 	assert_lte(draws, NEAR_DRAWS)
 	var pieces: MultiMeshInstance3D = _farm.get_node(^"Yard/Pieces")
 	assert_between(pieces.multimesh.instance_count, 1, MOST_PIECES)
+
+
+func test_from_the_yards_far_end_only_what_can_be_seen_is_drawn() -> void:
+	var far: FarmFar = _farm.get_node(^"Far")
+	var triangles: int = 0
+	for figure: GeometryInstance3D in _drawn(_farm):
+		if far.is_ancestor_of(figure):
+			continue
+		# Past its end by its margin it may still be there.
+		if figure.visibility_range_end + figure.visibility_range_end_margin > SMALL_TO:
+			triangles += _triangles(figure)
+		else:
+			assert_gt(figure.visibility_range_end_margin, 1.0, "%s does not blink" % figure.name)
+	gut.p("Cold Acre beyond %d m: %d triangles" % [int(SMALL_TO), triangles])
+	assert_lt(triangles, FAR_OFF_TRIANGLES)
+	var ware: GeometryInstance3D = _farm.get_node(^"Kitchen/Ware")
+	assert_eq(ware.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	var pieces: GeometryInstance3D = _farm.get_node(^"Yard/Pieces")
+	assert_eq(pieces.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_ON, "without it the tiles on edge hover")
+
+
+func test_ash_lies_on_the_farm_as_it_does_on_the_ground() -> void:
+	var ground: ShaderMaterial = load("res://src/world/terrain_ground.tres")
+	for figure: GeometryInstance3D in _drawn(_farm):
+		if not figure is MeshInstance3D:
+			continue
+		var worn: ShaderMaterial = (figure as MeshInstance3D).mesh.surface_get_material(0) as ShaderMaterial
+		if worn == null or not worn.shader.resource_path.ends_with("farm_surface.gdshader"):
+			continue
+		for pair: Array in [[&"ash_photo", &"ash_albedo"], [&"ash_relief", &"ash_normal"], [&"ash_rough", &"ash_arm"]]:
+			assert_eq(worn.get_shader_parameter(pair[0]), ground.get_shader_parameter(pair[1]), "%s: %s" % [figure.name, pair[0]])
+
+
+func test_the_banks_run_out_into_the_ground() -> void:
+	var banks: Array = (_farm.get_node(^"Things/Banks") as MeshInstance3D).mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = banks[Mesh.ARRAY_VERTEX]
+	var lying: PackedVector2Array = banks[Mesh.ARRAY_TEX_UV2]
+	var bare: int = 0
+	var covered: int = 0
+	for index: int in points.size():
+		bare += int(lying[index].x < 0.2)
+		covered += int(lying[index].x > 0.9)
+	assert_gt(bare, points.size() / 8, "their rims are no smooth heap")
+	assert_gt(covered, points.size() / 8)
+
+
+func test_the_curtains_hang_below_the_sill_in_folds() -> void:
+	var plan: FarmPlan = FarmPlan.new(_farm.get_node(^"Kitchen").get(&"solids"))
+	var sill: float = plan.box("House/Walls/UnderWindow").end.y
+	var cloth: Array = (_farm.get_node(^"Kitchen/Cloth") as MeshInstance3D).mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = cloth[Mesh.ARRAY_VERTEX]
+	var window: AABB = plan.box("House/Walls/OverWindow")
+	var lowest: float = INF
+	var nearest: float = INF
+	var furthest: float = -INF
+	for index: int in points.size():
+		var at: Vector3 = points[index]
+		var is_curtain: bool = (
+			absf(at.x - window.get_center().x) < window.size.x and at.y > sill - 0.6
+			and absf(at.z - FarmDresser.WALL_Z) < 0.2
+		)
+		if is_curtain:
+			lowest = minf(lowest, at.y)
+			nearest = minf(nearest, at.z)
+			furthest = maxf(furthest, at.z)
+	assert_lt(lowest, sill - 0.25, "they hang to below the sill")
+	assert_gt(furthest - nearest, 0.06, "in folds")
 
 
 func test_the_same_farm_is_built_on_every_peer() -> void:

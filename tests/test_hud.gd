@@ -154,6 +154,14 @@ func test_compass_heading_follows_the_view_direction() -> void:
 	assert_almost_eq(compass.get_heading(), 90.0, 0.01)
 
 
+func test_the_heading_can_be_steered_by_in_a_red_sky() -> void:
+	var compass: HudCompass = _part("Compass")
+	assert_eq(compass.get_heading_color(), UiPalette.EMBER, "free roam's")
+	compass.point_at(20.0)
+	assert_eq(compass.get_heading_color(), UiPalette.BONE)
+	assert_gt(compass.get_heading_outline().a, 0.85)
+
+
 func test_squad_list_shows_only_this_player_when_solo() -> void:
 	var squad: HudSquadList = _part("SquadList")
 	assert_eq(squad.get_header(), HudSquadList.HEADER_SOLO)

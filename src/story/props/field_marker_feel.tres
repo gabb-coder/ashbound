@@ -4,7 +4,7 @@
 [ext_resource type="Resource" path="res://src/audio/sets/marker_raise.tres" id="2_raise"]
 [ext_resource type="Resource" path="res://src/story/content/ch1/feel.tres" id="3_fall"]
 [ext_resource type="Resource" path="res://src/audio/sets/standing_man_fall.tres" id="4_land"]
-[ext_resource type="Resource" path="res://src/audio/sets/marker_lift.tres" id="5_heave"]
+[ext_resource type="Resource" path="res://src/audio/sets/marker_lift.tres" id="5_lift"]
 
 [resource]
 script = ExtResource("1_feel")
@@ -17,8 +17,7 @@ most_raisers = 2
 lift_rate = 9.0
 hold_height = 0.9
 hold_along = 0.7
-heaves = 3
-heave_sound = ExtResource("5_heave")
+lift_sound = ExtResource("5_lift")
 raise_sound = ExtResource("2_raise")
 fall = ExtResource("3_fall")
 land_sound = ExtResource("4_land")

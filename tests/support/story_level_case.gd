@@ -86,6 +86,16 @@ func _complete(id: StringName, peer_ids: PackedInt32Array = [ME]) -> void:
 	_level.get_holdable(id).completed.emit(peer_ids)
 
 
+## `peer_ids` begin to hold E on `id`, as every peer is told of it.
+func _hold(id: StringName, seconds: float, peer_ids: PackedInt32Array = [ME]) -> void:
+	var now: float = NetManager.session_time()
+	Story._messages.live.take_hold(id, peer_ids, now, now + seconds, false)
+
+
+func _let_go(id: StringName, completed: bool = false) -> void:
+	Story._messages.live.take_hold(id, [], 0.0, 0.0, completed)
+
+
 func _note_noise(
 	sound: SoundSet, _at: Vector3, loudness: float, _maker: int
 ) -> void:

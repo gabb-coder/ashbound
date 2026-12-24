@@ -63,6 +63,9 @@ func _ready() -> void:
 	EventBus.session_ended.connect(func(reason: StringName) -> void: _log("ended:%s" % reason))
 	EventBus.movement_refused.connect(func(_peer: int, _why: int) -> void: _refused += 1)
 	EventBus.story_hold_changed.connect(_on_hold_changed)
+	EventBus.noise_made.connect(func(sound: SoundSet, _where: Vector3, _loudness: float, _by: int) -> void:
+		if sound == HoldYard.AMMO_SOUND:
+			_log("magazine"))
 	var until: float = float(_options.get("until", "5"))
 	_at(until - LEAVE_SECONDS, NetManager.leave_game)
 	_at(until, SmokeExit.quit.bind(get_tree()))

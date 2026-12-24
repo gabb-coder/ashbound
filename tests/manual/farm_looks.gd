@@ -7,13 +7,18 @@ extends Node
 ##     -- --pictures=/tmp/pictures [--boxes] [--only=man_three,kitchen]
 ##
 ## --boxes also draws cold_acre_solids.tscn as plain boxes, coloured by what
-## they are made of, and pegs where the animals stand.
+## they are made of, and pegs where the animals stand. --hud leaves what is
+## written over the view.
 
 const SOLIDS: PackedScene = preload("res://src/world/story/cold_acre_solids.tscn")
 const PLACES: ChapterPlaces = preload("res://src/story/content/ch2/places.tres")
 const EYE: float = 1.62
 const WARM_FRAMES: int = 4
 const LONGEST_WAIT: float = 60.0
+## So long after somebody is put elsewhere the veil has come down, s.
+const VEIL_SECONDS: float = 0.5
+## The cards the chapter begins with are over by then, s.
+const CARDS_SECONDS: float = 25.0
 ## Name, from and to (farm frame, m); degrees of view, 0 for the player's own.
 const VIEWS: Array[Array] = [
 	["above", Vector3(4, 78, 34), Vector3(-2, 0, 4), 45.0],
@@ -32,6 +37,8 @@ const VIEWS: Array[Array] = [
 	["coat", Vector3(-10.6, EYE, -4.8), Vector3(-12.1, 0.0, -6.1), 60.0],
 	["marks", Vector3(7, EYE, 11), Vector3(9.5, 0.0, 15.5), 65.0],
 	["note", Vector3(21.06, 1.5, 27.06), Vector3(21.76, 1.27, 27.76), 0.0],
+	["note_2", Vector3(20.0, 1.5, 26.0), Vector3(21.76, 1.27, 27.76), 0.0],
+	["note_5", Vector3(18.2, 1.5, 24.2), Vector3(21.76, 1.27, 27.76), 0.0],
 	["supply", Vector3(76.2, 6.3, -5.2), Vector3(79.2, 5.0, -8.6), 0.0],
 	["supply_back", Vector3(80.2, 6.6, -12.4), Vector3(78.6, 4.9, -8.6), 0.0],
 	["barn", Vector3(14, EYE, 20), Vector3(-2, 2.5, 28), 0.0],
@@ -63,8 +70,11 @@ func _ready() -> void:
 	await get_tree().create_timer(1.0).timeout
 	_main = get_tree().get_first_node_in_group(StoryLauncher.MAIN_GROUP)
 	for layer: Node in _main.find_children("*", "CanvasLayer", true, false):
-		if not layer is GroundVeil:
+		if not layer is GroundVeil and not _options.has("hud"):
 			(layer as CanvasLayer).visible = false
+	if _options.has("hud"):
+		RenderingServer.render_loop_enabled = false
+		await get_tree().create_timer(CARDS_SECONDS).timeout
 	_camera.far = 4000.0
 	add_child(_camera)
 	if _options.has("boxes"):
@@ -91,8 +101,7 @@ func _take(title: String, from: Vector3, to: Vector3, view: float) -> void:
 	var spot: Vector3 = Vector3(from.x, ChunkManager.active.ground_height(from) + 0.2, from.z)
 	if player.get_world_position().distance_to(spot) > 1.0:
 		player.place(spot)
-		await get_tree().process_frame
-		await get_tree().process_frame
+		await get_tree().create_timer(VEIL_SECONDS).timeout
 	# The drawn ground goes by the camera, and the veil waits for it.
 	_camera.look_at_from_position(WorldOrigin.to_local(from), WorldOrigin.to_local(to))
 	_camera.make_current()

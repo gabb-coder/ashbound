@@ -23,8 +23,9 @@ const PLACE_IN: float = 0.17
 @export var timber: Material
 @export var ware: Material
 @export var cloth: Material
-## Small things are drawn no further than this, m.
-@export var seen_to: float = 90.0
+## What is in the house is drawn no further than this, m from its middle: the
+## west wall has fallen, and from the far end of the yard it is 32 m.
+@export var seen_to: float = 36.0
 
 var _plan: FarmPlan
 var _wood: FarmMesh = FarmMesh.new(31)
@@ -48,7 +49,9 @@ func _ready() -> void:
 	for made: MeshInstance3D in [
 		_wood.place(self, "Joinery", timber), _ware.place(self, "Ware", ware), _cloth.place(self, "Cloth", cloth),
 	]:
-		made.visibility_range_end = seen_to
+		FarmMesh.end_at(made, seen_to)
+	# Cups and jars: what they throw is lost in the dark of the room.
+	(get_node(^"Ware") as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _build_table() -> void:

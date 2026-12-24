@@ -5,6 +5,10 @@ extends StoryLevelCase
 
 const PLACES: ChapterPlaces = preload("res://src/story/content/ch2/places.tres")
 const FIELD_FEEL: FieldMarkerFeel = preload("res://src/story/props/field_marker_feel.tres")
+## What one man may be made of, and what is small on him is not drawn from
+## further than this, m.
+const MAN_TRIANGLES: int = 3500
+const SMALL_TO: float = 45.0
 
 
 func _man(id: StringName) -> FieldMarker:
@@ -44,6 +48,20 @@ func test_they_stand_where_the_chapter_has_them_each_with_a_name_of_its_own() ->
 		ids[man.drone.get_damageable().target_id] = true
 		assert_eq(_level.get_holdable(StringName("raise." + String(id).get_slice(".", 1))) != null, true)
 	assert_eq(ids.size(), PLACES.men.size())
+
+
+func test_a_man_is_no_heavier_than_he_looks() -> void:
+	var all: int = 0
+	var seen_far: int = 0
+	for node: Node in _man(&"man.five").drone.get_figure().find_children("*", "MeshInstance3D", true, false):
+		var part: MeshInstance3D = node as MeshInstance3D
+		var triangles: int = part.mesh.get_faces().size() / 3
+		all += triangles
+		var ends: float = part.visibility_range_end + part.visibility_range_end_margin
+		seen_far += triangles if part.visibility_range_end <= 0.0 or ends > SMALL_TO else 0
+	gut.p("a Standing Man: %d triangles, %d beyond %d m" % [all, seen_far, int(SMALL_TO)])
+	assert_lt(all, MAN_TRIANGLES)
+	assert_lt(seen_far, all)
 
 
 func test_they_are_signs_and_not_targets_no_bar_hangs_over_them() -> void:
@@ -121,27 +139,47 @@ func test_he_comes_up_with_the_hands_that_lift_him_and_falls_when_let_go() -> vo
 	assert_false(man.is_standing())
 
 
-## One heave as it begins and one at each further third of the way, by how far
-## up he is; his foot is heard going in when he stands, not before.
+## Heard from the moment the hands take him, once however often E is tapped
+## and however many lift, and over as he stands; his foot goes in then.
 func test_the_lifting_is_heard_as_he_comes_up() -> void:
 	_begin_chapter_two()
+	var cut: Array[StringName] = []
+	var note_cut: Callable = func(sound: SoundSet, _at: Vector3) -> void: cut.append(sound.id)
+	EventBus.noise_cut.connect(note_cut)
 	var now: float = NetManager.session_time()
-	Story.set_hold(&"raise.three", [ME], now, now + FIELD_FEEL.raise_seconds, false)
+	_take(PackedInt32Array([ME]), 1.0)
 	assert_eq(_heard.count(&"marker_lift"), 1, "as the hands take him")
-	await wait_seconds(FIELD_FEEL.raise_seconds * 0.5)
-	assert_eq(_heard.count(&"marker_lift"), 2)
+	_take(PackedInt32Array([ME, 77]), 0.4)
+	await wait_seconds(0.3)
+	assert_eq(_heard.count(&"marker_lift"), 1, "whoever joins in begins nothing anew")
 	assert_eq(_heard.count(&"marker_raise"), 0, "he does not stand yet")
-	(_level.get_holdable(&"raise.three").keep_progress as Callable).call(0.5)
-	Story.set_hold(&"raise.three", [], 0.0, 0.0, false)
-	await wait_seconds(0.2)
-	now = NetManager.session_time()
-	Story.set_hold(&"raise.three", [ME], now, now + FIELD_FEEL.raise_seconds * 0.5, false)
-	assert_eq(_heard.count(&"marker_lift"), 2, "tapping E is no louder")
-	await wait_seconds(FIELD_FEEL.raise_seconds * 0.5 - 0.1)
-	assert_eq(_heard.count(&"marker_lift"), 3)
-	_complete(&"raise.three")
+	assert_eq(cut.count(&"marker_lift"), 0)
+	Story.set_hold(&"raise.three", PackedInt32Array([ME, 77]), now, now, true)
+	assert_eq(cut.count(&"marker_lift"), 1, "two are done before the sound is")
 	assert_eq(_heard.count(&"marker_raise"), 1)
-	assert_eq(_heard.count(&"marker_lift"), 3)
+	EventBus.noise_cut.disconnect(note_cut)
+
+
+func test_he_is_not_lifted_in_silence_by_who_let_go_and_took_hold_again() -> void:
+	_begin_chapter_two()
+	var hold: Holdable = _level.get_holdable(&"raise.three")
+	for tap: int in 3:
+		_take(PackedInt32Array([ME]), 1.0)
+		Story.set_hold(&"raise.three", [], 0.0, 0.0, false)
+	_take(PackedInt32Array([ME]), 1.0)
+	await wait_seconds(0.3)
+	assert_eq(_heard.count(&"marker_lift"), 1, "tapping E is no louder")
+	hold._silent_until = 0
+	await wait_seconds(0.1)
+	assert_eq(_heard.count(&"marker_lift"), 2, "but holding it is heard")
+	await wait_seconds(0.2)
+	assert_eq(_heard.count(&"marker_lift"), 2)
+
+
+## `hands` lift the third man, who is up after `share` of a lift.
+func _take(hands: PackedInt32Array, share: float) -> void:
+	var now: float = NetManager.session_time()
+	Story.set_hold(&"raise.three", hands, now, now + FIELD_FEEL.raise_seconds * share, false)
 
 
 func test_whoever_comes_later_finds_each_as_the_story_has_him() -> void:

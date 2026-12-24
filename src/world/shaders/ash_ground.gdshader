@@ -3,6 +3,8 @@ shader_type spatial;
 // (the vents' real light sources).
 
 global uniform vec3 world_origin_offset;
+/** Share of its highlight that the floor of a crack keeps (1 = as the ground beside it). The Look's. */
+global uniform float crack_shine;
 
 #include "res://src/world/shaders/ash_surface.gdshaderinc"
 
@@ -53,7 +55,7 @@ void fragment() {
 	vec3 facing = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	ALBEDO = ground.albedo;
 	ROUGHNESS = ground.roughness;
-	SPECULAR = 0.35;
+	SPECULAR = 0.35 * mix(1.0, crack_shine, ground.crack);
 	AO = ground.occlusion;
 	// The low sun reaches a crack floor only past its walls: there the occlusion
 	// takes direct light too, elsewhere it is sky light only.

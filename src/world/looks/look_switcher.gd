@@ -21,8 +21,12 @@ const PROBE_GROUP: StringName = &"look_probes"
 ## What a Look sets in the sky's material, by the name both have for it.
 const SKY_TERMS: Array[StringName] = [
 	&"perez_a", &"perez_b", &"perez_c", &"perez_d", &"perez_e", &"perez_scale",
-	&"sky_irradiance_ratio", &"horizon_band",
+	&"sky_irradiance_ratio", &"horizon_band", &"haze_glow_share",
+	&"sun_halo", &"sun_halo_reach", &"sun_bloom", &"sun_bloom_reach",
 ]
+## What a Look sets for every surface, a global shader parameter each. What
+## the sandbox has is a Look's own default and project.godot's.
+const SURFACE_TERMS: Array[StringName] = [&"crack_shine", &"block_gain_linear"]
 ## What a look changes in the sun.
 const SUN_TERMS: Array[StringName] = [
 	&"basis", &"light_color", &"light_energy", &"light_angular_distance", &"sky_mode",
@@ -35,6 +39,8 @@ var _air: Atmosphere
 ## As the sandbox has them.
 var _own_sun: Dictionary[StringName, Variant] = {}
 var _own_air: Environment
+## What every surface was told last: the engine does not say.
+var _surfaces: Dictionary[StringName, float] = {}
 
 @onready var _sky_sun: DirectionalLight3D = $SkySun
 
@@ -61,6 +67,12 @@ func get_look() -> Look:
 	return _worn
 
 
+## What every surface was told by the light worn now, by SURFACE_TERMS; empty
+## while none was worn yet.
+func get_surfaces() -> Dictionary[StringName, float]:
+	return _surfaces
+
+
 ## Puts on `look`, or the sandbox's own light for null.
 func wear(look: Look) -> void:
 	if look == _worn or not is_instance_valid(_sun) or not is_instance_valid(_air):
@@ -80,6 +92,10 @@ func wear(look: Look) -> void:
 		_sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 		_air.environment = aired(_own_air, look)
 	_sky_sun.visible = look != null
+	var surfaces: Look = look if look != null else Look.new()
+	for term: StringName in SURFACE_TERMS:
+		_surfaces[term] = surfaces.get(term)
+		RenderingServer.global_shader_parameter_set(term, _surfaces[term])
 	_air.refresh()
 	_renew_probes()
 

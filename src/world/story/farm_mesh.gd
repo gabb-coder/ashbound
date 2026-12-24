@@ -16,6 +16,9 @@ const FACES: Array[Array] = [
 	[7, 3, 1, 5], [2, 6, 4, 0], [2, 3, 7, 6], [4, 5, 1, 0], [6, 7, 5, 4], [3, 2, 0, 1],
 ]
 
+## Over how much of its last distance a small thing fades out, m.
+const FADE: float = 4.0
+
 ## What is built next.
 var tint: Color = Color.WHITE
 var burn: float = 0.0
@@ -214,6 +217,15 @@ func place(parent: Node3D, title: String, material: Material, layers: int = 1) -
 	figure.layers = layers
 	parent.add_child(figure)
 	return figure
+
+
+## Draws `figure` no further than `distance` from its middle to the eye, m, and
+## has it fade over the last FADE of it: forward_plus thins it out, the browser
+## keeps it that much longer once it is there.
+static func end_at(figure: GeometryInstance3D, distance: float) -> void:
+	figure.visibility_range_end = distance
+	figure.visibility_range_end_margin = FADE
+	figure.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 
 
 func _add(point: Vector3, normal: Vector3, tangent: Vector3, uv: Vector2, singe: float) -> void:

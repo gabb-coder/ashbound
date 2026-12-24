@@ -19,11 +19,14 @@ import numpy as np
 import build_sounds as dsp
 import creature_sounds as creature
 import ashmaw_sounds as ashmaw
+import measure_sets as ear
 
 FOLDER = "story"
 # The flare of Vent Five, as src/story/content/ch1/feel.tres has it: up,
 # held, down. Seconds.
 FLARE_UP, FLARE_HOLD, FLARE_DOWN = 1.5, 1.0, 3.0
+# How loud the loudest 50 ms of a falling Standing Man are, dB(A).
+MAN_FALL_DBA = -21.5
 # What a thin steel sheet about 2 m across rings at, over its lowest note.
 SHEET_MODES = [1.0, 1.52, 2.09, 2.57, 3.18, 3.93, 4.71, 5.62, 6.9, 8.4, 10.3, 12.9]
 
@@ -192,7 +195,10 @@ def standing_men(put, read, rng):
         clank = dsp.pitch(read("drone/clatter_%02d" % (index + 1)), -4.0)
         second = creature.delayed(dsp.level(dsp.pitch(clank, -2.0)[:int(0.4 * dsp.RATE)], -15.0), rng.uniform(0.16, 0.22))
         fall = dsp.mix(dsp.level(thud, -1.5), dsp.level(clank, -7.0), second)
-        put("man_fall", index, dsp.level(dsp.fade(fall, 0.001, 0.2), -1.5))
+        # Level to the ear, not by their peaks: one clatter is much the sharpest.
+        fall = dsp.fade(fall, 0.001, 0.2)
+        heard = ear.db(np.max(ear.windows(ear.weighted(fall, dsp.RATE), dsp.RATE)))
+        put("man_fall", index, fall * 10 ** ((MAN_FALL_DBA - heard) / 20.0))
 
 
 def build(out_dir):

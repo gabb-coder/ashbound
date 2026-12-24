@@ -15,6 +15,8 @@ shader_type spatial;
 global uniform vec3 world_origin_offset;
 /** Where the viewer is, scene x and z, m. The shadow pass draws from a camera of its own, so CAMERA_POSITION_WORLD will not do. */
 global uniform vec2 terrain_eye;
+/** Share of its highlight that the floor of a crack keeps (1 = as the ground beside it): its walls stand in the way of a low sun. The Look's. */
+global uniform float crack_shine;
 
 #include "res://src/world/shaders/ash_surface.gdshaderinc"
 
@@ -214,7 +216,9 @@ void fragment() {
 
 	ALBEDO = ground.albedo;
 	ROUGHNESS = ground.roughness;
-	SPECULAR = 0.35;
+	// The occlusion alone leaves a crack its highlight in Compatibility: towards
+	// a low sun it would shine like metal.
+	SPECULAR = 0.35 * mix(1.0, crack_shine, ground.crack);
 	AO = ground.occlusion;
 	AO_LIGHT_AFFECT = ground.crack;
 	EMISSION = ground.emission;

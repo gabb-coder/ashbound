@@ -75,6 +75,17 @@ uniform float weave_m = 0.0;
 
 group_uniforms weather;
 uniform vec3 ash_color = vec3(0.088, 0.081, 0.073);
+/** The ash that lies on things: the photo the ground outside is made of (forest_ground_04), its relief and its roughness (G). Seen from above, it runs on from one piece to the next. */
+uniform sampler2D ash_photo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D ash_relief : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D ash_rough : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+/** Size of that photo on the ground, metres. */
+uniform float ash_tile_m = 1.6;
+/** Mean linear luminance of that photo; it is levelled to ash_color. */
+uniform float ash_photo_mean = 0.114;
+/** Share of its light and dark kept, and strength of its relief: what drifts is finer than what it drifted from. */
+uniform float ash_contrast : hint_range(0.0, 1.0) = 0.75;
+uniform float ash_relief_strength = 0.8;
 /** Height above the ground up to which dust is splashed on it, metres (0 = none). */
 uniform float splash_m = 0.0;
 uniform vec3 char_color = vec3(0.022, 0.02, 0.019);
@@ -307,9 +318,20 @@ void fragment() {
 	float lie = UV2.x * smoothstep(0.35, 0.85, faces_up);
 	float drift = fine * 0.45 + broad * 0.55;
 	float cover = lie > 0.0 ? smoothstep(drift - 0.12, drift + 0.16, lie * 1.25 - 0.12) : 0.0;
-	albedo = mix(albedo, ash_color * (0.82 + 0.22 * broad + 0.16 * speck), cover);
-	roughness = mix(clamp(roughness - UV2.y * 0.5, 0.05, 1.0), 0.98, cover);
-	relief = mix(relief, (vec2(fine, speck) - 0.5) * 0.16, cover);
+	roughness = clamp(roughness - UV2.y * 0.5, 0.05, 1.0);
+	vec2 lies_at = at.xz / ash_tile_m;
+	vec2 lies_dx = dFdx(lies_at);
+	vec2 lies_dy = dFdy(lies_at);
+	if (cover > 0.0) {
+		float grains = dot(to_linear(textureGrad(ash_photo, lies_at, lies_dx, lies_dy).rgb), LUMA) / ash_photo_mean;
+		vec3 ash = ash_color * mix(1.0, grains, ash_contrast) * (0.86 + 0.28 * broad);
+		vec2 lean = (textureGrad(ash_relief, lies_at, lies_dx, lies_dy).xy * 2.0 - 1.0) * ash_relief_strength;
+		// Mapped straight down: the photo's right is +X, its up is -Z.
+		vec3 leans = mat3(VIEW_MATRIX) * mat3(MODEL_MATRIX) * vec3(lean.x, 0.0, -lean.y);
+		albedo = mix(albedo, ash, cover);
+		roughness = mix(roughness, mix(0.85, 1.0, textureGrad(ash_rough, lies_at, lies_dx, lies_dy).g), cover);
+		relief = mix(relief, vec2(dot(leans, TANGENT), dot(leans, BINORMAL)), cover);
+	}
 	bright *= 1.0 - cover;
 	occlusion = mix(occlusion, 1.0, cover);
 

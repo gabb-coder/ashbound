@@ -30,8 +30,6 @@ const TARGET_PREFIX: String = "field "
 var _topple: Topple
 var _fall_way: Vector3 = Vector3.FORWARD
 var _is_held: bool = false
-## Heaves of this lift that have been heard (FieldMarkerFeel.heaves).
-var _heaved: int = 0
 ## How far up he was when he began to fall, 0 to 1.
 var _falls_from: float = 1.0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -70,7 +68,6 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if _is_held:
-		_hear_heaves()
 		var wanted: float = _topple.lying * (1.0 - smoothstep(0.0, 1.0, raised_now()))
 		_topple.hold(lerpf(_topple.angle, wanted, 1.0 - exp(-feel.lift_rate * delta)))
 	elif _topple.step(delta):
@@ -114,6 +111,7 @@ func _make_hold() -> void:
 	_hold.keep_progress = func(share: float) -> void:
 		Story.change({StringName(man + PACKED): clampf(share, 0.0, 1.0)})
 	_hold.completed.connect(_on_raised)
+	HoldSound.put_on(_hold, feel.lift_sound, "lifting a man").ends_with_work = true
 
 
 func _raised() -> float:
@@ -177,26 +175,8 @@ func _on_hold_changed(
 		# Let go of: he goes back down.
 		_falls_from = 1.0 - _topple.angle / _topple.lying
 		_topple.fall()
-	if is_held and not _is_held:
-		_heaved = floori(raised_now() * feel.heaves)
-		if _hold.may_sound():
-			_make_heave()
 	_is_held = is_held
 	set_process(true)
-
-
-## The next heave begins as he comes so far up, not by the clock.
-func _hear_heaves() -> void:
-	var heave: int = mini(floori(raised_now() * feel.heaves), feel.heaves - 1)
-	if heave > _heaved:
-		_heaved = heave
-		_make_heave()
-
-
-func _make_heave() -> void:
-	Sounds.make(
-		feel.heave_sound, WorldOrigin.to_world(global_position), 1.0, 0, "heaving a man up"
-	)
 
 
 ## He goes the way the round that felled him went.
