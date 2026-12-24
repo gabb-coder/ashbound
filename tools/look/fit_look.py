@@ -16,6 +16,13 @@ Reads looks/<name>.json, what is asked for: haze.py says what its words mean, an
 every run then fits the sky shader's terms to that and writes
 looks/<name>.numbers.json and src/world/looks/<name>.tres.
 Needs Python 3 with numpy.
+
+"today" gives back the numbers the sandbox has, to a few hundredths, so the way
+from smoke to light can be trusted. What the smoke of red_dusk is made of was
+chosen by eye in the game: finer and browner than today's (smoke_angstrom,
+smoke_kept), a little less of it, so that the sun still throws shadows from 7
+degrees up, and rust-red dust low over the ground (haze_dust). Such smoke and
+dust exist; that they are this strong here is the story's word.
 """
 import argparse
 import json
