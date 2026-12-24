@@ -6,8 +6,14 @@ at a few wavelengths, bounced off dark ground, and counted by where in the sky
 it comes from. The result is a Grid: the light of the sun, of the whole sky, and
 of each piece of the sky, as the game counts light (UNIT).
 
-The smoke is that of burning vegetation (brown carbon): it dims blue far more
-than red, by scattering (angstrom) and by swallowing it (kept).
+Smoke of burning vegetation (brown carbon) dims blue far more than red, by
+scattering (angstrom) and by swallowing it (kept). What a Look asks for:
+
+    sun_elevation   degrees
+    smoke_depth     optical depth straight up, at 550 nm
+    smoke_angstrom  how its depth falls with wavelength
+    smoke_kept      share of light it scatters rather than swallows, at KEPT_AT nm
+    photons, seed   at each wavelength; the same seed gives the same grid
 """
 import json
 import math
@@ -22,16 +28,17 @@ UNIT = 4403.0
 
 WAVELENGTHS = np.array([420.0, 460.0, 500.0, 540.0, 580.0, 620.0, 660.0, 700.0])
 GROUND_ALBEDO = 0.10
-# Smoke: how its depth falls with wavelength, and at 440 and 670 nm the share of
-# light it scatters rather than swallows, and how far forward it throws it (g).
-ANGSTROM = 1.8
-KEPT = (0.86, 0.95)
+KEPT_AT = (440.0, 550.0, 670.0)
+# How far forward smoke throws light (g), at 440 and 670 nm.
+FORWARD_AT = (440.0, 670.0)
 FORWARD = (0.68, 0.59)
 
 # The pieces of the sky, degrees: from straight up, and to either side of the sun.
 DOWN = np.array([0, 10, 20, 30, 40, 50, 60, 70, 76, 80, 83, 86, 88, 90], dtype=float)
 ASIDE = np.array([0, 10, 25, 45, 70, 90, 120, 150, 180], dtype=float)
 PHOTONS_AT_ONCE = 200000
+# What a grid depends on.
+ASKED = ("sun_elevation", "smoke_depth", "smoke_angstrom", "smoke_kept", "photons", "seed")
 
 
 def air_mass(elevation):
@@ -40,12 +47,8 @@ def air_mass(elevation):
     return 1.0 / (math.sin(math.radians(elevation)) + 0.50572 * (elevation + 6.07995) ** -1.6364)
 
 
-def _between(nm, at_440, at_670):
-    return min(max(at_440 + (at_670 - at_440) * (nm - 440.0) / 230.0, 0.0), 1.0)
-
-
-def _smoke_depth(nm, depth):
-    return depth * (nm / 550.0) ** -ANGSTROM
+def _smoke_depth(nm, asked):
+    return asked["smoke_depth"] * (nm / 550.0) ** -asked["smoke_angstrom"]
 
 
 def _turn(way, cosine, rng):
@@ -79,10 +82,10 @@ def _follow(job):
     """Photons at one wavelength. Returns the share of the light on the layer that
     reaches the ground scattered, and that light divided by the cosine it comes at,
     by pieces of the sky."""
-    nm, depth, sun_cosine, count, seed = job
+    nm, asked, sun_cosine, count, seed = job
     rng = np.random.default_rng(seed)
-    air, smoke = spectra.rayleigh(nm), _smoke_depth(nm, depth)
-    kept, forward = _between(nm, *KEPT), _between(nm, *FORWARD)
+    air, smoke = spectra.rayleigh(nm), _smoke_depth(nm, asked)
+    kept, forward = np.interp(nm, KEPT_AT, asked["smoke_kept"]), np.interp(nm, FORWARD_AT, FORWARD)
     total = air + smoke
     survives = (air + kept * smoke) / total
     clear_share = air / (air + kept * smoke)
@@ -127,16 +130,14 @@ def _follow(job):
     return flux, sky
 
 
-def make_grid(elevation, depth, photons, seed, workers):
-    """The Grid of a sun `elevation` degrees up behind smoke of optical `depth`
-    (straight up, at 550 nm), from `photons` at each wavelength. The same seed gives
-    the same grid."""
-    mass = air_mass(elevation)
+def make_grid(asked, workers):
+    """The Grid of the sun and smoke of `asked`."""
+    mass = air_mass(asked["sun_elevation"])
     sun_cosine = 1.0 / mass
-    runs = max(1, photons // PHOTONS_AT_ONCE)
-    seeds = np.random.SeedSequence(seed).spawn(len(WAVELENGTHS) * runs)
+    runs = max(1, asked["photons"] // PHOTONS_AT_ONCE)
+    seeds = np.random.SeedSequence(asked["seed"]).spawn(len(WAVELENGTHS) * runs)
     jobs = [
-        (nm, depth, sun_cosine, PHOTONS_AT_ONCE, seeds[i * runs + run])
+        (nm, asked, sun_cosine, PHOTONS_AT_ONCE, seeds[i * runs + run])
         for i, nm in enumerate(WAVELENGTHS) for run in range(runs)
     ]
     with Pool(workers) as pool:
@@ -149,7 +150,7 @@ def make_grid(elevation, depth, photons, seed, workers):
 
     nm = spectra.LAMBDA
     through_ozone = np.exp(-spectra.ozone() * mass)
-    beam = np.exp(-(spectra.rayleigh(nm) + _smoke_depth(nm, depth)) * mass) * through_ozone
+    beam = np.exp(-(spectra.rayleigh(nm) + _smoke_depth(nm, asked)) * mass) * through_ozone
 
     def seen(by_wavelength):
         return spectra.light(spectra.SUN * through_ozone * np.interp(nm, WAVELENGTHS, by_wavelength))
@@ -157,7 +158,7 @@ def make_grid(elevation, depth, photons, seed, workers):
     # A white card square to the light, or facing up under the sky, in UNITs.
     per_unit = math.pi * UNIT
     return {
-        "elevation": elevation, "depth": depth, "photons": count, "seed": seed,
+        "of": {name: asked[name] for name in ASKED},
         "sun": (spectra.light(spectra.SUN * beam) / per_unit).tolist(),
         "sky_on_ground": (seen(flux) / per_unit).tolist(),
         "down": DOWN.tolist(), "aside": ASIDE.tolist(),

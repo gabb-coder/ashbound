@@ -1,0 +1,21 @@
+{
+ "sun_elevation": 11.55,
+ "sun_azimuth": 34.2,
+ "smoke_depth": 0.25,
+ "smoke_angstrom": 1.8,
+ "smoke_kept": [
+  0.86,
+  0.903,
+  0.95
+ ],
+ "haze_dust": [
+  1,
+  1,
+  1
+ ],
+ "horizon_band": 0.07,
+ "exposure": 1.0,
+ "photons": 4000000,
+ "seed": 4871,
+ "keep": false
+}

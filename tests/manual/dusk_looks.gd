@@ -9,7 +9,8 @@ extends Node3D
 ##     [--try="as_is|today|dim:exposure=1.0;haze_color=Color(0.8, 0.6, 0.4)"]
 ##
 ## --try takes every picture once with each of these lights: a name, and what is
-## changed in the Look ("from" is another Look's file). "today" is the sandbox's
+## changed in the Look ("from" is another Look's file), or for good in the sun
+## itself ("sun.shadow_blur=0.5"). "today" is the sandbox's
 ## own light. --boxes draws the farm's solids as plain boxes, for as long as the
 ## farm has nothing else to show.
 
@@ -19,6 +20,7 @@ const LOOK: Look = preload("res://src/world/looks/red_dusk.tres")
 const EYE: float = 1.62
 const VIEW_DEGREES: float = 75.0
 const TODAY: String = "today"
+const SUN: String = "sun."
 ## The ambient light follows the sky over some frames, a probe over more.
 const WARM_FRAMES: int = 10
 const PROBE_FRAMES: int = 30
@@ -114,8 +116,12 @@ func _wear(light: String) -> void:
 		changes[change.get_slice("=", 0)] = change.get_slice("=", 1)
 	var look: Look = (load(changes["from"]) if changes.has("from") else LOOK).duplicate()
 	changes.erase("from")
+	var sun: Node = get_tree().get_first_node_in_group(LookSwitcher.SUN_GROUP)
 	for change: String in changes:
-		look.set(change, str_to_var(changes[change]))
+		if change.begins_with(SUN):
+			sun.set(change.trim_prefix(SUN), str_to_var(changes[change]))
+		else:
+			look.set(change, str_to_var(changes[change]))
 	_switcher.wear(look)
 
 

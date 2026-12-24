@@ -7,6 +7,12 @@ extends Node
 ##
 ## The change is made at once, never faded: a sky half way between two is no
 ## sky. The GroundVeil comes down in the same frame and hides it.
+##
+## While a look is worn the sun is in two parts. The sandbox's lights the world
+## as a point, and SkySun shows it in the sky at its real size; it lights
+## nothing. In one, with a size, forward_plus loses the shadows over streamed
+## ground: it looks for what stands before the sun in a circle that widens with
+## the depth of all the land in between, and half of everything is in shadow.
 
 const SUN_GROUP: StringName = &"sun"
 const SKY_GROUP: StringName = &"sky"
@@ -17,17 +23,20 @@ const SKY_TERMS: Array[StringName] = [
 	&"perez_a", &"perez_b", &"perez_c", &"perez_d", &"perez_e", &"perez_scale",
 	&"sky_irradiance_ratio", &"horizon_band",
 ]
+## What a look changes in the sun.
+const SUN_TERMS: Array[StringName] = [
+	&"basis", &"light_color", &"light_energy", &"light_angular_distance", &"sky_mode",
+]
 
 ## The light worn now; null for the sandbox's own.
 var _worn: Look
 var _sun: DirectionalLight3D
 var _air: Atmosphere
 ## As the sandbox has them.
+var _own_sun: Dictionary[StringName, Variant] = {}
 var _own_air: Environment
-var _own_sun_basis: Basis
-var _own_sun_color: Color
-var _own_sun_energy: float
-var _own_haze_density: float
+
+@onready var _sky_sun: DirectionalLight3D = $SkySun
 
 
 func _ready() -> void:
@@ -37,10 +46,8 @@ func _ready() -> void:
 		push_warning("The story found no sun and sky to change")
 		return
 	_own_air = _air.environment
-	_own_sun_basis = _sun.basis
-	_own_sun_color = _sun.light_color
-	_own_sun_energy = _sun.light_energy
-	_own_haze_density = _air.ground_density
+	for term: StringName in SUN_TERMS:
+		_own_sun[term] = _sun.get(term)
 	EventBus.story_step_changed.connect(_on_step_changed)
 	wear(_look_of(Story.state.flag(StoryState.CHAPTER)))
 
@@ -59,18 +66,20 @@ func wear(look: Look) -> void:
 	if look == _worn or not is_instance_valid(_sun) or not is_instance_valid(_air):
 		return
 	_worn = look
-	if look == null:
-		_sun.basis = _own_sun_basis
-		_sun.light_color = _own_sun_color
-		_sun.light_energy = _own_sun_energy
-		_air.environment = _own_air
-		_air.ground_density = _own_haze_density
-	else:
+	for term: StringName in SUN_TERMS:
+		_sun.set(term, _own_sun[term])
+	_air.environment = _own_air
+	if look != null:
 		_sun.basis = sun_basis(look)
 		_sun.light_color = look.sun_color
 		_sun.light_energy = look.sun_energy
+		for term: StringName in SUN_TERMS:
+			_sky_sun.set(term, _sun.get(term))
+		_sky_sun.sky_mode = DirectionalLight3D.SKY_MODE_SKY_ONLY
+		_sun.light_angular_distance = 0.0
+		_sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 		_air.environment = aired(_own_air, look)
-		_air.ground_density = look.haze_density
+	_sky_sun.visible = look != null
 	_air.refresh()
 	_renew_probes()
 

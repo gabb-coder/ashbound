@@ -3,10 +3,18 @@
     python3 tools/look/fit_look.py red_dusk --run     # follows the light again
     python3 tools/look/fit_look.py red_dusk           # fits the kept grid again
     python3 tools/look/fit_look.py red_dusk --check   # says whether the .tres is that
+    python3 tools/look/fit_look.py today --run        # the sandbox's sky, to compare
 
-Reads looks/<name>.json, what is asked for. --run follows the light (haze.py) and
-keeps what it finds in looks/<name>.grid.json; every run then fits the sky shader's
-terms to that and writes looks/<name>.numbers.json and src/world/looks/<name>.tres.
+Reads looks/<name>.json, what is asked for: haze.py says what its words mean, and
+    haze_dust       share of its red, green and blue light that the haze near the
+                    ground keeps once dust lies in it. It reddens the fog and the
+                    band above the horizon and leaves the sky overhead alone
+    sun_azimuth, horizon_band, exposure
+                    as in look.gd
+    keep            false to print the numbers and write nothing
+--run follows the light (haze.py) and keeps what it finds in looks/<name>.grid.json;
+every run then fits the sky shader's terms to that and writes
+looks/<name>.numbers.json and src/world/looks/<name>.tres.
 Needs Python 3 with numpy.
 """
 import argparse
@@ -42,7 +50,7 @@ class Pieces:
     def __init__(self, grid, down_from, down_to):
         self.light, self.solid, self.down = [], [], []
         cos_down, cos_sun = [], []
-        self.sun_down = math.radians(90.0 - grid["elevation"])
+        self.sun_down = math.radians(90.0 - grid["of"]["sun_elevation"])
         luminance = spectra.luminance(np.array(grid["sun"]))
         for i, (a, b) in enumerate(zip(grid["down"], grid["down"][1:])):
             if a < down_from or b > down_to:
@@ -99,6 +107,7 @@ def _descend(misses, p, rounds=400):
     return p
 
 
+@np.errstate(over="ignore", invalid="ignore")
 def fit_sky(grid):
     """The sky shader's terms, scaled so that the whole sky lights the ground as the
     grid's does. `scale` is per unit of the sun's luminance."""
@@ -155,7 +164,7 @@ def make_numbers(asked, grid):
     numbers = {
         "sun_elevation": asked["sun_elevation"], "sun_azimuth": asked["sun_azimuth"],
         "sun_color": spectra.to_srgb(sun / sun.max()), "sun_energy": sun.max(),
-        "haze_color": spectra.to_srgb(haze_rgb), "haze_sun_scatter": scatter,
+        "haze_color": spectra.to_srgb(haze_rgb * np.array(asked["haze_dust"])), "haze_sun_scatter": scatter,
         "perez_a": sky["a"], "perez_b": sky["b"], "perez_c": sky["c"], "perez_d": sky["d"],
         "perez_e": sky["e"], "perez_scale": sky["scale"], "sky_irradiance_ratio": sky_ratio,
         "horizon_band": asked["horizon_band"], "exposure": asked["exposure"],
@@ -194,12 +203,14 @@ def main():
     asked = json.loads((LOOKS / f"{options.name}.json").read_text())
     kept = LOOKS / f"{options.name}.grid.json"
     if options.run:
-        grid = haze.make_grid(
-            asked["sun_elevation"], asked["smoke_depth"], asked["photons"], asked["seed"], options.workers
-        )
-        haze.write(grid, kept)
-    grid = haze.read(kept)
-    if [grid["elevation"], grid["depth"]] != [asked["sun_elevation"], asked["smoke_depth"]]:
+        grid = haze.make_grid(asked, options.workers)
+        if asked["keep"]:
+            # What is kept is rounded, and so the same numbers come of it again.
+            haze.write(grid, kept)
+            grid = haze.read(kept)
+    else:
+        grid = haze.read(kept)
+    if any(grid["of"][name] != asked[name] for name in haze.ASKED):
         sys.exit("The kept grid is of another sun or smoke: --run")
     numbers, miss = make_numbers(asked, grid)
     text = as_tres(numbers)
@@ -207,6 +218,8 @@ def main():
     if options.check:
         same = (GAME / f"{options.name}.tres").read_text() == text
         sys.exit(0 if same else "The .tres is not what the tool makes")
+    if not asked["keep"]:
+        return
     (LOOKS / f"{options.name}.numbers.json").write_text(json.dumps(numbers, indent=1) + "\n")
     (GAME / f"{options.name}.tres").write_text(text)
 
