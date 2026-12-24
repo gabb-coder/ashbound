@@ -103,6 +103,29 @@ func test_another_kind_of_world_hides_until_its_ground_is_there() -> void:
 	assert_false(veil.is_down())
 
 
+func test_a_new_chapter_hides_for_a_while_though_the_ground_is_there() -> void:
+	_stand_on(FAR)
+	EventBus.story_step_changed.emit(&"ch2", &"walk_out")
+	assert_eq(_darkness(), 1.0, "in the frame the light changes in")
+	var frames: int = 0
+	while veil.is_down() and frames < 600:
+		_run_veil()
+		frames += 1
+	assert_almost_eq(frames * TICK, 0.6, TICK * 2.0)
+	for frame: int in 60:
+		_run_veil()
+	EventBus.story_step_changed.emit(&"ch2", &"fallen_man")
+	_run_veil()
+	assert_false(veil.is_down(), "a step of the same chapter hides nothing")
+
+
+func test_a_hitch_does_not_shorten_what_a_new_chapter_hides() -> void:
+	_stand_on(FAR)
+	EventBus.story_step_changed.emit(&"ch2", &"walk_out")
+	veil._process(2.0)
+	assert_true(veil.is_down())
+
+
 func test_it_lifts_in_a_level_without_streamed_ground() -> void:
 	add_child(veil)
 	GameState.set_player_position(LOCAL, Vector3.ZERO)

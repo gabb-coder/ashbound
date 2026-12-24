@@ -20,6 +20,11 @@ const PAD: StringName = &"pad"
 const PAD_CLEARANCE: StringName = &"pad_clearance"
 const EDGE_HEIGHTS: StringName = &"edge_heights"
 const ROCK_FACING: StringName = &"rock_facing"
+const LEVELLED_PLACES: StringName = &"levelled_places"
+const LEVELLED_REACH: StringName = &"levelled_reach"
+const LEVELLED_COUNT: StringName = &"levelled_count"
+## As many levelled places as the shader has room for.
+const MOST_LEVELLED: int = 8
 
 ## The one in the tree, or null in a scene without streamed ground.
 static var active: TerrainView = null
@@ -123,11 +128,28 @@ func _start_over(solid: ChunkManager) -> void:
 	_look.set_shader_parameter(ROCK_FACING, Vector2(
 		cos(deg_to_rad(terrain.rock_slope_full)), cos(deg_to_rad(terrain.rock_slope_start))
 	))
+	_tell_levelled(_generator.layout)
 	for key: Vector3i in _tiles.keys():
 		_drop(key)
 	_drawn.clear()
 	_job = null
 	_looked_from = Vector2.INF
+
+
+## Where the ground has no cracks: none are in the way of the marks on a farm's.
+func _tell_levelled(layout: SiteLayout) -> void:
+	var places: PackedVector4Array = []
+	var reach: PackedVector2Array = []
+	for stamp: SiteStamp in layout.stamps if layout != null else ([] as Array[SiteStamp]):
+		places.append(Vector4(stamp.centre.x, stamp.centre.y, stamp.run.x, stamp.run.y))
+		reach.append(Vector2(stamp.inner_radius, stamp.outer_radius()))
+	if places.size() > MOST_LEVELLED:
+		push_warning("Only %d levelled places are drawn without cracks" % MOST_LEVELLED)
+	_look.set_shader_parameter(LEVELLED_COUNT, mini(places.size(), MOST_LEVELLED))
+	places.resize(MOST_LEVELLED)
+	reach.resize(MOST_LEVELLED)
+	_look.set_shader_parameter(LEVELLED_PLACES, places)
+	_look.set_shader_parameter(LEVELLED_REACH, reach)
 
 
 func _look_round(eye: Vector2) -> void:

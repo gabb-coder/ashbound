@@ -52,6 +52,11 @@ uniform vec2 rock_facing = vec2(0.766, 0.848);
 uniform vec4 pad = vec4(0.0);
 /** How far tiles pass under the level's own ground, m. Set by TerrainView. */
 uniform float pad_clearance = 0.5;
+/** Places levelled for something to stand on (SiteStamp): ground that was dug and rolled has no cracks. Canonical x and z of the middle, and the way to the other end of a cutting, m. Set by TerrainView. */
+uniform vec4 levelled_places[8];
+/** How far from its middle each has no cracks at all, and from where they are whole again, m. Set by TerrainView. */
+uniform vec2 levelled_reach[8];
+uniform int levelled_count = 0;
 /** Heights beyond each edge of the tile in height_map. Set by TerrainView. */
 uniform int edge_heights = 2;
 
@@ -70,6 +75,8 @@ uniform float skirt_depth = 0.0;
 varying vec3 scene_position;
 // Rise of the ground toward +x and +z, m per m.
 varying vec2 rise;
+// Share of their width that cracks have.
+varying float cracking;
 
 float height_at(ivec2 at) {
 	return texelFetch(height_map, at + ivec2(edge_heights), 0).r;
@@ -80,6 +87,17 @@ vec2 rise_at(ivec2 at, int reach) {
 	ivec2 south = ivec2(0, reach);
 	return vec2(height_at(at + east) - height_at(at - east), height_at(at + south) - height_at(at - south))
 			/ (2.0 * float(reach) * spacing);
+}
+
+float cracking_at(vec2 canonical) {
+	float share = 1.0;
+	for (int i = 0; i < levelled_count; i++) {
+		vec2 off = canonical - levelled_places[i].xy;
+		vec2 run = levelled_places[i].zw;
+		float along = clamp(dot(off, run) / max(dot(run, run), 1.0), 0.0, 1.0);
+		share = min(share, smoothstep(levelled_reach[i].x, levelled_reach[i].y, length(off - along * run)));
+	}
+	return share;
 }
 
 void vertex() {
@@ -104,6 +122,7 @@ void vertex() {
 	if (all(greaterThan(canonical, pad.xy)) && all(lessThan(canonical, pad.zw))) {
 		height -= pad_clearance;
 	}
+	cracking = cracking_at(canonical);
 	VERTEX = vec3(xz.x, height - VERTEX.y * skirt_depth, xz.y);
 	NORMAL = normalize(vec3(-rise.x, 1.0, -rise.y));
 	scene_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -169,7 +188,7 @@ Rock rock_surface(vec3 at, vec3 at_dx, vec3 at_dy, vec3 facing, float detail) {
 }
 
 void fragment() {
-	AshSurface ground = ash_surface(scene_position.xz, world_origin_offset.xz);
+	AshSurface ground = ash_surface_cracked(scene_position.xz, world_origin_offset.xz, cracking);
 	vec3 smooth_facing = normalize(vec3(-rise.x, 1.0, -rise.y));
 	vec3 facing = bend_relief(ground.relief, smooth_facing);
 

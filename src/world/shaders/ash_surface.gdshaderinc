@@ -105,8 +105,10 @@ vec3 unpack_normal(vec4 texel) {
 }
 
 // The ground at local_xz (scene space), with the origin at offset_xz (canonical,
-// whole metres). For fragment shaders: it needs screen derivatives.
-AshSurface ash_surface(vec2 local_xz, vec2 offset_xz) {
+// whole metres). `cracking` is the share of their width that cracks have here, 1
+// for all of it and 0 for no cracks. For fragment shaders: it needs screen
+// derivatives.
+AshSurface ash_surface_cracked(vec2 local_xz, vec2 offset_xz, float cracking) {
 	vec2 wrapped = local_xz + mod(offset_xz, vec2(uv_wrap_m));
 	// Ground covered by one pixel, metres: drives the fade of fine detail, so it
 	// follows zoom and screen size rather than distance.
@@ -168,7 +170,7 @@ AshSurface ash_surface(vec2 local_xz, vec2 offset_xz) {
 	}
 	float border = field.x * crack_cell_m;
 	float soften = fwidth(border) + 0.004;
-	float width = crack_width * smoothstep(0.25, 0.55, n2 * 0.7 + n1 * 0.3);
+	float width = crack_width * cracking * smoothstep(0.25, 0.55, n2 * 0.7 + n1 * 0.3);
 	float crack = (1.0 - smoothstep(width, width + soften, border)) * crack_fade * step(0.002, width);
 	float patch = smoothstep(1.0 - ember_coverage, 1.0 - ember_coverage + 0.15, n3 * 0.5 + n2 * 0.5);
 	albedo = mix(albedo, crack_albedo, crack);
@@ -190,6 +192,11 @@ AshSurface ash_surface(vec2 local_xz, vec2 offset_xz) {
 	ground.broad = n1;
 	ground.broader = n2;
 	return ground;
+}
+
+// The same with all its cracks.
+AshSurface ash_surface(vec2 local_xz, vec2 offset_xz) {
+	return ash_surface_cracked(local_xz, offset_xz, 1.0);
 }
 
 // Fine relief mapped straight down world Y, bent round the way the ground faces
