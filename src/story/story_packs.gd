@@ -43,7 +43,9 @@ var report: Callable = _tell_story
 ## Takes a number, returns what became of that animal so far.
 var status_of: Callable = _ask_story
 ## Where the animals live; left null, wherever EnemySync puts monsters.
-var packs: MonsterPacks
+@export var packs: MonsterPacks
+## The den of each that has one to itself, by number (StoryStandingPack).
+var dens: Dictionary[int, int] = {}
 
 var _waiting: Array[PackCue] = []
 ## The called animals that are here and not dead.
@@ -88,10 +90,10 @@ func _physics_process(delta: float) -> void:
 		_last_busy = _clock
 
 
-## Host: the animals `roster_numbers` of den `den_index` heard something at
-## `ring_position` (canonical), and come `delay` s from now, with
-## `health_share` of their health (0 to 1). Those killed, or on their way
-## already, are left out.
+## Host: the animals `roster_numbers` of den `den_index` (each of its own,
+## when `dens` knows it) heard something at `ring_position` (canonical), and
+## come `delay` s from now, with `health_share` of their health (0 to 1).
+## Those killed, or on their way already, are left out.
 func call_pack(
 	den_index: int, ring_position: Vector3, roster_numbers: PackedInt32Array,
 	health_share: float = 1.0, delay: float = 0.0
@@ -101,7 +103,8 @@ func call_pack(
 			continue
 		if status_of.call(number) != KILLED:
 			_waiting.append(PackCue.new(
-				number, den_index, ring_position, clampf(health_share, LEAST_SHARE, 1.0), _clock + delay
+				number, dens.get(number, den_index), ring_position,
+				clampf(health_share, LEAST_SHARE, 1.0), _clock + delay
 			))
 
 

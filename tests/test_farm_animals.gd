@@ -1,0 +1,233 @@
+extends AcreCase
+## The three blind fetchers of Cold Acre (farm_animals.tscn): their map is
+## that of the farm as it stands, they stand at their spots, a ring brings all
+## three to dig at whichever wall rang, they hear a walk past the barn in a
+## lull and not while they dig, and the wind brings the beaten ones back.
+
+const TIN: SoundSet = preload("res://src/audio/sets/impact_tin.tres")
+const ROOF: SoundSet = preload("res://src/audio/sets/impact_tin_roof.tres")
+const DIRT_STEP: SoundSet = preload("res://src/audio/sets/footstep_dirt.tres")
+const TILE_STEP: SoundSet = preload("res://src/audio/sets/footstep_tile.tres")
+const WALKED: float = 0.5
+const CROUCHED: float = 0.225
+## The loose sheet, 5 m up the barn's west end.
+const SHEET: Vector2 = Vector2(-9.5, 29)
+const SHEET_HEIGHT: float = 5.0
+const TAG: Vector2 = Vector2(22, 28)
+const COAT: Vector2 = Vector2(-12, -6)
+
+
+func test_the_map_is_that_of_the_farm_as_it_is_now() -> void:
+	var map: SiteNav = farm.site_nav
+	assert_true(map.is_of(manager.generator), "the story's valley")
+	assert_eq(map.origin, MIDDLE)
+	var solids: Node3D = autofree(SOLIDS.instantiate())
+	var now: NavigationMeshSourceGeometryData3D = SiteNavBaking.gather(
+		manager.generator, MIDDLE, 80, solids
+	)
+	assert_eq(
+		NavSource.hash_of(now), map.source_hash,
+		"bake assets/story/nav/cold_acre.res again (tools/story/bake_site_nav.gd)"
+	)
+	var sharing: Dictionary[Vector2i, int] = {}
+	for index: int in map.mesh.get_polygon_count():
+		for edge: Vector2i in SiteNavBaking._edges(map.mesh.get_polygon(index)):
+			sharing[edge] = sharing.get(edge, 0) + 1
+	assert_eq(sharing.values().max(), 2, "no ground lies over other ground")
+
+
+func test_everywhere_they_go_is_on_it_and_joined() -> void:
+	var places: Dictionary[String, Vector2] = {
+		"coat": COAT, "tag": TAG, "gate": Vector2(-4, 2), "kitchen": Vector2(12, -6),
+		"byre": Vector2(-1, -17), "ledge road": Vector2(38, 5),
+	}
+	for index: int in SPOTS.size():
+		places["spot %d" % index] = SPOTS[index]
+	for den: Node3D in farm.get_dens():
+		var bed: Vector3 = DenPacks.bed_of(den) - MIDDLE
+		assert_lt(Vector2(bed.x, bed.z).distance_to(Vector2(-4, -25)), 4.0, "behind the byre")
+		places["bed of %s" % den.name] = Vector2(bed.x, bed.z)
+	for side: Array in _walls():
+		places[side[0]] = side[1] + side[2] * KIND.dig.stand_off
+	for name_of: String in places:
+		var at: Vector3 = ground_at(places[name_of])
+		var there: Vector3 = farm.baker.closest_point(at)
+		assert_lt(Vector2(there.x - at.x, there.z - at.z).length(), 0.35, name_of)
+		var way: PackedVector3Array = farm.baker.find_path(ground_at(SPOTS[0]), at)
+		assert_false(way.is_empty(), name_of)
+		if not way.is_empty():
+			assert_lt(way[-1].distance_to(there), 0.4, "a way to the %s" % name_of)
+
+
+func test_they_stand_at_their_spots_and_do_not_go_far() -> void:
+	var pack: Array[Monster] = await all_stand()
+	await pass_time(0.5)
+	assert_eq(pack.size(), 3)
+	for index: int in pack.size():
+		assert_eq(pack[index].roster_number, NUMBERS[index])
+		assert_eq(pack[index].kind, MonsterKinds.FETCHER_BLIND)
+		assert_lt(offset_of(pack[index]).distance_to(SPOTS[index]), 0.4)
+		assert_almost_eq(pack[index].get_world_position().y, 14.0, 0.1)
+	var to_coat: Vector2 = (COAT - SPOTS[0]).normalized()
+	var ahead: Vector3 = MonsterMotor.forward_of(pack[0].motor.facing)
+	assert_gt(to_coat.dot(Vector2(ahead.x, ahead.z)), 0.99, "its nose to the coat")
+	assert_true(farm.minds.coordinator_for(0) == farm.minds.coordinator_for(2), "one pack")
+	set_fast(true)
+	await pass_time(20.0)
+	for index: int in pack.size():
+		assert_eq(pack[index].state, Id.ROAM)
+		assert_lt(offset_of(pack[index]).distance_to(SPOTS[index]), KIND.roam_radius + 0.6)
+
+
+## Both lures, all round; the water house's short sides have room for only two
+## and a half, so there one goes round the corner.
+func test_a_ring_brings_all_three_to_any_wall_that_rang() -> void:
+	set_fast(true)
+	var pack: Array[Monster] = await all_stand()
+	for side: Array in _walls():
+		for index: int in pack.size():
+			var out: Vector2 = side[2] * 9.0 + side[2].orthogonal() * (index - 1) * 2.6
+			var at: Vector3 = ground_at(side[1] + out)
+			_put_animal(pack[index], farm.baker.closest_point(at), 0.0)
+			pack[index].set_state(Id.ROAM)
+		await pass_time(0.2)
+		make(TIN, side[1] + side[2] * 0.05, 1.5)
+		var all: bool = await until(func() -> bool: return digging(pack) == 3, 25.0)
+		assert_true(all, "%s: %d dig" % [side[0], digging(pack)])
+		var nearest: float = INF
+		for index: int in pack.size():
+			var facing: Vector3 = MonsterMotor.forward_of(pack[index].motor.facing)
+			var wall: Vector3 = pack[index].state_param - pack[index].get_world_position()
+			assert_gt(facing.dot(Vector3(wall.x, 0, wall.z).normalized()), 0.95, "square to it")
+			for other: int in index:
+				nearest = minf(nearest, offset_of(pack[index]).distance_to(offset_of(pack[other])))
+		assert_gt(nearest, 1.4, "%s: %.2f m apart" % [side[0], nearest])
+
+
+## The bang is overhead: they do not run round to the sheet's own corner.
+func test_the_roof_brings_them_to_the_wall_on_their_side() -> void:
+	set_fast(true)
+	var pack: Array[Monster] = await all_stand()
+	make(ROOF, SHEET, SHEET_HEIGHT)
+	assert_true(await until(func() -> bool: return digging(pack) > 0, 25.0))
+	await until(func() -> bool: return digging(pack) == 3, 4.0)
+	var north: Array[Monster] = pack.filter(func(monster: Monster) -> bool:
+		return monster.state == Id.DIG and offset_of(monster).y < BARN.y - BARN_HALF.y)
+	gut.p("They dig at %s" % [pack.map(offset_of)])
+	assert_gte(north.size(), 2)
+
+
+## A walk by, 9 m from the wall they dig at.
+func test_a_walk_past_the_barn_is_heard_in_a_lull_only() -> void:
+	var from: Vector2 = BARN + Vector2(4, -BARN_HALF.y - KIND.dig.stand_off)
+	var pack: Array[Monster] = await all_stand()
+	var one: Monster = pack[0]
+	_put_animal(one, ground_at(from), PI)
+	make(ROOF, from + Vector2(0, 1.35), SHEET_HEIGHT)
+	assert_true(await until(func() -> bool: return digging([one]) == 1, 6.0))
+	var past: Vector2 = offset_of(one) + Vector2(3, -8.5)
+	await pass_time(0.5)
+	make(DIRT_STEP, past, 0.1, WALKED)
+	await pass_time(0.3)
+	assert_eq(digging([one]), 1, "it digs on")
+	var listens: bool = await until(
+		func() -> bool: return digging([one], MonsterStateId.DIG_LISTENING) == 1, 8.0)
+	assert_true(listens, "the lull")
+	make(DIRT_STEP, past, 0.1, CROUCHED)
+	await pass_time(0.3)
+	assert_eq(one.state, Id.DIG, "someone crouched is not heard")
+	make(DIRT_STEP, past, 0.1, WALKED)
+	await pass_time(0.3)
+	assert_eq(one.state, Id.INVESTIGATE, "a walk is")
+
+
+func test_the_tiles_give_away_a_walk_across_the_yard() -> void:
+	var pack: Array[Monster] = await all_stand()
+	make(TILE_STEP, SPOTS[1] + Vector2(8, 0), 0.1, CROUCHED)
+	await pass_time(0.3)
+	assert_eq(pack[1].state, Id.ROAM, "8 m off, crouched")
+	make(TILE_STEP, SPOTS[1] + Vector2(8, 0), 0.1, WALKED)
+	await pass_time(0.3)
+	assert_eq(pack[1].state, Id.INVESTIGATE, "8 m off, walking")
+
+
+## At the wind: one was killed, one lies behind the byre, one was taken away.
+func test_the_wind_brings_back_the_beaten_at_three_quarters() -> void:
+	set_fast(true)
+	var pack: Array[Monster] = await all_stand()
+	person(BARN + Vector2(0, 12))
+	Combat.damage_target(pack[0].get_target_id(), 1000.0, &"body", LOCAL)
+	pack[1].give_up()
+	pack[1].set_state(Id.YIELD)
+	pack[2].give_up()
+	pack[2].set_state(Id.YIELD, Vector3.ZERO, MonsterStateId.YIELD_LYING)
+	assert_true(await until(func() -> bool:
+		return pack[1].state_aux == MonsterStateId.YIELD_LYING, 40.0), "it gets to its bed")
+	var bed: Vector3 = DenPacks.bed_of(farm.get_den(1)) - MIDDLE
+	assert_lt(offset_of(pack[1]).distance_to(Vector2(bed.x, bed.z)), 1.2)
+	assert_eq(status.get(7), StoryPacks.KILLED)
+	assert_true(await until(func() -> bool: return animals.get_animal(9) == null, 5.0))
+	assert_eq(status.get(9), StoryPacks.HOME)
+	if animals.get_animal(8) != null:
+		await pass_time(KIND.lie_down_seconds)
+	animals.call_pack(0, ground_at(BARN), NUMBERS, 0.75)
+	assert_true(await until(func() -> bool: return here().size() == 2 and _all_up(), 6.0))
+	assert_null(animals.get_animal(7), "the killed stay killed")
+	for monster: Monster in here():
+		assert_eq(monster.damageable.health, KIND.max_health * 0.75)
+		assert_eq(monster.den_index, monster.roster_number - 7, "at home where it lives")
+	for bang: int in 8:
+		make(ROOF, SHEET, SHEET_HEIGHT)
+		await pass_time(3.0)
+	assert_eq(digging(here()), 2, "both dig at the barn")
+	assert_true(animals.is_quiet(), "and hunt nobody")
+
+
+## The host is at the start of the valley, 550 m off, a guest at the ledge.
+func test_starting_over_with_the_host_far_away() -> void:
+	level.free()
+	var start: Vector3 = Vector3(-175, 4.5, -303)
+	_enter_farm(start)
+	assert_true(await until(farm.baker.is_ready, 2.0))
+	add_teammate(2, ground_at(LEDGE))
+	var host: Player = person(Vector2.ZERO)
+	host.global_position = WorldOrigin.to_local(start)
+	person(LEDGE, 2)
+	var pack: Array[Monster] = await all_stand()
+	assert_eq(pack.size(), 3)
+	Combat.damage_target(pack[2].get_target_id(), 1000.0, &"body", 2)
+	make(TIN, BARN + Vector2(0, -BARN_HALF.y - 0.05), 1.5)
+	set_fast(true)
+	await pass_time(8.0)
+	animals.send_home_all()
+	pack = await all_stand()
+	assert_eq(pack.filter(func(m: Monster) -> bool: return m.damageable.is_alive()).size(), 2)
+	await pass_time(0.5)
+	for index: int in 2:
+		assert_lt(offset_of(pack[index]).distance_to(SPOTS[index]), 1.0, "at its spot")
+		assert_eq(pack[index].damageable.health, KIND.max_health)
+		assert_almost_eq(pack[index].get_world_position().y, 14.0, 0.1, "on the ground")
+	assert_eq(status.get(9), StoryPacks.KILLED)
+
+
+static func _put_animal(monster: Monster, at: Vector3, yaw: float) -> void:
+	monster.global_position = WorldOrigin.to_local(at)
+	monster.motor.facing = yaw
+	monster.velocity = Vector3.ZERO
+
+
+func _all_up() -> bool:
+	return here().all(func(monster: Monster) -> bool: return not monster.has_given_up())
+
+
+## The barn's and the water house's walls: name, middle, the way it faces.
+static func _walls() -> Array[Array]:
+	var walls: Array[Array] = []
+	for tin: Array in [["barn", BARN, BARN_HALF], ["water house", WATER, WATER_HALF]]:
+		for side: Array in [
+			["north", Vector2.UP], ["east", Vector2.RIGHT],
+			["south", Vector2.DOWN], ["west", Vector2.LEFT],
+		]:
+			var out: Vector2 = side[1]
+			walls.append(["%s's %s wall" % [tin[0], side[0]], tin[1] + out * tin[2], out])
+	return walls

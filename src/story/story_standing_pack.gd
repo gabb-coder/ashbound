@@ -40,6 +40,8 @@ func _init() -> void:
 func start() -> void:
 	_is_on = true
 	_look_in = 0.0
+	for index: int in numbers.size():
+		animals.dens[numbers[index]] = index
 
 
 ## None is put there any more. Those who are there stay until everyone is far.
@@ -124,9 +126,7 @@ func _put_there(eyes: PackedVector3Array) -> void:
 
 
 func _den_of(number: int) -> Node3D:
-	var dens: Array[Node3D] = animals.packs.get_dens()
-	var index: int = numbers.find(number)
-	return dens[index] if index < dens.size() else null
+	return animals.packs.get_den(numbers.find(number))
 
 
 ## Where animal `number` stands, canonical; INF for nowhere.

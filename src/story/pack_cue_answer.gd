@@ -38,7 +38,7 @@ func bring_in(cue: PackCue, container: MonsterPacks) -> void:
 	var monster: Monster = container.spawn_here(cue.den_index, at, facing, cue.number, health)
 	if monster == null:
 		return
-	_packs.adopt(cue.number, monster)
+	_packs.adopt(cue.number, monster, _packs.site != &"")
 	_send(monster, cue)
 	_packs.report.call(cue.number, StoryPacks.MET)
 
