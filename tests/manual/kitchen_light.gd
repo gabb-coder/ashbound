@@ -6,14 +6,16 @@ extends Node3D
 ##   xvfb-run -a -s "-screen 0 960x540x24" godot --path . --resolution 960x540 \
 ##     --rendering-method gl_compatibility res://tests/manual/kitchen_light.tscn \
 ##     -- --pictures=/tmp/pictures \
-##     [--probe=none|sees|colour] [--energy=0.12] [--skin] [--sandbox]
+##     [--probe=none|sees|colour] [--energy=0.2] [--skin] [--sandbox] [--later]
 ##
 ## --probe=sees takes the room's light from what the probe sees; colour takes it
 ## from one dim colour of --energy. --skin puts the outside of the roof on a
 ## visual layer the probe leaves alone. --sandbox keeps the sandbox's light.
+## --later lets the probe see that one first: the pictures must be the same.
 
 const LEVEL: PackedScene = preload("res://src/world/sandbox.tscn")
 const SOLIDS: PackedScene = preload("res://src/world/story/cold_acre_solids.tscn")
+const SWITCHER: PackedScene = preload("res://src/world/looks/look_switcher.tscn")
 const LOOK: Look = preload("res://src/world/looks/red_dusk.tres")
 const EYE: float = 1.62
 const WARM_FRAMES: int = 12
@@ -50,6 +52,12 @@ func _ready() -> void:
 	add_child(camera)
 	camera.make_current()
 	camera.look_at_from_position(VIEWS[0][1], VIEWS[0][2])
+	var switcher: LookSwitcher = SWITCHER.instantiate()
+	add_child(switcher)
+	if _options.has("later"):
+		for frame: int in PROBE_FRAMES:
+			await get_tree().process_frame
+	switcher.wear(null if _options.has("sandbox") else LOOK)
 	for frame: int in PROBE_FRAMES:
 		await get_tree().process_frame
 	for view: Array in VIEWS:
@@ -72,14 +80,6 @@ func _lay_out() -> void:
 		add_child(part)
 	level.free()
 	($Ground as Node3D).position.z = 0.0
-	if not _options.has("sandbox"):
-		var sun: DirectionalLight3D = $Sun
-		sun.basis = LookSwitcher.sun_basis(LOOK)
-		sun.light_color = LOOK.sun_color
-		sun.light_energy = LOOK.sun_energy
-		var air: Atmosphere = $WorldEnvironment
-		air.environment = LookSwitcher.aired(air.environment, LOOK)
-		air.refresh()
 	var solids: Node3D = SOLIDS.instantiate()
 	add_child(solids)
 	for holder: Node in solids.find_children("*", "CollisionShape3D", true, false):
@@ -127,7 +127,7 @@ func _add_probe(kind: String) -> void:
 	if kind == "colour":
 		probe.ambient_mode = ReflectionProbe.AMBIENT_COLOR
 		probe.ambient_color = Color(1.0, 0.8, 0.62)
-		probe.ambient_color_energy = float(_options.get("energy", "0.12"))
+		probe.ambient_color_energy = float(_options.get("energy", "0.2"))
 	elif kind == "sees":
 		probe.ambient_mode = ReflectionProbe.AMBIENT_ENVIRONMENT
 	probe.add_to_group(LookSwitcher.PROBE_GROUP)
