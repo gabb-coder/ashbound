@@ -115,10 +115,13 @@ func _build_partition() -> void:
 	_wood.board(
 		Vector3(middle_x, 2.13, OPENING.x - 0.12), Vector3(middle_x, 2.13, OPENING.y), 0.13, thick, Vector3.UP
 	)
-	# The rail the hooks are on, and a skirting.
+	# The rail the hooks are on, scrubbed pale so that they show, and a
+	# skirting.
 	_wood.gloss = 0.2
+	_wood.tint = Color(1.0, 0.98, 0.93)
 	_wood.board(Vector3(WALL_X - 0.014, 1.6, -9.05), Vector3(WALL_X - 0.014, 1.6, -7.05), 0.13, 0.028, Vector3.UP)
 	_wood.board(Vector3(WALL_X - 0.014, 0.95, -6.98), Vector3(WALL_X - 0.014, 0.95, -6.62), 0.12, 0.028, Vector3.UP)
+	_wood.tint = DARK
 	_wood.gloss = 0.0
 	_wood.ash = 0.15
 	_wood.board(
