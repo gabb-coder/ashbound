@@ -30,12 +30,17 @@ enum Kind {
 	## Every living player is more than `amount` metres from the place `key`.
 	## Not met while nobody lives, nor while nothing is known of the place.
 	ALL_FAR,
+	## A living player is looking at the place `key` from within `amount`
+	## metres: one and the same, unlike NEAR and IN_VIEW together.
+	SEEN_FROM,
+	## The state's `key` is anything but `value`, or was never set.
+	FLAG_IS_NOT,
 }
 
 @export var kind: Kind = Kind.FLAG_IS
 ## The flag, count, place or cue asked about, by kind.
 @export var key: StringName = &""
-## What a flag must be (FLAG_IS).
+## What a flag must be (FLAG_IS), or must not (FLAG_IS_NOT).
 @export var value: StringName = &""
 ## The least count, the greatest distance in metres, or the least time in
 ## seconds, by kind.
@@ -72,6 +77,10 @@ func is_met(state: StoryState, facts: StoryFacts) -> bool:
 			return _cue_fired_for(state, facts)
 		Kind.ALL_FAR:
 			return facts.near.has(key) and facts.near[key] > amount
+		Kind.SEEN_FROM:
+			return facts.seen_from.get(key, INF) <= amount
+		Kind.FLAG_IS_NOT:
+			return state.flag(key) != value
 	return false
 
 

@@ -4,6 +4,10 @@ extends RefCounted
 ## part of StoryFacts that comes from the yard. Someone down still counts as
 ## living, as for StoryPacks; someone dead neither nears nor sees anything.
 ##
+## Another peer's player is where the host has them (GameState), not where they
+## are drawn: put somewhere else, as when a chapter begins, the drawing stays
+## behind until their first word from there.
+##
 ## A place is any Node3D in the group PLACES that says which it is as
 ## `place_id`, a property or metadata.
 
@@ -13,6 +17,7 @@ const PLACE_ID: StringName = &"place_id"
 var _director: Node
 var _settings: StoryDirectorSettings
 var _in_view: Dictionary[StringName, bool] = {}
+var _seen_from: Dictionary[StringName, float] = {}
 var _looked_at: float = -INF
 
 
@@ -27,14 +32,13 @@ func fill(facts: StoryFacts) -> void:
 	var living: Array[Player] = _players(PlayerCondition.Kind.DOWNED)
 	for id: StringName in places:
 		for player: Player in living:
-			var distance: float = player.global_position.distance_to(places[id].global_position)
+			var distance: float = _place_of(player).distance_to(places[id].global_position)
 			facts.near[id] = minf(facts.near.get(id, INF), distance)
 	if absf(facts.now - _looked_at) >= _settings.look_seconds:
 		_looked_at = facts.now
-		_in_view.clear()
-		for id: StringName in places:
-			_in_view[id] = living.any(_sees.bind(places[id]))
+		_look_round(places, living)
 	facts.in_view = _in_view
+	facts.seen_from = _seen_from
 
 
 ## Whether there is a crew and none of it is on their feet: nobody is left to
@@ -62,6 +66,27 @@ func _places() -> Dictionary[StringName, Node3D]:
 	return found
 
 
+## What each of `living` sees, and from how far.
+func _look_round(places: Dictionary[StringName, Node3D], living: Array[Player]) -> void:
+	_in_view.clear()
+	_seen_from.clear()
+	for id: StringName in places:
+		_in_view[id] = false
+		for player: Player in living:
+			if _sees(player, places[id]):
+				var distance: float = _place_of(player).distance_to(places[id].global_position)
+				_in_view[id] = true
+				_seen_from[id] = minf(_seen_from.get(id, INF), distance)
+
+
+## Where `player`'s feet are, for the host.
+func _place_of(player: Player) -> Vector3:
+	var peer_id: int = player.get_multiplayer_authority()
+	if player.is_multiplayer_authority() or not GameState.has_player_position(peer_id):
+		return player.global_position
+	return WorldOrigin.to_local(GameState.get_player_position(peer_id))
+
+
 ## Every player here in no worse a condition than `worst`.
 func _players(worst: PlayerCondition.Kind) -> Array[Player]:
 	var found: Array[Player] = []
@@ -75,7 +100,7 @@ func _players(worst: PlayerCondition.Kind) -> Array[Player]:
 
 
 func _sees(player: Player, what: Node3D) -> bool:
-	var eye: Vector3 = player.get_eye_position()
+	var eye: Vector3 = player.get_eye_position() + _place_of(player) - player.global_position
 	var at: Vector3 = what.global_position + Vector3.UP * _settings.view_height
 	if eye.distance_to(at) > _settings.view_distance:
 		return false
