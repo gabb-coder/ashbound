@@ -23,6 +23,8 @@ const EAVES: float = 2.6
 const OILED: Color = Color(0.72, 0.6, 0.48)
 const DARK: Color = Color(0.5, 0.42, 0.35)
 const PAINTED: Color = Color(0.7, 0.66, 0.56)
+## Share of its lightness that the rail's paint has kept under the coats.
+const WORN: float = 0.62
 const PORCELAIN: Color = Color(0.86, 0.85, 0.8)
 
 ## The hooks of the five: z and height, m; the last one is a child's.
@@ -122,7 +124,7 @@ func _build_partition() -> void:
 	# The rail the hooks are on, painted, so that they show, and a skirting.
 	_iron.ash = 0.12
 	_iron.gloss = 0.15
-	_iron.tint = PAINTED
+	_iron.tint = PAINTED * WORN
 	_iron.board(Vector3(WALL_X - 0.014, 1.6, -9.05), Vector3(WALL_X - 0.014, 1.6, -7.05), 0.15, 0.028, Vector3.UP)
 	_iron.board(Vector3(WALL_X - 0.014, 0.95, -6.98), Vector3(WALL_X - 0.014, 0.95, -6.62), 0.15, 0.028, Vector3.UP)
 	_wood.tint = DARK
