@@ -1,0 +1,73 @@
+class_name HoldSound
+extends Node
+## What is heard while somebody holds E on its parent, a Holdable: begun as
+## the hold begins, on every peer that is told of it, and again and again for
+## as long as the hands are at it. Whoever lets go falls silent with it, and
+## tapping E is no louder than holding it (Holdable.may_sound).
+
+## Nothing begins this short a time before the hold is over, s.
+const LEAST_LEFT: float = 0.35
+
+var sound: SoundSet
+## Begins again so long after it began last, s; 0 for only once.
+var again_after: float = 0.0
+## Who makes it, as Sounds.make() names it in its warnings.
+var maker: String = ""
+
+var _heard: int = 0
+var _made_at: Vector3 = Vector3.ZERO
+
+@onready var _hold: Holdable = get_parent()
+
+
+## Has `hold` heard from its first moment on.
+static func put_on(hold: Holdable, with: SoundSet, called: String, again: float = 0.0) -> void:
+	var made: HoldSound = HoldSound.new()
+	made.name = "Sound"
+	made.sound = with
+	made.maker = called
+	made.again_after = again
+	hold.add_child(made)
+
+
+func _ready() -> void:
+	set_process(false)
+	EventBus.story_hold_changed.connect(_on_hold_changed)
+
+
+func _process(_delta: float) -> void:
+	var held: StoryHold = Story.get_hold(_hold.id)
+	if held == null:
+		set_process(false)
+		return
+	var due: int = _due_since(held.started_at)
+	if due > _heard:
+		_heard = due
+		if held.ends_at - NetManager.session_time() >= LEAST_LEFT:
+			_make()
+
+
+## How many times it was to begin again by now, in a hold from `started_at`.
+func _due_since(started_at: float) -> int:
+	return maxi(floori((NetManager.session_time() - started_at) / again_after), 0) if again_after > 0.0 else 0
+
+
+func _on_hold_changed(
+	id: StringName, peer_ids: PackedInt32Array, from: float, _until: float, completed: bool
+) -> void:
+	if id != _hold.id or not is_inside_tree():
+		return
+	var is_held: bool = not peer_ids.is_empty() and not completed
+	set_process(is_held and again_after > 0.0)
+	if is_held:
+		# Somebody may only have joined in.
+		_heard = _due_since(from)
+		if _hold.may_sound():
+			_make()
+	elif not completed:
+		Sounds.cut(sound, _made_at)
+
+
+func _make() -> void:
+	_made_at = WorldOrigin.to_world(_hold.global_position)
+	Sounds.make(sound, _made_at, 1.0, 0, maker)

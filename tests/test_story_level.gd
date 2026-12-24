@@ -101,6 +101,7 @@ func test_ammunition_is_for_hands_that_are_free() -> void:
 	_complete(&"take.lid.a")
 	assert_false(ammo.is_open_to.call(ME))
 	_heard.clear()
+	_hold(&"ammo", 2.0)
 	_complete(&"ammo")
 	assert_eq(_heard, [&"rifle_mag_in"] as Array[StringName])
 

@@ -52,6 +52,7 @@ func _ready() -> void:
 	_hold.seconds = read_seconds
 	_hold.is_open_to = func(_peer_id: int) -> bool: return Story.state.flag(KEY) != &""
 	_hold.completed.connect(_on_read)
+	HoldSound.put_on(_hold, paper_sound, "the note")
 	if marker != null:
 		_hang_on(marker.drone.get_figure())
 
@@ -79,7 +80,6 @@ func _hang_on(figure: Node3D) -> void:
 
 
 func _on_read(peer_ids: PackedInt32Array) -> void:
-	Sounds.make(paper_sound, WorldOrigin.to_world(_hold.global_position), 1.0, 0, "the note")
 	var was_told: bool = (
 		Story.state.flag(KEY) == UNREAD and Story.state.flag(StoryState.STEP) == TELLING_STEP
 	)

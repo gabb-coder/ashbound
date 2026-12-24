@@ -29,9 +29,11 @@ func _become_guest() -> void:
 
 func test_what_a_guest_holds_the_host_makes_so() -> void:
 	_begin()
+	_hold(&"look.coat", 1.5, [GUEST])
 	_complete(&"look.coat", [GUEST])
 	assert_eq(Story.state.flag(&"coat"), &"seen")
 	assert_eq(_heard.count(&"coat_cloth"), 1)
+	_hold(&"read.tag", 1.0, [GUEST])
 	_complete(&"read.tag", [GUEST])
 	assert_eq(Story.state.flag(&"note.tag"), &"read")
 	assert_eq(_heard.count(&"note_paper"), 1)
@@ -49,9 +51,9 @@ func test_a_guests_machine_hears_it_and_changes_nothing() -> void:
 	_begin()
 	_become_guest()
 	var before: Dictionary = Story.state.values.duplicate()
-	_complete(&"look.coat", [GUEST])
-	_complete(&"read.tag", [GUEST])
-	_complete(&"dress.supply", [GUEST])
+	for id: StringName in [&"look.coat", &"read.tag", &"dress.supply"]:
+		_hold(id, 3.0, [GUEST])
+		_complete(id, [GUEST])
 	assert_eq(Story.state.values, before)
 	for sound: StringName in [&"coat_cloth", &"note_paper", &"dress_wound"]:
 		assert_eq(_heard.count(sound), 1, sound)

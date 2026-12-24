@@ -339,7 +339,7 @@ func test_a_guest_hears_nothing_before_it_is_told_everything() -> void:
 	watch_signals(EventBus)
 	Story._messages._take_changes(Story.state.revision + 1, {&"step": &"peg"})
 	Story._messages._take_carry(&"lid_one", 1, STOOD_AT, 0.0)
-	Story._messages._take_hold(&"vent.two", [1], 0.0, 9.0, false)
+	Story._messages.live.take_hold(&"vent.two", [1], 0.0, 9.0, false)
 	Story._messages._take_line(&"early", 1.0)
 	assert_eq(Story.state.values, before)
 	assert_eq(Story.state.revision, 1)

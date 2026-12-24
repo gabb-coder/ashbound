@@ -20,11 +20,9 @@ func _ready() -> void:
 	_hold.seconds = look_seconds
 	_hold.is_open_to = func(_peer_id: int) -> bool: return Story.state.flag(KEY) == UNSEEN
 	_hold.completed.connect(_on_looked_at)
+	HoldSound.put_on(_hold, cloth_sound, "turning the coat over")
 
 
 func _on_looked_at(_peer_ids: PackedInt32Array) -> void:
-	Sounds.make(
-		cloth_sound, WorldOrigin.to_world(global_position), 1.0, 0, "turning the coat over"
-	)
 	if Story.is_host() and Story.state.flag(KEY) == UNSEEN:
 		Story.change({KEY: SEEN})

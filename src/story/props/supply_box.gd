@@ -8,6 +8,8 @@ const DRESS: StringName = &"dress.supply"
 
 @export var ammo_seconds: float = 2.0
 @export var dress_seconds: float = 3.0
+## A strip of bandage is torn off and wound on in this time, s; then another.
+@export var strip_seconds: float = 1.5
 ## Health a dressing gives back, hp, up to full.
 @export var dressing_heals: float = 60.0
 @export var ammo_sound: SoundSet
@@ -24,6 +26,7 @@ func _ready() -> void:
 	_dress_hold.seconds = dress_seconds
 	_dress_hold.is_open_to = _is_hurt
 	_dress_hold.completed.connect(_on_dressed)
+	HoldSound.put_on(_dress_hold, dress_sound, "dressing a wound", strip_seconds)
 
 
 func _is_hurt(peer_id: int) -> bool:
@@ -34,11 +37,7 @@ func _is_hurt(peer_id: int) -> bool:
 	)
 
 
-## Every peer hears it; the host heals.
 func _on_dressed(peer_ids: PackedInt32Array) -> void:
-	Sounds.make(
-		dress_sound, WorldOrigin.to_world(_dress_hold.global_position), 1.0, 0, "dressing a wound"
-	)
 	if Story.is_host():
 		for peer_id: int in peer_ids:
 			PlayerCare.heal(peer_id, dressing_heals)
