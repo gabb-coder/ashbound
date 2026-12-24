@@ -5,7 +5,7 @@ extends Node3D
 ## and threads after it. Collar at -X, hem at +X. Nobody is in it.
 
 const WOOL: Color = Color(0.34, 0.295, 0.215)
-const LINING: Color = Color(0.24, 0.1, 0.075)
+const LINING: Color = Color(0.13, 0.16, 0.2)
 const THREAD: Color = Color(0.55, 0.47, 0.34)
 const HORN: Color = Color(0.13, 0.1, 0.07)
 ## From collar to hem, and half its width at the shoulders and at the hem, m.

@@ -52,7 +52,7 @@ uniform float joint_m = 0.004;
 uniform float round_m = 0.05;
 /** Peak brightness change from stone to stone. */
 uniform float stone_tone = 0.3;
-uniform vec3 mortar_color = vec3(0.15, 0.135, 0.115);
+uniform vec3 mortar_color = vec3(0.075, 0.066, 0.054);
 /** Share of the wall still under limewash and plaster. */
 uniform float plaster : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 plaster_color = vec3(0.36, 0.33, 0.28);
@@ -67,14 +67,14 @@ group_uniforms rubble;
 /** Middling size of the broken pieces the ground is covered with, metres (0 = none). */
 uniform float shard_m = 0.0;
 /** What lies between them. */
-uniform vec3 crumb_color = vec3(0.15, 0.132, 0.115);
+uniform vec3 crumb_color = vec3(0.066, 0.056, 0.048);
 
 group_uniforms cloth;
 /** From thread to thread, metres (0 = not woven). */
 uniform float weave_m = 0.0;
 
 group_uniforms weather;
-uniform vec3 ash_color = vec3(0.235, 0.222, 0.206);
+uniform vec3 ash_color = vec3(0.088, 0.081, 0.073);
 /** Height above the ground up to which dust is splashed on it, metres (0 = none). */
 uniform float splash_m = 0.0;
 uniform vec3 char_color = vec3(0.022, 0.02, 0.019);
@@ -93,6 +93,24 @@ const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 varying vec3 at;
 varying float faces_up;
 varying vec3 facing;
+
+// The browser's renderer works in sRGB until after this shader
+// (gles3/shaders/scene.glsl). Everything here is linear, in both.
+vec3 to_linear(vec3 colour) {
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	return pow(colour, vec3(2.2));
+#else
+	return colour;
+#endif
+}
+
+vec3 from_linear(vec3 colour) {
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	return pow(colour, vec3(1.0 / 2.2));
+#else
+	return colour;
+#endif
+}
 
 float grain(vec2 p, int seed) {
 	ivec2 c = ivec2(floor(p)) + ivec2(seed * 7919, seed * 104729);
@@ -168,7 +186,7 @@ void fragment() {
 	float speck = grain(m * 95.0, 7);
 
 	vec2 uv = m / tile_m;
-	vec3 photo = texture(surface_albedo, uv).rgb;
+	vec3 photo = to_linear(texture(surface_albedo, uv).rgb);
 	float value = dot(photo, LUMA);
 	float coloured = (max(photo.r, max(photo.g, photo.b)) - min(photo.r, min(photo.g, photo.b)))
 			/ max(max(photo.r, max(photo.g, photo.b)), 0.001);
@@ -305,7 +323,7 @@ void fragment() {
 	relief *= mix(0.35, 1.0, detail);
 	vec3 bent = normalize(vec3(relief, 1.0));
 	NORMAL = normalize(TANGENT * bent.x + BINORMAL * bent.y + NORMAL * bent.z);
-	ALBEDO = clamp(albedo, vec3(0.012), vec3(0.8));
+	ALBEDO = from_linear(clamp(albedo, vec3(0.012), vec3(0.8)));
 	ROUGHNESS = clamp(roughness, 0.05, 1.0);
 	METALLIC = bright;
 	SPECULAR = specular_share;

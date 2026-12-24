@@ -18,9 +18,6 @@ const SPREAD: Vector2 = Vector2(1.75, 1.1)
 @export var timber: Material
 @export var ware: Material
 @export var cloth: Material
-## How the ground falls away from the box, m for each m of x and of z: the
-## parachute lies on it.
-@export var ground_slope: Vector2 = Vector2.ZERO
 ## Not drawn further than this, m: the parachute from the farm, the small
 ## things from near by.
 @export var seen_to: float = 260.0
@@ -137,7 +134,7 @@ func _drop_parachute() -> void:
 			var high: float = 0.05 + 0.24 * exp(-pow((out - 0.35 - 0.12 * sin(angle * 3.0)) / 0.2, 2.0)) * (0.6 + 0.4 * sin(angle * 2.0 + 1.0))
 			high += 0.045 * gore * smoothstep(0.1, 0.5, out) + 0.02 * sin(angle * 23.0 + out * 9.0) * out
 			high = maxf(high, 0.012) * (1.0 - smoothstep(0.86, 1.0, out)) - 0.05 * smoothstep(0.93, 1.0, out)
-			row.append(SPREAD_AT + Vector3(at.x, high + (SPREAD_AT.x + at.x) * ground_slope.x + (SPREAD_AT.z + at.y) * ground_slope.y, at.y))
+			row.append(SPREAD_AT + Vector3(at.x, high, at.y))
 			# Every sixth gore was dyed, to be found by.
 			var dyed: bool = posmod(side / 4, 6) == 0
 			tints.append((Color(0.5, 0.22, 0.1) if dyed else SILK) * (0.93 + 0.07 * gore))
@@ -152,6 +149,6 @@ func _drop_parachute() -> void:
 		var slack: Vector3 = rim.lerp(Vector3(tied.x, 0.0, tied.z + 0.12), 0.55) + Vector3(0.12 * sin(index * 2.3), 0.0, 0.0)
 		var way: Array[Vector3] = [rim, slack, Vector3(tied.x * 0.98, 0.0, tied.z + 0.1), tied]
 		for bend: int in 3:
-			way[bend].y = 0.02 + way[bend].x * ground_slope.x + way[bend].z * ground_slope.y
+			way[bend].y = 0.02
 		for bend: int in 3:
 			_cloth.board(way[bend], way[bend + 1], 0.006, 0.006, Vector3(1.0, 0.3, 0.2), Vector2.ZERO, [2, 3])

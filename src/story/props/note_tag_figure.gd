@@ -38,14 +38,14 @@ func _ready() -> void:
 	twine.ash = 0.0
 	twine.tint = TWINE
 	for side: float in [0.0, 1.0]:
-		var hole: Vector3 = _paper_at(lerpf(0.09, 0.91, side), 0.06) + Vector3(0.0, 0.0, -0.004)
+		var hole: Vector3 = _paper_at(lerpf(0.025, 0.975, side), 0.03) + Vector3(0.0, 0.0, -0.004)
 		var out: float = 1.0 - side * 2.0
 		var way: Array[Vector3] = [hole, Vector3(0.15 * out, 1.44, -0.15), Vector3(0.13 * out, 1.45, 0.06), Vector3(0.0, 1.44, 0.15)]
 		for index: int in way.size() - 1:
 			twine.board(way[index], way[index + 1], 0.006, 0.006, Vector3(0.3, 0.2, 1.0))
 		# The knot, and its loose end.
-		twine.box(hole, Vector3(0.013, 0.013, 0.01))
-		twine.board(hole, hole + Vector3(0.012 * out, -0.035, -0.006), 0.004, 0.004, Vector3.RIGHT)
+		twine.box(hole, Vector3(0.009, 0.009, 0.007))
+		twine.board(hole, hole + Vector3(0.014 * out, 0.012, -0.004), 0.004, 0.004, Vector3.RIGHT)
 	twine.place(self, "Twine", cloth).visibility_range_end = seen_to
 	_hang_tag()
 

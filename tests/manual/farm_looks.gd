@@ -22,6 +22,13 @@ const VIEWS: Array[Array] = [
 	["house_door", Vector3(10.5, EYE, -18), Vector3(10.5, 1.2, -11), 0.0],
 	["kitchen", Vector3(9.4, EYE + 0.12, -5.6), Vector3(16, 1.3, -8.2), 0.0],
 	["gate", Vector3(-4, EYE, 14), Vector3(-4, 1.0, 0), 0.0],
+	["hooks", Vector3(13.2, EYE, -7.0), Vector3(16, 1.15, -7.9), 0.0],
+	["hearth", Vector3(13.6, EYE, -10.4), Vector3(12.0, 0.95, -5.0), 0.0],
+	["coat", Vector3(-10.6, EYE, -4.8), Vector3(-12.1, 0.0, -6.1), 60.0],
+	["marks", Vector3(7, EYE, 11), Vector3(9.5, 0.0, 15.5), 65.0],
+	["note", Vector3(21.06, 1.5, 27.06), Vector3(21.76, 1.27, 27.76), 0.0],
+	["supply", Vector3(76.2, 6.3, -5.2), Vector3(79.2, 5.0, -8.6), 0.0],
+	["supply_back", Vector3(80.2, 6.6, -12.4), Vector3(78.6, 4.9, -8.6), 0.0],
 	["barn", Vector3(14, EYE, 20), Vector3(-2, 2.5, 28), 0.0],
 ]
 ## Views from a place of the chapter towards the farm, and how much closer

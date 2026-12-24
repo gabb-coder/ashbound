@@ -46,4 +46,4 @@ transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, -598
 marker = NodePath("../Tag")
 
 [node name="SupplyBox" parent="." instance=ExtResource("3_box")]
-transform = Transform3D(-0.80000, 0, 0.60000, 0, 1, 0, -0.60000, 0, -0.80000, -541, 18.752, -608)
+transform = Transform3D(-0.78665, 0.17191, 0.59298, 0.18191, 0.98235, -0.04347, -0.58999, 0.07368, -0.80404, -541, 18.752, -608)
