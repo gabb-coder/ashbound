@@ -112,6 +112,8 @@ func update(
 			ears = settings.ears_up
 			if aux == MonsterStateId.DIG_DIGGING and archetype.dig != null:
 				_dig(archetype.dig, settings, t)
+			elif aux == MonsterStateId.DIG_LISTENING:
+				head_pitch = settings.notice_head_pitch
 		MonsterStateId.Id.DEAD:
 			holds_breath = true
 			aside = 0.0

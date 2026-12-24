@@ -3,10 +3,12 @@ extends RefCounted
 ## Where round a wall that rang there is room to dig, on the host: the
 ## upright WORLD surface nearest the ground beside it, and along it places
 ## DigSettings.spacing apart that have that wall in front of them and ground
-## to stand on under them. Points are canonical, directions across the
-## ground.
+## to stand on under them; and where that wall is full, round the corner at
+## either end of it. Points are canonical, directions across the ground.
 
 const RING: int = 16
+## It feels for the end of a wall this far on at a time, m.
+const CORNER_STEP: float = 0.5
 
 
 ## A wall: a point of it, and the way it faces, a flat unit vector.
@@ -30,14 +32,28 @@ static func pick(brain: MonsterBrain, lure: Vector3) -> Vector3:
 	var wall: Wall = wall_near(brain.steering, settings, beside)
 	if wall == null:
 		return Vector3.INF
+	var place: Vector3 = _free_along(brain, settings, wall)
+	if place.is_finite():
+		return place
+	for side: float in [1.0, -1.0]:
+		var next: Wall = _round_corner(brain.steering, settings, wall, side)
+		if next != null:
+			place = _free_along(brain, settings, next)
+		if place.is_finite():
+			return place
+	return Vector3.INF
+
+
+## The free place along `wall` nearest the point of it that is given.
+static func _free_along(brain: MonsterBrain, settings: DigSettings, wall: Wall) -> Vector3:
 	var along: Vector3 = wall.out.cross(Vector3.UP)
 	# Every packmate counts its places from the same points of the wall,
 	# wherever it takes the ring to have come from.
 	var off_lattice: float = wrapf(wall.at.dot(along), -settings.spacing * 0.5, settings.spacing * 0.5)
-	wall.at -= along * off_lattice
+	var from: Wall = Wall.new(wall.at - along * off_lattice, wall.out)
 	for step: int in settings.places_a_side * 2 + 1:
 		var aside: float = ceilf(step * 0.5) * (1.0 if step % 2 == 1 else -1.0)
-		var stand: Vector3 = _place(brain.steering, settings, wall, along * aside * settings.spacing)
+		var stand: Vector3 = _place(brain.steering, settings, from, along * aside * settings.spacing)
 		if stand.is_finite() and not _is_taken(brain, settings, stand):
 			return stand
 	return Vector3.INF
@@ -60,6 +76,25 @@ static func wall_near(
 	# Square on: the nearest point of the plane, not of the ring.
 	var square: Wall = _wall_towards(steering, settings, ground, -best.out, settings.wall_reach)
 	return square if square != null else best
+
+
+## The wall that meets `wall` at its end on `side` (1: along its out × up, -1:
+## the other way), at the point of it nearest the corner where one can dig;
+## null when it ends in none.
+static func _round_corner(
+	steering: MonsterSteering, settings: DigSettings, wall: Wall, side: float
+) -> Wall:
+	var along: Vector3 = wall.out.cross(Vector3.UP) * side
+	var beside: Vector3 = Vector3(wall.at.x, wall.at.y - settings.probe_height, wall.at.z)
+	for step: int in ceili(settings.places_a_side * settings.spacing / CORNER_STEP):
+		var at: Vector3 = beside + along * (step + 1) * CORNER_STEP
+		var ahead: Vector3 = at + wall.out * settings.stand_off
+		if _wall_towards(steering, settings, ahead, -wall.out, settings.stand_off * 2.0) != null:
+			continue
+		# Past the end: back towards it from the side, behind this wall's face.
+		var deep: Vector3 = at + along * settings.stand_off - wall.out * settings.corner_depth
+		return _wall_towards(steering, settings, deep, -along, settings.wall_reach)
+	return null
 
 
 static func _place(

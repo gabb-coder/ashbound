@@ -109,6 +109,8 @@ static func body_offsets(
 		MonsterStateId.Id.DIG:
 			if aux == MonsterStateId.DIG_DIGGING and archetype.dig != null:
 				DigMotion.pose(offsets, archetype.dig, t)
+			elif aux == MonsterStateId.DIG_LISTENING and archetype.dig != null:
+				offsets[HEAD_RISE] = DigMotion.lifted(archetype.dig, t)
 	return offsets
 
 

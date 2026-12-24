@@ -65,5 +65,19 @@ static func pose(offsets: Dictionary, settings: DigSettings, t: float) -> void:
 	offsets[MonsterPose.HEAD_FORWARD] = -settings.head_back * share
 
 
+## How far it has lifted its head `t` s after it stopped to listen, m: up
+## from its work, past where it carries it.
+static func lifted(settings: DigSettings, t: float) -> float:
+	var up: float = smoothstep(0.0, maxf(settings.ease_seconds, 0.01), t)
+	return lerpf(-settings.head_drop, settings.listen_head_rise, up)
+
+
+## How far to its left it turns its head as it listens, radians: one side,
+## then the other, whichever comes first by `odd`.
+static func turned(settings: DigSettings, t: float, odd: bool) -> float:
+	var swing: float = sin(TAU * t / maxf(settings.listen_sweep_seconds, 0.01))
+	return deg_to_rad(settings.listen_sweep) * swing * (-1.0 if odd else 1.0)
+
+
 static func _cycle(settings: DigSettings) -> float:
 	return settings.burst_strokes * settings.stroke_seconds + settings.pause_seconds

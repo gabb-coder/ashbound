@@ -8,6 +8,9 @@ extends RefCounted
 ## have passed and no player (by the positions GameState holds) is within
 ## respawn_clear_radius of its den, so nobody sees it appear.
 
+## The child of a den that is its bed.
+const BED: NodePath = ^"Bed"
+
 var _container: MonsterPacks
 ## One per den, in den order, once the dens have been spawned.
 var _packs: Array[DenPack] = []
@@ -18,6 +21,33 @@ var _clock: float = 0.0
 
 func _init(container: MonsterPacks) -> void:
 	_container = container
+
+
+## The dens in den-index order (MonsterPacks.get_dens).
+func dens() -> Array[Node3D]:
+	var found: Array[Node3D] = []
+	for node: Node in _container.get_tree().get_nodes_in_group(_container.den_group):
+		if node is Node3D:
+			found.append(node)
+	found.sort_custom(func(a: Node3D, b: Node3D) -> bool: return String(a.name) < String(b.name))
+	return found
+
+
+## Where `monster` lives, canonical (MonsterPacks.home_of).
+func home_of(monster: Monster) -> Vector3:
+	var all: Array[Node3D] = dens()
+	var den: int = monster.den_index
+	var at_den: bool = den >= 0 and den < all.size()
+	return WorldOrigin.to_world(all[den].global_position) if at_den else monster.get_world_position()
+
+
+## The bed of den `den_index`, canonical; INF for none (MonsterPacks.bed_of).
+func bed_of(den_index: int) -> Vector3:
+	var all: Array[Node3D] = dens()
+	if den_index < 0 or den_index >= all.size():
+		return Vector3.INF
+	var bed: Node3D = all[den_index].get_node_or_null(BED) as Node3D
+	return WorldOrigin.to_world(bed.global_position) if bed != null else Vector3.INF
 
 
 func is_empty() -> bool:
@@ -33,9 +63,9 @@ func clear() -> void:
 func spawn_all() -> void:
 	if not _packs.is_empty():
 		return
-	var dens: Array[Node3D] = _container.get_dens()
-	for index: int in dens.size():
-		var pack: DenPack = DenPack.new(index, WorldOrigin.to_world(dens[index].global_position))
+	var all: Array[Node3D] = dens()
+	for index: int in all.size():
+		var pack: DenPack = DenPack.new(index, WorldOrigin.to_world(all[index].global_position))
 		_packs.append(pack)
 		_spawn(pack)
 

@@ -15,8 +15,13 @@ extends Node
 ## EnemySync forgets is forgotten by every coordinator, logged only while
 ## EnemySync.debug is on.
 ##
-## Monsters with no den (den -1) share a coordinator of their own. Its time
+## Monsters with no den (den -1) share a coordinator of their own. At a place
+## of the story (MonsterPacks.site_nav) everything is one pack, though each
+## has a den to itself: they take turns and keep apart like any other. Its time
 ## counts towards MonsterBrain.think_usec.
+
+## The key of a place's one pack among the coordinators.
+const SITE_PACK: int = -2
 
 ## The sounds its monsters hear.
 var hearing: Hearing
@@ -114,10 +119,11 @@ func leader_of(den_index: int) -> Monster:
 
 ## Den `den_index`'s coordinator, made the first time it is asked for.
 func coordinator_for(den_index: int) -> PackCoordinator:
-	if not _coordinators.has(den_index):
+	var pack: int = SITE_PACK if _packs != null and _packs.site_nav != null else den_index
+	if not _coordinators.has(pack):
 		var archetype: MonsterArchetype = _packs.archetype if _packs != null else null
-		_coordinators[den_index] = PackCoordinator.new(archetype)
-	return _coordinators[den_index]
+		_coordinators[pack] = PackCoordinator.new(archetype)
+	return _coordinators[pack]
 
 
 ## What lives here is now `archetype`: its hearing, and the packs that form
@@ -157,11 +163,10 @@ func _on_child_exiting(node: Node) -> void:
 		return
 	var index: int = _members.find(monster)
 	if index >= 0:
+		_member_coordinators[index].remove_member(monster.get_target_id())
 		_members.remove_at(index)
 		_ids.remove_at(index)
 		_member_coordinators.remove_at(index)
-	if _coordinators.has(monster.den_index):
-		_coordinators[monster.den_index].remove_member(monster.get_target_id())
 
 
 func _sync() -> EnemySync:

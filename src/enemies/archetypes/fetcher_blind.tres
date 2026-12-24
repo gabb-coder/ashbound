@@ -108,6 +108,9 @@ hit_bearing_cone = 20.0
 
 [sub_resource type="Resource" id="Dig_blind"]
 script = ExtResource("60_dig")
+linger = Dictionary[StringName, float]({
+&"impact_tin_roof": 5.0
+})
 sound = ExtResource("61_digsound")
 
 [sub_resource type="Resource" id="Layer_settle"]

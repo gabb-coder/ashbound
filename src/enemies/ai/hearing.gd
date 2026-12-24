@@ -8,7 +8,8 @@ extends Node
 ## For each sound and each listening monster (its own and alive, on the
 ## host) it classifies the sound by its set's id with that monster's
 ## PerceptionSettings (NoiseRules), drops it before any ray when it is too
-## far for the monster's head to hear even in the open, and drops it when
+## far for the monster's head to hear even in the open, as keen as its ear is
+## just then (NoiseEar.keenness), and drops it when
 ## that monster's ear has just heard the same set close by (NoiseEar). What
 ## is left waits for the next physics tick, at most hearing_rays_per_tick of
 ## it: more than that and the oldest waiting is dropped. Each physics tick
@@ -122,7 +123,7 @@ func _offer(
 	var rules: PerceptionSettings = perception.settings
 	var head: Vector3 = WorldOrigin.to_world(perception.head_position())
 	var distance: float = head.distance_to(world_position)
-	var reach: float = NoiseRules.reach(sound, loudness, rules)
+	var reach: float = NoiseRules.reach(sound, loudness, rules) * perception.ear.keenness
 	if distance > reach:
 		return
 	if kind == Percept.Kind.CALL and distance < rules.own_call_distance:

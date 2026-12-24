@@ -70,7 +70,16 @@ func _engage(brain: MonsterBrain, peer: int) -> void:
 ## It looks into `percept`: INVESTIGATE at its point, within the leash, with
 ## its Percept.Kind as the aux.
 func _investigate(brain: MonsterBrain, percept: Percept) -> void:
+	brain.digs_for = _digs_for(brain, percept)
 	brain.go(MonsterStateId.Id.INVESTIGATE, _leashed(brain, percept.position), percept.kind)
+
+
+## How long it would dig at what gave off `percept`, s; 0 for what it can
+## leave alone.
+func _digs_for(brain: MonsterBrain, percept: Percept) -> float:
+	if brain.archetype.dig == null or percept.kind != Percept.Kind.LURE:
+		return 0.0
+	return brain.archetype.dig.seconds_after(percept.sound_id)
 
 
 ## `point`, or where the brain's leash (leash_radius round home) stops it.
