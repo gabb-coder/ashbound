@@ -65,7 +65,7 @@ func _lay_ground() -> void:
 			var edge: float = smoothstep(-over, 0.5, inside + 0.35 * sin(x * 1.9) + 0.3 * sin(z * 2.3 + x))
 			row.append(Vector3(x, lerpf(-0.05, room.end.y + 0.004, smoothstep(0.0, 0.5, edge)), z))
 			var swept: float = 1.0 - smoothstep(0.15, 0.6, from_drag(Vector2(x, z)))
-			buried.append(maxf(1.0 - edge, swept * 0.7) + 0.16)
+			buried.append(maxf(1.0 - edge, swept * 0.7) + 0.27)
 		rows.append(row)
 	ground.skin(rows)
 	ground.set_ash(buried)

@@ -109,7 +109,7 @@ func _press_prints() -> void:
 	var paw: SurfaceTool = SurfaceTool.new()
 	paw.begin(Mesh.PRIMITIVE_TRIANGLES)
 	paw.set_normal(Vector3.UP)
-	paw.set_color(Color(0.035, 0.032, 0.03, 0.72))
+	paw.set_color(Color(0.05, 0.046, 0.043, 0.62))
 	_pad(paw, Vector2(0.0, 0.16), Vector2(0.34, 0.27), 7)
 	for toe: Vector3 in [Vector3(-0.36, -0.2, 0.13), Vector3(-0.14, -0.42, 0.14), Vector3(0.14, -0.42, 0.14), Vector3(0.36, -0.2, 0.13)]:
 		_pad(paw, Vector2(toe.x, toe.y), Vector2(toe.z * 0.8, toe.z * 1.35), 5)
