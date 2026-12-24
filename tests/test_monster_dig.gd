@@ -11,6 +11,8 @@ const HALF: Vector2 = Vector2(7.0, 4.5)
 const YARD: Array[Vector2] = [Vector2(-10, -4), Vector2(-3, -9), Vector2(3, -2)]
 
 var _dig_seconds: float
+## How long it has been playing, by the ticks, s.
+var _played: float = 100.0
 
 
 func before_each() -> void:
@@ -20,7 +22,16 @@ func before_each() -> void:
 
 func after_each() -> void:
 	kind.dig.dig_seconds = _dig_seconds
+	NetManager.clock.reset()
 	super()
+
+
+## The session's clock goes with the ticks, however slow the computer is.
+func _physics_process(_delta: float) -> void:
+	_played += 1.0 / 60.0
+	var now: float = NetManager.local_time()
+	NetManager.clock.reset()
+	NetManager.clock.add_answer(now, _played, now)
 
 
 func test_strokes_come_in_bursts_paw_after_paw() -> void:
@@ -130,9 +141,9 @@ func test_what_rang_overhead_brings_it_to_the_nearest_side() -> void:
 	set_fast(true)
 	var monster: Monster = blind(BARN + Vector2(-9, 12))
 	await pass_time(0.3)
-	sound(&"impact_tin", 120.0, BARN + Vector2(HALF.x - 1.0, HALF.y), 4.5)
+	sound(&"impact_tin", 120.0, BARN + Vector2(HALF.x - 1.0, 0), 4.5)
 	assert_true(await until(func() -> bool: return _digging([monster]) == 1, 15.0), "it digs")
-	assert_almost_eq(offset_of(monster).y, BARN.y + HALF.y + kind.dig.stand_off, 0.15)
+	assert_almost_eq(offset_of(monster).y, BARN.y + HALF.y + kind.dig.stand_off, kind.dig.ground_slack)
 
 
 func test_shots_do_not_take_it_off_and_a_player_close_by_does() -> void:
@@ -166,9 +177,13 @@ func test_there_is_room_for_many_round_the_barn() -> void:
 			var place: Vector3 = DigPlaces.pick(brain, at)
 			if not place.is_finite():
 				break
+			for taken: Vector3 in others.map(func(one: Monster) -> Vector3: return one.state_param):
+				assert_gt(place.distance_to(taken), kind.dig.spacing * 0.8, "no two on one spot")
 			var other: Monster = farm.spawn_here(-1, place, 0.0)
 			other.set_state(Id.DIG, place, MonsterStateId.DIG_GOING)
 			others.append(other)
+			# Who is there is worked out once a tick.
+			await get_tree().physics_frame
 		counts.append(others.size())
 		for other: Monster in others:
 			other.free()
@@ -184,9 +199,23 @@ func test_every_stroke_is_heard_once_and_calls_nobody() -> void:
 		if set_ == kind.dig.sound:
 			heard.append(monster.pose_time - monster.state_started_at)
 	EventBus.noise_made.connect(listen)
+	var puffs: Array[Node] = []
+	var look: Callable = func(node: Node) -> void:
+		if node is ImpactBurst:
+			puffs.append(node)
+	get_tree().node_added.connect(look)
+	var camera: Camera3D = autofree(Camera3D.new())
+	add_child(camera)
+	camera.make_current()
+	camera.global_position = monster.global_position + Vector3.UP * 5.0
 	var wall: Vector3 = TestFarm.ground_at(BARN + Vector2(HALF.x, 0))
 	monster.set_state(Id.DIG, wall, MonsterStateId.DIG_DIGGING)
 	await pass_time(4.0)
+	assert_eq(puffs.size(), heard.size(), "each throws up dust")
+	camera.global_position = monster.global_position + Vector3.UP * (kind.dig.dust_within + 5.0)
+	await pass_time(2.0)
+	assert_gt(heard.size(), puffs.size(), "but not for somebody so far off")
+	get_tree().node_added.disconnect(look)
 	EventBus.noise_made.disconnect(listen)
 	var t: float = monster.pose_time - monster.state_started_at
 	assert_almost_eq(heard.size(), DigMotion.struck_by(kind.dig, t), 1)
