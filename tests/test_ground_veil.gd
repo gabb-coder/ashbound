@@ -119,6 +119,16 @@ func test_a_new_chapter_hides_for_a_while_though_the_ground_is_there() -> void:
 	assert_false(veil.is_down(), "a step of the same chapter hides nothing")
 
 
+## The state is there before the scene is: its first new step is no new chapter.
+func test_a_story_started_afresh_is_not_hidden_at_its_second_step() -> void:
+	var before: StoryState = Story.state
+	Story.state = StoryState.new_story(&"ch2")
+	_stand_on(FAR)
+	EventBus.story_step_changed.emit(&"ch2", &"fallen_man")
+	Story.state = before
+	assert_eq(_darkness(), 0.0)
+
+
 func test_the_same_chapter_hides_again_in_the_next_story() -> void:
 	_stand_on(FAR)
 	EventBus.story_step_changed.emit(&"ch2", &"walk_out")

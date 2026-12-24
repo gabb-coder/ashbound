@@ -37,6 +37,8 @@ var _chapter: StringName = &""
 
 
 func _ready() -> void:
+	# A story that starts afresh is in its chapter before this scene is made.
+	_chapter = Story.state.flag(StoryState.CHAPTER)
 	EventBus.ground_seed_changed.connect(_on_world_changed)
 	# The story's levelled places come and go with it.
 	EventBus.world_kind_changed.connect(_on_kind_changed)

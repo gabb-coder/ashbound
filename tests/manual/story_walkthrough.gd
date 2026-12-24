@@ -13,7 +13,9 @@ extends Node
 ## roam then), --stop-at=STEP, --stay (in the yard, at the end card),
 ## --go-on (to the next chapter, there), --chapter=ch2 (starts with that one),
 ## --way=NAME (how it plays Chapter 2, story_walkthrough_acre.gd),
-## --stills=FOLDER and --every=SECONDS (story_walkthrough_film.gd).
+## --from=STEP (begins Chapter 2 there, at the last Standing Man reached, to
+## film a part of it), --stills=FOLDER, --every=SECONDS and --draft
+## (story_walkthrough_film.gd).
 
 const Walker: GDScript = preload("res://tests/manual/story_walkthrough_player.gd")
 const Work: GDScript = preload("res://tests/manual/story_walkthrough_work.gd")
@@ -62,6 +64,7 @@ func _ready() -> void:
 	_plays[&"ch2"] = Acre.new(_walker, _work)
 	_plays[&"ch2"].way = _options.get("way", "")
 	if _options.has("stills"):
+		get_viewport().msaa_3d = Viewport.MSAA_DISABLED if _options.has("draft") else get_viewport().msaa_3d
 		add_child(Film.new(_options["stills"], float(_options.get("every", "4"))))
 	await get_tree().create_timer(LOOK_FIRST).timeout
 	_log("yard", _desk.describe_yard())
@@ -69,6 +72,9 @@ func _ready() -> void:
 		_desk.go_far_and_get_hurt(_local_player())
 		await get_tree().create_timer(1.0).timeout
 	_log("starts", "origin=%.0f" % WorldOrigin.to_world(Vector3.ZERO).length())
+	if _options.has("from"):
+		Story.continue_from(AcreStates.at(StringName(_options["from"])))
+		return
 	_desk.start(StringName(_options.get("chapter", "ch1")))
 
 

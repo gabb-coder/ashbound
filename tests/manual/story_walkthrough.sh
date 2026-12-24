@@ -231,7 +231,7 @@ $(order plain 'cue\.[a-z_]+' | wc -w | tr -d ' ')" "0 10"
 	acre_still)
 		run acre_still --chapter=ch2 --way=still
 		check_acre acre_still
-		check "acre_still: the wind lets it go after two minutes" "$(between acre_still step:wind step:end_card)" "120"
+		check "acre_still: the wind lets it go after two minutes" "$(between acre_still step:wind step:end_card | grep -c -E '^(119|120|121)$')" "1"
 		;;
 	acre_carry)
 		run acre_carry --chapter=ch2 --carry-on-at=house

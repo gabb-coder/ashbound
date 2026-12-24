@@ -22,6 +22,8 @@ const RIDGE_Z: float = -8.0
 const EAVES: float = 2.6
 const OILED: Color = Color(0.72, 0.6, 0.48)
 const DARK: Color = Color(0.5, 0.42, 0.35)
+const PAINTED: Color = Color(0.7, 0.66, 0.56)
+const PORCELAIN: Color = Color(0.86, 0.85, 0.8)
 
 ## The hooks of the five: z and height, m; the last one is a child's.
 @export var hooks: Array[Vector2] = [
@@ -115,12 +117,12 @@ func _build_partition() -> void:
 	_wood.board(
 		Vector3(middle_x, 2.13, OPENING.x - 0.12), Vector3(middle_x, 2.13, OPENING.y), 0.13, thick, Vector3.UP
 	)
-	# The rail the hooks are on, scrubbed pale so that they show, and a
-	# skirting.
-	_wood.gloss = 0.2
-	_wood.tint = Color(1.0, 0.98, 0.93)
-	_wood.board(Vector3(WALL_X - 0.014, 1.6, -9.05), Vector3(WALL_X - 0.014, 1.6, -7.05), 0.13, 0.028, Vector3.UP)
-	_wood.board(Vector3(WALL_X - 0.014, 0.95, -6.98), Vector3(WALL_X - 0.014, 0.95, -6.62), 0.12, 0.028, Vector3.UP)
+	# The rail the hooks are on, painted, so that they show, and a skirting.
+	_iron.ash = 0.12
+	_iron.gloss = 0.15
+	_iron.tint = PAINTED
+	_iron.board(Vector3(WALL_X - 0.014, 1.6, -9.05), Vector3(WALL_X - 0.014, 1.6, -7.05), 0.15, 0.028, Vector3.UP)
+	_iron.board(Vector3(WALL_X - 0.014, 0.95, -6.98), Vector3(WALL_X - 0.014, 0.95, -6.62), 0.15, 0.028, Vector3.UP)
 	_wood.tint = DARK
 	_wood.gloss = 0.0
 	_wood.ash = 0.15
@@ -130,23 +132,27 @@ func _build_partition() -> void:
 	)
 
 
-## Forged hooks, each two arms on a plate, worn bright where the coats hung.
+## Forged hooks, each two arms on a plate with a porcelain knob at the end:
+## in the half dark of the kitchen the knobs are what one sees of them.
 func _hang_hooks() -> void:
 	for hook: Vector2 in hooks:
 		var foot: Vector3 = Vector3(WALL_X - 0.03, hook.y, hook.x)
 		_iron.ash = 0.0
 		_iron.tint = Color(0.13, 0.12, 0.115)
-		_iron.box(foot + Vector3(0.0, 0.05, 0.0), Vector3(0.008, 0.13, 0.034))
-		_iron.gloss = 0.5
+		_iron.box(foot + Vector3(0.0, 0.05, 0.0), Vector3(0.01, 0.14, 0.04))
 		for arm: Array in [
-			[Vector3(0.0, 0.02, 0.0), Vector3(-0.055, 0.0, 0.0), Vector3(-0.075, 0.045, 0.0)],
-			[Vector3(0.0, 0.09, 0.0), Vector3(-0.075, 0.105, 0.0), Vector3(-0.1, 0.16, 0.0)],
+			[Vector3(0.0, 0.02, 0.0), Vector3(-0.06, 0.0, 0.0), Vector3(-0.08, 0.04, 0.0)],
+			[Vector3(0.0, 0.09, 0.0), Vector3(-0.085, 0.105, 0.0), Vector3(-0.115, 0.15, 0.0)],
 		]:
-			_iron.board(foot + arm[0], foot + arm[1], 0.013, 0.013, Vector3.BACK)
-			_iron.board(foot + arm[1], foot + arm[2], 0.012, 0.012, Vector3.BACK)
+			_iron.gloss = 0.5
+			_iron.tint = Color(0.13, 0.12, 0.115)
+			_iron.board(foot + arm[0], foot + arm[1], 0.017, 0.017, Vector3.BACK)
+			_iron.board(foot + arm[1], foot + arm[2], 0.016, 0.016, Vector3.BACK)
+			_iron.tint = PORCELAIN
 			_iron.turned(foot + arm[2] - Vector3.UP * 0.008, [
-				Vector2(0.001, 0.02), Vector2(0.01, 0.014), Vector2(0.01, 0.004), Vector2(0.001, 0.0),
-			], 6)
+				Vector2(0.001, 0.05), Vector2(0.015, 0.045), Vector2(0.023, 0.028),
+				Vector2(0.02, 0.01), Vector2(0.008, 0.0),
+			], 8)
 		_iron.gloss = 0.0
 
 
