@@ -59,9 +59,7 @@ func fight(is_target: Callable = _is_awake) -> bool:
 	var nearest: float = FIGHT_RANGE
 	var target: Vector3 = Vector3.INF
 	for monster: Monster in Combat.enemies.get_monsters():
-		if not monster.damageable.is_alive() or monster.has_given_up():
-			continue
-		if not is_target.call(monster):
+		if not monster.damageable.is_alive() or not is_target.call(monster):
 			continue
 		var chest: Vector3 = monster.get_world_position() + Vector3.UP * CHEST
 		if eyes.distance_to(chest) >= nearest:
@@ -79,7 +77,7 @@ func fight(is_target: Callable = _is_awake) -> bool:
 
 
 static func _is_awake(monster: Monster) -> bool:
-	return monster.state != MonsterStateId.Id.ROAM
+	return monster.state != MonsterStateId.Id.ROAM and not monster.has_given_up()
 
 
 ## `vent` comes first, for Array.any().

@@ -215,9 +215,10 @@ func _now() -> float:
 func _log(event: String, details: String = "") -> void:
 	var player: Player = _local_player()
 	var at: Vector3 = player.get_world_position() if player != null else Vector3.INF
-	print("SMOKE event=%s t=%.2f step=%s animals=%d hp=%.0f fallen=%d corrie=%d carries=%s at=%.0f,%.0f %s end" % [
+	print("SMOKE event=%s t=%.2f step=%s animals=%d hp=%.0f fallen=%d corrie=%d carries=%s rounds=%d at=%.0f,%.0f %s end" % [
 		event, _now(), Story.state.flag(&"step"), Combat.enemies.get_monsters().size(),
 		Combat.player_health.get_health(NetManager.local_player_id()),
 		Story.state.count(&"crew.fallen"), Story.state.count(&"knocked.corrie"),
-		Story.carried_by(NetManager.local_player_id()), at.x, at.z, details,
+		Story.carried_by(NetManager.local_player_id()),
+		_walker.ammunition() if _walker.get_player() != null else 0, at.x, at.z, details,
 	])

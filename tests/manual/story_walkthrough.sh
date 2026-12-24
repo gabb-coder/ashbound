@@ -136,6 +136,10 @@ check_slow_lines() { # name
 	done
 }
 
+once_put() { # name: the first tick after it was put somewhere, for it may have gone on by then
+	sed '1,/event=woke /d' "$LOGS/$1.log" | grep 'event=tick ' | head -1
+}
+
 between() { # name, event, event: whole seconds from the first of one to the first of the other
 	awk -v one="event=$2 " -v other="event=$3 " '
 		function at() { match($0, / t=[0-9.]+/); return substr($0, RSTART + 3, RLENGTH - 3) + 0 }
@@ -214,9 +218,9 @@ $(order plain 'cue\.[a-z_]+' | wc -w | tr -d ' ')" "0 10"
 		check_acre acre_fall
 		check "acre_fall: went down and woke" "$(count acre_fall downed) $(count acre_fall woke)" "1 1"
 		check "acre_fall: at the last Standing Man" \
-			"$(grep 'event=woke ' "$LOGS/acre_fall.log" | grep -c -E ' at=-54[6-9],-(599|60[0-4]) ')" "1"
+			"$(once_put acre_fall | grep -c -E ' at=-5(4[6-9]|5[0-9]|6[0-9]),-(599|60[0-9]) ')" "1"
 		check "acre_fall: all three animals are back as it gets up" \
-			"$(sed '1,/event=woke /d' "$LOGS/acre_fall.log" | grep 'event=tick ' | head -1 | grep -c 'animals=3')" "1"
+			"$(once_put acre_fall | grep -c 'animals=3')" "1"
 		;;
 	acre_kill)
 		run acre_kill --chapter=ch2 --way=kill
@@ -242,7 +246,7 @@ $(order plain 'cue\.[a-z_]+' | wc -w | tr -d ' ')" "0 10"
 		check_slow_lines both
 		check "both: in one scene" "$(count both loaded)" "1"
 		check "both: put at the start, whole and with a full weapon" \
-			"$(grep 'event=woke ' "$LOGS/both.log" | head -1 | grep -c -E 'hp=100 .* at=-17[3-8],-30[0-4] ')" "1"
+			"$(once_put both | grep -c -E 'hp=100 .*rounds=120 .*at=-1(7[0-9]|8[0-9]|9[0-9]),-3[0-3][0-9] ')" "1"
 		;;
 	*)
 		echo "there is no walkthrough '$name'"

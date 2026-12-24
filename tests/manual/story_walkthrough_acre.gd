@@ -2,11 +2,12 @@ extends RefCounted
 ## For story_walkthrough.gd and story_acre_smoke.gd: how a player goes about
 ## what Chapter 2 asks, one tick at a time, with the keys and the mouse of
 ## story_walkthrough_player.gd. Over the hills it follows places.tres; in the
-## farm it goes by corners known to be clear (contract, section 3).
+## farm it goes by corners known to be clear.
 ##
 ## `way`: "" does what the order says, with some care; "run" sprints past
 ## everything to the note; "fall" lets the animals of the yard have it, once;
-## "kill" shoots all of them first; "still" does not move in the wind.
+## "kill" shoots all of them first, the beaten too as long as it sees them;
+## "still" does not move in the wind.
 
 const PLACES: String = "res://src/story/content/ch2/places.tres"
 ## Where the farm's frame has its middle, canonical, m.
@@ -111,12 +112,12 @@ func fight() -> bool:
 	return not waits_to_fall() and _work.fight(is_target)
 
 
-## Whether `monster` is to be shot: whoever hunts it. The rest are left
+## Whether `monster` (alive) is to be shot: whoever hunts it. The rest are left
 ## alone, unless it has come to kill them.
 func is_target(monster: Monster) -> bool:
 	if way == "kill" and Story.state.flag(&"step") == &"tile_yard":
 		return true
-	return PackCueHerd.HUNTING.has(monster.state)
+	return PackCueHerd.HUNTING.has(monster.state) and not monster.has_given_up()
 
 
 ## Whether it lets the animals have it now.
