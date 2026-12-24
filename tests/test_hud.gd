@@ -156,10 +156,15 @@ func test_compass_heading_follows_the_view_direction() -> void:
 
 func test_the_heading_can_be_steered_by_in_a_red_sky() -> void:
 	var compass: HudCompass = _part("Compass")
+	var at: Vector2 = Vector2(100.0, 50.0)
 	assert_eq(compass.get_heading_color(), UiPalette.EMBER, "free roam's")
+	assert_false(compass.get_heading_plate(at, 36.0).has_area(), "nor anything behind it")
 	compass.point_at(20.0)
 	assert_eq(compass.get_heading_color(), UiPalette.BONE)
-	assert_gt(compass.get_heading_outline().a, 0.85)
+	var plate: Rect2 = compass.get_heading_plate(at, 36.0)
+	assert_true(plate.encloses(Rect2(100.0, 36.0, 36.0, 14.0)), "all of it is on the dark")
+	assert_gt(compass.steering_plate_color.a, 0.4)
+	assert_lt(plate.size.y, compass.baseline_from_bottom - 4.0, "and the strip is left free")
 
 
 func test_squad_list_shows_only_this_player_when_solo() -> void:

@@ -5,6 +5,8 @@ extends Control
 ## direction of something to go to; without one it is drawn as it always was.
 
 const DEGREES_IN_CIRCLE: float = 360.0
+## The height of a figure, which never goes below the line, by the font's size.
+const FIGURE_HEIGHT: float = 0.68
 const HEADING_FORMAT: String = "%03d"
 const POINTS: Dictionary[int, String] = {
 	0: "N", 45: "NE", 90: "E", 135: "SE", 180: "S", 225: "SW", 270: "W", 315: "NW",
@@ -34,9 +36,12 @@ const POINTS: Dictionary[int, String] = {
 @export var heading_font_size: int = 22
 @export var marker_size: float = 8.0
 ## With a goal on the strip somebody steers by the number, in whatever light:
-## it is drawn in the strip's own colour then, with this round it.
-@export var steering_outline_color: Color = Color(UiPalette.OUTLINE, 0.92)
-@export var steering_outline: int = 7
+## it is drawn in the strip's own colour then, on a dark plate with soft edges.
+## An outline as dark would close the figures up in a small window.
+@export var steering_plate_color: Color = Color(UiPalette.OUTLINE, 0.45)
+## How far the plate reaches past the figures, and how wide its edge fades, px.
+@export var steering_plate_margin: Vector2 = Vector2(5.0, 2.0)
+@export var steering_plate_fade: int = 4
 ## Height of the strip's tick line above the bottom of the control.
 @export var baseline_from_bottom: float = 30.0
 
@@ -50,6 +55,7 @@ const POINTS: Dictionary[int, String] = {
 var _heading: float = 0.0
 ## Bearing of the goal, degrees; NAN for none.
 var _goal: float = NAN
+var _plate: StyleBoxFlat = StyleBoxFlat.new()
 
 
 ## Heading in degrees for a view direction: 0 is north (-Z), 90 is east (+X).
@@ -95,13 +101,20 @@ func get_goal_offset() -> float:
 	return clampf(_degrees_to_goal() * pixels_per_degree, -_goal_reach(), _goal_reach())
 
 
-## What the heading is written in, and what is round it.
+## What the heading is written in.
 func get_heading_color() -> Color:
 	return color if has_goal() else marker_color
 
 
-func get_heading_outline() -> Color:
-	return steering_outline_color if has_goal() else outline_color
+## The plate the heading is on when its figures begin at `at` and are `width`
+## wide: empty without a goal.
+func get_heading_plate(at: Vector2, width: float) -> Rect2:
+	if not has_goal():
+		return Rect2()
+	var high: float = heading_font_size * FIGURE_HEIGHT
+	return Rect2(at - Vector2(0.0, high), Vector2(width, high)).grow_individual(
+		steering_plate_margin.x, steering_plate_margin.y, steering_plate_margin.x, steering_plate_margin.y
+	)
 
 
 func _draw() -> void:
@@ -166,6 +179,16 @@ func _draw_mark(degrees: int, x: float, baseline: float, fade: float) -> void:
 
 
 func _draw_heading(centre_x: float, baseline: float) -> void:
+	var text: String = HEADING_FORMAT % (roundi(_heading) % int(DEGREES_IN_CIRCLE))
+	var width: float = heading_font.get_string_size(
+		text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, heading_font_size
+	).x
+	var at: Vector2 = Vector2(centre_x - width * 0.5, size.y)
+	if has_goal():
+		_plate.bg_color = steering_plate_color
+		_plate.shadow_color = steering_plate_color
+		_plate.shadow_size = steering_plate_fade
+		draw_style_box(_plate, get_heading_plate(at, width))
 	var tip: Vector2 = Vector2(centre_x, baseline + 4.0)
 	draw_colored_polygon(
 		PackedVector2Array(
@@ -177,15 +200,10 @@ func _draw_heading(centre_x: float, baseline: float) -> void:
 		),
 		marker_color
 	)
-	var text: String = HEADING_FORMAT % (roundi(_heading) % int(DEGREES_IN_CIRCLE))
-	var width: float = heading_font.get_string_size(
-		text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, heading_font_size
-	).x
-	var at: Vector2 = Vector2(centre_x - width * 0.5, size.y)
-	draw_string_outline(
-		heading_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, heading_font_size,
-		steering_outline if has_goal() else 4, get_heading_outline()
-	)
+	if not has_goal():
+		draw_string_outline(
+			heading_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, heading_font_size, 4, outline_color
+		)
 	draw_string(
 		heading_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, heading_font_size, get_heading_color()
 	)
