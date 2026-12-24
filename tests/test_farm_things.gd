@@ -76,9 +76,19 @@ func test_the_note_read_in_its_time_is_left_to_the_story_to_print() -> void:
 	_begin(&"marks")
 	_complete(&"read.tag")
 	assert_eq(Story.state.flag(&"note.tag"), &"read")
+	Story.change({StoryState.STEP: &"note"})
+	Story.play_line(&"note_walking", NetManager.session_time() + 0.6)
 	await wait_seconds(2.0)
-	assert_eq(_printed.size(), 0)
-	assert_true(_is_open(&"read.tag"), "it can be read again")
+	assert_eq(_printed.count(&"note_walking"), 1, "the story was first")
+
+
+## Not while the printer is busy with it. The prompt would only mislead.
+func test_the_note_cannot_be_read_while_the_story_reads_it_out() -> void:
+	for step: StringName in [&"house", &"tile_yard", &"marks", &"wind"]:
+		_begin(step)
+		assert_true(_is_open(&"read.tag"), step)
+	_begin(&"note")
+	assert_false(_is_open(&"read.tag"))
 
 
 func test_read_again_it_is_printed_for_the_reader_alone() -> void:
@@ -94,13 +104,26 @@ func test_read_again_it_is_printed_for_the_reader_alone() -> void:
 	assert_eq(_printed, [&"note_walking", &"note_seven"] as Array[StringName])
 
 
-func test_read_before_its_time_it_is_not_printed_twice() -> void:
-	_begin(&"house")
+## Read before its time, or while the last of a hunted crew's lines are still
+## to come: a line of the story's is on the strip for as long as it is meant to.
+func test_the_readers_own_copy_waits_until_the_story_has_spoken() -> void:
+	_begin(&"tile_yard")
+	Story.play_line(&"coats_gone", NetManager.session_time())
+	await wait_seconds(0.5)
 	_complete(&"read.tag")
-	assert_eq(Story.state.flag(&"note.tag"), &"read")
-	Story.play_line(&"note_walking", NetManager.session_time())
+	await wait_seconds(5.4)
+	assert_eq(_printed, [&"coats_gone"] as Array[StringName])
+	await wait_seconds(1.0)
+	assert_eq(_printed, [&"coats_gone", &"note_walking"] as Array[StringName])
+
+
+func test_the_readers_own_copy_ends_when_the_story_speaks() -> void:
+	_begin(&"tile_yard")
+	_complete(&"read.tag")
 	await wait_seconds(2.0)
-	assert_eq(_printed.count(&"note_walking"), 1, "the story was first")
+	Story.play_line(&"one_of_them", NetManager.session_time())
+	await wait_seconds(8.5)
+	assert_eq(_printed, [&"note_walking", &"one_of_them"] as Array[StringName])
 
 
 func test_the_box_gives_ammunition_to_free_hands_and_dresses_only_the_hurt() -> void:
