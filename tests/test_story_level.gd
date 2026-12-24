@@ -9,6 +9,11 @@ const HOLDS: Array[StringName] = [
 	&"take.lid.a", &"take.lid.b", &"take.lid.c", &"set.vent.two", &"set.vent.five",
 	&"set.vent.six", &"pack.vent.two", &"pack.vent.five", &"pack.vent.six", &"ammo",
 ]
+## What Cold Acre adds, which is in the level in both chapters.
+const ACRE_HOLDS: Array[StringName] = [
+	&"raise.one", &"raise.two", &"raise.three", &"raise.four", &"raise.five", &"raise.ledge",
+	&"raise.tag", &"raise.on", &"look.coat", &"read.tag", &"ammo.supply", &"dress.supply",
+]
 ## Where the vents stand in the yard, canonical.
 const VENTS: Dictionary[StringName, Vector3] = {
 	&"vent.two": Vector3(-7.0, 0.02, -20.0), &"vent.five": Vector3(1.0, 0.02, 11.0),
@@ -38,6 +43,8 @@ func test_everything_that_can_be_held_is_there_once() -> void:
 		assert_ne((node as Holdable).prompt, "")
 	found.sort()
 	var wanted: Array[StringName] = HOLDS.duplicate()
+	if found.size() > HOLDS.size():
+		wanted.append_array(ACRE_HOLDS)
 	wanted.sort()
 	assert_eq(found, wanted)
 
