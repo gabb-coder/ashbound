@@ -43,7 +43,8 @@ func host(port: int) -> void:
 		if peer_id != NetManager.HOST_PEER_ID:
 			_guests.append(peer_id))
 	var step: StringName = StringName(_options.get("step", "peg"))
-	var begins: StoryState = StoryState.new_story(&"ch1") if _part == "on" else AcreStates.at(step)
+	var is_first: bool = _part in ["on", "wander"]
+	var begins: StoryState = StoryState.new_story(&"ch1") if is_first else AcreStates.at(step)
 	begins.apply({StoryState.STEP: step})
 	if _part == "join":
 		for man: StringName in MEN_SHOT_DOWN:
@@ -79,6 +80,21 @@ func _host_on() -> void:
 	_peer.log_event("goes_on")
 	StoryChapters.go_on()
 	await _walk_a_little()
+
+
+## The guest is put up the valley, at --at=x,z, as one who has walked there.
+func _host_wander() -> void:
+	var at: PackedStringArray = _options.get("at", "0,0").split(",")
+	var place: Vector3 = Vector3(float(at[0]), 0.0, float(at[1]))
+	ChunkManager.active.require(place)
+	place.y = ChunkManager.active.ground_height(place)
+	Story.change({StoryState.STEP: EndCard.LAST_STEP})
+	Combat.player_health.bring(_guests[0], place)
+	await _wait(GUESTS_SETTLE)
+	StoryChapters.go_on()
+	await _wait(WALK_SECONDS)
+	_peer.log_event("there")
+	await _wait(SETTLE)
 
 
 ## It stands by the sledge in the yard, some 900 m from the farm.
@@ -131,6 +147,13 @@ func be_a_guest(role: String) -> void:
 				EventBus.menu_requested.emit()
 			await EventBus.player_respawned
 			await _walk_a_little()
+		"wander":
+			await EventBus.player_respawned
+			await _wait(SETTLE)
+			_peer.log_event("wandered")
+			await EventBus.player_respawned
+			await _wait(WALK_SECONDS)
+			_peer.log_event("there")
 		"apart":
 			_peer.plays = true
 			while Story.state.flag(StoryState.STEP) != &"note":

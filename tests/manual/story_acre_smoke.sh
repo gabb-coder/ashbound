@@ -3,6 +3,9 @@
 #
 #   on     Chapter 1 is over for a host and three guests: one is up, one is
 #          dead, one is in the menu. The host goes on, and everybody walks
+#   wander_farm, wander_three
+#          as the host goes on a friend is far up the valley already, at the
+#          farm or by the fallen man: nobody is spared the walk for that
 #   apart  the host stands in the yard, 900 m away, while a guest goes
 #          through the house, over the tiles and along the marks to the note
 #   join   a friend joins in the tile yard, with three Standing Men down, and
@@ -12,7 +15,7 @@
 #   fall   the animals of the yard get both of them
 #
 # Usage: tests/manual/story_acre_smoke.sh [on] [apart] ...
-# (all by default, some six minutes; set GODOT to the Godot 4 binary)
+# (all by default, some eight minutes; set GODOT to the Godot 4 binary)
 #
 # Set LAG and JITTER (milliseconds) and LOSS (percent) to run the same checks
 # with a stand-in for a poor connection between the peers:
@@ -96,7 +99,7 @@ check_part() { # part, roles...: what holds in every part
 	done
 }
 
-[ $# -eq 0 ] && set -- on apart join left_house left_wind fall
+[ $# -eq 0 ] && set -- on wander_farm wander_three apart join left_house left_wind fall
 for part in "$@"; do
 	echo "--- $part"
 	case "$part" in
@@ -129,6 +132,22 @@ for part in "$@"; do
 			check "on: $role can walk" "$(near "$(field on "$role" walked at)" "$(field on "$role" there at)" 10)" "no"
 		done
 		check "on: whoever is in the menu stays in it" "$(field on menu there menu)" "true"
+		;;
+	wander_farm | wander_three)
+		at="-605,-590"
+		[ "$part" = wander_three ] && at="-340,-440"
+		run_peer "$part" host "--at=$at"
+		wait_for "$part" host session
+		run_peer "$part" guest
+		wait
+		check_part "$part" host guest
+		check "$part: the friend was up there" "$(near "$(field "$part" guest wandered at)" "$at" 6)" "yes"
+		for role in host guest; do
+			check "$part: $role is at the start, with the whole walk ahead" \
+				"$(near "$(field "$part" "$role" there at)" -175,-303 6) $(field "$part" "$role" there chapter) $(field "$part" "$role" there step)" \
+				"yes ch2 walk_out"
+			check "$part: no step has gone by for $role" "$(count "$part" "$role" 'step:(fallen_man|uphill|house)')" "0"
+		done
 		;;
 	apart)
 		run_peer apart host --step=house

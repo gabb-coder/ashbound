@@ -4,8 +4,9 @@ extends RefCounted
 ## story_walkthrough_player.gd. Over the hills it follows places.tres; in the
 ## farm it goes by corners known to be clear.
 ##
-## `way`: "" does what the order says, with some care; "run" sprints past
-## everything to the note; "fall" lets the animals of the yard have it, once;
+## `way`: "" does what the order says, with some care; "run" sprints all the
+## way, past the fallen man and through the yard, and takes no care; "note"
+## goes from the ledge to the note first and searches the house after it; "fall" lets the animals of the yard have it, once;
 ## "kill" shoots all of them first, the beaten too as long as it sees them;
 ## "still" does not move in the wind.
 
@@ -77,12 +78,11 @@ func begin_again() -> void:
 func play(step: StringName) -> void:
 	_walker.finds_ways = false
 	_walker.crouch(false)
-	if way == "run" and step not in [&"wind", &"note", &"end_card"]:
+	if way == "run":
+		_walker.sprint(true)
 		if step in [&"walk_out", &"fallen_man", &"uphill"]:
 			_go_over_the_hills(HILL_MEN.size())
-		else:
-			_read_note()
-		return
+			return
 	match step:
 		&"walk_out":
 			_go_over_the_hills(3)
@@ -90,6 +90,8 @@ func play(step: StringName) -> void:
 			_work.hold("raise.three")
 		&"uphill":
 			_go_over_the_hills(HILL_MEN.size())
+		&"house" when way == "note" and not _has_read():
+			_read_note()
 		&"house":
 			if _go("hooks", _to_house(), BY_HOOKS):
 				_walker.look_at_point(_places.at[&"hooks"] + Vector3.UP * 1.2)
@@ -164,8 +166,8 @@ func _cross_the_yard() -> void:
 	elif way == "kill" and _living() > 0:
 		if _go("doorway", _to_yard(), AT_DOORWAY):
 			_walker.let_go()
-	elif _has_rung():
-		_walker.crouch(true)
+	elif way == "run" or _has_rung():
+		_walker.crouch(way != "run")
 		if _go("coat", _to_yard(), BY_COAT):
 			_work.hold("look.coat")
 
@@ -187,8 +189,15 @@ func _has_rung() -> bool:
 	return false
 
 
+func _has_read() -> bool:
+	return Story.state.flag(&"note.tag") == &"read"
+
+
+## Once: the story may still have something to say before it goes on.
 func _read_note() -> void:
-	if _go("note", TO_NOTE_ROUND if _is_outside() else TO_NOTE, BY_NOTE):
+	if _has_read():
+		_walker.let_go()
+	elif _go("note", TO_NOTE_ROUND if _is_outside() else TO_NOTE, BY_NOTE):
 		_walker.sprint(false)
 		_work.hold("read.tag")
 
