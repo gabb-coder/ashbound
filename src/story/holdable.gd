@@ -53,3 +53,8 @@ func may_sound() -> bool:
 		return false
 	_silent_until = now + roundi(seconds * 1000.0)
 	return true
+
+
+## What sounded was cut short: in `after` s at the latest it may sound again.
+func was_cut_short(after: float) -> void:
+	_silent_until = mini(_silent_until, Time.get_ticks_msec() + roundi(after * 1000.0))

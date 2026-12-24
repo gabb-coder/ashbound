@@ -6,6 +6,11 @@ extends StoryLevelCase
 const FARM: Vector3 = Vector3(-620.0, 14.0, -600.0)
 const BARN_WALL: Vector3 = Vector3(-622.0, 16.0, -576.5)
 const TIN_SOUND: SoundSet = preload("res://src/audio/sets/impact_tin.tres")
+## Taken hold of again: so long after letting go, s; by when it is heard, s;
+## and how long to wait from one thing to the next, s.
+const GAPS: Array[float] = [0.0, 0.1, 0.4]
+const HEARD_AGAIN_IN: float = 0.4
+const QUIET_AFTER: float = 1.6
 
 var _printed: Array[StringName] = []
 
@@ -98,6 +103,27 @@ func test_who_lets_go_is_not_heard_to_the_end_nor_by_tapping() -> void:
 	EventBus.noise_cut.disconnect(note_cut)
 	assert_eq(_heard.count(&"note_paper"), 1, "tapping E is no louder")
 	assert_has(cut, &"note_paper")
+
+
+## A tap by mistake, and then the hold that was meant, in the time it takes.
+func test_who_takes_hold_again_is_heard_nearly_at_once() -> void:
+	_begin(&"marks")
+	var sounds: Dictionary[StringName, StringName] = {
+		&"look.coat": &"coat_cloth", &"read.tag": &"note_paper",
+	}
+	for id: StringName in sounds:
+		for gap: float in GAPS:
+			await wait_seconds(QUIET_AFTER)
+			_heard.clear()
+			_hold(id, _level.get_holdable(id).seconds)
+			await wait_seconds(0.15)
+			_let_go(id)
+			if gap > 0.0:
+				await wait_seconds(gap)
+			_hold(id, _level.get_holdable(id).seconds)
+			await wait_seconds(HEARD_AGAIN_IN)
+			assert_eq(_heard.count(sounds[id]), 2, "%s, again after %.1f s" % [id, gap])
+			_let_go(id)
 
 
 func test_the_note_can_be_read_from_a_little_way_off() -> void:

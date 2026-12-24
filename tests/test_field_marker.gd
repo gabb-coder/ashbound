@@ -9,6 +9,8 @@ const FIELD_FEEL: FieldMarkerFeel = preload("res://src/story/props/field_marker_
 ## further than this, m.
 const MAN_TRIANGLES: int = 3500
 const SMALL_TO: float = 45.0
+## Who let go and takes hold again is heard by then, s.
+const HEARD_AGAIN_IN: float = 0.4
 
 
 func _man(id: StringName) -> FieldMarker:
@@ -162,18 +164,15 @@ func test_the_lifting_is_heard_as_he_comes_up() -> void:
 
 func test_he_is_not_lifted_in_silence_by_who_let_go_and_took_hold_again() -> void:
 	_begin_chapter_two()
-	var hold: Holdable = _level.get_holdable(&"raise.three")
 	for tap: int in 3:
 		_take(PackedInt32Array([ME]), 1.0)
 		Story.set_hold(&"raise.three", [], 0.0, 0.0, false)
-	_take(PackedInt32Array([ME]), 1.0)
-	await wait_seconds(0.3)
 	assert_eq(_heard.count(&"marker_lift"), 1, "tapping E is no louder")
-	hold._silent_until = 0
-	await wait_seconds(0.1)
+	_take(PackedInt32Array([ME]), 1.0)
+	await wait_seconds(HEARD_AGAIN_IN)
 	assert_eq(_heard.count(&"marker_lift"), 2, "but holding it is heard")
-	await wait_seconds(0.2)
-	assert_eq(_heard.count(&"marker_lift"), 2)
+	await wait_seconds(0.5)
+	assert_eq(_heard.count(&"marker_lift"), 2, "once")
 
 
 ## `hands` lift the third man, who is up after `share` of a lift.

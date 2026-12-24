@@ -3,10 +3,13 @@ extends Node
 ## What is heard while somebody holds E on its parent, a Holdable: begun as
 ## the hold begins, on every peer that is told of it, and again and again for
 ## as long as the hands are at it. Whoever lets go falls silent with it, and
-## tapping E is no louder than holding it (Holdable.may_sound).
+## tapping E is no louder than holding it (Holdable.may_sound, REST).
 
 ## Nothing begins this short a time before the hold is over, s.
 const LEAST_LEFT: float = 0.35
+## Let go, it is quiet for so long at the least, s: tapping E does not rattle,
+## and who takes hold again in earnest is heard.
+const REST: float = 0.3
 
 var sound: SoundSet
 ## Begins again so long after it began last, s; 0 for only once.
@@ -79,6 +82,8 @@ func _on_hold_changed(
 			_make()
 	elif not completed or ends_with_work:
 		Sounds.cut(sound, _made_at)
+		if _is_sounding and not completed:
+			_hold.was_cut_short(REST)
 	_is_sounding = is_held and not _is_waiting
 	set_process(is_held and (again_after > 0.0 or _is_waiting))
 
