@@ -23,7 +23,9 @@ var _last_seen_at: Vector3 = Vector3.INF
 
 
 func _ready() -> void:
-	EventBus.ground_seed_changed.connect(_on_ground_seed_changed)
+	EventBus.ground_seed_changed.connect(_on_world_changed)
+	# The story's levelled places come and go with it.
+	EventBus.world_kind_changed.connect(_on_world_changed)
 	_tell_ground()
 
 
@@ -66,7 +68,7 @@ func _own_position() -> Vector3:
 	return GameState.get_player_position(peer_id)
 
 
-func _on_ground_seed_changed(_ground_seed: int) -> void:
+func _on_world_changed(_seed_or_kind: int) -> void:
 	_is_down = true
 	_cover.color.a = 1.0
 	_cover.visible = true

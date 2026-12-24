@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="SiteLayout" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/world/sites/site_layout.gd" id="1_layout"]
+[ext_resource type="Script" path="res://src/world/sites/site_stamp.gd" id="2_stamp"]
+
+[sub_resource type="Resource" id="farm"]
+script = ExtResource("2_stamp")
+id = &"farm"
+centre = Vector2(-620, -600)
+run = Vector2(0, 0)
+level = 14.0
+rise = 0.0
+dish = 0.0
+inner_radius = 40.0
+blend = 25.0
+evenness = 1.0
+
+[sub_resource type="Resource" id="kennels"]
+script = ExtResource("2_stamp")
+id = &"kennels"
+centre = Vector2(-155, -986)
+run = Vector2(30, 52)
+level = -10.5
+rise = 0.0
+dish = 0.0
+inner_radius = 14.0
+blend = 15.0
+evenness = 1.0
+
+[sub_resource type="Resource" id="high_ear"]
+script = ExtResource("2_stamp")
+id = &"high_ear"
+centre = Vector2(460, -920)
+run = Vector2(0, 0)
+level = 29.0
+rise = 0.0
+dish = 0.0
+inner_radius = 10.0
+blend = 15.0
+evenness = 1.0
+
+[resource]
+script = ExtResource("1_layout")
+world_seed = 4871
+stamps = Array[ExtResource("2_stamp")]([SubResource("farm"), SubResource("kennels"), SubResource("high_ear")])
