@@ -149,16 +149,20 @@ static func _has_clear_way(brain: MonsterBrain, settings: DigSettings, stand: Ve
 	return _in_the_way(brain, settings, stand) == null
 
 
-## Where to pass the packmate that is in the way to `goal`: out from the wall
-## behind it. INF when nobody is.
+## Where to go first to pass the packmate that is in the way to `goal`: out
+## from the wall behind it. INF when nobody is.
 static func way_round(brain: MonsterBrain, settings: DigSettings, goal: Vector3) -> Vector3:
 	var other: Monster = _in_the_way(brain, settings, goal)
 	if other == null:
 		return Vector3.INF
 	var at: Vector3 = _stand_of(other)
 	var wall: Wall = wall_near(brain.steering, settings, at)
-	return Vector3.INF if wall == null else (
-		brain.steering.ground_point(at + wall.out * settings.pass_behind))
+	if wall == null:
+		return Vector3.INF
+	# Level with it, between it and the next perhaps: straight out first.
+	var is_level: bool = (brain.position - at).dot(wall.out) < settings.shoulder_room
+	var from: Vector3 = brain.position if is_level else at
+	return brain.steering.ground_point(from + wall.out * settings.pass_behind)
 
 
 ## The packmate that digs, or will by then, nearer than shoulder_room to its
