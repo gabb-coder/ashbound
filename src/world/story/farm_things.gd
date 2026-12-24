@@ -40,6 +40,8 @@ var _soft: StandardMaterial3D = StandardMaterial3D.new()
 
 func _ready() -> void:
 	_soft.vertex_color_use_as_albedo = true
+	# Otherwise one renderer reads the tones as linear and the other as sRGB.
+	_soft.vertex_color_is_srgb = true
 	_soft.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_soft.roughness = 1.0
 	_soft.metallic_specular = 0.1
@@ -108,10 +110,10 @@ func _press_prints() -> void:
 	var paw: SurfaceTool = SurfaceTool.new()
 	paw.begin(Mesh.PRIMITIVE_TRIANGLES)
 	paw.set_normal(Vector3.UP)
-	paw.set_color(Color(0.05, 0.046, 0.043, 0.62))
+	paw.set_color(Color(0.13, 0.124, 0.118, 0.78))
 	_pad(paw, Vector2(0.0, 0.16), Vector2(0.34, 0.27), 6)
 	for toe: Vector3 in [Vector3(-0.36, -0.2, 0.13), Vector3(-0.14, -0.42, 0.14), Vector3(0.14, -0.42, 0.14), Vector3(0.36, -0.2, 0.13)]:
-		_pad(paw, Vector2(toe.x, toe.y), Vector2(toe.z * 0.8, toe.z * 1.35), 4)
+		_pad(paw, Vector2(toe.x, toe.y), Vector2(toe.z * 0.8, toe.z * 1.35), 5)
 	var many: MultiMesh = MultiMesh.new()
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.mesh = paw.commit()
@@ -169,9 +171,9 @@ func _draw_ruts() -> void:
 			var at: Transform2D = curve.sample_baked_with_rotation(along * length)
 			var side: Vector2 = at.x.orthogonal()
 			var clear: float = smoothstep(0.0, 0.12, along) * smoothstep(1.0, 0.9, along) * (0.6 + 0.4 * sin(along * 34.0 + wheel * 3.0))
-			for part: Vector3 in [Vector3(-0.13, 0.1, 0.0), Vector3(-0.05, 0.045, 0.55), Vector3(0.05, 0.045, 0.55), Vector3(0.13, 0.1, 0.0)]:
+			for part: Vector3 in [Vector3(-0.13, 0.28, 0.0), Vector3(-0.05, 0.19, 0.6), Vector3(0.05, 0.19, 0.6), Vector3(0.13, 0.28, 0.0)]:
 				var place: Vector2 = at.origin + side * (wheel * AXLE + part.x)
-				tool.set_color(Color(part.y, part.y * 0.94, part.y * 0.88, part.z * clear))
+				tool.set_color(Color(part.y, part.y * 0.96, part.y * 0.92, part.z * clear))
 				tool.set_normal(Vector3(side.x * -part.x, 1.0, side.y * -part.x).normalized())
 				tool.add_vertex(Vector3(place.x, 0.012, place.y))
 			if step < steps:
