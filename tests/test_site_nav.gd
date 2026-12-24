@@ -6,8 +6,10 @@ extends GutTest
 
 const MAP: SiteNav = preload("res://tests/support/test_farm_nav.res")
 const SETTINGS: NavBakeSettings = preload("res://src/world/default_nav_bake.tres")
-## Physics frames a prepared map may take to answer.
-const READY_IN: int = 5
+## Physics frames a prepared map may take to answer: half a second. It is 4
+## on a machine with nothing else to do; the navigation server readies a map
+## in a thread of its own, so a busy one takes longer (13 were seen).
+const READY_IN: int = 30
 ## What putting it on its map may hold a frame up by, ms.
 const HITCH_LIMIT: float = 8.0
 ## How far a corner of the map may be above or below the ground, m.
