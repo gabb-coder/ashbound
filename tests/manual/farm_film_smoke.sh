@@ -72,7 +72,7 @@ PLACED="$(when placed)"; ALL_DIG="$(when all_dig)"; KILLED="$(when killed)"
 [ -n "$KILLED" ] || { echo "FAIL  the host got to the end; logs: $LOGS"; exit 1; }
 last="$(grep "event=tick " "$LOGS/friend.log" | tail -1)"
 
-SPOT_7="-9.5,-7.5"; SPOT_8="-3,-12"; SPOT_9="-3,-1"
+SPOT_7="-15.5,-12.5"; SPOT_8="-3,-12"; SPOT_9="-11.5,7.5"
 for label in host friend; do
 	line="$(at "$label" "$PLACED")"
 	check "$label, before: three of them" "$(field "$line" count)" 3

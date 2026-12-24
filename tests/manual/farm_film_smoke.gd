@@ -11,6 +11,8 @@ const SOLIDS: PackedScene = preload("res://src/world/story/cold_acre_solids.tscn
 const TIN: SoundSet = preload("res://src/audio/sets/impact_tin.tres")
 const MIDDLE: Vector3 = Vector3(-620, 14, -600)
 const LEDGE: Vector2 = Vector2(75, -5)
+## Near enough for the animals to be put there, too far to see them.
+const FAR_OFF: Vector2 = Vector2(175, -5)
 const KITCHEN: Vector2 = Vector2(9.8, -6)
 const BYRE: Vector2 = Vector2(30, -25)
 const WATER_WALL: Vector3 = Vector3(-30.5, 1.5, -13.4)
@@ -33,8 +35,11 @@ func _ready() -> void:
 	super()
 	EventBus.session_ended.connect(func(_reason: StringName) -> void:
 		if _options.has("goes-on"):
-			# Alone: it walks up to the farm again.
-			_at(_now() + PLACED_SECONDS, func() -> void: _send(NetManager.local_player_id(), LEDGE))
+			# Alone: it walks up to the farm again, from where nobody would see
+			# an animal appear.
+			var me: int = NetManager.local_player_id()
+			_at(_now() + PLACED_SECONDS, func() -> void: _send(me, FAR_OFF))
+			_at(_now() + PLACED_SECONDS * 2.0, func() -> void: _send(me, LEDGE))
 			_at(_now() + PLACED_SECONDS * 3.0, _finish)
 		else:
 			_at(_now() + TICK_SECONDS, _finish))
