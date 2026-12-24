@@ -112,9 +112,7 @@ func _answer_end_card() -> void:
 		_desk.go_on()
 		return
 	_is_playing = false
-	if _options.has("stay"):
-		_desk.press_key(KEY_DOWN)
-	_desk.press_key(KEY_ENTER)
+	_desk.answer("Stay" if _options.has("stay") else "ToMenu")
 	await get_tree().create_timer(1.0).timeout
 	_log("answered", "menu=%s playing=%s" % [
 		($Main/LobbyMenu as LobbyMenu).is_open(), not GameState.menu_open])

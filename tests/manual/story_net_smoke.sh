@@ -133,10 +133,12 @@ check "host: goes on alone too, holding and carrying nothing" \
 	"0 none 1"
 
 ALONE="$(at guest 23)"
+# The card goes by itself after some seconds, which PACE does not stretch.
+LOADED="$(grep 'event=story_loaded ' "$LOGS/guest.log" | tail -1)"
 check "guest: told that the host left, and loads its own copy once" \
 	"$(lines guest ended:host_disconnected | wc -l | tr -d ' ') $(grep -c 'event=story_loaded ' "$LOGS/guest.log")" "1 1"
 check "guest: decides the story now, with the card to show" \
-	"$(field "$ALONE" story) $(field "$ALONE" host) $(field "$ALONE" card) $(field "$ALONE" level)" "true true true true"
+	"$(field "$ALONE" story) $(field "$ALONE" host) $(field "$LOADED" card) $(field "$ALONE" level)" "true true true true"
 check "guest: same step, no moments, nothing held or carried" \
 	"$(field "$ALONE" step) $(field "$ALONE" moments) $(field "$ALONE" holds) $(field "$ALONE" carries)" "lid_two 0 none none"
 check "guest: still knows what was said" "$(field "$ALONE" lines)" "rim_station,walk_softly"
