@@ -144,8 +144,8 @@ func be_a_guest(role: String) -> void:
 		"fall":
 			_acre.way = "fall"
 			_peer.plays = true
-			while not _acre.has_fallen:
-				await _wait(TICK_SECONDS)
+			await EventBus.player_respawned
+			_peer.plays = false
 			await _walk_a_little()
 		"join":
 			while Story.state.flag(StoryState.STEP) != &"wind":

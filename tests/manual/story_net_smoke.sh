@@ -9,8 +9,13 @@
 # Set LAG and JITTER (milliseconds) and LOSS (percent) to run the same checks
 # with a stand-in for a poor connection between the peers:
 #   LAG=120 JITTER=40 LOSS=10 tests/manual/story_net_smoke.sh
+#
+# It goes by the clock, and gives each peer some four seconds to load. PACE
+# (whole, 1 by default) makes each second last so many, on a busy machine:
+#   PACE=3 tests/manual/story_net_smoke.sh
 set -u
 
+PACE="${PACE:-1}"
 GODOT="${GODOT:-godot}"
 PORT="${PORT:-47824}"
 OTHER_PORT="${OTHER_PORT:-47825}"
@@ -30,7 +35,7 @@ run_peer() { # label, mode, port, start, until, extra args...
 	local label="$1" mode="$2" port="$3" start="$4" until="$5"
 	shift 5
 	"$GODOT" --headless --path "$ROOT" res://tests/manual/story_net_smoke.tscn -- \
-		"--$mode" "--label=$label" "--port=$port" "--start=$start" "--until=$until" \
+		"--$mode" "--label=$label" "--port=$port" "--start=$start" "--until=$until" "--pace=$PACE" \
 		${LINK[@]+"${LINK[@]}"} "$@" >"$LOGS/$label.log" 2>&1 &
 }
 
@@ -82,10 +87,10 @@ same() { # description, line, line, keys...
 # Each peer takes some two seconds to load before it hosts or joins.
 run_peer host host "$PORT" 0 22 --leave-at=20
 run_peer oldhost host "$OTHER_PORT" 0 12 --other-version
-sleep 1
+sleep "$PACE"
 run_peer guest join "$PORT" 1 27 --ask-hold-at=16.4 --go-on-at=24
 run_peer stranger join "$OTHER_PORT" 1 12
-sleep 9
+sleep $((9 * PACE))
 run_peer late join "$PORT" 10 22 --leave-at=17.2
 wait
 
