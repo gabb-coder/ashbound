@@ -16,6 +16,9 @@ const FLAG_PREFIX: String = "line."
 @export var text: String = ""
 ## How long it stays on the strip, s.
 @export var hold_seconds: float = 4.0
+## How long nothing ordinary is printed after it, s: for one that is to be
+## left alone with.
+@export var pause_after: float = 0.0
 ## Prints during a fight, and ahead of ordinary lines. For lines about the
 ## fight itself.
 @export var urgent: bool = false

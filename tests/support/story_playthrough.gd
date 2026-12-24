@@ -30,6 +30,8 @@ var is_restless: bool = false
 var peg_works: bool = true
 var steps_seen: Array[StringName] = []
 var lines_said: Array[StringName] = []
+## Those whose step was over before they could be printed.
+var lines_dropped: Array[StringName] = []
 ## When each step began, and when each line was printed, s.
 var step_times: Dictionary[StringName, float] = {}
 var line_times: Dictionary[StringName, float] = {}
@@ -74,6 +76,9 @@ func tick() -> void:
 	var changes: Dictionary = StepRunner.advance(chapter, state, _facts())
 	state.apply(changes)
 	_take_up_lines(changes)
+	for dropped: StringName in _queue.drop_outside(state.flag(StepRunner.STEP)):
+		lines_dropped.append(dropped)
+		state.apply(StoryLine.said(dropped))
 	if changes.has(StepRunner.STEP):
 		_worked_for = 0.0
 		steps_seen.append(changes[StepRunner.STEP])
@@ -110,7 +115,7 @@ func change_host(new_clock: float) -> void:
 
 func _take_up_lines(values: Dictionary) -> void:
 	for cued: StoryCuedLine in StepRunner.lines_for(chapter, values):
-		_queue.add(cued.line, now + cued.delay)
+		_queue.add(cued.line, now + cued.delay, cued.only_in)
 
 
 func _act() -> void:

@@ -10,6 +10,11 @@ extends Resource
 ## The animals each cue calls.
 @export var packs: Array[StoryDirectorPack] = []
 
+@export_group("Animals of a place")
+## The places whose own animals stand there during this chapter
+## (StoryStandingPack), by the `site` of their StoryPacks.
+@export var standing_at: Array[StringName] = []
+
 @export_group("Standing Men")
 ## Where each stands, canonical m, by the name his falls are counted under
 ## (`knocked.<name>`).

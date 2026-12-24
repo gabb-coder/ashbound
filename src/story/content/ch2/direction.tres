@@ -1,11 +1,23 @@
-[gd_resource type="Resource" script_class="StoryDirectorSettings" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="StoryDirectorSettings" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://src/story/story_director_settings.gd" id="1_settings"]
 [ext_resource type="Resource" path="res://src/story/content/ch2/chapter.tres" id="2_chapter"]
+[ext_resource type="Script" path="res://src/story/story_director_pack.gd" id="3_pack"]
+
+[sub_resource type="Resource" id="Pack_wind"]
+script = ExtResource("3_pack")
+cue = &"wind"
+site = &"farm"
+den = 0
+place = &"barn"
+numbers = PackedInt32Array(7, 8, 9)
+health_share = 0.75
 
 [resource]
 script = ExtResource("1_settings")
 chapter = ExtResource("2_chapter")
+packs = Array[ExtResource("3_pack")]([SubResource("Pack_wind")])
+standing_at = Array[StringName]([&"farm"])
 men = Dictionary[StringName, Vector3]({
 &"corrie": Vector3(0, 0, -10),
 &"tam": Vector3(4, 0, -20),
