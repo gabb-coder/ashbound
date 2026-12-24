@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FarmWindSettings" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/world/story/farm_wind_settings.gd" id="1_settings"]
+
+[resource]
+script = ExtResource("1_settings")
+rises_for = 4.0
+gust_comes_before = 1.4
+gust_dies_for = 2.6
+lull_strength = 0.45
+look_seconds = 0.1
+ends_for = 2.0
+fresh_seconds = 0.5
+quietest_db = -34.0
+loudest_db = -14.0
+lowest_semitones = -2.0
+highest_semitones = 1.5
