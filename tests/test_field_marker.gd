@@ -46,6 +46,17 @@ func test_they_stand_where_the_chapter_has_them_each_with_a_name_of_its_own() ->
 	assert_eq(ids.size(), PLACES.men.size())
 
 
+func test_they_are_signs_and_not_targets_no_bar_hangs_over_them() -> void:
+	_begin_chapter_two()
+	for id: StringName in PLACES.men:
+		var figure: DroneFigure = _man(id).drone.get_figure()
+		assert_false((figure.get_node(^"HealthBar") as Node3D).visible, id)
+	_fell(_man(&"man.two"))
+	Story.change({&"man.two": &"up"})
+	assert_true(_man(&"man.two").is_standing())
+	assert_false((_man(&"man.two").drone.get_figure().get_node(^"HealthBar") as Node3D).visible, "nor after")
+
+
 func test_in_chapter_one_nothing_is_written_and_he_gets_up_by_himself() -> void:
 	var before: Dictionary = Story.state.values.duplicate()
 	var man: FieldMarker = _man(&"man.two")

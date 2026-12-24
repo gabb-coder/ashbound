@@ -52,6 +52,7 @@ func _ready() -> void:
 	hum.level_db = feel.hum_level_db
 	hum.volume_db = feel.hum_level_db
 	drone.hides_when_down = false
+	drone.get_figure().shows_health = false
 	_make_hold()
 	var damageable: Damageable = drone.get_damageable()
 	damageable.hit_taken.connect(_on_hit_taken)

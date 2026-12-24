@@ -16,6 +16,12 @@ const DEAD_CORE: float = 0.12
 ## How the figure rocks when it is hit.
 @export var reaction_settings: HitReactionSettings
 
+## Off for one that is a sign on the way rather than something to shoot at.
+var shows_health: bool = true:
+	set(value):
+		shows_health = value
+		_health_bar.visible = value and _core_light.visible
+
 var _flash_tween: Tween
 var _reaction: HitReaction
 ## Where the planted parts sit when the figure is upright.
@@ -80,7 +86,7 @@ func set_lit(lit: bool) -> void:
 	if not lit:
 		_core_material.albedo_color = _core_material.emission * DEAD_CORE
 	_core_light.visible = lit
-	_health_bar.visible = lit
+	_health_bar.visible = lit and shows_health
 
 
 ## Tilt away from upright, degrees.
