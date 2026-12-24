@@ -1,10 +1,9 @@
 class_name TitleCard
 extends Control
-## The story's name and the chapter's, once, as the crew reaches the yard.
-## It stands clear of the crosshair, and the game goes on under it.
+## The story's name and the chapter's, once, as the step begins that the
+## chapter names for it (ChapterData.title_step). It stands clear of the
+## crosshair, and the game goes on under it.
 
-## The step whose beginning brings it.
-@export var at_step: StringName = &"lid_two"
 ## A step that began longer ago than this is an old one, told late, s.
 @export var new_within_seconds: float = 4.0
 @export var fade_in_seconds: float = 1.2
@@ -47,10 +46,8 @@ func play(title: String) -> void:
 
 func _on_story_step_changed(_chapter: StringName, step: StringName) -> void:
 	var can_tell: bool = NetManager.is_host() or NetManager.clock.is_synced()
-	if step != at_step or not can_tell:
-		return
-	if not StepRunner.is_step_new(Story.state, NetManager.session_time(), new_within_seconds):
-		return
 	var chapter: ChapterData = StoryHud.current_chapter()
-	if chapter != null:
+	if chapter == null or step == &"" or step != chapter.title_step or not can_tell:
+		return
+	if StepRunner.is_step_new(Story.state, NetManager.session_time(), new_within_seconds):
 		play(chapter.title)

@@ -234,6 +234,15 @@ func test_the_title_comes_once_as_the_crew_reaches_the_yard() -> void:
 	assert_false(parts.title_card.visible)
 
 
+func test_each_chapter_says_which_step_brings_its_title() -> void:
+	Story.state = StoryChapters.prepared(&"ch2")
+	go_to(&"lid_two")
+	assert_false(parts.title_card.visible)
+	go_to(&"fallen_man")
+	assert_true(parts.title_card.visible)
+	assert_eq(parts.title_card.get_title(), "COLD ACRE")
+
+
 func test_the_title_does_not_come_for_a_step_that_is_old() -> void:
 	go_to(&"lid_two", {}, 30.0)
 	assert_false(parts.title_card.visible)

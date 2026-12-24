@@ -1,5 +1,6 @@
 extends StoryScreenCase
-## The end card, and the card for a player whose host has left.
+## The end card for whoever has come to a chapter's end, and the card for a
+## player whose host has left. Going on: test_going_on.gd.
 
 
 func _card() -> EndCard:
@@ -50,7 +51,7 @@ func test_the_lines_come_one_at_a_time_and_then_the_choices() -> void:
 	assert_false((card.get_node("%Choices") as Control).visible)
 	card._show_at(card._choices_at() + card.line_fade_seconds)
 	assert_eq(shown.call(), [true, true])
-	assert_eq(_marked(), card.get_node("%ToMenu"))
+	assert_eq(_marked(), card.get_node("%GoOn"))
 
 
 func test_a_key_too_soon_is_not_an_answer() -> void:
@@ -68,9 +69,11 @@ func test_a_key_too_soon_is_not_an_answer() -> void:
 	assert_signal_not_emitted(EventBus, "menu_requested")
 
 
-func test_any_key_goes_to_the_menu() -> void:
+func test_at_the_storys_end_any_key_goes_to_the_menu() -> void:
 	watch_signals(EventBus)
+	Story.state = StoryChapters.prepared(&"ch2")
 	await _end(60.0)
+	assert_eq(_marked(), _card().get_node("%ToMenu"))
 	press_key(_card(), KEY_SHIFT)
 	assert_true(_card().is_up(), "that says nothing")
 	press_key(_card(), KEY_G)

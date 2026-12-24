@@ -125,7 +125,7 @@ anchor_bottom = 1.0
 offset_left = 140.0
 offset_right = 720.0
 grow_vertical = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 alignment = 1
 
 [node name="Title" type="HBoxContainer" parent="Content/Column"]
@@ -136,14 +136,14 @@ theme_override_constants/separation = 0
 layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.91, 0.86, 1)
 theme_override_fonts/font = SubResource("font_title")
-theme_override_font_sizes/font_size = 140
+theme_override_font_sizes/font_size = 122
 text = "ASH"
 
 [node name="TitleBound" type="Label" parent="Content/Column/Title"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.48, 0.14, 1)
 theme_override_fonts/font = SubResource("font_title")
-theme_override_font_sizes/font_size = 140
+theme_override_font_sizes/font_size = 122
 text = "BOUND"
 
 [node name="Rule" type="ColorRect" parent="Content/Column"]
@@ -162,7 +162,7 @@ theme_override_font_sizes/font_size = 22
 text = "CO-OP OPEN-WORLD SHOOTER  //  1-4 PLAYERS"
 
 [node name="Gap" type="Control" parent="Content/Column"]
-custom_minimum_size = Vector2(0, 14)
+custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
 mouse_filter = 2
 
@@ -185,11 +185,10 @@ autowrap_mode = 3
 [node name="Story" type="Button" parent="Content/Column"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "STORY"
+text = "CHAPTER 1  -  THE LID"
 alignment = 0
 
-[node name="StoryPlaying" type="Label" parent="Content/Column/Story"]
-unique_name_in_owner = true
+[node name="Playing" type="Label" parent="Content/Column/Story"]
 visible = false
 layout_mode = 1
 anchors_preset = 6
@@ -205,7 +204,34 @@ grow_horizontal = 0
 grow_vertical = 2
 theme_override_colors/font_color = Color(0.27, 0.9, 0.84, 1)
 theme_override_fonts/font = SubResource("font_spaced")
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
+text = "PLAYING NOW"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="ColdAcre" type="Button" parent="Content/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "CHAPTER 2  -  COLD ACRE"
+alignment = 0
+
+[node name="Playing" type="Label" parent="Content/Column/ColdAcre"]
+visible = false
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_top = -14.0
+offset_right = -24.0
+offset_bottom = 14.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.27, 0.9, 0.84, 1)
+theme_override_fonts/font = SubResource("font_spaced")
+theme_override_font_sizes/font_size = 20
 text = "PLAYING NOW"
 horizontal_alignment = 2
 vertical_alignment = 1
@@ -216,8 +242,7 @@ layout_mode = 2
 text = "FREE ROAM"
 alignment = 0
 
-[node name="FreeRoamPlaying" type="Label" parent="Content/Column/FreeRoam"]
-unique_name_in_owner = true
+[node name="Playing" type="Label" parent="Content/Column/FreeRoam"]
 visible = false
 layout_mode = 1
 anchors_preset = 6
@@ -233,7 +258,7 @@ grow_horizontal = 0
 grow_vertical = 2
 theme_override_colors/font_color = Color(0.27, 0.9, 0.84, 1)
 theme_override_fonts/font = SubResource("font_spaced")
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
 text = "PLAYING NOW"
 horizontal_alignment = 2
 vertical_alignment = 1
@@ -242,7 +267,7 @@ vertical_alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.66, 0.63, 0.6, 1)
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 24
 text = "Start the story, then invite friends."
 
 [node name="AddressRow" type="HBoxContainer" parent="Content/Column"]
@@ -286,7 +311,7 @@ value = 7777.0
 rounded = true
 
 [node name="Gap2" type="Control" parent="Content/Column"]
-custom_minimum_size = Vector2(0, 12)
+custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
 mouse_filter = 2
 
@@ -397,8 +422,8 @@ alignment = 0
 [node name="Hint" type="Label" parent="Content/Column"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.66, 0.63, 0.6, 0.85)
-theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.66, 0.63, 0.6, 1)
+theme_override_font_sizes/font_size = 21
 text = "ESC opens and closes this menu  //  the game keeps running behind it"
 
 [node name="Roster" type="Control" parent="Content"]

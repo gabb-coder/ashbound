@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://src/ui/story/story_parts.gd" id="1_parts"]
 [ext_resource type="PackedScene" path="res://src/ui/story/objective_line.tscn" id="2_objective"]
@@ -7,8 +7,9 @@
 [ext_resource type="PackedScene" path="res://src/ui/story/end_card.tscn" id="5_end"]
 [ext_resource type="PackedScene" path="res://src/ui/story/host_left_card.tscn" id="6_host_left"]
 [ext_resource type="PackedScene" path="res://src/ui/story/hold_prompt.tscn" id="7_hold"]
+[ext_resource type="PackedScene" path="res://src/ui/story/opening_card.tscn" id="8_opening"]
 
-[node name="StoryParts" type="Control" node_paths=PackedStringArray("printer", "objective", "title_card", "end_card", "host_left_card")]
+[node name="StoryParts" type="Control" node_paths=PackedStringArray("printer", "objective", "title_card", "opening_card", "end_card", "host_left_card")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -20,6 +21,7 @@ script = ExtResource("1_parts")
 printer = NodePath("PrinterStrip")
 objective = NodePath("ObjectiveLine")
 title_card = NodePath("TitleCard")
+opening_card = NodePath("Cards/OpeningCard")
 end_card = NodePath("Cards/EndCard")
 host_left_card = NodePath("Cards/HostLeftCard")
 
@@ -39,5 +41,7 @@ layout_mode = 1
 layer = 5
 
 [node name="EndCard" parent="Cards" instance=ExtResource("5_end")]
+
+[node name="OpeningCard" parent="Cards" instance=ExtResource("8_opening")]
 
 [node name="HostLeftCard" parent="Cards" instance=ExtResource("6_host_left")]
