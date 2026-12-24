@@ -176,7 +176,7 @@ func test_from_below_no_tile_of_the_west_gable_is_seen_through() -> void:
 			from.x += -size.x * 0.5 - 0.03
 			from.z += (step / 60.0 - 0.5) * length
 			from.y = 0.0
-			var first: Vector2 = _first_face_above(faces, from)
+			var first: Vector2 = _first_face(faces, from, Vector3.UP)
 			if first.x == INF:
 				continue
 			counted += 1
@@ -184,17 +184,33 @@ func test_from_below_no_tile_of_the_west_gable_is_seen_through() -> void:
 	assert_gt(counted, 90, "they reach out over it nearly everywhere")
 
 
-## How far over `from` the first face is, INF for none, and how far up it
-## looks, -1 to 1.
-func _first_face_above(faces: PackedVector3Array, from: Vector3) -> Vector2:
+func test_no_sky_shows_between_the_tiles_and_the_boards_of_the_west_gable() -> void:
+	var solids: Node3D = SOLIDS.instantiate()
+	autofree(solids)
+	var plan: FarmPlan = FarmPlan.new(solids)
+	var timber: PackedVector3Array = (_farm.get_node(^"House/Timber") as MeshInstance3D).mesh.get_faces()
+	for slope: String in ["House/Roof/North", "House/Roof/South"]:
+		var at: Transform3D = plan.frame(slope)
+		for step: int in range(1, 20):
+			var from: Vector3 = at.origin + at.basis.z * plan.size(slope).z * (step / 20.0 - 0.5)
+			from.x -= plan.size(slope).x * 0.5 + 1.0
+			var first: Vector2 = _first_face(timber, from, Vector3.RIGHT)
+			assert_almost_eq(first.x, 1.0, 0.06, "%s, %d: right at the gable" % [slope, step])
+			assert_lt(first.y, 0.0, "%s, %d" % [slope, step])
+
+
+## How far from `from` the first face `way` is, INF for none, and how far it
+## looks that way too, -1 to 1: under 0 it is drawn for who looks from there.
+func _first_face(faces: PackedVector3Array, from: Vector3, way: Vector3) -> Vector2:
 	var found: Vector2 = Vector2(INF, 0.0)
 	for index: int in range(0, faces.size(), 3):
 		var hit: Variant = Geometry3D.ray_intersects_triangle(
-			from, Vector3.UP, faces[index], faces[index + 1], faces[index + 2]
+			from, way, faces[index], faces[index + 1], faces[index + 2]
 		)
-		if hit != null and (hit as Vector3).y - from.y < found.x:
+		if hit != null and (hit as Vector3).distance_to(from) < found.x:
 			var side: Vector3 = faces[index + 2] - faces[index]
-			found = Vector2(hit.y - from.y, side.cross(faces[index + 1] - faces[index]).normalized().y)
+			var out: Vector3 = side.cross(faces[index + 1] - faces[index]).normalized()
+			found = Vector2((hit as Vector3).distance_to(from), out.dot(way))
 	return found
 
 

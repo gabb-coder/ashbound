@@ -17,6 +17,10 @@ const TILES_GONE: float = 0.035
 ## The rows reach this far out over the west gable, m, and are so thick, m.
 const OVERHANG: float = 0.08
 const TILE_THICK: float = 0.024
+## The board that closes the gable between the tiles and the boards under
+## them, m thick, and how far it goes up between the tiles, m.
+const BARGE: float = 0.03
+const BARGE_RISE: float = 0.005
 
 var _plan: FarmPlan
 var _wood: FarmMesh
@@ -75,7 +79,30 @@ func _build_slope(path: String) -> void:
 			foot, foot + down * reach, RAFTER.x, RAFTER.y, Vector3.RIGHT,
 			Vector2(0.45, 1.0) if is_open else Vector2.ZERO, [3],
 		)
+	_close_gable(ridge + out * (skin_y + BARGE_RISE), down * length, out * (size.y - 0.005), west)
 	_lay_tiles(ridge + out * skin_y, down, out, west, Vector2(size.x, length))
+
+
+## The board along one slope of the west gable, from the ridge `down`, `deep`
+## down from its upper edge: seen from the west, from below and at the eaves.
+func _close_gable(ridge: Vector3, down: Vector3, deep: Vector3, west: float) -> void:
+	_wood.tint = DARK * 0.9
+	var a: Vector3 = Vector3(west - BARGE, ridge.y, ridge.z)
+	var b: Vector3 = a + down
+	var c: Vector3 = b - deep
+	var d: Vector3 = a - deep
+	var thick: Vector3 = Vector3.RIGHT * BARGE
+	var uv: Vector2 = Vector2(FarmMesh.PLANK * 1.1, 0.0)
+	var none: Vector4 = Vector4.ZERO
+	# Its grain runs down the slope.
+	if down.z > 0.0:
+		_wood.quad(a, b, c, d, uv, none, deep.normalized())
+		_wood.quad(d, c, c + thick, d + thick, uv, none, Vector3.RIGHT)
+		_wood.quad(b, b + thick, c + thick, c, uv, none, Vector3.RIGHT)
+	else:
+		_wood.quad(b, a, d, c, uv, none, deep.normalized())
+		_wood.quad(c, d, d + thick, c + thick, uv, none, Vector3.RIGHT)
+		_wood.quad(b + thick, b, c, c + thick, uv, none, Vector3.RIGHT)
 
 
 func _lay_tiles(ridge: Vector3, down: Vector3, out: Vector3, west: float, size: Vector2) -> void:
