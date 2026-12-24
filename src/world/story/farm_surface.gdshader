@@ -74,7 +74,7 @@ group_uniforms cloth;
 uniform float weave_m = 0.0;
 
 group_uniforms weather;
-uniform vec3 ash_color = vec3(0.2, 0.188, 0.174);
+uniform vec3 ash_color = vec3(0.235, 0.222, 0.206);
 /** Height above the ground up to which dust is splashed on it, metres (0 = none). */
 uniform float splash_m = 0.0;
 uniform vec3 char_color = vec3(0.022, 0.02, 0.019);

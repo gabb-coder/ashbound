@@ -19,7 +19,7 @@ const AXLE: float = 1.36
 ## The prints and ruts are drawn no further than this, m.
 const SEEN_TO: float = 90.0
 ## Banks of ash: foot of the wall from, to (x and z), how high and how far
-## out, m; the way out is to the right of the way from one to the other.
+## out, m; it lies to the left of the way from one to the other.
 const BANKS: Array[Array] = [
 	[Vector2(20.0, -11.6), Vector2(20.0, -4.4), 0.34, 1.2], [Vector2(20.1, -4.5), Vector2(13.0, -4.5), 0.26, 0.9],
 	[Vector2(7.98, -11.5), Vector2(10.6, -11.5), 0.2, 0.7], [Vector2(12.0, -11.5), Vector2(20.1, -11.5), 0.3, 1.0],
@@ -57,7 +57,7 @@ func _bank_ash() -> void:
 		var from: Vector2 = bank[0]
 		var to: Vector2 = bank[1]
 		var way: Vector2 = (to - from).normalized()
-		var out: Vector2 = Vector2(-way.y, way.x)
+		var out: Vector2 = Vector2(way.y, -way.x)
 		var steps: int = maxi(ceili(from.distance_to(to) / 0.9), 3)
 		# The rooms of the house and the byre have a floor of their own.
 		var floor_y: float = 0.12 if from.x == 19.54 else 0.0

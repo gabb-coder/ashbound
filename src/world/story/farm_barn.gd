@@ -1,12 +1,10 @@
 class_name FarmBarn
 extends Node3D
 ## The two things at Cold Acre that ring: the barn, tin on a wooden frame and
-## barred from outside, and the water house with its tank. The sheet on the
+## barred from outside, and the water house (FarmWaterHouse). The sheet on the
 ## barn's roof that has come loose hangs from LooseSheet.
 
 const SHED: String = "Barn/Tin/Shed"
-const WATER: String = "WaterHouse/Tin/House"
-const TANK: String = "WaterHouse/Tin/Tank"
 const GREY: Color = Color(0.72, 0.64, 0.55)
 const TARRED: Color = Color(0.3, 0.26, 0.23)
 ## The barn's doors, on its yard side: middle (x), half width and height, m.
@@ -36,32 +34,17 @@ func _ready() -> void:
 	_build_shed()
 	_build_roof()
 	_build_doors()
-	_build_water_house()
-	_build_tank()
+	FarmWaterHouse.new(_plan, _tin, _wood, _iron).build()
 	_tin.place(self, "Tin", tin)
 	_wood.place(self, "Frame", timber)
 	_iron.place(self, "Iron", iron).visibility_range_end = 90.0
 	FarmSheets.hang(loose, -0.28, LOOSE, tin)
 
 
-## A wall all round, sheet by sheet; the four corners go sunwise.
-func _walls(room: AABB, skips: Array[Array]) -> void:
-	var low: Vector3 = Vector3(room.position.x, 0.02, room.position.z)
-	var high: Vector3 = room.end
-	var down: Vector3 = Vector3.DOWN * (high.y - low.y)
-	var corners: Array[Vector3] = [
-		Vector3(high.x, high.y, low.z), Vector3(low.x, high.y, low.z), Vector3(low.x, high.y, high.z), high,
-	]
-	for side: int in 4:
-		var gaps: Array[Vector2i] = []
-		gaps.assign(skips[side])
-		_sheets.cover(corners[side], corners[(side + 1) % 4] - corners[side], down, gaps, 0.9)
-
-
 func _build_shed() -> void:
 	var room: AABB = _plan.box(SHED)
 	# Two sheets are gone from the walls: boards nailed over from inside.
-	_walls(room, [[Vector2i(13, 1)], [], [Vector2i(4, 0)], []])
+	_sheets.walls(room, [[Vector2i(13, 1)], [], [Vector2i(4, 0)], []])
 	_wood.ash = 0.3
 	for post: Vector2 in [
 		Vector2(room.position.x, room.position.z), Vector2(room.end.x, room.position.z),
@@ -73,7 +56,7 @@ func _build_shed() -> void:
 	_wood.tint = TARRED * 0.7
 	_boards_behind(Vector3(-5.6, 0.0, room.position.z + 0.03), Vector3.LEFT)
 	_boards_behind(Vector3(-5.8, 1.95, room.end.z - 0.03), Vector3.RIGHT)
-	_darken(room, ridge_height(_plan) - 0.12)
+	FarmSheets.darken(_wood, room, ridge_height(_plan) - 0.12)
 	# A sill of old sleepers round the foot.
 	_wood.tint = TARRED
 	var low: Vector3 = room.position - Vector3(0.05, 0.0, 0.05)
@@ -82,31 +65,6 @@ func _build_shed() -> void:
 		_wood.board(Vector3(low.x, 0.07, z), Vector3(high.x, 0.07, z), 0.2, 0.12, Vector3.UP)
 	for x: float in [low.x, high.x]:
 		_wood.board(Vector3(x, 0.07, low.z), Vector3(x, 0.07, high.z), 0.2, 0.12, Vector3.UP)
-
-
-## Nobody gets in, and no light gets through: what a gap shows is this.
-func _darken(room: AABB, peak: float) -> void:
-	_wood.burn = 1.0
-	_wood.ash = 0.0
-	var inside: AABB = room.grow(-0.07)
-	_wood.box(inside.get_center(), inside.size)
-	if peak > room.end.y + 0.1:
-		for x: float in [inside.position.x, inside.end.x]:
-			var top: Vector3 = Vector3(x, peak, room.get_center().z)
-			var north: Vector3 = Vector3(x, inside.end.y, inside.position.z)
-			var south: Vector3 = Vector3(x, inside.end.y, inside.end.z)
-			if x == inside.position.x:
-				_wood.quad(top, top, south, north)
-			else:
-				_wood.quad(top, top, north, south)
-		var west: Vector3 = Vector3(inside.position.x, peak, room.get_center().z)
-		var along: Vector3 = Vector3.RIGHT * inside.size.x
-		var fall: Vector3 = Vector3(0.0, inside.end.y - peak, inside.size.z * 0.5)
-		_wood.quad(west, west + along, west + along + fall, west + fall)
-		fall.z = -fall.z
-		_wood.quad(west + along, west, west + fall, west + along + fall)
-	_wood.burn = 0.0
-	_wood.ash = 0.3
 
 
 func _boards_behind(corner: Vector3, right: Vector3) -> void:
@@ -213,65 +171,3 @@ func _build_doors() -> void:
 	for side: float in [-1.0, 1.0]:
 		var x: float = DOORS.x + side * (DOORS.y + 0.09)
 		_wood.board(Vector3(x, -0.05, z), Vector3(x, DOORS.z + 0.02, z), 0.15, 0.08, Vector3.RIGHT)
-
-
-func _build_water_house() -> void:
-	var room: AABB = _plan.box(WATER)
-	_walls(room, [[], [], [], []])
-	_darken(room, room.end.y)
-	_wood.ash = 0.4
-	_wood.tint = TARRED
-	for x: float in [room.position.x, room.end.x]:
-		for z: float in [room.position.z, room.end.z]:
-			_wood.board(Vector3(x, -0.1, z), Vector3(x, room.end.y, z), 0.13, 0.13, Vector3.RIGHT)
-	for z: float in [room.position.z - 0.03, room.end.z + 0.03]:
-		_wood.board(Vector3(room.position.x - 0.1, room.end.y - 0.02, z), Vector3(room.end.x + 0.1, room.end.y - 0.02, z), 0.16, 0.09, Vector3.UP)
-	for x: float in [room.position.x - 0.03, room.end.x + 0.03]:
-		_wood.board(Vector3(x, room.end.y - 0.02, room.position.z), Vector3(x, room.end.y - 0.02, room.end.z), 0.16, 0.09, Vector3.UP)
-	# Its flat top is boarded; the tank stands on two bearers.
-	_wood.ash = 0.9
-	var z: float = room.position.z
-	while z < room.end.z - 0.05:
-		_wood.tint = GREY * _wood.rng.randf_range(0.6, 0.85)
-		_wood.board(Vector3(room.position.x - 0.08, room.end.y + 0.03, z + 0.14), Vector3(room.end.x + 0.08, room.end.y + 0.03, z + 0.14), 0.27, 0.04, Vector3.BACK)
-		z += 0.28
-	# A door on the side towards the farm, and a ladder to the top.
-	var east: float = room.end.x + 0.05
-	_wood.ash = 0.1
-	for index: int in 5:
-		_wood.tint = Color(0.5, 0.58, 0.55) * _wood.rng.randf_range(0.8, 1.0)
-		var at: float = room.get_center().z - 0.36 + index * 0.18
-		_wood.board(Vector3(east, 0.08, at), Vector3(east, 2.0, at), 0.172, 0.03, Vector3.BACK)
-	_wood.tint = GREY * 0.75
-	for y: float in [0.4, 1.6]:
-		_wood.board(Vector3(east + 0.028, y, room.get_center().z - 0.44), Vector3(east + 0.028, y, room.get_center().z + 0.44), 0.13, 0.028, Vector3.UP)
-	for side: float in [0.0, 0.42]:
-		var foot: Vector3 = Vector3(room.position.x + 0.9 + side, 0.0, room.end.z + 0.62)
-		_wood.board(foot, foot + Vector3(0.0, 2.95, -0.55), 0.07, 0.04, Vector3.RIGHT)
-	for index: int in 9:
-		var up: float = 0.3 + index * 0.3
-		var rung: Vector3 = Vector3(room.position.x + 0.9, up, room.end.z + 0.62 - up * 0.186)
-		_wood.board(rung, rung + Vector3.RIGHT * 0.42, 0.045, 0.03, Vector3.UP)
-
-
-## Hooped, with a flat lid and a pipe down to a tap.
-func _build_tank() -> void:
-	var foot: Vector3 = _plan.box(TANK).get_center()
-	var size: Vector3 = _plan.size(TANK)
-	foot.y -= size.y * 0.5
-	var radius: float = size.x * 0.5
-	_tin.ash = 0.7
-	_tin.tint = Color(0.78, 0.76, 0.74)
-	_tin.turned(foot, [Vector2(radius, size.y), Vector2(radius, 0.05)], 20)
-	_tin.tint = Color(0.62, 0.58, 0.55)
-	_iron.ash = 0.8
-	_iron.tint = Color(0.2, 0.15, 0.12)
-	_iron.turned(foot, [Vector2(0.01, size.y + 0.09), Vector2(radius + 0.04, size.y + 0.02), Vector2(radius + 0.04, size.y - 0.03)], 20)
-	for y: float in [0.14, 0.6, 1.06]:
-		_iron.turned(foot, [Vector2(radius + 0.004, y + 0.05), Vector2(radius + 0.018, y + 0.045), Vector2(radius + 0.018, y + 0.005), Vector2(radius + 0.004, y)], 20)
-	var room: AABB = _plan.box(WATER)
-	var pipe: Vector3 = Vector3(room.end.x + 0.07, 0.0, room.end.z - 0.35)
-	_iron.board(foot + Vector3(radius - 0.05, 0.12, 0.3), Vector3(pipe.x, foot.y + 0.12, pipe.z), 0.05, 0.05, Vector3.UP)
-	_iron.board(Vector3(pipe.x, foot.y + 0.14, pipe.z), pipe + Vector3.UP * 0.75, 0.05, 0.05, Vector3.RIGHT)
-	_iron.board(pipe + Vector3(0.0, 0.78, 0.0), pipe + Vector3(0.17, 0.76, 0.0), 0.05, 0.05, Vector3.UP)
-	_iron.board(pipe + Vector3(0.09, 0.8, -0.05), pipe + Vector3(0.09, 0.8, 0.05), 0.02, 0.02, Vector3.UP)

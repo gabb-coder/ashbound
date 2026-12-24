@@ -36,6 +36,45 @@ func cover(a: Vector3, right: Vector3, down: Vector3, skips: Array[Vector2i] = [
 			sheet(corner, across + right.normalized() * LAP * 0.5, along + lap, out)
 
 
+## A wall all round, sheet by sheet; the four corners go sunwise.
+func walls(room: AABB, skips: Array[Array]) -> void:
+	var low: Vector3 = Vector3(room.position.x, 0.02, room.position.z)
+	var high: Vector3 = room.end
+	var down: Vector3 = Vector3.DOWN * (high.y - low.y)
+	var corners: Array[Vector3] = [
+		Vector3(high.x, high.y, low.z), Vector3(low.x, high.y, low.z), Vector3(low.x, high.y, high.z), high,
+	]
+	for side: int in 4:
+		var gaps: Array[Vector2i] = []
+		gaps.assign(skips[side])
+		cover(corners[side], corners[(side + 1) % 4] - corners[side], down, gaps, 0.9)
+
+
+## Nobody gets in, and no light gets through: what a gap shows is this.
+static func darken(wood: FarmMesh, room: AABB, peak: float) -> void:
+	wood.burn = 1.0
+	wood.ash = 0.0
+	var inside: AABB = room.grow(-0.07)
+	wood.box(inside.get_center(), inside.size)
+	if peak > room.end.y + 0.1:
+		for x: float in [inside.position.x, inside.end.x]:
+			var top: Vector3 = Vector3(x, peak, room.get_center().z)
+			var north: Vector3 = Vector3(x, inside.end.y, inside.position.z)
+			var south: Vector3 = Vector3(x, inside.end.y, inside.end.z)
+			if x == inside.position.x:
+				wood.quad(top, top, south, north)
+			else:
+				wood.quad(top, top, north, south)
+		var west: Vector3 = Vector3(inside.position.x, peak, room.get_center().z)
+		var along: Vector3 = Vector3.RIGHT * inside.size.x
+		var fall: Vector3 = Vector3(0.0, inside.end.y - peak, inside.size.z * 0.5)
+		wood.quad(west, west + along, west + along + fall, west + fall)
+		fall.z = -fall.z
+		wood.quad(west + along, west, west + fall, west + along + fall)
+	wood.burn = 0.0
+	wood.ash = 0.3
+
+
 ## The outline of a gable over a wall: `peak` between `left` and `right`,
 ## as seen from outside, cut from upright sheets.
 func gable(left: Vector3, peak: Vector3, right: Vector3) -> void:

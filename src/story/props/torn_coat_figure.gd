@@ -4,7 +4,7 @@ extends Node3D
 ## the other drawn out the way somebody went, its shoulder torn off in strips
 ## and threads after it. Collar at -X, hem at +X. Nobody is in it.
 
-const WOOL: Color = Color(0.27, 0.25, 0.2)
+const WOOL: Color = Color(0.34, 0.295, 0.215)
 const LINING: Color = Color(0.24, 0.1, 0.075)
 const THREAD: Color = Color(0.55, 0.47, 0.34)
 const HORN: Color = Color(0.13, 0.1, 0.07)
