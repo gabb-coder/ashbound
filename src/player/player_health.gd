@@ -58,6 +58,30 @@ func damage(peer_id: int, amount: float, source_position: Vector3, kind: StringN
 	return true
 
 
+## Host only: gives `peer_id` up to `amount` hp back (PlayerCare.heal). False
+## unless they are up and hurt. What still protects them goes on.
+func heal(peer_id: int, amount: float) -> bool:
+	var vitals: PlayerVitals = _roster.get_vitals(peer_id)
+	if not _is_host() or vitals == null or not vitals.may_heal(amount):
+		return false
+	var after: float = minf(vitals.health + amount, vitals.max_health)
+	_set_player_condition.rpc(peer_id, ALIVE, after, vitals.timer_ends_at)
+	return true
+
+
+## Host only: `peer_id`, up, down or dead, comes back whole at `at`,
+## canonical (PlayerCare.bring_everyone). Ends any revive they are in.
+func bring(peer_id: int, at: Vector3) -> void:
+	var vitals: PlayerVitals = _roster.get_vitals(peer_id)
+	if not _is_host() or vitals == null:
+		return
+	_end_revive(peer_id)
+	_end_revive(_roster.revive_target_of(peer_id))
+	var after: PlayerVitals = vitals.copy()
+	after.respawn(NetManager.session_time(), settings)
+	_respawn.rpc(peer_id, at, after.health, after.timer_ends_at)
+
+
 ## ALIVE for a player this peer has no entry for.
 func get_condition(peer_id: int) -> PlayerCondition.Kind:
 	var vitals: PlayerVitals = _roster.get_vitals(peer_id)
@@ -238,10 +262,6 @@ func _on_player_left(peer_id: int) -> void:
 		_apply_wipe_rule(NetManager.session_time())
 
 
-## From this node's own multiplayer API, as NetManager.is_host() is at
-## /root/Combat/PlayerHealth; a client copy in tests is not the host, nor is
-## a peer whose link has gone (asking it for its id would log an error).
+## A client copy in tests is not the host, nor is a peer whose link has gone.
 func _is_host() -> bool:
-	var peer: MultiplayerPeer = multiplayer.multiplayer_peer
-	var live: bool = peer != null and peer.get_connection_status() == peer.CONNECTION_CONNECTED
-	return live and multiplayer.is_server()
+	return NetRole.is_host(self)

@@ -149,7 +149,19 @@ func test_a_story_starts_south_of_the_arch_and_only_at_its_walk_in() -> void:
 	assert_eq(spawner._slot_position(3), Vector3(-4.0, 0.0, 100.0))
 	Story.state.apply({StoryState.STEP: &"lid_two"})
 	assert_eq(spawner._slot_position(3), Vector3(6.0, 0.0, 0.0), "later on, as in free roam")
-	Story.state.apply({StoryState.STEP: PlayerSpawner.WALK_IN_STEP})
+	Story.state.apply({StoryState.STEP: &"walk_in"})
 	GameState.world_kind = GameState.WorldKind.FREE
 	assert_eq(spawner._slot_position(3), Vector3(6.0, 0.0, 0.0))
+	Story.state = StoryState.new()
+
+
+func test_in_a_later_chapter_a_slot_is_where_the_crew_starts_or_would_wake() -> void:
+	var places: ChapterPlaces = ChapterData.named("ch2").places
+	GameState.world_kind = GameState.WorldKind.STORY
+	Story.state = StoryChapters.prepared(&"ch2")
+	assert_eq(_spawner._slot_position(2), places.start[2])
+	Story.state.apply({StoryState.STEP: &"house", &"man.five": &"up", &"cue.at_five": StoryCue.FIRED})
+	assert_eq(_spawner._slot_position(2), StoryStarts.wake(2))
+	assert_ne(_spawner._slot_position(2), places.start[2])
+	GameState.world_kind = GameState.WorldKind.FREE
 	Story.state = StoryState.new()
