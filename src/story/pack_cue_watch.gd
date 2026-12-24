@@ -53,6 +53,16 @@ func is_minded(monster: Monster) -> bool:
 	return _placer().is_seen(at, ahead, _eyes(living))
 
 
+## Whether any of `eyes` sees an animal at `place` that faces `towards`.
+func is_place_seen(place: Vector3, towards: Vector3, eyes: PackedVector3Array) -> bool:
+	return _placer().is_seen(place, towards, eyes)
+
+
+## Where each living player sees from.
+func living_eyes() -> PackedVector3Array:
+	return _eyes(players(true))
+
+
 func _placer() -> PackCuePlace:
 	var space: PhysicsDirectSpaceState3D = _packs.get_world_3d().direct_space_state
 	var blocked: Callable = func(from: Vector3, to: Vector3) -> bool:

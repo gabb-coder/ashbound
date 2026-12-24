@@ -2,6 +2,8 @@ class_name SiteNavBaking
 extends RefCounted
 ## Bakes a SiteNav, all at once (bake_site_nav.gd; tests).
 
+const WELD_HEIGHT: float = 0.5
+
 ## Ground that hangs together with nothing (roofs, wall tops, the inside of a
 ## shut barn) is dropped: a noise there is looked for on the ground beside it.
 
@@ -19,6 +21,7 @@ static func bake(
 	)
 	var mesh: NavigationMesh = NavSource.new_mesh(settings, bounds)
 	NavigationServer3D.bake_from_source_geometry_data(mesh, source)
+	_weld(mesh)
 	_keep_largest(mesh)
 	mesh.filter_baking_aabb = AABB()
 	var made: SiteNav = SiteNav.new()
@@ -38,6 +41,39 @@ static func gather(
 	if solids != null:
 		NavSource.add_solids(source, solids)
 	return source
+
+
+## Makes one corner of those the map cannot tell apart, in one cell of the
+## ground within WELD_HEIGHT, and drops the slivers between them. The baker
+## leaves some, and a map asked to join more than two edges there complains.
+static func _weld(mesh: NavigationMesh) -> void:
+	var corners: PackedVector3Array = mesh.get_vertices()
+	var first: Dictionary[Vector2i, PackedInt32Array] = {}
+	var kept: PackedInt32Array = PackedInt32Array()
+	for index: int in corners.size():
+		var at: Vector3 = corners[index]
+		var cell: Vector2i = Vector2i((Vector2(at.x, at.z) / mesh.cell_size).floor())
+		var here: PackedInt32Array = first.get(cell, PackedInt32Array())
+		var same: int = index
+		for other: int in here:
+			if absf(corners[other].y - at.y) < WELD_HEIGHT:
+				same = other
+				break
+		if same == index:
+			here.append(index)
+			first[cell] = here
+		kept.append(same)
+	var polygons: Array[PackedInt32Array] = []
+	for index: int in mesh.get_polygon_count():
+		var polygon: PackedInt32Array = PackedInt32Array()
+		for corner: int in mesh.get_polygon(index):
+			if not polygon.has(kept[corner]):
+				polygon.append(kept[corner])
+		if polygon.size() >= 3:
+			polygons.append(polygon)
+	mesh.clear_polygons()
+	for polygon: PackedInt32Array in polygons:
+		mesh.add_polygon(polygon)
 
 
 ## Leaves in `mesh` only the largest piece of ground that hangs together.
