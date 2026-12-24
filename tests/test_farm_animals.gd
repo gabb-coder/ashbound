@@ -15,6 +15,7 @@ const SHEET: Vector2 = Vector2(-9.5, 29)
 const SHEET_HEIGHT: float = 5.0
 const TAG: Vector2 = Vector2(22, 28)
 const COAT: Vector2 = Vector2(-12, -6)
+const A_WAY_OFF: Vector2 = Vector2(300, -5)
 
 
 func test_the_map_is_that_of_the_farm_as_it_is_now() -> void:
@@ -211,6 +212,26 @@ func test_starting_over_with_the_host_far_away() -> void:
 		assert_eq(pack[index].damageable.health, KIND.max_health)
 		assert_almost_eq(pack[index].get_world_position().y, 14.0, 0.1, "on the ground")
 	assert_eq(status.get(9), StoryPacks.KILLED)
+
+
+## Somebody is near enough for them to stand there and too far off for the
+## farm's ground to be made for him: it is made for the animals.
+func test_starting_over_makes_their_ground() -> void:
+	level.free()
+	var start: Vector3 = Vector3(-175, 4.5, -303)
+	_enter_farm(start)
+	assert_true(await until(farm.baker.is_ready, 2.0))
+	add_teammate(2, ground_at(A_WAY_OFF))
+	var host: Player = person(Vector2.ZERO)
+	host.global_position = WorldOrigin.to_local(start)
+	person(A_WAY_OFF, 2)
+	var pack: Array[Monster] = await all_stand()
+	await pass_time(3.0)
+	pack = here()
+	assert_eq(pack.size(), 3)
+	for index: int in pack.size():
+		assert_almost_eq(pack[index].get_world_position().y, 14.0, 0.1, "on the ground")
+		assert_eq(pack[index].state, Id.ROAM)
 
 
 static func _put_animal(monster: Monster, at: Vector3, yaw: float) -> void:

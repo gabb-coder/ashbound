@@ -7,7 +7,7 @@ extends Node
 ## farm_film_acre.sh.
 ##
 ## User arguments (after `--`): --play=NAME (below), --stills=FOLDER,
-## --every=SECONDS, --eye=player|yard|barn|house|follow (whose eyes the film
+## --every=SECONDS, --eye=player|yard|barn|east|water|house|follow (whose eyes the film
 ## has), --from=SECONDS, --until=SECONDS, --seed=N (of the animals' own chance).
 ##
 ##   careful  from the ledge into the house by the north door; rings the water
@@ -52,6 +52,7 @@ const COLOURS: Dictionary[StringName, Color] = {
 const EYES: Dictionary[String, Array] = {
 	"yard": [Vector3(4.5, 3.4, 4.5), Vector3(-7, 0.4, -7)],
 	"barn": [Vector3(12.5, 2.4, 17.5), Vector3(0, 0.7, 23.5)],
+	"east": [Vector3(16.5, 2.4, 20.0), Vector3(5.5, 0.6, 27.5)],
 	"water": [Vector3(-23, 2.0, -9.5), Vector3(-30.5, 0.6, -14)],
 	"house": [Vector3(12.0, 1.7, -6.2), Vector3(-8, 0.4, -6.5)],
 }
