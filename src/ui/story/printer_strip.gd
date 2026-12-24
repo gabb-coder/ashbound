@@ -7,8 +7,8 @@ extends Control
 ## it is not printed.
 ##
 ## Nobody can read it behind the menu, or behind the black a chapter opens on,
-## which stays longer where the ground is slow to come. It stands still
-## meanwhile, and what comes waits; then everything is printed in turn. Once the
+## which stays longer where the ground is slow to come, or the one that falls as
+## the host leaves. It stands still meanwhile, and what comes waits; then everything is printed in turn. Once the
 ## chapter's end card is up, nothing is made up for any more.
 
 const TICK_SOUND: String = "res://src/audio/sets/printer_tick.tres"
@@ -37,6 +37,8 @@ const TICK_SOUND: String = "res://src/audio/sets/printer_tick.tres"
 
 ## The black a chapter opens on; null where there is none.
 var opening_card: OpeningCard
+## The dark that falls as the host leaves; null where there is none.
+var host_left_card: HostLeftCard
 
 var _line: StoryLine
 var _print: LinePrint
@@ -108,7 +110,11 @@ func _on_story_line_started(line_id: StringName, starts_at: float) -> void:
 
 
 func _is_covered() -> bool:
-	return GameState.menu_open or (opening_card != null and opening_card.visible)
+	return (
+		GameState.menu_open
+		or (opening_card != null and opening_card.visible)
+		or (host_left_card != null and host_left_card.is_dark())
+	)
 
 
 func _is_at_the_end() -> bool:

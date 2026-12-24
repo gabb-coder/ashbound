@@ -174,6 +174,24 @@ func test_one_whose_host_left_is_told_and_the_dark_lifts() -> void:
 	assert_false(card.visible)
 
 
+## What the story says as it goes on without the host is not said in the dark.
+func test_a_line_waits_until_the_dark_has_lifted() -> void:
+	Story.host_left_card = true
+	make_hud()
+	var card: HostLeftCard = parts.host_left_card
+	card.set_process(false)
+	Story.state = StoryChapters.prepared(&"ch2")
+	parts.opening_card.hide()
+	Story.play_line(&"one_of_them", NetManager.session_time())
+	await wait_process_frames(2)
+	assert_null(parts.printer.get_line(), "it is dark")
+	card._show_at(card.dark_seconds + card.lift_seconds)
+	await wait_process_frames(2)
+	assert_not_null(parts.printer.get_line(), "it is light again, whatever is still to be read")
+	assert_true(card.visible)
+	assert_lt(parts.printer.get_printed_text().length(), 6, "and it is printed from its first letter")
+
+
 func test_nobody_else_is_told() -> void:
 	assert_false(parts.host_left_card.visible)
 

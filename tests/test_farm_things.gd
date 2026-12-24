@@ -7,10 +7,11 @@ const FARM: Vector3 = Vector3(-620.0, 14.0, -600.0)
 const BARN_WALL: Vector3 = Vector3(-622.0, 16.0, -576.5)
 const TIN_SOUND: SoundSet = preload("res://src/audio/sets/impact_tin.tres")
 ## Taken hold of again: so long after letting go, s; by when it is heard, s;
-## and how long to wait from one thing to the next, s.
+## how long to wait from one thing to the next, s; and how long E is hammered on, s.
 const GAPS: Array[float] = [0.0, 0.1, 0.4]
 const HEARD_AGAIN_IN: float = 0.4
-const QUIET_AFTER: float = 1.6
+const QUIET_AFTER: float = 2.7
+const HAMMERED_FOR: float = 4.0
 
 var _printed: Array[StringName] = []
 
@@ -103,6 +104,20 @@ func test_who_lets_go_is_not_heard_to_the_end_nor_by_tapping() -> void:
 	EventBus.noise_cut.disconnect(note_cut)
 	assert_eq(_heard.count(&"note_paper"), 1, "tapping E is no louder")
 	assert_has(cut, &"note_paper")
+
+
+## E hammered on for seconds is heard less and less often, not as a rattle.
+func test_hammering_on_e_does_not_rattle() -> void:
+	_begin(&"marks")
+	await wait_seconds(QUIET_AFTER)
+	_heard.clear()
+	var until: int = Time.get_ticks_msec() + roundi(HAMMERED_FOR * 1000.0)
+	while Time.get_ticks_msec() < until:
+		_hold(&"look.coat", _level.get_holdable(&"look.coat").seconds)
+		await wait_seconds(0.08)
+		_let_go(&"look.coat")
+		await wait_seconds(0.08)
+	assert_between(_heard.count(&"coat_cloth"), 2, 5)
 
 
 ## A tap by mistake, and then the hold that was meant, in the time it takes.

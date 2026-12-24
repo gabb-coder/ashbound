@@ -112,7 +112,7 @@ func test_the_wind_waits_for_the_last_word_but_not_for_ever() -> void:
 	play.play_to(&"note")
 	play.is_restless = true
 	play.play_to(&"wind")
-	assert_almost_eq(play.step_times[&"wind"] - play.step_times[&"note"], 60.0, 0.5)
+	assert_almost_eq(play.step_times[&"wind"] - play.step_times[&"note"], 150.0, 0.5)
 	play.play_for(0.3)
 	assert_eq(play.state.flag(&"cue.wind"), StoryCue.FIRED, "and it blows, lines or none")
 	_assert_ends(play, "restless")

@@ -33,6 +33,11 @@ func play() -> void:
 	_show_at(0.0)
 
 
+## Whether there is still too much of the dark to see anything through it.
+func is_dark() -> bool:
+	return visible and _age < dark_seconds + lift_seconds
+
+
 func _show_at(age: float) -> void:
 	_age = age
 	_dark.color.a = 1.0 - smoothstep(0.0, lift_seconds, age - dark_seconds)

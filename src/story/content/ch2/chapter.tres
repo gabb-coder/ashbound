@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ChapterData" load_steps=124 format=3]
+[gd_resource type="Resource" script_class="ChapterData" load_steps=125 format=3]
 
 [ext_resource type="Script" path="res://src/story/chapter_data.gd" id="1_chapter_data"]
 [ext_resource type="Script" path="res://src/story/story_step.gd" id="2_story_step"]
@@ -433,15 +433,15 @@ kind = 10
 key = &"wind"
 amount = 6.0
 
-[sub_resource type="Resource" id="If_waited_a_minute"]
+[sub_resource type="Resource" id="If_waited_long"]
 script = ExtResource("4_story_condition")
 kind = 5
-amount = 60.0
+amount = 150.0
 
 [sub_resource type="Resource" id="If_note_done"]
 script = ExtResource("4_story_condition")
 kind = 9
-parts = Array[Resource]([SubResource("If_wind_blows"), SubResource("If_waited_a_minute")])
+parts = Array[Resource]([SubResource("If_wind_blows"), SubResource("If_waited_long")])
 
 [sub_resource type="Resource" id="If_wind_heard"]
 script = ExtResource("4_story_condition")
@@ -459,10 +459,15 @@ script = ExtResource("4_story_condition")
 kind = 5
 amount = 120.0
 
+[sub_resource type="Resource" id="If_away_and_told"]
+script = ExtResource("4_story_condition")
+kind = 8
+parts = Array[Resource]([SubResource("If_all_away"), SubResource("If_lines_done")])
+
 [sub_resource type="Resource" id="If_away_or_late"]
 script = ExtResource("4_story_condition")
 kind = 9
-parts = Array[Resource]([SubResource("If_all_away"), SubResource("If_stayed_on")])
+parts = Array[Resource]([SubResource("If_away_and_told"), SubResource("If_stayed_on")])
 
 [sub_resource type="Resource" id="If_wind_done"]
 script = ExtResource("4_story_condition")

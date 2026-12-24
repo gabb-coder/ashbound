@@ -14,6 +14,7 @@ extends Control
 
 func _ready() -> void:
 	printer.opening_card = opening_card
+	printer.host_left_card = host_left_card
 	opening_card.begin()
 	if Story.host_left_card:
 		Story.host_left_card = false

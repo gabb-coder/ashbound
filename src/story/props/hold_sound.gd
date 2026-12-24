@@ -7,8 +7,9 @@ extends Node
 
 ## Nothing begins this short a time before the hold is over, s.
 const LEAST_LEFT: float = 0.35
-## Let go, it is quiet for so long at the least, s: tapping E does not rattle,
-## and who takes hold again in earnest is heard.
+## Let go, it is quiet for so long at the least, s, and longer each time it is
+## let go again: tapping E does not rattle, and who takes hold again in earnest
+## is heard (Holdable.was_cut_short).
 const REST: float = 0.3
 
 var sound: SoundSet

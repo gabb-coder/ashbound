@@ -67,6 +67,33 @@ func test_everybody_falling_at_any_step_still_ends_the_chapter() -> void:
 				assert_eq(play.lines_said, LINES, what)
 
 
+## They fight on in the yard for up to a minute after the note was read, by
+## whichever way they came to it, and perhaps once more as the wind rises. Pask
+## waits until it is over, and the end waits for her.
+func test_a_long_fight_after_the_reading_costs_no_line() -> void:
+	for way: AcrePlaythrough.Way in [AcrePlaythrough.Way.STRAIGHT, AcrePlaythrough.Way.HASTY]:
+		for in_the_wind: float in [0.0, 30.0]:
+			for fight: float in range(0, 61, 5):
+				var play: AcrePlaythrough = _play(way)
+				play.play_to(&"tile_yard")
+				play.is_restless = true
+				while play.state.flag(&"note.tag") != &"read":
+					play.tick()
+				play.play_for(fight)
+				play.is_restless = false
+				play.play_to(&"wind")
+				play.is_restless = in_the_wind > 0.0
+				play.play_for(in_the_wind)
+				play.is_restless = false
+				var what: String = "way %d, %.0f s and %.0f s of it" % [way, fight, in_the_wind]
+				_assert_ends(play, what)
+				assert_eq(play.lines_said, LINES, what)
+				assert_eq(play.lines_dropped, [] as Array[StringName], what)
+				var last: StoryLine = play.chapter.get_line(LINES.back())
+				assert_gte(
+					play.now - play.line_times[last.id], last.hold_seconds, "%s: read to the end" % what)
+
+
 func test_whoever_falls_wakes_at_the_last_man_who_stands() -> void:
 	var play: AcrePlaythrough = _play()
 	var woken: Dictionary[StringName, StringName] = {

@@ -14,6 +14,10 @@ extends Area3D
 @warning_ignore("unused_signal")
 signal completed(peer_ids: PackedInt32Array)
 
+## How long after its sound could last have been heard and cut again nobody is
+## tapping E any more, s.
+const PAUSE: float = 1.0
+
 ## Its name in Story's holds, the same on every peer and never reused.
 @export var id: StringName = &""
 ## What holding E here does, as the prompt says it: "Take a lid".
@@ -36,6 +40,9 @@ var keep_progress: Callable = func(_share: float) -> void: pass
 
 ## Until when beginning on it makes no further sound, ms on this machine's clock.
 var _silent_until: int = 0
+## How often in a row its sound was cut short, and when last, ms on that clock.
+var _cuts: int = 0
+var _cut_at: int = 0
 
 
 func _init() -> void:
@@ -55,6 +62,14 @@ func may_sound() -> bool:
 	return true
 
 
-## What sounded was cut short: in `after` s at the latest it may sound again.
+## What sounded was cut short: in `after` s it may sound again, so that whoever
+## takes hold in earnest is heard. Each further cut in a row doubles that, for
+## whoever only taps E, up to as long as it takes; in a pause they are forgotten.
 func was_cut_short(after: float) -> void:
-	_silent_until = mini(_silent_until, Time.get_ticks_msec() + roundi(after * 1000.0))
+	var now: int = Time.get_ticks_msec()
+	if now - _cut_at > roundi((seconds + PAUSE) * 1000.0):
+		_cuts = 0
+	var rest: float = minf(after * pow(2.0, _cuts), seconds)
+	_silent_until = mini(_silent_until, now + roundi(rest * 1000.0))
+	_cuts += 1
+	_cut_at = now
