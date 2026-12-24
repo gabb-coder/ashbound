@@ -19,6 +19,9 @@ const PROFILE: Array[Vector2] = [
 	Vector2(0.0, 0.0), Vector2(0.13, 0.035), Vector2(0.27, 0.004), Vector2(0.5, 0.001),
 	Vector2(0.73, 0.004), Vector2(0.87, 0.035), Vector2(1.0, 0.0),
 ]
+## How light (sRGB) the ash is that was turned up: in the trough, and on the
+## ridges. Both are darker than what has lain in the open.
+const TONES: Vector2 = Vector2(0.17, 0.27)
 const DIRT_PUFF: String = "res://src/weapons/impacts/dirt_impact.tscn"
 ## Slower than this, m/s, the heels raise none.
 const DUST_SPEED: float = 1.0
@@ -46,6 +49,8 @@ func _init() -> void:
 	name = &"DragGroove"
 	_ash = StandardMaterial3D.new()
 	_ash.vertex_color_use_as_albedo = true
+	# Otherwise one renderer reads the tones as linear and the other as sRGB.
+	_ash.vertex_color_is_srgb = true
 	_ash.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_ash.roughness = 1.0
 	_ash.metallic_specular = 0.1
@@ -187,8 +192,8 @@ func _rebuild() -> void:
 			var column: Vector2 = PROFILE[part]
 			var out: float = (column.x - 0.5) * WIDTH * ragged
 			var edge: float = 1.0 - absf(column.x - 0.5) * 2.0
-			var tone: float = lerpf(0.055, 0.12, clampf(column.y / 0.035, 0.0, 1.0))
-			tool.set_color(Color(tone, tone * 0.93, tone * 0.87, minf(edge * 4.0, 0.7) * fade))
+			var tone: float = lerpf(TONES.x, TONES.y, clampf(column.y / 0.035, 0.0, 1.0))
+			tool.set_color(Color(tone, tone * 0.96, tone * 0.92, minf(edge * 4.0, 0.7) * fade))
 			tool.set_normal((Vector3.UP - _sides[index] * _slope(part)).normalized())
 			tool.add_vertex(
 				_points[index] + _sides[index] * out + Vector3.UP * (LIFT + column.y * ragged)

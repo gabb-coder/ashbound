@@ -20,11 +20,7 @@ var place_id: StringName = PLACE_ID
 
 func _ready() -> void:
 	add_to_group(StoryLevel.PLACE_GROUP)
-	_ammo_hold.id = AMMO
-	_ammo_hold.prompt = "Take ammunition"
-	_ammo_hold.seconds = feel.ammo_seconds
-	_ammo_hold.is_open_to = func(peer_id: int) -> bool: return Story.carried_by(peer_id) == &""
-	_ammo_hold.completed.connect(_on_ammo_taken)
+	AmmoStore.open(_ammo_hold, AMMO, feel.ammo_seconds, ammo_sound)
 
 
 ## Where lid number `index` stands.
@@ -35,16 +31,3 @@ func get_rack(index: int) -> Node3D:
 ## Where lid number `index` lies on the ground beside it, once brought back.
 func get_spot(index: int) -> Node3D:
 	return _spots.get_child(index) as Node3D
-
-
-## Every peer is told, and each fills up its own player's weapon.
-func _on_ammo_taken(peer_ids: PackedInt32Array) -> void:
-	Sounds.make(
-		ammo_sound, WorldOrigin.to_world(_ammo_hold.global_position), 1.0, 0, "taking ammunition"
-	)
-	for node: Node in get_tree().get_nodes_in_group(Player.GROUP):
-		var player: Player = node as Player
-		if player == null or not player.is_local():
-			continue
-		if peer_ids.has(player.get_multiplayer_authority()) and player.has_method(&"refill_weapon"):
-			player.call(&"refill_weapon")

@@ -1,4 +1,110 @@
-[gd_scene format=3]
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://src/world/story/cold_acre_solids.tscn" id="1_solids"]
+[ext_resource type="PackedScene" path="res://src/story/props/torn_coat.tscn" id="2_coat"]
+[ext_resource type="Script" path="res://src/world/story/tin_rings.gd" id="3_rings"]
+[ext_resource type="Resource" path="res://src/audio/sets/impact_tin.tres" id="4_ring"]
+[ext_resource type="Script" path="res://src/world/story/loose_sheet.gd" id="5_sheet"]
+[ext_resource type="Resource" path="res://src/world/story/roof_bang_settings.tres" id="6_bangs"]
+[ext_resource type="Resource" path="res://src/audio/sets/impact_tin_roof.tres" id="7_roof"]
+[ext_resource type="Script" path="res://src/world/story/farm_walls.gd" id="8_walls"]
+[ext_resource type="Material" path="res://src/world/story/materials/stone.tres" id="9_stone"]
+[ext_resource type="Material" path="res://src/world/story/materials/plaster.tres" id="10_plaster"]
+[ext_resource type="Script" path="res://src/world/story/farm_house.gd" id="11_house"]
+[ext_resource type="Script" path="res://src/world/story/farm_kitchen.gd" id="12_kitchen"]
+[ext_resource type="Material" path="res://src/world/story/materials/timber.tres" id="13_timber"]
+[ext_resource type="Material" path="res://src/world/story/materials/tile.tres" id="14_tile"]
+[ext_resource type="Material" path="res://src/world/story/materials/ware.tres" id="15_ware"]
+[ext_resource type="Material" path="res://src/world/story/materials/cloth.tres" id="16_cloth"]
+[ext_resource type="Script" path="res://src/world/story/farm_barn.gd" id="17_barn"]
+[ext_resource type="Script" path="res://src/world/story/farm_yard.gd" id="18_yard"]
+[ext_resource type="Material" path="res://src/world/story/materials/tin.tres" id="19_tin"]
+[ext_resource type="Material" path="res://src/world/story/materials/shards.tres" id="20_shards"]
+[ext_resource type="Script" path="res://src/world/story/farm_things.gd" id="21_things"]
+[ext_resource type="Script" path="res://src/world/story/farm_far.gd" id="22_far"]
+[ext_resource type="Material" path="res://src/world/story/materials/ash.tres" id="23_ash"]
 
 [node name="ColdAcre" type="Node3D"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -620, 14, -600)
+
+[node name="Solids" parent="." instance=ExtResource("1_solids")]
+
+[node name="Walls" type="Node3D" parent="." node_paths=PackedStringArray("solids")]
+script = ExtResource("8_walls")
+solids = NodePath("../Solids")
+stone = ExtResource("9_stone")
+plaster = ExtResource("10_plaster")
+
+[node name="House" type="Node3D" parent="." node_paths=PackedStringArray("solids")]
+script = ExtResource("11_house")
+solids = NodePath("../Solids")
+timber = ExtResource("13_timber")
+tile = ExtResource("14_tile")
+iron = ExtResource("15_ware")
+
+[node name="Kitchen" type="Node3D" parent="." node_paths=PackedStringArray("solids")]
+script = ExtResource("12_kitchen")
+solids = NodePath("../Solids")
+timber = ExtResource("13_timber")
+ware = ExtResource("15_ware")
+cloth = ExtResource("16_cloth")
+
+[node name="KitchenProbe" type="ReflectionProbe" parent="." groups=["look_probes"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.08, 2.71, -8)
+blend_distance = 0.1
+max_distance = 30.0
+size = Vector3(8.06, 5.4, 6.9)
+origin_offset = Vector3(-0.08, -1.01, 1)
+box_projection = true
+interior = true
+enable_shadows = true
+reflection_mask = 524287
+ambient_mode = 2
+ambient_color = Color(1, 0.8, 0.62, 1)
+ambient_color_energy = 0.2
+
+[node name="Barn" type="Node3D" parent="." node_paths=PackedStringArray("solids", "loose")]
+script = ExtResource("17_barn")
+solids = NodePath("../Solids")
+tin = ExtResource("19_tin")
+timber = ExtResource("13_timber")
+iron = ExtResource("15_ware")
+loose = NodePath("../LooseSheet/Sheet")
+
+[node name="Yard" type="Node3D" parent="." node_paths=PackedStringArray("solids")]
+script = ExtResource("18_yard")
+solids = NodePath("../Solids")
+shards = ExtResource("20_shards")
+tile = ExtResource("14_tile")
+timber = ExtResource("13_timber")
+
+[node name="Coat" parent="." instance=ExtResource("2_coat")]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -12, 0.03, -6)
+
+[node name="TinRings" type="Node" parent="." node_paths=PackedStringArray("farm")]
+script = ExtResource("3_rings")
+ring = ExtResource("4_ring")
+within = 45.0
+farm = NodePath("..")
+
+[node name="LooseSheet" type="Node3D" parent="." node_paths=PackedStringArray("sheet")]
+transform = Transform3D(-1, 0, 0, 0, 0.89838, -0.43921, 0, -0.43921, -0.89838, -8.62, 6.36, 27.9)
+script = ExtResource("5_sheet")
+settings = ExtResource("6_bangs")
+bang_sound = ExtResource("7_roof")
+sheet = NodePath("Sheet")
+
+[node name="Sheet" type="Node3D" parent="LooseSheet"]
+
+[node name="Things" type="Node3D" parent="."]
+script = ExtResource("21_things")
+ash = ExtResource("23_ash")
+timber = ExtResource("13_timber")
+
+[node name="Far" type="Node3D" parent="." node_paths=PackedStringArray("solids", "near")]
+script = ExtResource("22_far")
+solids = NodePath("../Solids")
+stone = ExtResource("9_stone")
+tile = ExtResource("14_tile")
+tin = ExtResource("19_tin")
+near = [NodePath("../Walls"), NodePath("../House"), NodePath("../Kitchen"), NodePath("../Barn"), NodePath("../Yard"), NodePath("../Coat"), NodePath("../LooseSheet"), NodePath("../Things")]

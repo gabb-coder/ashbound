@@ -1,3 +1,49 @@
-[gd_scene format=3]
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://src/story/props/field_marker.tscn" id="1_man"]
+[ext_resource type="PackedScene" path="res://src/story/props/note_tag.tscn" id="2_note"]
+[ext_resource type="PackedScene" path="res://src/story/props/supply_box.tscn" id="3_box"]
 
 [node name="FieldMen" type="Node3D"]
+
+[node name="One" parent="." instance=ExtResource("1_man")]
+transform = Transform3D(-0.79690, 0, -0.60411, 0, 1, 0, 0.60411, 0, -0.79690, -222, 4.794, -365)
+man = &"man.one"
+
+[node name="Two" parent="." instance=ExtResource("1_man")]
+transform = Transform3D(-0.67780, 0, -0.73524, 0, 1, 0, 0.73524, 0, -0.67780, -286, 14.335, -424)
+man = &"man.two"
+
+[node name="Three" parent="." instance=ExtResource("1_man")]
+transform = Transform3D(-0.12154, 0, -0.99259, 0, 1, 0, 0.99259, 0, -0.12154, -335, 16.959, -430)
+man = &"man.three"
+lies_towards = Vector3(-0.35, 0, -0.94)
+
+[node name="Four" parent="." instance=ExtResource("1_man")]
+transform = Transform3D(-0.32711, 0, -0.94499, 0, 1, 0, 0.94499, 0, -0.32711, -413, 10.142, -457)
+man = &"man.four"
+
+[node name="Five" parent="." instance=ExtResource("1_man")]
+transform = Transform3D(-0.52597, 0, -0.85050, 0, 1, 0, 0.85050, 0, -0.52597, -489, 10.609, -504)
+man = &"man.five"
+
+[node name="Ledge" parent="." instance=ExtResource("1_man")]
+transform = Transform3D(-0.87457, 0, -0.48491, 0, 1, 0, 0.48491, 0, -0.87457, -545, 18.923, -605)
+man = &"man.ledge"
+
+[node name="Tag" parent="." instance=ExtResource("1_man")]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, -598, 14, -572)
+man = &"man.tag"
+hums_low = true
+
+[node name="On" parent="." instance=ExtResource("1_man")]
+transform = Transform3D(-0.31623, 0, 0.94868, 0, 1, 0, -0.94868, 0, -0.31623, -470, 17.164, -630)
+man = &"man.on"
+hums_from = &"wind"
+
+[node name="Note" parent="." node_paths=PackedStringArray("marker") instance=ExtResource("2_note")]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, -598, 14, -572)
+marker = NodePath("../Tag")
+
+[node name="SupplyBox" parent="." instance=ExtResource("3_box")]
+transform = Transform3D(-0.78665, 0.17191, 0.59298, 0.18191, 0.98235, -0.04347, -0.58999, 0.07368, -0.80404, -541, 18.752, -608)

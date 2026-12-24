@@ -47,6 +47,12 @@ size = Vector3(0.45, 2.0749, 4.3461)
 [sub_resource type="BoxShape3D" id="HouseWallsEastGableSouth"]
 size = Vector3(0.45, 2.0749, 4.3461)
 
+[sub_resource type="BoxShape3D" id="HouseWallsHearth"]
+size = Vector3(1.7, 2.9, 0.4)
+
+[sub_resource type="BoxShape3D" id="HouseWallsChimney"]
+size = Vector3(1.1, 6.2, 0.5)
+
 [sub_resource type="BoxShape3D" id="HousePartitionBoards"]
 size = Vector3(0.15, 2.9, 4.55)
 
@@ -224,6 +230,14 @@ shape = SubResource("HouseWallsEastGableNorth")
 [node name="EastGableSouth" type="CollisionShape3D" parent="House/Walls"]
 transform = Transform3D(1, 0, 0, 0, 0.805326, -0.5928322, 0, 0.5928322, 0.805326, 19.775, 3.0528, -6.865)
 shape = SubResource("HouseWallsEastGableSouth")
+
+[node name="Hearth" type="CollisionShape3D" parent="House/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.3, 1.15, -5.15)
+shape = SubResource("HouseWallsHearth")
+
+[node name="Chimney" type="CollisionShape3D" parent="House/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.3, 2.8, -4.25)
+shape = SubResource("HouseWallsChimney")
 
 [node name="Partition" type="StaticBody3D" parent="House"]
 collision_mask = 0

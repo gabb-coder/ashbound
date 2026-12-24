@@ -1,0 +1,50 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://src/story/props/supply_box.gd" id="1_box"]
+[ext_resource type="Script" path="res://src/story/holdable.gd" id="2_hold"]
+[ext_resource type="Resource" path="res://src/audio/sets/rifle_mag_in.tres" id="3_ammo"]
+[ext_resource type="Resource" path="res://src/audio/sets/dress_wound.tres" id="4_dress"]
+[ext_resource type="Resource" path="res://src/world/surfaces/metal.tres" id="5_metal"]
+[ext_resource type="Script" path="res://src/story/props/supply_box_figure.gd" id="6_figure"]
+[ext_resource type="Material" path="res://src/world/story/materials/timber.tres" id="7_timber"]
+[ext_resource type="Material" path="res://src/world/story/materials/ware.tres" id="8_ware"]
+[ext_resource type="Material" path="res://src/world/story/materials/cloth.tres" id="9_cloth"]
+
+[sub_resource type="BoxShape3D" id="Shape_box"]
+size = Vector3(1.3, 0.62, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_hold"]
+size = Vector3(0.5, 0.5, 0.6)
+
+[node name="SupplyBox" type="Node3D"]
+script = ExtResource("1_box")
+ammo_sound = ExtResource("3_ammo")
+dress_sound = ExtResource("4_dress")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+metadata/surface = ExtResource("5_metal")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.31, 0)
+shape = SubResource("Shape_box")
+
+[node name="Figure" type="Node3D" parent="."]
+script = ExtResource("6_figure")
+timber = ExtResource("7_timber")
+ware = ExtResource("8_ware")
+cloth = ExtResource("9_cloth")
+
+[node name="AmmoHold" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 0.9, 0)
+script = ExtResource("2_hold")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AmmoHold"]
+shape = SubResource("Shape_hold")
+
+[node name="DressHold" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0.9, 0)
+script = ExtResource("2_hold")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DressHold"]
+shape = SubResource("Shape_hold")
