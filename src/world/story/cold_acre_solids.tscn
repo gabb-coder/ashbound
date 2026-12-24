@@ -1,0 +1,424 @@
+[gd_scene format=3]
+
+[ext_resource type="Resource" path="res://src/world/surfaces/stone.tres" id="stone"]
+[ext_resource type="Resource" path="res://src/world/surfaces/wood.tres" id="wood"]
+[ext_resource type="Resource" path="res://src/world/surfaces/tile.tres" id="tile"]
+[ext_resource type="Resource" path="res://src/world/surfaces/tin.tres" id="tin"]
+
+[sub_resource type="BoxShape3D" id="HouseFloorPlanks"]
+size = Vector3(11.9, 0.42, 6.9)
+
+[sub_resource type="BoxShape3D" id="HouseWallsNorthByDoor"]
+size = Vector3(1, 2.9, 0.45)
+
+[sub_resource type="BoxShape3D" id="HouseWallsOverDoor"]
+size = Vector3(1, 0.48, 0.45)
+
+[sub_resource type="BoxShape3D" id="HouseWallsNorthMiddle"]
+size = Vector3(2.4, 2.9, 0.45)
+
+[sub_resource type="BoxShape3D" id="HouseWallsUnderWindow"]
+size = Vector3(1.1, 1.6, 0.45)
+
+[sub_resource type="BoxShape3D" id="HouseWallsOverWindow"]
+size = Vector3(1.1, 0.3, 0.45)
+
+[sub_resource type="BoxShape3D" id="HouseWallsNorthEast"]
+size = Vector3(6.5, 2.9, 0.45)
+
+[sub_resource type="BoxShape3D" id="HouseWallsSouth"]
+size = Vector3(12, 2.9, 0.45)
+
+[sub_resource type="BoxShape3D" id="HouseWallsEast"]
+size = Vector3(0.45, 2.9, 6.1)
+
+[sub_resource type="BoxShape3D" id="HouseWallsWest"]
+size = Vector3(0.45, 2.9, 4.3)
+
+[sub_resource type="BoxShape3D" id="HouseWallsWestFallen"]
+size = Vector3(0.45, 1.3, 0.3)
+
+[sub_resource type="BoxShape3D" id="HouseWallsWestGableNorth"]
+size = Vector3(0.45, 2.0749, 4.3461)
+
+[sub_resource type="BoxShape3D" id="HouseWallsEastGableNorth"]
+size = Vector3(0.45, 2.0749, 4.3461)
+
+[sub_resource type="BoxShape3D" id="HouseWallsEastGableSouth"]
+size = Vector3(0.45, 2.0749, 4.3461)
+
+[sub_resource type="BoxShape3D" id="HousePartitionBoards"]
+size = Vector3(0.15, 2.9, 4.55)
+
+[sub_resource type="BoxShape3D" id="HousePartitionOverOpening"]
+size = Vector3(0.15, 0.48, 1.55)
+
+[sub_resource type="BoxShape3D" id="HousePartitionGableNorth"]
+size = Vector3(0.15, 0.6, 4.3461)
+
+[sub_resource type="BoxShape3D" id="HousePartitionGableSouth"]
+size = Vector3(0.15, 0.6, 4.3461)
+
+[sub_resource type="BoxShape3D" id="HousePartitionGableLow"]
+size = Vector3(0.15, 0.7, 5)
+
+[sub_resource type="BoxShape3D" id="HousePartitionGableMiddle"]
+size = Vector3(0.15, 0.7, 3.1)
+
+[sub_resource type="BoxShape3D" id="HousePartitionGableHigh"]
+size = Vector3(0.15, 0.45, 1.2)
+
+[sub_resource type="BoxShape3D" id="HouseRoofNorth"]
+size = Vector3(8.5, 0.18, 4.6565)
+
+[sub_resource type="BoxShape3D" id="HouseRoofSouth"]
+size = Vector3(8.5, 0.18, 4.6565)
+
+[sub_resource type="BoxShape3D" id="HouseTableTop"]
+size = Vector3(2, 0.06, 0.9)
+
+[sub_resource type="BoxShape3D" id="HouseTableWestTrestle"]
+size = Vector3(0.1, 0.71, 0.7)
+
+[sub_resource type="BoxShape3D" id="HouseTableEastTrestle"]
+size = Vector3(0.1, 0.71, 0.7)
+
+[sub_resource type="BoxShape3D" id="HouseBedsCot"]
+size = Vector3(1.2, 0.44, 0.6)
+
+[sub_resource type="BoxShape3D" id="HouseBedsDouble"]
+size = Vector3(1.95, 0.52, 1.45)
+
+[sub_resource type="BoxShape3D" id="HouseBedsNarrowNorth"]
+size = Vector3(0.85, 0.52, 1.85)
+
+[sub_resource type="BoxShape3D" id="HouseBedsNarrowSouth"]
+size = Vector3(0.85, 0.52, 1.8)
+
+[sub_resource type="BoxShape3D" id="YardTilesGround"]
+size = Vector3(25, 0.33, 16)
+
+[sub_resource type="BoxShape3D" id="YardWallsWestLow"]
+size = Vector3(0.4, 0.9, 3)
+
+[sub_resource type="BoxShape3D" id="YardWallsWest"]
+size = Vector3(0.4, 1.4, 13.2)
+
+[sub_resource type="BoxShape3D" id="YardWallsSouthWest"]
+size = Vector3(13, 1.4, 0.4)
+
+[sub_resource type="BoxShape3D" id="YardWallsSouthEast"]
+size = Vector3(9.8, 1.4, 0.4)
+
+[sub_resource type="BoxShape3D" id="ByreWallsNorthHigh"]
+size = Vector3(10, 2.5, 0.45)
+
+[sub_resource type="BoxShape3D" id="ByreWallsNorthLow"]
+size = Vector3(10, 2.1, 0.45)
+
+[sub_resource type="BoxShape3D" id="ByreWallsWest"]
+size = Vector3(0.45, 2.5, 4.1)
+
+[sub_resource type="BoxShape3D" id="ByreWallsEast"]
+size = Vector3(0.45, 1.9, 4.1)
+
+[sub_resource type="BoxShape3D" id="ByreWallsSouthHigh"]
+size = Vector3(9, 2.3, 0.45)
+
+[sub_resource type="BoxShape3D" id="ByreWallsSouthLow"]
+size = Vector3(7.75, 1.9, 0.45)
+
+[sub_resource type="BoxShape3D" id="ByreWallsSouthEast"]
+size = Vector3(1.5, 1.9, 0.45)
+
+[sub_resource type="BoxShape3D" id="ByreRoofSlidDown"]
+size = Vector3(7, 0.5, 2.7566)
+
+[sub_resource type="BoxShape3D" id="BarnTinShed"]
+size = Vector3(14, 4.5, 9)
+
+[sub_resource type="BoxShape3D" id="BarnTinRoofNorth"]
+size = Vector3(14, 1.9764, 5.009)
+
+[sub_resource type="BoxShape3D" id="BarnTinRoofSouth"]
+size = Vector3(14, 1.9764, 5.009)
+
+[sub_resource type="BoxShape3D" id="WaterHouseTinHouse"]
+size = Vector3(5, 2.9, 3)
+
+[sub_resource type="CylinderShape3D" id="WaterHouseTinTank"]
+height = 1.4
+radius = 0.8
+
+[sub_resource type="BoxShape3D" id="GatepostsPostsNorth"]
+size = Vector3(0.34, 1.6, 0.34)
+
+[sub_resource type="BoxShape3D" id="GatepostsPostsSouth"]
+size = Vector3(0.34, 1.6, 0.34)
+
+[node name="ColdAcreSolids" type="Node3D"]
+editor_description = "Every solid of Cold Acre, in plain boxes and nothing to see: walls, floors, roofs and furniture, each body with its surface. Its (0, 0, 0) is the farm's middle on the ground, x east, z south. What is drawn (cold_acre.tscn) keeps to these. The animals' map is baked from them (tools/story/bake_site_nav.gd): bake it again after every change. Ways wide enough for an animal are 1.5 m or more."
+
+[node name="House" type="Node3D" parent="."]
+
+[node name="Floor" type="StaticBody3D" parent="House"]
+collision_mask = 0
+metadata/surface = ExtResource("wood")
+
+[node name="Planks" type="CollisionShape3D" parent="House/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, -0.09, -8)
+shape = SubResource("HouseFloorPlanks")
+
+[node name="Walls" type="StaticBody3D" parent="House"]
+collision_mask = 0
+metadata/surface = ExtResource("stone")
+
+[node name="NorthByDoor" type="CollisionShape3D" parent="House/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 1.15, -11.275)
+shape = SubResource("HouseWallsNorthByDoor")
+
+[node name="OverDoor" type="CollisionShape3D" parent="House/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 2.36, -11.275)
+shape = SubResource("HouseWallsOverDoor")
+
+[node name="NorthMiddle" type="CollisionShape3D" parent="House/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2, 1.15, -11.275)
+shape = SubResource("HouseWallsNorthMiddle")
+
+[node name="UnderWindow" type="CollisionShape3D" parent="House/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.95, 0.5, -11.275)
+shape = SubResource("HouseWallsUnderWindow")
+
+[node name="OverWindow" type="CollisionShape3D" parent="House/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.95, 2.45, -11.275)
+shape = SubResource("HouseWallsOverWindow")
+
+[node name="NorthEast" type="CollisionShape3D" parent="House/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.75, 1.15, -11.275)
+shape = SubResource("HouseWallsNorthEast")
+
+[node name="South" type="CollisionShape3D" parent="House/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 1.15, -4.725)
+shape = SubResource("HouseWallsSouth")
+
+[node name="East" type="CollisionShape3D" parent="House/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.775, 1.15, -8)
+shape = SubResource("HouseWallsEast")
+
+[node name="West" type="CollisionShape3D" parent="House/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.225, 1.15, -8.9)
+shape = SubResource("HouseWallsWest")
+
+[node name="WestFallen" type="CollisionShape3D" parent="House/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.225, 0.35, -5.1)
+shape = SubResource("HouseWallsWestFallen")
+
+[node name="WestGableNorth" type="CollisionShape3D" parent="House/Walls"]
+transform = Transform3D(1, 0, 0, 0, 0.805326, 0.5928322, 0, -0.5928322, 0.805326, 8.225, 3.0528, -9.135)
+shape = SubResource("HouseWallsWestGableNorth")
+
+[node name="EastGableNorth" type="CollisionShape3D" parent="House/Walls"]
+transform = Transform3D(1, 0, 0, 0, 0.805326, 0.5928322, 0, -0.5928322, 0.805326, 19.775, 3.0528, -9.135)
+shape = SubResource("HouseWallsEastGableNorth")
+
+[node name="EastGableSouth" type="CollisionShape3D" parent="House/Walls"]
+transform = Transform3D(1, 0, 0, 0, 0.805326, -0.5928322, 0, 0.5928322, 0.805326, 19.775, 3.0528, -6.865)
+shape = SubResource("HouseWallsEastGableSouth")
+
+[node name="Partition" type="StaticBody3D" parent="House"]
+collision_mask = 0
+metadata/surface = ExtResource("wood")
+
+[node name="Boards" type="CollisionShape3D" parent="House/Partition"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.075, 1.15, -8.775)
+shape = SubResource("HousePartitionBoards")
+
+[node name="OverOpening" type="CollisionShape3D" parent="House/Partition"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.075, 2.36, -5.725)
+shape = SubResource("HousePartitionOverOpening")
+
+[node name="GableNorth" type="CollisionShape3D" parent="House/Partition"]
+transform = Transform3D(1, 0, 0, 0, 0.805326, 0.5928322, 0, -0.5928322, 0.805326, 16.075, 3.6466, -9.5722)
+shape = SubResource("HousePartitionGableNorth")
+
+[node name="GableSouth" type="CollisionShape3D" parent="House/Partition"]
+transform = Transform3D(1, 0, 0, 0, 0.805326, -0.5928322, 0, 0.5928322, 0.805326, 16.075, 3.6466, -6.4278)
+shape = SubResource("HousePartitionGableSouth")
+
+[node name="GableLow" type="CollisionShape3D" parent="House/Partition"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.075, 2.95, -8)
+shape = SubResource("HousePartitionGableLow")
+
+[node name="GableMiddle" type="CollisionShape3D" parent="House/Partition"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.075, 3.65, -8)
+shape = SubResource("HousePartitionGableMiddle")
+
+[node name="GableHigh" type="CollisionShape3D" parent="House/Partition"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.075, 4.225, -8)
+shape = SubResource("HousePartitionGableHigh")
+
+[node name="Roof" type="StaticBody3D" parent="House"]
+collision_mask = 0
+metadata/surface = ExtResource("tile")
+
+[node name="North" type="CollisionShape3D" parent="House/Roof"]
+transform = Transform3D(1, 0, 0, 0, 0.805326, 0.5928322, 0, -0.5928322, 0.805326, 12.05, 3.9473, -9.8216)
+shape = SubResource("HouseRoofNorth")
+
+[node name="South" type="CollisionShape3D" parent="House/Roof"]
+transform = Transform3D(1, 0, 0, 0, 0.805326, -0.5928322, 0, 0.5928322, 0.805326, 12.05, 3.9473, -6.1784)
+shape = SubResource("HouseRoofSouth")
+
+[node name="Table" type="StaticBody3D" parent="House"]
+collision_mask = 0
+metadata/surface = ExtResource("wood")
+
+[node name="Top" type="CollisionShape3D" parent="House/Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.84, -8)
+shape = SubResource("HouseTableTop")
+
+[node name="WestTrestle" type="CollisionShape3D" parent="House/Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.3, 0.455, -8)
+shape = SubResource("HouseTableWestTrestle")
+
+[node name="EastTrestle" type="CollisionShape3D" parent="House/Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.7, 0.455, -8)
+shape = SubResource("HouseTableEastTrestle")
+
+[node name="Beds" type="StaticBody3D" parent="House"]
+collision_mask = 0
+metadata/surface = ExtResource("wood")
+
+[node name="Cot" type="CollisionShape3D" parent="House/Beds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 0.32, -10.3)
+shape = SubResource("HouseBedsCot")
+
+[node name="Double" type="CollisionShape3D" parent="House/Beds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.075, 0.36, -10.375)
+shape = SubResource("HouseBedsDouble")
+
+[node name="NarrowNorth" type="CollisionShape3D" parent="House/Beds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.175, 0.36, -10.175)
+shape = SubResource("HouseBedsNarrowNorth")
+
+[node name="NarrowSouth" type="CollisionShape3D" parent="House/Beds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.175, 0.36, -6.8)
+shape = SubResource("HouseBedsNarrowSouth")
+
+[node name="Yard" type="Node3D" parent="."]
+
+[node name="Tiles" type="StaticBody3D" parent="Yard"]
+collision_mask = 0
+metadata/surface = ExtResource("tile")
+
+[node name="Ground" type="CollisionShape3D" parent="Yard/Tiles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, -0.135, -6)
+shape = SubResource("YardTilesGround")
+
+[node name="Walls" type="StaticBody3D" parent="Yard"]
+collision_mask = 0
+metadata/surface = ExtResource("stone")
+
+[node name="WestLow" type="CollisionShape3D" parent="Yard/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.15, -12.5)
+shape = SubResource("YardWallsWestLow")
+
+[node name="West" type="CollisionShape3D" parent="Yard/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.4, -4.4)
+shape = SubResource("YardWallsWest")
+
+[node name="SouthWest" type="CollisionShape3D" parent="Yard/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.7, 0.4, 2)
+shape = SubResource("YardWallsSouthWest")
+
+[node name="SouthEast" type="CollisionShape3D" parent="Yard/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 0.4, 2)
+shape = SubResource("YardWallsSouthEast")
+
+[node name="Byre" type="Node3D" parent="."]
+
+[node name="Walls" type="StaticBody3D" parent="Byre"]
+collision_mask = 0
+metadata/surface = ExtResource("stone")
+
+[node name="NorthHigh" type="CollisionShape3D" parent="Byre/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.95, -19.275)
+shape = SubResource("ByreWallsNorthHigh")
+
+[node name="NorthLow" type="CollisionShape3D" parent="Byre/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.75, -19.275)
+shape = SubResource("ByreWallsNorthLow")
+
+[node name="West" type="CollisionShape3D" parent="Byre/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.775, 0.95, -17)
+shape = SubResource("ByreWallsWest")
+
+[node name="East" type="CollisionShape3D" parent="Byre/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.775, 0.65, -17)
+shape = SubResource("ByreWallsEast")
+
+[node name="SouthHigh" type="CollisionShape3D" parent="Byre/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0.85, -14.725)
+shape = SubResource("ByreWallsSouthHigh")
+
+[node name="SouthLow" type="CollisionShape3D" parent="Byre/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.125, 0.65, -14.725)
+shape = SubResource("ByreWallsSouthLow")
+
+[node name="SouthEast" type="CollisionShape3D" parent="Byre/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 0.65, -14.725)
+shape = SubResource("ByreWallsSouthEast")
+
+[node name="Roof" type="StaticBody3D" parent="Byre"]
+collision_mask = 0
+metadata/surface = ExtResource("tile")
+
+[node name="SlidDown" type="CollisionShape3D" parent="Byre/Roof"]
+transform = Transform3D(1, 0, 0, 0, 0.6166994, -0.7871987, 0, 0.7871987, 0.6166994, -9.5, 0.8808, -13.9468)
+shape = SubResource("ByreRoofSlidDown")
+
+[node name="Barn" type="Node3D" parent="."]
+
+[node name="Tin" type="StaticBody3D" parent="Barn"]
+collision_mask = 0
+metadata/surface = ExtResource("tin")
+
+[node name="Shed" type="CollisionShape3D" parent="Barn/Tin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1.95, 28)
+shape = SubResource("BarnTinShed")
+
+[node name="RoofNorth" type="CollisionShape3D" parent="Barn/Tin"]
+transform = Transform3D(1, 0, 0, 0, 0.8983844, 0.4392101, 0, -0.4392101, 0.8983844, -2, 4.4122, 26.184)
+shape = SubResource("BarnTinRoofNorth")
+
+[node name="RoofSouth" type="CollisionShape3D" parent="Barn/Tin"]
+transform = Transform3D(1, 0, 0, 0, 0.8983844, -0.4392101, 0, 0.4392101, 0.8983844, -2, 4.4122, 29.816)
+shape = SubResource("BarnTinRoofSouth")
+
+[node name="WaterHouse" type="Node3D" parent="."]
+
+[node name="Tin" type="StaticBody3D" parent="WaterHouse"]
+collision_mask = 0
+metadata/surface = ExtResource("tin")
+
+[node name="House" type="CollisionShape3D" parent="WaterHouse/Tin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33, 1.15, -14)
+shape = SubResource("WaterHouseTinHouse")
+
+[node name="Tank" type="CollisionShape3D" parent="WaterHouse/Tin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33, 3.25, -14)
+shape = SubResource("WaterHouseTinTank")
+
+[node name="Gateposts" type="Node3D" parent="."]
+
+[node name="Posts" type="StaticBody3D" parent="Gateposts"]
+collision_mask = 0
+metadata/surface = ExtResource("stone")
+
+[node name="North" type="CollisionShape3D" parent="Gateposts/Posts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.19, 0.5, 7.46)
+shape = SubResource("GatepostsPostsNorth")
+
+[node name="South" type="CollisionShape3D" parent="Gateposts/Posts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.81, 0.5, 9.74)
+shape = SubResource("GatepostsPostsSouth")
