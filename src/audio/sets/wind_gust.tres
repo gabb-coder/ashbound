@@ -13,7 +13,7 @@
 [sub_resource type="Resource" id="Layer_gust_air"]
 script = ExtResource("2_layer")
 streams = Array[AudioStream]([ExtResource("3_gust_air_01"), ExtResource("4_gust_air_02"), ExtResource("5_gust_air_03"), ExtResource("6_gust_air_04")])
-volume_db = -7.0
+volume_db = -12.0
 volume_variation_db = 2.0
 pitch_variation_semitones = 1.5
 max_voices = 3
@@ -23,7 +23,7 @@ max_distance = 160.0
 [sub_resource type="Resource" id="Layer_gust_ash"]
 script = ExtResource("2_layer")
 streams = Array[AudioStream]([ExtResource("7_gust_ash_01"), ExtResource("8_gust_ash_02"), ExtResource("9_gust_ash_03")])
-volume_db = -14.0
+volume_db = -18.0
 volume_variation_db = 3.0
 pitch_variation_semitones = 2.0
 max_voices = 3

@@ -21,8 +21,8 @@ extends Resource
 
 @export_group("The loops")
 ## Level of each at strength 0 and 1, dB.
-@export var quietest_db: float = -34.0
-@export var loudest_db: float = -14.0
+@export var quietest_db: float = -40.0
+@export var loudest_db: float = -20.0
 ## How much lower and higher than recorded it blows then, semitones.
 @export var lowest_semitones: float = -2.0
 @export var highest_semitones: float = 1.5

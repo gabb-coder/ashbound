@@ -21,7 +21,7 @@ streams = Array[AudioStream]([ExtResource("3_roof_slam_01"), ExtResource("4_roof
 volume_db = -2.0
 volume_variation_db = 1.5
 pitch_variation_semitones = 1.0
-full_volume_distance = 11.0
+full_volume_distance = 16.0
 max_distance = 420.0
 
 [sub_resource type="Resource" id="Layer_roof_ring"]
@@ -31,7 +31,7 @@ volume_db = -5.0
 volume_variation_db = 1.5
 pitch_variation_semitones = 1.0
 max_voices = 4
-full_volume_distance = 14.0
+full_volume_distance = 20.0
 max_distance = 480.0
 
 [sub_resource type="Resource" id="Layer_roof_rattle"]

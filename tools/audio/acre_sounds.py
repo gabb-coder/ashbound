@@ -29,6 +29,11 @@ WASH_TO = 6500.0
 # How far apart an animal's strokes are, s: src/enemies has nine to a bout.
 STROKE_SECONDS = 0.3
 WIND_SECONDS = 14.0
+# The engine fades a sound in the world in over the first block it mixes, up
+# to 17 ms. A crack on the first sample is lost in that (8 dB of it, measured),
+# so what begins with a blow begins this much late, s.
+LEAD_SECONDS = 0.017
+BLOWS = ("tile_step", "tile_burst", "tin_strike", "tin_ring", "roof_slam", "roof_ring", "dig_claw", "marker_seat")
 
 
 # --- synthesis --------------------------------------------------------------------
@@ -350,6 +355,8 @@ def build(out_dir):
     rng = np.random.default_rng(1207)
 
     def put(name, index, x):
+        if name in BLOWS:
+            x = creature.delayed(x, LEAD_SECONDS)
         creature.write(out_dir, FOLDER, "%s_%02d" % (name, index + 1), x)
 
     def read(name):

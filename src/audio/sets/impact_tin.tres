@@ -22,7 +22,7 @@ streams = Array[AudioStream]([ExtResource("3_tin_strike_01"), ExtResource("4_tin
 volume_db = -6.0
 volume_variation_db = 1.5
 pitch_variation_semitones = 1.5
-full_volume_distance = 6.0
+full_volume_distance = 9.0
 max_distance = 220.0
 
 [sub_resource type="Resource" id="Layer_tin_ring"]
@@ -32,7 +32,7 @@ volume_db = -5.0
 volume_variation_db = 1.5
 pitch_variation_semitones = 1.5
 max_voices = 5
-full_volume_distance = 9.0
+full_volume_distance = 12.0
 max_distance = 320.0
 
 [sub_resource type="Resource" id="Layer_tin_rattle"]

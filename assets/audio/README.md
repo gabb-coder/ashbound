@@ -20,7 +20,11 @@ Nothing here has been mixed by ear yet: levels were set by measuring a
 recording of the game's output (`--write-movie`), not by listening. The
 `player/` and `story/` files have so far only been measured as files (peak,
 RMS, length); `tools/audio/measure_sets.py` puts every set beside the others
-as it would reach a listener at so many metres.
+as it would reach a listener at so many metres. Chapter 2's have been measured
+in a recording of the mix too (`tests/manual/acre_sounds_capture.sh`). Those of
+them that begin with a blow begin 17 ms late: the engine fades a sound in the
+world in over the first block it mixes, and a dry crack on the first sample is
+lost in that.
 
 ## Packs
 

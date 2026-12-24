@@ -49,6 +49,18 @@ func test_players_hear_the_tin_wherever_an_animal_does() -> void:
 		assert_gt(sound.carry_distance(), sound.hearing_radius * 1.8, "%s carries" % id)
 
 
+func test_no_crack_is_lost_in_the_engines_fade_in() -> void:
+	# It fades a sound in the world in over its first block, up to 17 ms.
+	for id: StringName in [&"footstep_tile", &"impact_tile", &"impact_tin", &"impact_tin_roof"] as Array[StringName]:
+		for stream: AudioStream in _set_named(id).layers[0].streams:
+			var recording: FileAccess = FileAccess.open(stream.resource_path, FileAccess.READ)
+			var loudest: int = 0
+			recording.seek(44)
+			for sample: int in roundi(0.015 * 44100.0):
+				loudest = maxi(loudest, absi((recording.get_16() ^ 0x8000) - 0x8000))
+			assert_lt(loudest, 300, "%s begins late enough" % stream.resource_path)
+
+
 func _longest(sound: SoundSet) -> float:
 	var longest: float = 0.0
 	for layer: SoundLayer in sound.layers:
