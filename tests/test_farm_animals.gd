@@ -73,6 +73,7 @@ func test_they_stand_at_their_spots_and_do_not_go_far() -> void:
 	assert_gt(to_coat.dot(Vector2(ahead.x, ahead.z)), 0.99, "its nose to the coat")
 	assert_true(farm.minds.coordinator_for(0) == farm.minds.coordinator_for(2), "one pack")
 	set_fast(true)
+	await _see_it_listen(pack[0])
 	await pass_time(20.0)
 	for index: int in pack.size():
 		assert_eq(pack[index].state, Id.ROAM)
@@ -233,3 +234,20 @@ static func _walls() -> Array[Array]:
 			var out: Vector2 = side[1]
 			walls.append(["%s's %s wall" % [tin[0], side[0]], tin[1] + out * tin[2], out])
 	return walls
+
+
+## As it stands it casts its head about, its body still.
+func _see_it_listen(monster: Monster) -> void:
+	var facing: float = monster.motor.facing
+	var left: float = 0.0
+	var right: float = 0.0
+	for tick: int in roundi(KIND.roam_pause_min * 0.8 * 60.0):
+		await get_tree().physics_frame
+		left = maxf(left, monster.head_yaw)
+		right = minf(right, monster.head_yaw)
+	assert_gt(left - right, deg_to_rad(KIND.pause_sweep), "its head goes from side to side")
+	assert_almost_eq(monster.motor.facing, facing, 0.05, "and its body does not")
+	for other: String in ["fetcher", "ashmaw"]:
+		var archetype: MonsterArchetype = load("res://src/enemies/archetypes/%s.tres" % other)
+		assert_eq(archetype.pause_sweep, 0.0, "only the blind do")
+		assert_null(archetype.dig, "or dig")

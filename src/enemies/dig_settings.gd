@@ -95,6 +95,16 @@ extends Resource
 @export var sound: SoundSet
 @export_range(0.0, 1.0) var loudness: float = 0.8
 
+@export_group("Dust")
+## What a stroke throws up at the foot of the wall, an ImpactBurst; none
+## without. How much of it, 0 to 1.
+@export var dust: PackedScene
+@export_range(0.0, 1.0) var dust_share: float = 0.7
+## How far out from the wall it comes up, m.
+@export var dust_out: float = 0.3
+## Nobody further off than this sees it, so it is left out, m.
+@export var dust_within: float = 60.0
+
 
 ## How long it goes on after a sound of set `sound_id`, s.
 func seconds_after(sound_id: StringName) -> float:

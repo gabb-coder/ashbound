@@ -1,6 +1,7 @@
 class_name MonsterFoley
 extends Node
-## Everything heard of a monster, on every peer, raised through Sounds. It
+## Everything heard of a monster, on every peer, raised through Sounds, and
+## the dust its paws throw up with the sound of it. It
 ## has no timers: paws and breath come from the figure as they are drawn,
 ## and the rest from the states every peer is told, at the moment each is
 ## shown there.
@@ -159,6 +160,24 @@ func _hear_digging() -> void:
 	if DigMotion.struck_by(dig, t - tolerance) < struck:
 		var at: Vector3 = _monster.state_param + Vector3.UP * dig.paw_lift
 		Sounds.make(dig.sound, at, dig.loudness, 0, "a monster digging")
+		_throw_up_dust(dig)
+
+
+## Out from the foot of the wall, half as steeply as it goes.
+func _throw_up_dust(dig: DigSettings) -> void:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var foot: Vector3 = WorldOrigin.to_local(_monster.state_param)
+	if (
+		dig.dust == null or camera == null
+		or camera.global_position.distance_to(foot) > dig.dust_within
+	):
+		return
+	var out: Vector3 = (_monster.global_position - foot).slide(Vector3.UP).normalized()
+	var burst: ImpactBurst = dig.dust.instantiate()
+	burst.strength = dig.dust_share
+	get_tree().root.add_child(burst)
+	var way: Quaternion = Quaternion(Vector3.UP, (Vector3.UP * 2.0 + out).normalized())
+	burst.global_transform = Transform3D(Basis(way), foot + out * dig.dust_out)
 
 
 ## From the head: it is the voice, or the jaws, or near enough.

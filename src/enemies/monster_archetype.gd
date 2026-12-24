@@ -95,6 +95,10 @@ extends Resource
 @export var roam_pause_min: float = 2.0
 ## Longest pause between wanders, s.
 @export var roam_pause_max: float = 5.0
+## In a pause it casts its head about to listen, so far to either side,
+## degrees, in so long from one side to the other and back, s; 0 for not.
+@export var pause_sweep: float = 0.0
+@export var pause_sweep_seconds: float = 5.0
 ## Closest it keeps to the pack leader while roaming, m.
 @export var follow_leader_min: float = 4.0
 ## Furthest it lets the pack leader get while roaming, m.

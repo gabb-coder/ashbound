@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="MonsterArchetype" load_steps=30 format=3]
+[gd_resource type="Resource" script_class="MonsterArchetype" load_steps=31 format=3]
 
 [ext_resource type="Script" path="res://src/enemies/monster_archetype.gd" id="1_archetype"]
 [ext_resource type="Script" path="res://src/enemies/monster_attack.gd" id="2_attack"]
@@ -25,6 +25,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/ashmaw/death_thud_03.wav" id="23_thud3"]
 [ext_resource type="Script" path="res://src/enemies/dig_settings.gd" id="60_dig"]
 [ext_resource type="Resource" path="res://src/audio/sets/ashmaw_dig.tres" id="61_digsound"]
+[ext_resource type="PackedScene" path="res://src/weapons/impacts/dirt_impact.tscn" id="62_dust"]
 
 [sub_resource type="Resource" id="Pose_blind"]
 script = ExtResource("3_pose")
@@ -112,6 +113,7 @@ linger = Dictionary[StringName, float]({
 &"impact_tin_roof": 5.0
 })
 sound = ExtResource("61_digsound")
+dust = ExtResource("62_dust")
 
 [sub_resource type="Resource" id="Layer_settle"]
 script = ExtResource("20_layer")
@@ -250,6 +252,8 @@ repath_goal_move = 1.5
 roam_radius = 3.5
 roam_pause_min = 4.0
 roam_pause_max = 10.0
+pause_sweep = 34.0
+pause_sweep_seconds = 4.5
 follow_leader_min = 4.0
 follow_leader_max = 6.0
 leash_radius = 120.0

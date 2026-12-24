@@ -6,7 +6,8 @@ extends MonsterState
 ## them with its head down, sniffing (param.y = SNIFF_PAUSE, told to every
 ## peer). Every other member follows the leader: once further than
 ## follow_leader_max it walks after it until within follow_leader_min, and
-## otherwise stands sniffing. It starts with a pause, so coming back from a
+## otherwise stands sniffing. One that goes by its ears (pause_sweep) casts its
+## head from side to side as it stands. It starts with a pause, so coming back from a
 ## search it stops to sniff first, then heads home.
 ##
 ## It leaves for HOWL (or HUNT, when the pack howled within howl_cooldown) on
@@ -17,6 +18,8 @@ var _started: bool = false
 var _moving: bool = false
 var _goal: Vector3 = Vector3.INF
 var _pause_until: float = -INF
+## Which way it faced as it stopped, yaw.
+var _ahead: float = 0.0
 ## When it began to roam, on Perception's clock.
 var _since: float = -INF
 
@@ -50,7 +53,7 @@ func _wander(brain: MonsterBrain, delta: float) -> void:
 	var archetype: MonsterArchetype = brain.archetype
 	if not _moving:
 		if brain.now() < _pause_until:
-			brain.steering.stand(delta)
+			_stand(brain, delta)
 			return
 		_goal = brain.steering.random_ground_point(brain.home, archetype.roam_radius, brain.rng)
 		_walk(brain)
@@ -73,6 +76,24 @@ func _follow(brain: MonsterBrain, leader: Monster, delta: float) -> void:
 	if _moving:
 		brain.steering.move_to(leader_at, archetype.roam_speed, delta)
 	else:
+		_stand(brain, delta)
+
+
+func look_target(brain: MonsterBrain) -> Vector3:
+	var archetype: MonsterArchetype = brain.archetype
+	if _moving or archetype.pause_sweep <= 0.0:
+		return super(brain)
+	# The golden angle apart, so that no two swing together.
+	var swing: float = sin(TAU * brain.now() / archetype.pause_sweep_seconds + brain.id % 64 * 2.4)
+	var yaw: float = _ahead + deg_to_rad(archetype.pause_sweep) * swing
+	return brain.position + MonsterMotor.forward_of(yaw)
+
+
+## Its body keeps still under a head that is cast about.
+func _stand(brain: MonsterBrain, delta: float) -> void:
+	if brain.archetype.pause_sweep > 0.0:
+		brain.steering.drive(Vector3.ZERO, _ahead, delta)
+	else:
 		brain.steering.stand(delta)
 
 
@@ -80,6 +101,7 @@ func _follow(brain: MonsterBrain, leader: Monster, delta: float) -> void:
 func _pause(brain: MonsterBrain) -> void:
 	var archetype: MonsterArchetype = brain.archetype
 	_moving = false
+	_ahead = brain.monster.motor.facing
 	_pause_until = brain.now() + brain.rng.randf_range(
 		archetype.roam_pause_min, archetype.roam_pause_max
 	)
