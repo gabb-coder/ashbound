@@ -20,9 +20,10 @@ const FARM_CORNER: float = 0.2
 const THERE: float = 0.5
 ## It passes a Standing Man on this side, m.
 const PAST: Vector3 = Vector3(1.6, 0.0, 1.6)
-## Farm frame, m. From the ledge to the kitchen, by the north door.
+## Farm frame, m. From the ledge to the kitchen, by the north door, which it
+## takes in the middle: its step holds up whoever brushes the wall there.
 const TO_HOUSE: Array[Vector3] = [
-	Vector3(24.0, 0.0, -14.5), Vector3(9.5, 0.0, -13.2), Vector3(9.5, 0.0, -10.3),
+	Vector3(24.0, 0.0, -14.5), Vector3(9.5, 0.0, -15.0), Vector3(9.5, 0.0, -10.3),
 ]
 const BY_HOOKS: Vector3 = Vector3(13.6, 0.0, -9.4)
 ## From the kitchen out by the west doorway, where the water house can be hit.
@@ -30,6 +31,7 @@ const TO_YARD: Array[Vector3] = [Vector3(9.6, 0.0, -9.4), Vector3(9.6, 0.0, -6.0
 const AT_DOORWAY: Vector3 = Vector3(8.0, 0.0, -6.0)
 const BY_COAT: Vector3 = Vector3(-10.6, 0.0, -6.0)
 const IN_YARD: Vector3 = Vector3(-4.0, 0.0, -7.0)
+const IN_THE_AIR: Vector3 = Vector3(0.0, 30.0, -30.0)
 const WATER_HOUSE: Vector3 = Vector3(-30.6, 2.1, -13.0)
 ## Along the drag marks, and round by the track for whoever comes from the ledge.
 const TO_NOTE: Array[Vector3] = [Vector3(-4.0, 0.0, 2.0), Vector3(8.0, 0.0, 14.0)]
@@ -148,7 +150,8 @@ func _man_ahead() -> int:
 func _cross_the_yard() -> void:
 	if waits_to_fall():
 		if _go("fall", _to_yard(), IN_YARD):
-			_walker.let_go()
+			# They are blind: they have to be told that somebody is there.
+			_walker.shoot(_walker.eyes() + IN_THE_AIR)
 	elif way == "kill" and _living() > 0:
 		if _go("doorway", _to_yard(), AT_DOORWAY):
 			_walker.let_go()

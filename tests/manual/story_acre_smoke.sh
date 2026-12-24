@@ -89,8 +89,10 @@ check_part() { # part, roles...: what holds in every part
 	for role in "$@"; do
 		check "$part: $role comes to its end" "$(count "$part" "$role" finished)" "1"
 		check "$part: no step of $role was refused" "$(field "$part" "$role" finished refused)" "0"
+		# Whoever sends in the very frame a friend leaves is told so by ENet.
 		check "$part: $role logs no errors or warnings" \
-			"$(grep -c -E 'ERROR|WARNING' "$LOGS/$part.$role.log")" "0"
+			"$(grep -v 'Unable to send packet on channel 0, max channels: 0' "$LOGS/$part.$role.log" \
+				| grep -c -E 'ERROR|WARNING')" "0"
 	done
 }
 
@@ -112,7 +114,9 @@ for part in "$@"; do
 		for role in host dead up menu; do
 			check "on: $role is put at the start once, whole and with a full weapon" \
 				"$(count on "$role" put) $(near "$(field on "$role" there at)" -175,-303 6) $(field on "$role" there hp) $(field on "$role" there rounds)" \
-				"1 yes 100 $(field on host session rounds)"
+				"1 yes 100 $(field on host all_in rounds)"
+			check "on: $role had shot before that" \
+				"$([ "$(field on "$role" shot rounds)" -lt "$(field on host all_in rounds)" ] && echo yes)" "yes"
 			check "on: $role is in Chapter 2 with its end card down" \
 				"$(field on "$role" there chapter) $(field on "$role" there step) $(field on "$role" there card)" "ch2 walk_out false"
 		done
@@ -181,7 +185,7 @@ for part in "$@"; do
 		check_part fall host guest
 		for role in host guest; do
 			check "fall: $role wakes at the last Standing Man, whole" \
-				"$(count fall "$role" put) $(near "$(field fall "$role" put at)" -547,-601 6) $(field fall "$role" there hp)" "1 yes 100"
+				"$(count fall "$role" put) $(near "$(field fall "$role" there at)" -547,-601 6) $(field fall "$role" there hp)" "1 yes 100"
 			check "fall: $role can walk" "$(near "$(field fall "$role" walked at)" "$(field fall "$role" there at)" 8)" "no"
 		done
 		if [ "$(count fall host stand_ins)" -gt 0 ]; then

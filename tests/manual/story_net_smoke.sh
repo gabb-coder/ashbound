@@ -44,6 +44,12 @@ at() { # label, seconds: its first tick from then on
 	}'
 }
 
+once_in() { # label, seconds: its first tick from then on in which it has the story
+	lines "$1" tick | grep " story=true " | awk -v from="$2" 'match($0, / t=[0-9.]+/) {
+		if (substr($0, RSTART + 3, RLENGTH - 3) + 0 >= from) { print; exit }
+	}'
+}
+
 field() { # line, key
 	sed -n "s/.*[ ]$2=\([^ ]*\).*/\1/p" <<<"$1"
 }
@@ -84,6 +90,8 @@ run_peer late join "$PORT" 10 22 --leave-at=17.2
 wait
 
 HOST="$(at host 13.3)"
+# With a poor connection it is in later in some runs; nothing changes until 14.5.
+JOINED="$(once_in late 13.3)"
 check "host: started the story once, offline" \
 	"$(grep -c 'event=story_loaded ' "$LOGS/host.log") $(grep -c -E 'started_online|cannot_' "$LOGS/host.log")" "1 0"
 check "host: starts south of the arch" "$(field "$(at host 6.2)" at)" "-10,100"
@@ -96,8 +104,8 @@ check "guest: carries, holds with the host" \
 	"$(field "$(at guest 8.3)" carries) $(field "$(at guest 8.3)" holds)" "lid_one:carried vent.two:2"
 check "host: something was lost on the way" "$(field "$HOST" revision)" "3"
 same "guest gets over the lost change" "$(at guest 13.3)" "$HOST" revision values holds carries lines
-same "late joiner is told everything" "$(at late 13.3)" "$HOST" step revision values holds carries lines
-check "late: starts at the respawn point, past the walk in" "$(field "$(at late 13.3)" at)" "4,0"
+same "late joiner is told everything" "$JOINED" "$HOST" step revision values holds carries lines
+check "late: starts at the respawn point, past the walk in" "$(field "$JOINED" at)" "4,0"
 check "late: hears the last line, for the screen to place" "$(lines late line:rim_station | wc -l | tr -d ' ')" "1"
 
 for label in guest late; do

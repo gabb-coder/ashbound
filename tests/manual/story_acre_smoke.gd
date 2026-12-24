@@ -18,6 +18,7 @@ const Parts: GDScript = preload("res://tests/manual/story_acre_smoke_parts.gd")
 const Acre: GDScript = preload("res://tests/manual/story_walkthrough_acre.gd")
 const MILLISECONDS_PER_SECOND: float = 1000.0
 const PERCENT: float = 100.0
+const IN_THE_AIR: Vector3 = Vector3(0.0, 30.0, -30.0)
 const TICK_SECONDS: float = 0.5
 
 var _options: Dictionary[String, String] = {}
@@ -30,6 +31,8 @@ var _next_tick: float = 0.0
 var _refused: int = 0
 ## Whether it plays now, as the order says.
 var plays: bool = false
+## Whether it shoots into the air.
+var shoots: bool = false
 var _is_done: bool = false
 ## What it does when, in this part of the check.
 var _parts: RefCounted
@@ -58,7 +61,9 @@ func _listen() -> void:
 		if _role != "host":
 			_parts.be_a_guest(_role))
 	EventBus.session_ended.connect(func(reason: StringName) -> void: log_event("ended:%s" % reason))
-	EventBus.story_loaded.connect(func() -> void: log_event("loaded"))
+	EventBus.story_loaded.connect(func() -> void:
+		_acre.begin_again()
+		log_event("loaded"))
 	EventBus.story_step_changed.connect(func(_chapter: StringName, step: StringName) -> void:
 		log_event("step:%s" % step))
 	EventBus.story_changed.connect(func(key: StringName, value: Variant) -> void:
@@ -87,7 +92,9 @@ func _physics_process(_delta: float) -> void:
 	var is_up: bool = (
 		Combat.player_health.get_condition(NetManager.local_player_id())
 		== PlayerCondition.Kind.ALIVE)
-	if not plays or not is_up or not Story.is_active():
+	if shoots:
+		_walker.shoot(_walker.eyes() + IN_THE_AIR)
+	elif not plays or not is_up or not Story.is_active():
 		_walker.let_go()
 	elif not _acre.fight():
 		_walker.cease_fire()

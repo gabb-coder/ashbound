@@ -99,9 +99,9 @@ toward the sun, so the scene is harsher and flatter there.
 
 ### The story
 
-The start screen offers **STORY** and **FREE ROAM**. The story so far is its
-first chapter, *The Lid*, in the same yard: a sledge brings three iron lids,
-and three burning vents have to be closed. Hold E at the sledge to take a
+The start screen offers the story's chapters and **FREE ROAM**. The first
+chapter, *The Lid*, is played in the same yard: a sledge brings three iron
+lids, and three burning vents have to be closed. Hold E at the sledge to take a
 lid. With one in your hands you walk, cannot fire, and put it down with E.
 At a vent, hold E to set it, and then again to pack clay round its edge;
 two at it are twice as quick, and what is packed stays packed if you let go.
@@ -109,6 +109,21 @@ The sledge also has ammunition. Friends join as in free roam, at any point.
 What you carry when you fall or leave stays where you were; a lid left far
 outside the yard is back beside the sledge once nobody is near it. If the host
 leaves, everyone else can go on alone from there.
+
+The second chapter, *Cold Acre*, begins 560 m of open ground away from the
+yard, at dusk. Follow the Standing Men uphill to the farm; one of them has
+fallen and can be stood up again (hold E, quicker with two). Three animals
+live at the farm. They are blind and go by what they hear: walk softly near
+them, and a shot at tin, somewhere else, calls them there. The last man before
+the farm has ammunition and dressings beside him, and is where you wake if
+you fall; each man you have reached is a place to wake, and marks on the
+ground show which way you were dragged. When everybody falls, the animals are
+back at their places too.
+
+At the end of the first chapter the host's end card offers to go on: everyone
+in the session goes along, wherever they are, on their feet and with a full
+weapon. The second chapter can also be started by itself. Nothing is saved
+yet: quitting loses the story.
 
 ### Playing together
 
@@ -374,18 +389,44 @@ tests/manual/story_hold_smoke.sh
 tests/manual/story_yard_smoke.sh
 ```
 
-The first chapter, played with the keys and the mouse by scripted players in
-the real scene. `story_walkthrough.sh` has one play it alone, from the start
-screen to the end card (`plain`, some three and a half minutes), and then the
-other ways it can go; `story_smoke.sh` has a host, a guest and a latecomer
-play it together, two of whom leave with a lid in their hands:
+The chapters, played with the keys and the mouse by scripted players in the
+real scene. `story_walkthrough.sh` has one play alone, from the start screen
+to the end card (`plain` is the first chapter, `acre` the second, some four
+minutes each; `both` goes on from one to the other), and then the other ways
+they can go. `story_smoke.sh` has a host, a guest and a latecomer play the
+first together, two of whom leave with a lid in their hands.
+`story_acre_smoke.sh` is about the second: going on to it from the end card
+with one friend dead and one in the menu, a guest alone at the farm with the
+host 900 m away, joining late, losing the host, and everybody falling:
 
 ```bash
-tests/manual/story_walkthrough.sh plain
+tests/manual/story_walkthrough.sh plain acre
 tests/manual/story_walkthrough.sh
 tests/manual/story_smoke.sh
+tests/manual/story_acre_smoke.sh
 LAG=120 JITTER=40 LOSS=10 tests/manual/story_smoke.sh
+LAG=120 JITTER=40 LOSS=10 tests/manual/story_acre_smoke.sh
 ```
+
+#### How a chapter is written
+
+A chapter is `src/story/content/<id>/`, and nothing else names it but the
+chapter before it (`ChapterData.next`) and the start screen:
+
+- `chapter.tres`: its steps, each with its order and what ends it; its cues,
+  what happens once when something is so; and what the chapters before it
+  leave behind (`before`), for a crew that starts with this one.
+- `lines/`: what is said. A line can be only for one step (`only_in`), and
+  can ask for quiet after it (`pause_after`).
+- `direction.tres`: which animals which cue calls, from where, to where.
+- `places.tres`: where things are, where the crew starts, and where it wakes
+  once which flag is set.
+
+`tests/test_story_content.gd` holds every chapter to the same rules (every
+step can end, every name exists, no line is longer than the strip), and
+`tests/test_story_play_acre.gd` plays the second from start to end on paper in
+several ways. `StoryChapters.prepared()` is the state a later chapter starts
+from; `tests/test_story_chapters.gd` compares it with the first played out.
 
 The monsters' sounds, recorded as the game mixes them three metres off and
 measured: a breath, a walk, each attack, the huff, the howl, a stagger, a

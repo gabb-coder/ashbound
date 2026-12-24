@@ -6,6 +6,9 @@ extends RefCounted
 const TICK_SECONDS: float = 0.5
 ## Once all are in, and between two things the host does, s.
 const SETTLE: float = 3.0
+## The last to come is still loading when it is counted in, and then does
+## what it does first, s.
+const GUESTS_SETTLE: float = 12.0
 ## How long one walks after being put somewhere, s.
 const WALK_SECONDS: float = 5.0
 ## So that the dead one is dead soon, s; and dead for as long as it takes.
@@ -15,6 +18,8 @@ const LONG_WAIT: float = 60.0
 ## whole again.
 const DEADLY: float = 1000.0
 const HARM: float = 40.0
+## With the one who comes late.
+const EVERYONE: int = 3
 const MEN_SHOT_DOWN: Array[StringName] = [&"man.two", &"man.three", &"man.five"]
 
 ## The scene this is about (story_acre_smoke.gd).
@@ -52,7 +57,7 @@ func host(port: int) -> void:
 		_peer.log_event("cannot_host")
 	while GameState.player_count() < int(_options.get("players", "2")):
 		await _wait(TICK_SECONDS)
-	await _wait(SETTLE)
+	await _wait(GUESTS_SETTLE)
 	_peer.log_event("all_in")
 	await call("_host_" + _part)
 	# The host's going would send the others into a scene of their own.
@@ -65,6 +70,7 @@ func host(port: int) -> void:
 func _host_on() -> void:
 	Combat.player_health.settings.bleed_out_seconds = QUICK_END
 	Combat.player_health.settings.respawn_seconds = LONG_WAIT
+	await _shoot_a_little()
 	Story.change({StoryState.STEP: EndCard.LAST_STEP})
 	await _wait(SETTLE)
 	Combat.player_health.damage(_guests[0], DEADLY, Vector3.ZERO, &"claw")
@@ -86,7 +92,6 @@ func _host_join() -> void:
 	Story.change({&"coat": &"seen", &"note.tag": &"read", StoryState.STEP: &"wind"})
 	await _wait(SETTLE)
 	_peer.log_event("wind_blows")
-	await EventBus.player_joined
 
 
 func _host_left() -> void:
@@ -121,6 +126,7 @@ func be_a_guest(role: String) -> void:
 	_peer.log_event("settled")
 	match _part:
 		"on":
+			await _shoot_a_little()
 			if role == "menu":
 				EventBus.menu_requested.emit()
 			await EventBus.player_respawned
@@ -144,7 +150,9 @@ func be_a_guest(role: String) -> void:
 		"join":
 			while Story.state.flag(StoryState.STEP) != &"wind":
 				await _wait(TICK_SECONDS)
-			await _wait(SETTLE)
+			while role == "early" and GameState.player_count() < EVERYONE:
+				await _wait(TICK_SECONDS)
+			await _wait(GUESTS_SETTLE)
 	_peer.finish("finished")
 
 
@@ -157,6 +165,14 @@ func _walk_a_little() -> void:
 	_peer.plays = false
 	_peer.log_event("walked")
 	await _wait(SETTLE)
+
+
+## So that there is something to fill up again.
+func _shoot_a_little() -> void:
+	_peer.shoots = true
+	await _wait(SETTLE)
+	_peer.log_event("shot")
+	_peer.shoots = false
 
 
 func _wait(seconds: float) -> void:
