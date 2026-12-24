@@ -18,17 +18,16 @@ extends Node3D
 ## The host owns world spawning, so only it (offline too) bakes and spawns.
 ## bake_delay_seconds after it enters the tree it bakes the ground under
 ## nav_source (NavBaker); once that is ready it spawns each den's pack, and
-## brings back those wiped out (DenPacks). Dens are the Node3Ds in den_group
-## sorted by name, and a den's index is its place in that order. Taken out of
-## the tree and put back, it bakes and spawns afresh. In the story it bakes,
-## but spawns nothing (automatic): its animals are fetchers and come when
-## they are called (StoryPacks).
+## brings back those wiped out (DenPacks). Taken out of the tree and put back,
+## it bakes and spawns afresh. In the story it bakes, but spawns nothing
+## (automatic): its animals are fetchers and come when they are called
+## (StoryPacks).
 ##
 ## A place of the story away from the arena has one of its own (site_nav): it
 ## takes the ground baked for that place, keeps to its own archetype and dens
-## (den_group), and its monsters live and go with it. It is not the container
-## EnemySync puts others under, so there can be any number, and a client,
-## whose copies all live under the scene's own, need not have it at all.
+## (den_group), and its monsters are one pack that comes and goes with it.
+## EnemySync puts no others under it, so there can be any number, and a client,
+## whose copies all live under the scene's own, need not have it.
 ##
 ## A client never bakes or spawns: its monsters are the host's, copied. As a
 ## client's session starts its solo packs go (EnemySync frees them); once it
@@ -105,6 +104,8 @@ func _init() -> void:
 
 func _enter_tree() -> void:
 	_suit_world_kind()
+	# A place's is part of a level with a follower of its own: two move it twice.
+	top_level = site_nav != null
 	if not get_children().any(func(child: Node) -> bool: return child is OriginShiftFollower):
 		var follower: OriginShiftFollower = OriginShiftFollower.new()
 		follower.name = "OriginShiftFollower"
@@ -148,12 +149,13 @@ func _physics_process(delta: float) -> void:
 
 ## The dens in den-index order: the Node3Ds in den_group, sorted by name.
 func get_dens() -> Array[Node3D]:
-	var dens: Array[Node3D] = []
-	for node: Node in get_tree().get_nodes_in_group(den_group):
-		if node is Node3D:
-			dens.append(node)
-	dens.sort_custom(func(a: Node3D, b: Node3D) -> bool: return String(a.name) < String(b.name))
-	return dens
+	return _packs.dens()
+
+
+## Den `den_index`; null for none.
+func get_den(den_index: int) -> Node3D:
+	var dens: Array[Node3D] = get_dens()
+	return dens[den_index] if den_index >= 0 and den_index < dens.size() else null
 
 
 ## Host: the monsters of den `den_index`'s pack still here and alive.
@@ -196,9 +198,9 @@ func _start_bake() -> void:
 			return
 		baker.start_prepared(site_nav)
 		return
-	var source: Node3D = null
-	if not nav_source.is_empty():
-		source = get_node_or_null(nav_source) as Node3D
+	if nav_source.is_empty():
+		return
+	var source: Node3D = get_node_or_null(nav_source) as Node3D
 	if source != null:
 		var bounds: AABB = nav_bounds if nav_bounds.has_volume() else baker.settings.default_bounds
 		baker.start(source, bounds)

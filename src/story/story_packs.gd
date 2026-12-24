@@ -43,7 +43,9 @@ var report: Callable = _tell_story
 ## Takes a number, returns what became of that animal so far.
 var status_of: Callable = _ask_story
 ## Where the animals live; left null, wherever EnemySync puts monsters.
-var packs: MonsterPacks
+@export var packs: MonsterPacks
+## The den of each that has one to itself, by number (StoryStandingPack).
+var dens: Dictionary[int, int] = {}
 
 var _waiting: Array[PackCue] = []
 ## The called animals that are here and not dead.
@@ -54,7 +56,7 @@ var _last_busy: float = 0.0
 ## While send_home_all() is at it.
 var _sending_home: bool = false
 var _look_in: float = 0.0
-var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _answer: PackCueAnswer = PackCueAnswer.new(self)
 
 
 func _init() -> void:
@@ -88,10 +90,10 @@ func _physics_process(delta: float) -> void:
 		_last_busy = _clock
 
 
-## Host: the animals `roster_numbers` of den `den_index` heard something at
-## `ring_position` (canonical), and come `delay` s from now, with
-## `health_share` of their health (0 to 1). Those killed, or on their way
-## already, are left out.
+## Host: the animals `roster_numbers` of den `den_index` (each of its own,
+## when `dens` knows it) heard something at `ring_position` (canonical), and
+## come `delay` s from now, with `health_share` of their health (0 to 1).
+## Those killed, or on their way already, are left out.
 func call_pack(
 	den_index: int, ring_position: Vector3, roster_numbers: PackedInt32Array,
 	health_share: float = 1.0, delay: float = 0.0
@@ -101,7 +103,8 @@ func call_pack(
 			continue
 		if status_of.call(number) != KILLED:
 			_waiting.append(PackCue.new(
-				number, den_index, ring_position, clampf(health_share, LEAST_SHARE, 1.0), _clock + delay
+				number, dens.get(number, den_index), ring_position,
+				clampf(health_share, LEAST_SHARE, 1.0), _clock + delay
 			))
 
 
@@ -201,48 +204,11 @@ func _call_next(alone: bool) -> void:
 		if alone and not is_up and _busy_count() >= settings.most_at_once_alone:
 			continue
 		if monster == null:
-			_bring_in(cue)
-		elif not _rouse(monster, cue):
+			_answer.bring_in(cue, _container())
+		elif not _answer.rouse(monster, cue, _container()):
 			continue
 		_waiting.erase(cue)
 		return
-
-
-## Whether `monster`, still in the yard, could answer `cue` now: a beaten one
-## not while it is being knocked about or lying down (YieldState.rouse).
-func _rouse(monster: Monster, cue: PackCue) -> bool:
-	if not monster.has_given_up():
-		if monster.state == MonsterStateId.Id.ROAM:
-			_send(monster, cue)
-		return true
-	if not YieldState.rouse(monster, cue.heard_by(monster, _rng)):
-		return false
-	var health: float = monster.archetype.max_health * cue.health_share
-	_container().enemy_sync().set_health(monster, health)
-	report.call(cue.number, MET)
-	return true
-
-
-func _bring_in(cue: PackCue) -> void:
-	var container: MonsterPacks = _container()
-	var at: Vector3 = _watch().place_for(cue.den_index, cue.ring_position)
-	if not at.is_finite():
-		push_warning("Animal %d has no way to %s" % [cue.number, cue.ring_position])
-		return
-	var facing: float = MonsterMotor.yaw_of(cue.ring_position - at)
-	var health: float = container.archetype.max_health * cue.health_share
-	var monster: Monster = container.spawn_here(cue.den_index, at, facing, cue.number, health)
-	if monster == null:
-		return
-	adopt(cue.number, monster)
-	_send(monster, cue)
-	report.call(cue.number, MET)
-
-
-## `monster`, called by `cue`, goes to look into what it heard.
-func _send(monster: Monster, cue: PackCue) -> void:
-	var heard_at: Vector3 = cue.heard_by(monster, _rng)
-	monster.set_state(MonsterStateId.Id.INVESTIGATE, heard_at, Percept.Kind.THREAT)
 
 
 ## How many are up: neither beaten nor back at rest for calm_seconds.

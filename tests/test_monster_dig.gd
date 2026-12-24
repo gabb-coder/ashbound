@@ -11,6 +11,8 @@ const HALF: Vector2 = Vector2(7.0, 4.5)
 const YARD: Array[Vector2] = [Vector2(-10, -4), Vector2(-3, -9), Vector2(3, -2)]
 
 var _dig_seconds: float
+## How long it has been playing, by the ticks, s.
+var _played: float = 100.0
 
 
 func before_each() -> void:
@@ -20,7 +22,16 @@ func before_each() -> void:
 
 func after_each() -> void:
 	kind.dig.dig_seconds = _dig_seconds
+	NetManager.clock.reset()
 	super()
+
+
+## The session's clock goes with the ticks, however slow the computer is.
+func _physics_process(_delta: float) -> void:
+	_played += 1.0 / 60.0
+	var now: float = NetManager.local_time()
+	NetManager.clock.reset()
+	NetManager.clock.add_answer(now, _played, now)
 
 
 func test_strokes_come_in_bursts_paw_after_paw() -> void:
@@ -78,7 +89,61 @@ func test_it_goes_on_while_it_rings_and_then_goes_home() -> void:
 	await pass_time(2.0)
 	assert_eq(pack[0].state, Id.DIG, "each ring starts its time again")
 	assert_eq(states_of(pack[0]).count(Id.INVESTIGATE), 1, "without starting over")
-	assert_true(await until(func() -> bool: return pack[0].state == Id.ROAM, 3.0), "then it goes")
+	assert_true(await until(func() -> bool: return _listening(pack) == 1, 3.0), "then it stops")
+	assert_true(await until(func() -> bool: return pack[0].state == Id.ROAM, 5.0), "and goes")
+
+
+## Each has the wind's roof and somebody's ring at the same wall: the ring
+## holds it for longer, and the roof never cuts that short.
+func test_the_roof_holds_it_for_less_than_a_players_ring() -> void:
+	assert_eq(kind.dig.seconds_after(&"impact_tin"), 25.0)
+	assert_eq(kind.dig.seconds_after(&"impact_tin_roof"), 5.0)
+	kind.dig.dig_seconds = 9.0
+	var pack: Array[Monster] = [blind(BARN + Vector2(12, 0))]
+	await pass_time(0.3)
+	_ring(Vector2(HALF.x, 0.0), &"impact_tin_roof")
+	var roof: float = await _time_digging(pack)
+	assert_almost_eq(roof, 5.0, 0.2)
+	_ring(Vector2(HALF.x, 0.0), &"impact_tin")
+	assert_true(await until(func() -> bool: return _digging(pack) == 1, 1.0), "at once, from listening")
+	await pass_time(1.0)
+	_ring(Vector2(HALF.x, 0.0), &"impact_tin_roof")
+	assert_almost_eq(1.0 + await _time_digging(pack), 9.0, 0.2)
+
+
+## Somebody walks where it could just not be heard any other time.
+func test_it_listens_harder_when_it_has_just_stopped() -> void:
+	kind.dig.linger[&"impact_tin_roof"] = 1.0
+	var pack: Array[Monster] = [blind(BARN + Vector2(12, 0))]
+	await pass_time(0.3)
+	_ring(Vector2(HALF.x, 0.0), &"impact_tin_roof")
+	assert_true(await until(func() -> bool: return _digging(pack) == 1, 10.0), "it digs")
+	var step: Callable = func() -> void:
+		sound(&"footstep_dirt", 14.0, offset_of(pack[0]) + Vector2(31.0, 0))
+	step.call()
+	await pass_time(0.3)
+	assert_eq(_digging(pack), 1, "it hears no steps as it digs")
+	assert_true(await until(func() -> bool: return _listening(pack) == 1, 3.0), "it stops")
+	await pass_time(0.5)
+	step.call()
+	await pass_time(0.3)
+	assert_eq(pack[0].state, Id.INVESTIGATE, "a step %.0f m off" % 31.0)
+	kind.dig.linger[&"impact_tin_roof"] = 5.0
+	pack[0].set_state(Id.ROAM)
+	await pass_time(0.3)
+	step.call()
+	await pass_time(0.3)
+	assert_eq(pack[0].state, Id.ROAM, "not at any other time")
+
+
+## Tin that rang high up: it digs at the wall on its own side.
+func test_what_rang_overhead_brings_it_to_the_nearest_side() -> void:
+	set_fast(true)
+	var monster: Monster = blind(BARN + Vector2(-9, 12))
+	await pass_time(0.3)
+	sound(&"impact_tin", 120.0, BARN + Vector2(HALF.x - 1.0, 0), 4.5)
+	assert_true(await until(func() -> bool: return _digging([monster]) == 1, 15.0), "it digs")
+	assert_almost_eq(offset_of(monster).y, BARN.y + HALF.y + kind.dig.stand_off, kind.dig.ground_slack)
 
 
 func test_shots_do_not_take_it_off_and_a_player_close_by_does() -> void:
@@ -112,9 +177,13 @@ func test_there_is_room_for_many_round_the_barn() -> void:
 			var place: Vector3 = DigPlaces.pick(brain, at)
 			if not place.is_finite():
 				break
+			for taken: Vector3 in others.map(func(one: Monster) -> Vector3: return one.state_param):
+				assert_gt(place.distance_to(taken), kind.dig.spacing * 0.8, "no two on one spot")
 			var other: Monster = farm.spawn_here(-1, place, 0.0)
 			other.set_state(Id.DIG, place, MonsterStateId.DIG_GOING)
 			others.append(other)
+			# Who is there is worked out once a tick.
+			await get_tree().physics_frame
 		counts.append(others.size())
 		for other: Monster in others:
 			other.free()
@@ -130,9 +199,23 @@ func test_every_stroke_is_heard_once_and_calls_nobody() -> void:
 		if set_ == kind.dig.sound:
 			heard.append(monster.pose_time - monster.state_started_at)
 	EventBus.noise_made.connect(listen)
+	var puffs: Array[Node] = []
+	var look: Callable = func(node: Node) -> void:
+		if node is ImpactBurst:
+			puffs.append(node)
+	get_tree().node_added.connect(look)
+	var camera: Camera3D = autofree(Camera3D.new())
+	add_child(camera)
+	camera.make_current()
+	camera.global_position = monster.global_position + Vector3.UP * 5.0
 	var wall: Vector3 = TestFarm.ground_at(BARN + Vector2(HALF.x, 0))
 	monster.set_state(Id.DIG, wall, MonsterStateId.DIG_DIGGING)
 	await pass_time(4.0)
+	assert_eq(puffs.size(), heard.size(), "each throws up dust")
+	camera.global_position = monster.global_position + Vector3.UP * (kind.dig.dust_within + 5.0)
+	await pass_time(2.0)
+	assert_gt(heard.size(), puffs.size(), "but not for somebody so far off")
+	get_tree().node_added.disconnect(look)
 	EventBus.noise_made.disconnect(listen)
 	var t: float = monster.pose_time - monster.state_started_at
 	assert_almost_eq(heard.size(), DigMotion.struck_by(kind.dig, t), 1)
@@ -153,5 +236,22 @@ func _digging(pack: Array[Monster]) -> int:
 	).size()
 
 
-func _ring(offset: Vector2) -> void:
-	sound(&"impact_tin", 120.0, BARN + offset, 1.5)
+func _listening(pack: Array[Monster]) -> int:
+	return pack.filter(func(monster: Monster) -> bool:
+		return monster.state == Id.DIG and monster.state_aux == MonsterStateId.DIG_LISTENING
+	).size()
+
+
+## How long the first of `pack` digs from when it next does, s.
+func _time_digging(pack: Array[Monster]) -> float:
+	if not await until(func() -> bool: return _digging(pack) == 1, 10.0):
+		return INF
+	var ticks: int = 0
+	while _digging(pack) == 1 and ticks < 1800:
+		ticks += 1
+		await get_tree().physics_frame
+	return ticks / 60.0
+
+
+func _ring(offset: Vector2, id: StringName = &"impact_tin") -> void:
+	sound(id, 120.0, BARN + offset, 1.5)

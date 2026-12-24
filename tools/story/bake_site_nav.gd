@@ -14,12 +14,12 @@ extends SceneTree
 ## the land or default_nav_bake.tres change; a test compares
 ## SiteNav.source_hash.
 
-const SETTINGS: String = "res://src/world/default_nav_bake.tres"
-const TERRAIN: String = "res://src/world/default_terrain.tres"
+const BAKING: String = "res://tools/story/site_nav_baking.gd"
 
 
 func _initialize() -> void:
-	# The autoloads the scripts of a place name are there from the next frame.
+	# The autoloads the scripts of a place name are there from the next frame:
+	# nothing that names one may be loaded, or named here, before.
 	await process_frame
 	var given: Dictionary[String, String] = {}
 	for argument: String in OS.get_cmdline_user_args():
@@ -29,30 +29,4 @@ func _initialize() -> void:
 		printerr("Needs --at=X,Z, --sites=res://....tres or --seed=N, and --out=res://....res")
 		quit(1)
 		return
-	quit(_bake(given))
-
-
-func _bake(given: Dictionary[String, String]) -> int:
-	var sites: SiteLayout = load(given["--sites"]) if given.has("--sites") else null
-	var ground_seed: int = sites.world_seed if sites != null else int(given["--seed"])
-	var land: TerrainGenerator = TerrainGenerator.new(load(TERRAIN), ground_seed, sites)
-	var at: PackedFloat64Array = given["--at"].split_floats(",")
-	var middle: Vector3 = Vector3(at[0], land.ground_height(at[0], at[1]), at[1])
-	var solids: Node3D = null
-	if given.has("--scene"):
-		solids = (load(given["--scene"]) as PackedScene).instantiate()
-		root.add_child(solids)
-	var started: int = Time.get_ticks_msec()
-	var made: SiteNav = load("res://tools/story/site_nav_baking.gd").bake(
-		land, middle, int(given.get("--half", "80")), solids, load(SETTINGS)
-	)
-	DirAccess.make_dir_recursive_absolute(given["--out"].get_base_dir())
-	var error: int = ResourceSaver.save(made, given["--out"], ResourceSaver.FLAG_COMPRESS)
-	print("site_nav: %d polygons, %d corners, %d ms, %d bytes, hash %d, error %d" % [
-		made.mesh.get_polygon_count(), made.mesh.get_vertices().size(),
-		Time.get_ticks_msec() - started, FileAccess.get_file_as_bytes(given["--out"]).size(),
-		made.source_hash, error,
-	])
-	if solids != null:
-		solids.free()
-	return error
+	quit(load(BAKING).bake_as_asked(given, root))

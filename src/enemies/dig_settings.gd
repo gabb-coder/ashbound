@@ -18,25 +18,52 @@ extends Resource
 @export var wall_reach: float = 4.0
 @export var probe_height: float = 0.5
 @export var most_lean: float = 25.0
+## What rang more than this high up rang overhead: it then looks for its wall
+## up to this far from there towards itself, m.
+@export var overhead: float = 3.0
+@export var overhead_aside: float = 6.0
 ## It tries this many places to each side of the nearest one.
 @export var places_a_side: int = 4
+## Where the wall is full it goes on round the corner, from this far behind
+## the first one's face, m.
+@export var corner_depth: float = 1.0
+## It cannot get by nearer than this to another at work, m.
+@export var shoulder_room: float = 1.1
+## It passes behind one at work this far from where that one stands, m.
+@export var pass_behind: float = 2.4
 ## A place this far off ground it can walk is none, m.
 @export var ground_slack: float = 0.35
 ## It digs no further than this from its place, along the wall, m.
 @export var place_slack: float = 0.2
 
 @export_group("Time")
-## It goes on for this long after what drew it was last heard, s.
+## It goes on for this long after what drew it was last heard, s; and for as
+## long as this has it after a sound whose set is named here (SoundSet.id).
 @export var dig_seconds: float = 25.0
+@export var linger: Dictionary[StringName, float] = {}
 ## Another ring within this far of where it digs is the same wall, m.
 @export var same_wall: float = 9.0
 ## It gives up on a place it has not got to in this long, s.
 @export var going_seconds: float = 20.0
+## It looks for another once it has got no further than this, m, in so long, s.
+@export var held_up_within: float = 0.4
+@export var held_up_seconds: float = 2.0
 ## It runs to this far short of its place, m, then steps up to it and squares
 ## up to the wall at this pace, m/s, taking at most this long over each, s.
 @export var run_up: float = 0.7
 @export var settle_speed: float = 1.2
 @export var settle_seconds: float = 1.5
+
+@export_group("Listening")
+## When it stops it lifts its head and stands listening for this long, s, and
+## hears so many times as far as at any other time, ×.
+@export var listen_seconds: float = 4.0
+@export var listen_hearing: float = 1.5
+## How far it lifts its head for it, m; how far it turns it to either side,
+## degrees, and how long it takes from one side to the other and back, s.
+@export var listen_head_rise: float = 0.1
+@export var listen_sweep: float = 42.0
+@export var listen_sweep_seconds: float = 2.6
 
 @export_group("Strokes")
 ## Quick, and careful: this many strokes of the forepaws in turn, each this
@@ -67,3 +94,18 @@ extends Resource
 ## A stroke raking the wall, from where it digs.
 @export var sound: SoundSet
 @export_range(0.0, 1.0) var loudness: float = 0.8
+
+@export_group("Dust")
+## What a stroke throws up at the foot of the wall, an ImpactBurst; none
+## without. How much of it, 0 to 1.
+@export var dust: PackedScene
+@export_range(0.0, 1.0) var dust_share: float = 0.7
+## How far out from the wall it comes up, m.
+@export var dust_out: float = 0.3
+## Nobody further off than this sees it, so it is left out, m.
+@export var dust_within: float = 60.0
+
+
+## How long it goes on after a sound of set `sound_id`, s.
+func seconds_after(sound_id: StringName) -> float:
+	return linger.get(sound_id, dig_seconds)

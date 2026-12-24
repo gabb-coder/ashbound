@@ -38,6 +38,7 @@ func tick(brain: MonsterBrain, delta: float) -> void:
 		if lead != null and lead.kind >= _kind:
 			_point = _leashed(brain, lead.position)
 			_kind = lead.kind
+			brain.digs_for = maxf(brain.digs_for, _digs_for(brain, lead))
 	if brain.now() < _moves_at:
 		return
 	var off: Vector3 = _point - brain.position

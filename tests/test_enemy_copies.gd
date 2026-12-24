@@ -204,7 +204,7 @@ func test_a_container_put_back_makes_the_copies_it_was_held_whole() -> void:
 	var copy: Monster = _client_sync.get_monster(COPY_ID)
 	assert_not_null(copy, "made")
 	assert_eq(copy.damageable.health, 0.0, "with its health")
-	assert_eq(copy._queue.size(), 1, "and its state, waiting for the view")
+	assert_eq(copy._replica.waiting_count(), 1, "and its state, waiting for the view")
 	assert_true(_hitboxes_off(copy), "a corpse")
 
 

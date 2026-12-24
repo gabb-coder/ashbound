@@ -58,8 +58,13 @@ var percepts: Array[Percept] = []
 var deciding: bool = true
 ## The player it howls at and hunts; 0 for none.
 var quarry: int = 0
-## Its den, canonical (else where it first thought); INF until then.
+## How long it is to dig at what it is looking into, s (DigSettings); 0 when
+## that is nothing it digs at.
+var digs_for: float = 0.0
+## Its den (else where it first thought), and where it lies down when it is
+## beaten (INF: somewhere round home), canonical; INF until it thinks.
 var home: Vector3 = Vector3.INF
+var bed: Vector3 = Vector3.INF
 ## Its own generator, seeded with the monster's id: pauses, wander and
 ## search points.
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -198,10 +203,9 @@ func begin_attack(attack_index: int, peer: int) -> bool:
 ## The first time it thinks: its den's coordinator, its home, its steering.
 func _start(container: MonsterPacks) -> void:
 	coordinator = container.minds.coordinator_for(monster.den_index)
-	var dens: Array[Node3D] = container.get_dens()
-	var den: int = monster.den_index
-	var at_den: bool = den >= 0 and den < dens.size()
-	home = WorldOrigin.to_world(dens[den].global_position) if at_den else monster.get_world_position()
+	var den: Node3D = container.get_den(monster.den_index)
+	home = WorldOrigin.to_world(den.global_position) if den != null else monster.get_world_position()
+	bed = DenPacks.bed_of(den)
 	steering = MonsterSteering.new(monster, settings, coordinator, container.baker, _state_look)
 	steering.home = home
 

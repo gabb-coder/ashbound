@@ -11,12 +11,14 @@ extends RefCounted
 ## windup called off), STAGGER how hard (STAGGER_LIGHT or STAGGER_HEAVY),
 ## YIELD whether it is on its way home (YIELD_WALKING), has lain down there
 ## (YIELD_LYING), or is getting up again, roused (YIELD_RISING), DIG whether
-## it is on its way to its place (DIG_GOING) or digs there (DIG_DIGGING).
+## it is on its way to its place (DIG_GOING), digs there (DIG_DIGGING) or has
+## stopped and stands there listening (DIG_LISTENING).
 ## Param: WINDUP the way to the victim as it began, STRIKE and RECOVER the
 ## way it struck (flat unit vectors, canonical), STAGGER the way the round
 ## that staggered it was going, in the root's space, YIELD_RISING the point it
 ## will then look into (canonical), DIG_GOING where it will stand and
-## DIG_DIGGING the foot of the wall in front of it (canonical).
+## DIG_DIGGING and DIG_LISTENING the foot of the wall in front of it
+## (canonical).
 
 enum Id { ROAM, INVESTIGATE, SEARCH, HOWL, HUNT, WINDUP, STRIKE, RECOVER, STAGGER, DEAD, YIELD, DIG }
 
@@ -32,6 +34,8 @@ const SNIFF_PAUSE: float = 1.0
 const YIELD_WALKING: int = 0
 const YIELD_LYING: int = 1
 const YIELD_RISING: int = 2
-## DIG's aux while it goes to its place along the wall, and digs there.
+## DIG's aux while it goes to its place along the wall, digs there, and
+## listens once it has stopped.
 const DIG_GOING: int = 0
 const DIG_DIGGING: int = 1
+const DIG_LISTENING: int = 2

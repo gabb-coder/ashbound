@@ -1,8 +1,8 @@
 class_name YieldState
 extends MonsterState
 ## YIELD: it has had enough. It hunts nobody and heeds nothing it hears or
-## sees: it walks home at yield_speed, head low and lame, to a spot of its
-## own within yield_rest_radius of its den, and lies down there (aux
+## sees: it walks home at yield_speed, head low and lame, to its den's bed, or
+## a spot of its own within yield_rest_radius of the den, and lies down (aux
 ## YIELD_LYING, told to every peer); with no way home it lies down where it
 ## is. It can still be hurt and killed. A hit that would stagger it does, and
 ## then it goes on home: that it gave up is kept on the monster
@@ -109,8 +109,11 @@ static func _has_had_enough(brain: MonsterBrain) -> bool:
 	return brain.monster.damageable.health <= archetype.max_health * share
 
 
-## The ground it lies down on: its own place round the den, or the den.
+## The ground it lies down on: its den's bed (DenPacks.bed_of), else its
+## own place round the den, or the den.
 func _bed_of(brain: MonsterBrain) -> Vector3:
+	if brain.bed.is_finite():
+		return brain.steering.ground_point(brain.bed)
 	var bearing: float = fposmod(float(brain.id % 1024) * APART, TAU)
 	var out: Vector3 = Vector3(sin(bearing), 0.0, cos(bearing)) * brain.archetype.yield_rest_radius
 	var ground: Vector3 = brain.steering.ground_point(brain.home + out)

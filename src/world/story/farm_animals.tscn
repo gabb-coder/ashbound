@@ -1,4 +1,53 @@
-[gd_scene format=3]
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/enemies/monster_packs.gd" id="1_packs"]
+[ext_resource type="Resource" path="res://src/enemies/archetypes/fetcher_blind.tres" id="2_blind"]
+[ext_resource type="Resource" path="res://assets/story/nav/cold_acre.res" id="3_nav"]
+[ext_resource type="Script" path="res://src/story/story_packs.gd" id="4_animals"]
+[ext_resource type="Script" path="res://src/story/story_standing_pack.gd" id="5_standing"]
+[ext_resource type="Script" path="res://src/story/standing_pack_settings.gd" id="6_settings"]
+
+[sub_resource type="Resource" id="Settings_standing"]
+script = ExtResource("6_settings")
 
 [node name="FarmAnimals" type="Node3D"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -620, 14, -600)
+editor_description = "Dimity, Sexton and Plum (7, 8, 9 of the FetcherRoster): the blind fetchers of Cold Acre, x east, z south from the farm's middle. Each of Spots is where one of them stands, facing as it does, and its Bed where it lies down once it is beaten, behind the byre. None is there before the story's director starts Standing. Their map is baked (tools/story/bake_site_nav.gd)."
+
+[node name="Spots" type="Node3D" parent="."]
+
+[node name="Spot7" type="Marker3D" parent="Spots" groups=["farm_dens"]]
+transform = Transform3D(-0.514496, 0, 0.857493, 0, 1, 0, -0.857493, 0, -0.514496, -9.5, 0, -7.5)
+
+[node name="Bed" type="Marker3D" parent="Spots/Spot7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.8281, 0, 11.0788)
+
+[node name="Spot8" type="Marker3D" parent="Spots" groups=["farm_dens"]]
+transform = Transform3D(-0.33035, 0, 0.943858, 0, 1, 0, -0.943858, 0, -0.33035, -3, 0, -12)
+
+[node name="Bed" type="Marker3D" parent="Spots/Spot8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.6671, 0, 3.9359)
+
+[node name="Spot9" type="Marker3D" parent="Spots" groups=["farm_dens"]]
+transform = Transform3D(-0.928477, 0, 0.371391, 0, 1, 0, -0.371391, 0, -0.928477, -3, 0, -1)
+
+[node name="Bed" type="Marker3D" parent="Spots/Spot9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8336, 0, 22.4691)
+
+[node name="Farm" type="Node3D" parent="."]
+script = ExtResource("1_packs")
+den_group = &"farm_dens"
+archetype = ExtResource("2_blind")
+automatic = false
+site_nav = ExtResource("3_nav")
+
+[node name="Animals" type="Node" parent="." node_paths=PackedStringArray("packs")]
+script = ExtResource("4_animals")
+site = &"farm"
+packs = NodePath("../Farm")
+
+[node name="Standing" type="Node" parent="." node_paths=PackedStringArray("animals")]
+script = ExtResource("5_standing")
+numbers = PackedInt32Array(7, 8, 9)
+settings = SubResource("Settings_standing")
+animals = NodePath("../Animals")

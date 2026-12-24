@@ -6,6 +6,10 @@ extends RefCounted
 ## monster's network id, so a monster misplaces the same sounds the same way
 ## every run. Pure: times are the host's tick stamps, s; positions canonical.
 
+## How many times as far as at rest it hears now, ×: more while the monster
+## stands listening for more (DigState).
+var keenness: float = 1.0
+
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 ## The sounds it heard within the last coalesce_seconds: set id, where
 ## (canonical) and when (s), oldest first.
