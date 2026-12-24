@@ -61,7 +61,7 @@ enable_shadows = true
 reflection_mask = 524287
 ambient_mode = 2
 ambient_color = Color(1, 0.8, 0.62, 1)
-ambient_color_energy = 0.27
+ambient_color_energy = 0.2
 
 [node name="Barn" type="Node3D" parent="." node_paths=PackedStringArray("solids", "loose")]
 script = ExtResource("17_barn")
