@@ -124,3 +124,14 @@ func test_what_the_fields_and_the_farm_may_stand_at() -> void:
 func test_each_chapter_begins_with_its_first_step() -> void:
 	for chapter: StringName in StoryState.FIRST_STEPS:
 		assert_eq(ChapterData.named(chapter).first_step().id, StoryState.FIRST_STEPS[chapter])
+
+
+## One that was forgotten there would begin with no step and no order.
+func test_every_chapter_there_is_has_its_first_step_here() -> void:
+	var chapters: PackedStringArray = []
+	for folder: String in DirAccess.get_directories_at("res://src/story/content"):
+		if ChapterData.named(folder) != null:
+			chapters.append(folder)
+	assert_gt(chapters.size(), 1)
+	for chapter: String in chapters:
+		assert_has(StoryState.FIRST_STEPS, StringName(chapter))
