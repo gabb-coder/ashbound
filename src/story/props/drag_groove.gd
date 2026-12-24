@@ -3,7 +3,8 @@ extends Node3D
 ## The mark somebody leaves being dragged over ash: a shallow trough with a
 ## ridge down each side, laid on the ground as it is made, and dust off the
 ## heels while they move. It is made in pieces, of which only the newest ever
-## changes, so a long one costs no more to add to than a short one.
+## changes, so a long one costs no more to add to than a short one. One that is
+## there already is laid whole (lay).
 
 const WIDTH: float = 0.62
 ## How far apart its cross-sections are, m, and how far it lies above the
@@ -122,6 +123,34 @@ func stop() -> void:
 	_sides.clear()
 	_rows_before = 0
 	_piece = null
+
+
+## A whole mark at once, along `points` on the ground (along() makes them), in
+## this node's own space. No dust: nobody is being dragged now.
+func lay(points: PackedVector3Array) -> void:
+	stop()
+	for index: int in points.size():
+		if _points.size() == PIECE_ROWS:
+			_rebuild()
+			_begin_piece()
+		var step: Vector3 = points[maxi(index, 1)] - points[maxi(index, 1) - 1]
+		step.y = 0.0
+		_points.append(points[index])
+		_sides.append(step.normalized().cross(Vector3.UP))
+	if _points.size() > 1:
+		_rebuild()
+	stop()
+
+
+## The points of a mark for lay(), straight from `from` to `to`. `height_at`:
+## (x: float, z: float) -> float, how high the ground is there.
+static func along(from: Vector3, to: Vector3, height_at: Callable) -> PackedVector3Array:
+	var points: PackedVector3Array = PackedVector3Array()
+	var steps: int = maxi(ceili(Vector2(to.x - from.x, to.z - from.z).length() / SPACING), 1)
+	for step: int in steps + 1:
+		var at: Vector3 = from.lerp(to, float(step) / steps)
+		points.append(Vector3(at.x, height_at.call(at.x, at.z), at.z))
+	return points
 
 
 ## The meshes the marks are made of, oldest first.

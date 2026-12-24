@@ -6,14 +6,16 @@ extends RefCounted
 ## /root/Story.
 ##
 ## Every key is flat. Known ones: `chapter`, `step`, `checkpoint`;
-## `vent.<id>` (LID_*) and `vent.<id>.packed` (0 to 1); `peg` (up, down);
-## `fetcher.<1..20>` (unmet, met, home, killed); the counts `knocked.<name>`
-## and `crew.fallen`; and moments on the session clock, which end in `.at`.
-## Others may be added freely.
+## `vent.<id>` (LID_*) and `vent.<id>.packed` (0 to 1); `peg` and, in the
+## fields, `man.<name>` (up, down), with `man.<name>.packed` for how far one
+## has been raised (0 to 1); `note.tag` (unread, read); `coat` (unseen, seen);
+## `tin` (silent, rung); `fetcher.<1..20>` (unmet, met, home, killed); the
+## counts `knocked.<name>` and `crew.fallen`; and moments on the session clock,
+## which end in `.at`. Others may be added freely.
 
 ## Raised when the story changes so that an older copy of its state, or a
 ## peer with an older build, can no longer go on with it.
-const CONTENT_VERSION: int = 1
+const CONTENT_VERSION: int = 2
 
 const CHAPTER: StringName = &"chapter"
 const STEP: StringName = &"step"
@@ -25,7 +27,9 @@ const LID_SET: StringName = &"set"
 const LID_LIDDED: StringName = &"lidded"
 
 ## The step each chapter begins with, so that players start in its place.
-const FIRST_STEPS: Dictionary[StringName, StringName] = {&"ch1": &"walk_in"}
+const FIRST_STEPS: Dictionary[StringName, StringName] = {
+	&"ch1": &"walk_in", &"ch2": &"walk_out",
+}
 const FETCHER_COUNT: int = 20
 
 ## Bounds on what is taken in from outside (a message, later a save).
@@ -41,6 +45,10 @@ const ALLOWED_NAMES: Dictionary[String, Array] = {
 	"vent": [LID_OPEN, LID_SET, LID_LIDDED],
 	"fetcher": [&"unmet", &"met", &"home", &"killed"],
 	"peg": [&"up", &"down"],
+	"man": [&"up", &"down"],
+	"note": [&"unread", &"read"],
+	"coat": [&"unseen", &"seen"],
+	"tin": [&"silent", &"rung"],
 }
 const COUNT_STARTS: Array[String] = ["knocked", "crew"]
 

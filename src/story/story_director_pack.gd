@@ -4,6 +4,10 @@ extends Resource
 
 ## The StoryCue that calls them.
 @export var cue: StringName = &""
+## Where they live: the StoryPacks with this `site`. Empty for the yard's.
+@export var site: StringName = &""
+## The den of that site's they come from; -1: as the FetcherRoster has it.
+@export var den: int = -1
 ## The place they heard something at.
 @export var place: StringName = &""
 ## Which of the FetcherRoster's animals, all of one den.

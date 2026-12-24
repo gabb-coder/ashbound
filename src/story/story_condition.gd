@@ -27,6 +27,9 @@ enum Kind {
 	ANY_OF,
 	## The cue `key` fired at least `amount` seconds ago.
 	CUE_SECONDS,
+	## Every living player is more than `amount` metres from the place `key`.
+	## Not met while nobody lives, nor while nothing is known of the place.
+	ALL_FAR,
 }
 
 @export var kind: Kind = Kind.FLAG_IS
@@ -67,6 +70,8 @@ func is_met(state: StoryState, facts: StoryFacts) -> bool:
 			return _any_met(state, facts)
 		Kind.CUE_SECONDS:
 			return _cue_fired_for(state, facts)
+		Kind.ALL_FAR:
+			return facts.near.has(key) and facts.near[key] > amount
 	return false
 
 

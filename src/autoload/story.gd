@@ -93,7 +93,7 @@ func has_hands_full(peer_id: int) -> bool:
 ## Returns whether it will.
 func start_story(chapter: StringName = &"ch1") -> bool:
 	host_left_card = false
-	return _load(GameState.WorldKind.STORY, StoryState.new_story(chapter), [], true)
+	return _load(GameState.WorldKind.STORY, StoryChapters.prepared(chapter), [], true)
 
 
 ## Goes on from `saved`, whose moments are forgotten, as start_story().

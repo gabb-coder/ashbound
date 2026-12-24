@@ -5,7 +5,6 @@ extends Control
 ## what it adds to the yard. Free roam loads none of it.
 
 const PARTS_SCENE: String = "res://src/ui/story/story_parts.tscn"
-const CHAPTER_PATH: String = "res://src/story/content/%s/chapter.tres"
 
 ## The HUD's own, on which the story marks where to go.
 @export var compass: HudCompass
@@ -21,12 +20,7 @@ func _ready() -> void:
 
 ## The chapter being played, or null.
 static func current_chapter() -> ChapterData:
-	var id: String = Story.state.flag(StoryState.CHAPTER)
-	var path: String = CHAPTER_PATH % id
-	# The name can come from another player's machine.
-	if not id.is_valid_ascii_identifier() or not ResourceLoader.exists(path):
-		return null
-	return load(path) as ChapterData
+	return ChapterData.named(Story.state.flag(StoryState.CHAPTER))
 
 
 ## What the story shows, or null in free roam.

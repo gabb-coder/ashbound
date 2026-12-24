@@ -22,6 +22,8 @@ extends Node
 ## those send_home_all() sends.
 signal gave_up(number: int)
 
+## Every place's animals are in it: the yard's, and those of each site.
+const GROUP: StringName = &"story_packs"
 ## What becomes of an animal (`fetcher.<number>` in the story's state).
 const MET: StringName = &"met"
 const HOME: StringName = &"home"
@@ -30,6 +32,9 @@ const STATE_KEY: String = "fetcher.%d"
 ## A called animal comes with this share of its health at the least.
 const LEAST_SHARE: float = 0.05
 
+## Where they live, for the story to call them by (StoryDirectorPack.site):
+## empty for the yard, &"farm" for Cold Acre.
+@export var site: StringName = &""
 @export var settings: PackCueSettings = preload("res://src/story/default_pack_cue.tres")
 
 ## Told of every animal (its number) that is met, home or killed, as it
@@ -50,6 +55,10 @@ var _last_busy: float = 0.0
 var _sending_home: bool = false
 var _look_in: float = 0.0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+
+
+func _init() -> void:
+	add_to_group(GROUP)
 
 
 func _exit_tree() -> void:

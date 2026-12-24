@@ -1,11 +1,17 @@
 class_name ChapterData
 extends Resource
 ## A chapter: its steps, the cues that can fire in any of them, and its
-## printed lines.
+## printed lines. Kept as `content/<id>/chapter.tres`.
+
+const PATH: String = "res://src/story/content/%s/chapter.tres"
 
 @export var id: StringName = &""
 ## Shown on the title card.
 @export var title: String = ""
+## The step whose beginning brings the title card up.
+@export var title_step: StringName = &""
+## Shown on black as the chapter begins, a line each. None: no black.
+@export var opening: PackedStringArray = PackedStringArray()
 ## Shown on the end card, a line each.
 @export var end_card: PackedStringArray = PackedStringArray()
 ## The least pause between two printed lines, s.
@@ -14,6 +20,27 @@ extends Resource
 @export var steps: Array[StoryStep] = []
 @export var cues: Array[StoryCue] = []
 @export var lines: Array[StoryLine] = []
+
+@export_group("Where and in what light")
+@export var places: ChapterPlaces
+## Null for the sandbox's own light.
+@export var look: Look
+
+@export_group("Between chapters")
+## The chapter the host may go on to from this one's end card. Empty: none.
+@export var next: StringName = &""
+## What the chapters before have left as they were, for a crew that starts
+## here: key to value (StoryState).
+@export var before: Dictionary = {}
+
+
+## The chapter called `chapter_id`, or null.
+static func named(chapter_id: String) -> ChapterData:
+	var path: String = PATH % chapter_id
+	# The name can come from another player's machine.
+	if not chapter_id.is_valid_ascii_identifier() or not ResourceLoader.exists(path):
+		return null
+	return load(path) as ChapterData
 
 
 func first_step() -> StoryStep:

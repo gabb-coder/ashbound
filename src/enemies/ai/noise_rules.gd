@@ -6,8 +6,9 @@ extends RefCounted
 ##
 ## By its set's id a sound is a packmate's call (call_ids), the pack's own
 ## noise and not listened to (ignore_prefixes, unless a call), a lure
-## (lure_prefixes), a threat (threat_prefixes) or a sound of someone about (everything else). A set
-## too slight to give anyone away (hearing_radius 0) is never heard.
+## (lure_prefixes), a threat (threat_prefixes) or a sound of someone about
+## (everything else). A set too slight to give anyone away (hearing_radius 0)
+## is never heard.
 
 
 ## The kind of percept `sound` is: CALL, THREAT, PRESENCE, or NONE for one

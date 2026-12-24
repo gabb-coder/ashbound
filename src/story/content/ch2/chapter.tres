@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="ChapterData" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://src/story/chapter_data.gd" id="1_chapter_data"]
+[ext_resource type="Script" path="res://src/story/story_step.gd" id="2_story_step"]
+[ext_resource type="Resource" path="res://src/story/content/ch2/places.tres" id="3_places"]
+[ext_resource type="Resource" path="res://src/world/looks/red_dusk.tres" id="4_look"]
+
+[sub_resource type="Resource" id="Step_walk_out"]
+script = ExtResource("2_story_step")
+id = &"walk_out"
+objective = "Follow the Standing Men uphill."
+target = &"man.two"
+next = &"fallen_man"
+
+[sub_resource type="Resource" id="Step_fallen_man"]
+script = ExtResource("2_story_step")
+id = &"fallen_man"
+objective = "Follow the Standing Men uphill."
+target = &"man.three"
+next = &"uphill"
+
+[sub_resource type="Resource" id="Step_uphill"]
+script = ExtResource("2_story_step")
+id = &"uphill"
+objective = "Go on to the farm."
+target = &"man.ledge"
+next = &"house"
+
+[sub_resource type="Resource" id="Step_house"]
+script = ExtResource("2_story_step")
+id = &"house"
+objective = "Search the house."
+target = &"hooks"
+next = &"tile_yard"
+
+[sub_resource type="Resource" id="Step_tile_yard"]
+script = ExtResource("2_story_step")
+id = &"tile_yard"
+objective = "See what lies in the yard."
+target = &"coat"
+next = &"marks"
+
+[sub_resource type="Resource" id="Step_marks"]
+script = ExtResource("2_story_step")
+id = &"marks"
+objective = "Follow the drag marks."
+target = &"man.tag"
+next = &"note"
+
+[sub_resource type="Resource" id="Step_note"]
+script = ExtResource("2_story_step")
+id = &"note"
+objective = "Wait for Pask."
+target = &"man.tag"
+next = &"wind"
+
+[sub_resource type="Resource" id="Step_wind"]
+script = ExtResource("2_story_step")
+id = &"wind"
+objective = "Follow the Standing Men on."
+target = &"man.on"
+next = &"end_card"
+
+[sub_resource type="Resource" id="Step_end_card"]
+script = ExtResource("2_story_step")
+id = &"end_card"
+
+[resource]
+script = ExtResource("1_chapter_data")
+id = &"ch2"
+title = "Cold Acre"
+title_step = &"fallen_man"
+opening = PackedStringArray("Three vents sealed.", "Lived here: 412.", "Accounted for: 0.")
+end_card = PackedStringArray("Cold Acre.", "Seen alive after the Fall: 5.", "Who is Captain?")
+steps = Array[ExtResource("2_story_step")]([SubResource("Step_walk_out"), SubResource("Step_fallen_man"), SubResource("Step_uphill"), SubResource("Step_house"), SubResource("Step_tile_yard"), SubResource("Step_marks"), SubResource("Step_note"), SubResource("Step_wind"), SubResource("Step_end_card")])
+places = ExtResource("3_places")
+look = ExtResource("4_look")
+before = {
+&"vent.two": &"lidded",
+&"vent.five": &"lidded",
+&"vent.six": &"lidded",
+&"vent.two.packed": 1.0,
+&"vent.five.packed": 1.0,
+&"vent.six.packed": 1.0
+}

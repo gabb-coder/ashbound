@@ -29,7 +29,7 @@ func test_it_survives_the_trip_through_a_message() -> void:
 	var story: StoryState = StoryState.new_story(&"ch1")
 	story.apply({
 		&"vent.two": StoryState.LID_SET, &"vent.two.packed": 0.4, &"stone.at": 12.5,
-		&"cue.clang": true, &"knocked.tam": 3, &"note": "a word", &"seen_at": Vector3(1.0, 2.0, 3.0),
+		&"cue.clang": true, &"knocked.tam": 3, &"scrap": "a word", &"seen_at": Vector3(1.0, 2.0, 3.0),
 	})
 	story.revision = 17
 	var bytes: PackedByteArray = var_to_bytes(story.to_dictionary())
@@ -106,3 +106,21 @@ func test_an_unfinished_lid_comes_off_and_keeps_its_progress() -> void:
 	assert_eq(story.flag(&"vent.two"), StoryState.LID_LIDDED)
 	assert_eq(story.flag(&"vent.five"), StoryState.LID_OPEN)
 	assert_eq(story.get_value(&"vent.five.packed"), 0.6)
+
+
+func test_what_the_fields_and_the_farm_may_stand_at() -> void:
+	for right: Array in [
+		[&"man.three", &"down"], [&"man.three.packed", 0.4], [&"note.tag", &"read"],
+		[&"coat", &"seen"], [&"tin", &"rung"],
+	]:
+		assert_true(StoryState.is_sound({right[0]: right[1]}), right[0])
+	for wrong: Array in [
+		[&"man.three", &"gone"], [&"man.three.packed", 1.5], [&"note.tag", 1],
+		[&"coat", &"read"], [&"tin", true],
+	]:
+		assert_false(StoryState.is_sound({wrong[0]: wrong[1]}), wrong[0])
+
+
+func test_each_chapter_begins_with_its_first_step() -> void:
+	for chapter: StringName in StoryState.FIRST_STEPS:
+		assert_eq(ChapterData.named(chapter).first_step().id, StoryState.FIRST_STEPS[chapter])

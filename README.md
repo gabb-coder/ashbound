@@ -387,16 +387,6 @@ tests/manual/story_smoke.sh
 LAG=120 JITTER=40 LOSS=10 tests/manual/story_smoke.sh
 ```
 
-The way round the story's valley (yard, farm, kennels, High Ear and home,
-3 km) on foot, past plain boxes where nothing is built yet: how long each leg
-takes, whether one gets stuck, and whether there is ground all the way and
-the host lets a guest walk it (`guest`, 10 minutes in real time):
-
-```bash
-tests/manual/valley_walk.sh
-LAG=120 JITTER=40 LOSS=10 tests/manual/valley_walk.sh guest
-```
-
 The monsters' sounds, recorded as the game mixes them three metres off and
 measured: a breath, a walk, each attack, the huff, the howl, a stagger, a
 death and the corpse sinking are each heard, and each breath in before an

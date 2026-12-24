@@ -119,3 +119,12 @@ func test_a_cues_age_counts_only_once_it_has_fired() -> void:
 	assert_true(_is_met(condition))
 	_state.forget_moments()
 	assert_false(_is_met(condition), "its moment was forgotten")
+
+
+func test_everyone_is_far_only_when_the_nearest_is() -> void:
+	var condition: StoryCondition = _make(StoryCondition.Kind.ALL_FAR, &"farm", 130.0)
+	assert_false(_is_met(condition), "nobody lives, or there is no such place")
+	_facts.near[&"farm"] = 130.0
+	assert_false(_is_met(condition))
+	_facts.near[&"farm"] = 130.1
+	assert_true(_is_met(condition))

@@ -4,12 +4,11 @@ extends GutTest
 ## it for is there. When a place in it is moved on purpose, pin it anew.
 
 var _sites: SiteLayout = preload("res://src/world/sites/story_sites.tres")
-const Way: GDScript = preload("res://tests/manual/valley_way.gd")
+var _acre: ChapterPlaces = load("res://src/story/content/ch2/places.tres")
+const Way: GDScript = preload("res://tests/support/valley_legs.gd")
 const PIN: String = "b4e99bc3ce1756a1da266ace518f2cc127bd343b9ebf4b29f019ca0a3776ae95"
 const EYES: float = 1.62
 const SIDE: int = 65
-## Of a man, this much has to show, m from his feet up.
-const SHOWS_FROM: float = 0.7
 const SEEN_FROM_HIGH_EAR: Array[Vector3] = [
 	Vector3(6.5, 0.6, -17.0), Vector3(-7.0, 0.6, -20.0), Vector3(15.0, 0.6, -3.0),
 	Vector3(-15.0, 0.6, 3.0), Vector3(1.0, 0.6, 11.0), Vector3(-20.0, 0.6, -38.0),
@@ -86,9 +85,8 @@ func test_the_whole_yard_is_in_sight_from_high_ear() -> void:
 		assert_true(_is_in_sight(eyes, target), "%s" % target)
 
 
-func test_the_farm_can_be_shot_down_at_from_the_overlook() -> void:
+func test_the_farm_can_be_looked_down_into_from_the_high_ground() -> void:
 	var farm: SiteStamp = _sites.get_stamp(&"farm")
-	assert_between(Way.OVERLOOK.distance_to(Way.BARN), 80.0, 160.0)
 	assert_gt(_above(Way.OVERLOOK, 0.0).y, farm.level + 10.0)
 	var eyes: Vector3 = _above(Way.OVERLOOK, EYES)
 	for x: int in range(-30, 31, 10):
@@ -97,28 +95,18 @@ func test_the_farm_can_be_shot_down_at_from_the_overlook() -> void:
 			assert_true(_is_in_sight(eyes, to), "%s" % to)
 
 
-## The yard lies at 0 m, and the last 250 m go up again out of a dip.
 func test_the_farm_is_come_to_uphill() -> void:
-	var out: PackedVector2Array = Way.LINES["out"]
-	assert_gt(_above(out[-1], 0.0).y, _above(out[0], 0.0).y + 10.0)
-	assert_gt(_above(out[-1], 0.0).y, _above(out[-4], 0.0).y + 3.0)
+	assert_gt(_acre.at[&"man.ledge"].y, _acre.start[0].y + 10.0)
+	assert_gt(_acre.at[&"man.ledge"].y, _acre.at[&"man.five"].y + 3.0)
 
 
-## From beside each man the next is near, in sight, and gently reached.
+## Chapter 2's men are held to the ground by test_story_places.gd.
 func test_one_man_leads_to_the_next_all_the_way_round() -> void:
 	for leg: String in Way.LINES:
-		if leg == "down":
-			# The way up once more; nobody has to be led down it.
-			continue
 		var line: PackedVector2Array = Way.LINES[leg]
 		for index: int in line.size() - 1:
-			var from: Vector2 = line[index]
-			var to: Vector2 = line[index + 1]
-			var name_of: String = "%s, man %d" % [leg, index]
-			assert_lt(from.distance_to(to), 110.0, name_of)
-			assert_true(_is_in_sight(_above(from, EYES), _above(to, SHOWS_FROM)), name_of)
-			var least_up: float = 1.0
-			for step: int in 101:
-				var at: Vector2 = from.lerp(to, step / 100.0)
-				least_up = minf(least_up, _ground.ground_normal(at.x, at.y).y)
-			assert_lt(rad_to_deg(acos(least_up)), 30.0, name_of)
+			var why: String = StoryGroundChecks.why_not_led(
+				_ground, line[index], line[index + 1], 110.0, 30.0
+			)
+			assert_eq(why, "", "%s, man %d" % [leg, index])
+	assert_eq(Way.LINES["on"][0], StoryGroundChecks.flat(_acre.at[&"man.on"]))

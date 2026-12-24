@@ -56,3 +56,22 @@ func test_nothing_joins_one_haul_to_the_next() -> void:
 	assert_eq(pieces.size(), 2)
 	assert_almost_eq(_box(pieces[0]).end.z, 3.0, 0.2)
 	assert_almost_eq(_box(pieces[1]).position.z, 16.0, 0.01)
+
+
+func test_a_mark_that_was_always_there_is_laid_whole_on_the_ground() -> void:
+	var rise: Callable = func(x: float, _z: float) -> float: return x * 0.1
+	var points: PackedVector3Array = DragGroove.along(Vector3.ZERO, Vector3(30.0, 9.0, 0.0), rise)
+	assert_almost_eq(points[-1], Vector3(30.0, 3.0, 0.0), Vector3.ONE * 0.001)
+	_groove.lay(points)
+	var pieces: Array[MeshInstance3D] = _groove.get_pieces()
+	assert_gt(pieces.size(), 3)
+	var end: float = 0.0
+	for piece: MeshInstance3D in pieces:
+		var box: AABB = _box(piece)
+		assert_almost_eq(box.position.x, end, 0.01, "no gap")
+		assert_between(box.size.z, 0.5, 0.85, "as wide as a body")
+		assert_almost_eq(box.position.y, box.position.x * 0.1, 0.05, "it goes up with the ground")
+		end = box.end.x
+	assert_almost_eq(end, 30.0, 0.01)
+	_groove.lay(PackedVector3Array())
+	assert_eq(_groove.get_pieces().size(), pieces.size(), "nothing to lay")

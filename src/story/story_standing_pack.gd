@@ -15,6 +15,8 @@ extends Node
 ## start_over() is for when nobody can see the world, or it has only just been
 ## made: then they are at their spots whoever is near or looks that way.
 
+const GROUP: StringName = &"story_standing_packs"
+
 ## Who stands here, by number (FetcherRoster), each at the den of `animals`'s
 ## container with the same place in the list.
 @export var numbers: PackedInt32Array = PackedInt32Array()
@@ -28,6 +30,10 @@ var _look_in: float = 0.0
 var _forgiven: Dictionary[int, bool] = {}
 ## Those start_over() has yet to put at their spots.
 var _due: Dictionary[int, bool] = {}
+
+
+func _init() -> void:
+	add_to_group(GROUP)
 
 
 ## From now on they stand there, or are put there when somebody comes.

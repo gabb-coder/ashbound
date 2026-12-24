@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="ChapterPlaces" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://src/story/chapter_places.gd" id="1_rh4is"]
+[ext_resource type="Script" path="res://src/story/story_wake_place.gd" id="2_fcsrq"]
+
+[sub_resource type="Resource" id="Resource_et5eu"]
+script = ExtResource("2_fcsrq")
+id = &"man.one"
+key = &"cue.at_one"
+value = &"fired"
+spots = PackedVector3Array(-229.9, 4.416, -360.9, -228.8, 4.498, -362, -227.7, 4.548, -363.2, -226.6, 4.565, -364.4, -228.7, 4.422, -359.8, -227.6, 4.486, -360.9, -226.6, 4.544, -362.1, -225.5, 4.598, -363.3)
+
+[sub_resource type="Resource" id="Resource_kaee1"]
+script = ExtResource("2_fcsrq")
+id = &"man.two"
+key = &"cue.at_two"
+value = &"fired"
+spots = PackedVector3Array(-283.3, 13.797, -421.3, -283.1, 13.963, -422.8, -282.9, 14.137, -424.4, -282.7, 14.299, -426, -281.7, 13.686, -421.1, -281.5, 13.843, -422.6, -281.3, 13.99, -424.2, -281.1, 14.143, -425.8)
+
+[sub_resource type="Resource" id="Resource_74iqq"]
+script = ExtResource("2_fcsrq")
+id = &"man.three"
+key = &"man.three"
+value = &"up"
+spots = PackedVector3Array(-337.3, 17.061, -432.5, -336.8, 17.197, -434, -336.3, 17.282, -435.5, -335.7, 17.344, -437, -335.8, 17.031, -432, -335.3, 17.149, -433.5, -334.8, 17.269, -435, -334.2, 17.391, -436.5)
+
+[sub_resource type="Resource" id="Resource_u11tr"]
+script = ExtResource("2_fcsrq")
+id = &"man.four"
+key = &"cue.at_four"
+value = &"fired"
+spots = PackedVector3Array(-411.1, 10.435, -450.6, -410.2, 10.467, -452, -409.4, 10.459, -453.3, -408.5, 10.466, -454.7, -409.7, 10.399, -449.8, -408.9, 10.41, -451.1, -408, 10.398, -452.5, -407.2, 10.419, -453.9)
+
+[sub_resource type="Resource" id="Resource_3l6y2"]
+script = ExtResource("2_fcsrq")
+id = &"man.five"
+key = &"cue.at_five"
+value = &"fired"
+spots = PackedVector3Array(-497.8, 9.692, -502.6, -496.4, 9.919, -503.3, -495, 10.094, -504.1, -493.6, 10.229, -504.9, -497, 9.645, -501.2, -495.6, 9.887, -501.9, -494.2, 10.058, -502.7, -492.8, 10.196, -503.5)
+
+[sub_resource type="Resource" id="Resource_w65uf"]
+script = ExtResource("2_fcsrq")
+id = &"man.ledge"
+key = &"cue.at_ledge"
+value = &"fired"
+spots = PackedVector3Array(-548.7, 18.802, -599, -548.5, 18.904, -600.5, -548.3, 18.986, -602.1, -548.2, 19.013, -603.7, -547.1, 18.79, -598.8, -546.9, 18.892, -600.4, -546.7, 18.971, -602, -546.6, 19.008, -603.6)
+
+[resource]
+script = ExtResource("1_rh4is")
+start = PackedVector3Array(-177.9, 4.469, -301.7, -176.6, 4.492, -302.6, -175.2, 4.514, -303.5, -173.9, 4.533, -304.4, -177, 4.419, -300.4, -175.7, 4.444, -301.3, -174.3, 4.457, -302.2, -173, 4.472, -303.1)
+start_facing = 0.588
+wakes = Array[ExtResource("2_fcsrq")]([SubResource("Resource_et5eu"), SubResource("Resource_kaee1"), SubResource("Resource_74iqq"), SubResource("Resource_u11tr"), SubResource("Resource_3l6y2"), SubResource("Resource_w65uf")])
+at = Dictionary[StringName, Vector3]({
+&"barn": Vector3(-622, 14, -572),
+&"coat": Vector3(-632, 14, -606),
+&"far_howl": Vector3(-770, 4.036, -700),
+&"farm": Vector3(-620, 14, -600),
+&"hooks": Vector3(-604.15, 14, -607.8),
+&"loose_sheet": Vector3(-629.5, 14, -571),
+&"man.five": Vector3(-489, 10.609, -504),
+&"man.four": Vector3(-413, 10.142, -457),
+&"man.ledge": Vector3(-545, 18.923, -605),
+&"man.on": Vector3(-470, 17.164, -630),
+&"man.one": Vector3(-222, 4.794, -365),
+&"man.tag": Vector3(-598, 14, -572),
+&"man.three": Vector3(-335, 16.959, -430),
+&"man.two": Vector3(-286, 14.335, -424),
+&"supply": Vector3(-541, 18.752, -608),
+&"water": Vector3(-653, 14, -614),
+&"yard": Vector3(-625.5, 14, -606)
+})
+men = Array[StringName]([&"man.one", &"man.two", &"man.three", &"man.four", &"man.five", &"man.ledge", &"man.tag", &"man.on"])

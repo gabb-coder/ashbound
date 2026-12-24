@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="PackedScene" path="res://src/story/props/vent.tscn" id="1_x"]
 [ext_resource type="PackedScene" path="res://src/story/props/lid.tscn" id="2_x"]
@@ -16,6 +16,12 @@
 [ext_resource type="Script" path="res://src/story/hold_judge.gd" id="14_x"]
 [ext_resource type="Script" path="res://src/story/story_director.gd" id="15_x"]
 [ext_resource type="Script" path="res://src/story/stray_lids.gd" id="16_x"]
+[ext_resource type="PackedScene" path="res://src/world/story/cold_acre.tscn" id="17_x"]
+[ext_resource type="PackedScene" path="res://src/world/story/field_men.tscn" id="18_x"]
+[ext_resource type="PackedScene" path="res://src/world/story/farm_animals.tscn" id="19_x"]
+[ext_resource type="PackedScene" path="res://src/world/looks/look_switcher.tscn" id="20_x"]
+[ext_resource type="PackedScene" path="res://src/story/acre_parts.tscn" id="21_x"]
+[ext_resource type="PackedScene" path="res://src/world/story/farm_wind.tscn" id="22_x"]
 
 [node name="StoryLevel" type="Node3D"]
 script = ExtResource("6_x")
@@ -127,3 +133,15 @@ script = ExtResource("15_x")
 [node name="StrayLids" type="Node" parent="."]
 script = ExtResource("16_x")
 feel = ExtResource("3_x")
+
+[node name="ColdAcre" parent="." instance=ExtResource("17_x")]
+
+[node name="FieldMen" parent="." instance=ExtResource("18_x")]
+
+[node name="FarmAnimals" parent="." instance=ExtResource("19_x")]
+
+[node name="LookSwitcher" parent="." instance=ExtResource("20_x")]
+
+[node name="AcreParts" parent="." instance=ExtResource("21_x")]
+
+[node name="FarmWind" parent="." instance=ExtResource("22_x")]

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ChapterData" load_steps=99 format=3]
+[gd_resource type="Resource" script_class="ChapterData" load_steps=100 format=3]
 
 [ext_resource type="Script" path="res://src/story/chapter_data.gd" id="1_chapter_data"]
 [ext_resource type="Script" path="res://src/story/story_step.gd" id="2_story_step"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://src/story/story_cued_line.gd" id="5_story_cued_line"]
 [ext_resource type="Script" path="res://src/story/story_objective.gd" id="6_story_objective"]
 [ext_resource type="Script" path="res://src/story/story_line.gd" id="7_story_line"]
+[ext_resource type="Resource" path="res://src/story/content/ch1/places.tres" id="8_places"]
 [ext_resource type="Resource" path="res://src/story/content/ch1/lines/rim_station.tres" id="line_rim_station"]
 [ext_resource type="Resource" path="res://src/story/content/ch1/lines/walk_softly.tres" id="line_walk_softly"]
 [ext_resource type="Resource" path="res://src/story/content/ch1/lines/start_with_two.tres" id="line_start_with_two"]
@@ -486,7 +487,10 @@ enter_changes = {
 script = ExtResource("1_chapter_data")
 id = &"ch1"
 title = "The Lid"
+title_step = &"lid_two"
 end_card = PackedStringArray("Marrable.", "Lived here: 412.", "Accounted for: 0.")
 steps = Array[ExtResource("2_story_step")]([SubResource("Step_walk_in"), SubResource("Step_lid_two"), SubResource("Step_lid_five"), SubResource("Step_lid_six"), SubResource("Step_peg"), SubResource("Step_end_card")])
 cues = Array[ExtResource("3_story_cue")]([SubResource("Cue_howl_ahead"), SubResource("Cue_howl_behind"), SubResource("Cue_clang"), SubResource("Cue_pack_two"), SubResource("Cue_first_turn"), SubResource("Cue_stone"), SubResource("Cue_grave"), SubResource("Cue_pack_six"), SubResource("Cue_peg_falls"), SubResource("Cue_peg_stays_down")])
 lines = Array[ExtResource("7_story_line")]([ExtResource("line_rim_station"), ExtResource("line_walk_softly"), ExtResource("line_start_with_two"), ExtResource("line_heard_that"), ExtResource("line_let_them_go"), ExtResource("line_yard_is_a_roof"), ExtResource("line_they_built_down"), ExtResource("line_then_it_burned"), ExtResource("line_closing_a_grave"), ExtResource("line_good_reading")])
+places = ExtResource("8_places")
+next = &"ch2"
