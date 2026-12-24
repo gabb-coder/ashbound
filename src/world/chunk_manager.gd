@@ -25,6 +25,8 @@ static var active: ChunkManager = null
 
 @export var terrain: TerrainSettings = preload("res://src/world/default_terrain.tres")
 @export var streaming: GroundStreaming = preload("res://src/world/default_ground_streaming.tres")
+## The levelled places of the story's world.
+@export var story_sites: SiteLayout = preload("res://src/world/sites/story_sites.tres")
 
 var generator: TerrainGenerator
 ## Whether something hides the world from the player just now. Ground is then
@@ -55,15 +57,16 @@ func _init() -> void:
 func _enter_tree() -> void:
 	active = self
 	global_position = WorldOrigin.to_local(Vector3.ZERO)
-	EventBus.ground_seed_changed.connect(_on_ground_seed_changed)
-	if generator == null or generator.ground_seed != GameState.ground_seed:
-		_on_ground_seed_changed(GameState.ground_seed)
-	else:
+	EventBus.ground_seed_changed.connect(_fit_ground)
+	EventBus.world_kind_changed.connect(_on_world_kind_changed)
+	if generator != null:
 		_stand_in_for_missing_ground()
+	_fit_ground(GameState.ground_seed)
 
 
 func _exit_tree() -> void:
-	EventBus.ground_seed_changed.disconnect(_on_ground_seed_changed)
+	EventBus.ground_seed_changed.disconnect(_fit_ground)
+	EventBus.world_kind_changed.disconnect(_on_world_kind_changed)
 	if active == self:
 		active = null
 		WorldRay.far_ground = null
@@ -196,10 +199,29 @@ func _stand_in_for_missing_ground() -> void:
 	WorldRay.far_ground = FarGround.new(generator, self, has_chunk)
 
 
-## Another world: all the ground goes, and what this peer's player stands on
-## is made anew at once.
-func _on_ground_seed_changed(ground_seed: int) -> void:
-	generator = TerrainGenerator.new(terrain, ground_seed)
+func _on_world_kind_changed(_kind: int) -> void:
+	_fit_ground(GameState.ground_seed)
+
+
+## The levelled places there are now in the world of `ground_seed`, or null:
+## only the story has any, and only in the world they were fitted to.
+func _layout_of(ground_seed: int) -> SiteLayout:
+	var is_story: bool = GameState.world_kind == GameState.WorldKind.STORY
+	if is_story and story_sites != null and story_sites.world_seed == ground_seed:
+		return story_sites
+	return null
+
+
+## The ground is to be that of `ground_seed` and what is played now. If that
+## makes it another world all the ground goes, and what this peer's player
+## stands on is made anew at once.
+func _fit_ground(ground_seed: int) -> void:
+	var layout: SiteLayout = _layout_of(ground_seed)
+	if (
+		generator != null and generator.ground_seed == ground_seed and generator.layout == layout
+	):
+		return
+	generator = TerrainGenerator.new(terrain, ground_seed, layout)
 	_stand_in_for_missing_ground()
 	_job = null
 	_missing.clear()

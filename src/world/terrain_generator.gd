@@ -13,6 +13,10 @@ extends RefCounted
 ## square metre split along the diagonal from (x + 1, z) to (x, z + 1), as
 ## HeightMapShape3D splits it. ground_height, ground_normal and cast work on
 ## those triangles, so they agree with the collision of a loaded chunk.
+##
+## A world may have levelled places (SiteLayout). The natural ground is worked
+## out first and they are worked into it. Outside them, and in a world without
+## a layout, it is the natural ground to the last bit.
 
 ## Mixed into the seed, so that each kind of relief has its own.
 const RIDGE_SEED_FACTOR: int = 31
@@ -24,13 +28,23 @@ const SEED_MASK: int = 0x7FFFFFFF
 ## At certain regular points a noise has the same value whatever its seed, so
 ## without this all worlds would have summits in the same places.
 const LARGEST_MOVE: int = 4096
+## The levelled places are looked up by squares of this size, m.
+const CELL: float = 256.0
 
 var settings: TerrainSettings
 var ground_seed: int
+## The levelled places of this world, or null when it has none.
+var layout: SiteLayout
+## The same ground without them, or null when there are none.
+var natural: TerrainGenerator
 
 var _hills: FastNoiseLite
 var _ridges: FastNoiseLite
 var _bumps: FastNoiseLite
+var _has_places: bool = false
+## The levelled places that change any ground in a square of CELL m, by
+## (x, z) / CELL without its fraction.
+var _stamps_by_cell: Dictionary[Vector2i, Array] = {}
 # The settings height_at reads for every sample.
 var _pad_west: float
 var _pad_east: float
@@ -45,9 +59,16 @@ var _rim_end: float
 var _rim_height: float
 
 
-func _init(with_settings: TerrainSettings, with_seed: int) -> void:
+func _init(
+	with_settings: TerrainSettings, with_seed: int, with_layout: SiteLayout = null
+) -> void:
 	settings = with_settings
 	ground_seed = with_seed
+	layout = with_layout
+	if layout != null:
+		_has_places = true
+		natural = TerrainGenerator.new(with_settings, with_seed)
+		_sort_into_cells(layout.stamps)
 	_hills = _noise(
 		FastNoiseLite.TYPE_SIMPLEX_SMOOTH, FastNoiseLite.FRACTAL_FBM,
 		settings.hill_wavelength, settings.hill_octaves, with_seed
@@ -78,6 +99,8 @@ func _init(with_settings: TerrainSettings, with_seed: int) -> void:
 
 ## Height of the smooth ground at (x, z), m. Exactly 0 on the pad.
 func height_at(x: float, z: float) -> float:
+	if _has_places:
+		return _shaped_height_at(x, z)
 	var off_x: float = maxf(_pad_west - x if x < _pad_west else x - _pad_east, 0.0)
 	var off_z: float = maxf(_pad_north - z if z < _pad_north else z - _pad_south, 0.0)
 	var share: float = smoothstep(0.0, _blend, sqrt(off_x * off_x + off_z * off_z))
@@ -139,6 +162,14 @@ func fill_rows(
 	out: PackedFloat32Array, side: int, first_row: int, end_row: int, origin: Vector2,
 	spacing: float
 ) -> PackedFloat32Array:
+	if layout != null:
+		# Chosen once for all these rows: most ground has none.
+		var from: Vector2 = Vector2(origin.x, origin.y + first_row * spacing)
+		var size: Vector2 = Vector2(side - 1, end_row - 1 - first_row) * spacing
+		var stamps: Array[SiteStamp] = layout.touching(Rect2(from, size))
+		if stamps.is_empty():
+			return natural.fill_rows(out, side, first_row, end_row, origin, spacing)
+		return _fill_shaped(out, side, first_row, end_row, origin, spacing, stamps)
 	var index: int = first_row * side
 	for row: int in range(first_row, end_row):
 		var z: float = origin.y + row * spacing
@@ -167,6 +198,43 @@ func rock_share(normal: Vector3) -> float:
 ## to a round: whichever there is more of.
 func surface_for(normal: Vector3) -> SurfaceMaterial:
 	return settings.rock if rock_share(normal) > 0.5 else settings.soil
+
+
+func _shaped_height_at(x: float, z: float) -> float:
+	var height: float = natural.height_at(x, z)
+	var cell: Vector2i = Vector2i(x / CELL, z / CELL)
+	if _stamps_by_cell.has(cell):
+		for stamp: SiteStamp in _stamps_by_cell[cell]:
+			height = stamp.shape(x, z, height)
+	return height
+
+
+## fill_rows() for rows of which `stamps` change some.
+func _fill_shaped(
+	out: PackedFloat32Array, side: int, first_row: int, end_row: int, origin: Vector2,
+	spacing: float, stamps: Array[SiteStamp]
+) -> PackedFloat32Array:
+	var index: int = first_row * side
+	for row: int in range(first_row, end_row):
+		var z: float = origin.y + row * spacing
+		for column: int in side:
+			var x: float = origin.x + column * spacing
+			var height: float = natural.height_at(x, z)
+			for stamp: SiteStamp in stamps:
+				height = stamp.shape(x, z, height)
+			out[index] = height
+			index += 1
+	return out
+
+
+func _sort_into_cells(stamps: Array[SiteStamp]) -> void:
+	for stamp: SiteStamp in stamps:
+		var bounds: Rect2 = stamp.bounds()
+		var first: Vector2i = Vector2i(bounds.position / CELL)
+		var last: Vector2i = Vector2i(bounds.end / CELL)
+		for x: int in range(first.x, last.x + 1):
+			for z: int in range(first.y, last.y + 1):
+				_stamps_by_cell.get_or_add(Vector2i(x, z), []).append(stamp)
 
 
 static func _noise(

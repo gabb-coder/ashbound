@@ -20,7 +20,8 @@ var _is_new_ground: bool = false
 
 func _ready() -> void:
 	set_physics_process(is_multiplayer_authority())
-	EventBus.ground_seed_changed.connect(_on_ground_seed_changed)
+	EventBus.ground_seed_changed.connect(_on_world_changed)
+	EventBus.world_kind_changed.connect(_on_world_changed)
 
 
 func _physics_process(_delta: float) -> void:
@@ -38,5 +39,5 @@ func _physics_process(_delta: float) -> void:
 	_player.place(at + Vector3.UP * (under + set_down_height))
 
 
-func _on_ground_seed_changed(_ground_seed: int) -> void:
+func _on_world_changed(_seed_or_kind: int) -> void:
 	_is_new_ground = true

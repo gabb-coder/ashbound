@@ -41,6 +41,7 @@ var host_left_card: bool = false
 
 var _messages: StoryMessages = StoryMessages.new()
 var _launcher: StoryLauncher = StoryLauncher.new()
+var _ground: StoryGround = StoryGround.new()
 ## Whether a session is under way, and it is someone else's.
 var _is_guest: bool = false
 ## Guest: what was played here before its session.
@@ -183,6 +184,7 @@ func _load(
 
 func _put(kind: GameState.WorldKind, new_state: StoryState, said: PackedStringArray) -> void:
 	GameState.world_kind = kind
+	_ground.suit(kind)
 	_messages.live.forget()
 	_messages.lines.forget()
 	_messages.lines.catch_up(said)
