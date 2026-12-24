@@ -66,6 +66,20 @@ func test_a_man_is_no_heavier_than_he_looks() -> void:
 	assert_lt(seen_far, all)
 
 
+## Out in the fields his small parts end, and three of them cast no shadow; the
+## drones of free roam are drawn whole at any distance, as they always were.
+func test_only_out_in_the_fields_does_he_lose_his_small_parts() -> void:
+	var marker: DroneFigure = _man(&"man.five").drone.get_figure()
+	var drone: Node = load("res://src/enemies/drone_figure.tscn").instantiate()
+	autofree(drone)
+	for part: String in ["BaseRing", "Belt", "EyeBand", "Fin"]:
+		var afield: MeshInstance3D = marker.get_node(NodePath(part))
+		var at_home: MeshInstance3D = drone.get_node(NodePath(part))
+		assert_gt(afield.visibility_range_end, 0.0, part)
+		assert_eq(at_home.visibility_range_end, 0.0, part)
+		assert_eq(at_home.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_ON, part)
+
+
 func test_they_are_signs_and_not_targets_no_bar_hangs_over_them() -> void:
 	_begin_chapter_two()
 	for id: StringName in PLACES.men:
@@ -169,7 +183,11 @@ func test_he_is_not_lifted_in_silence_by_who_let_go_and_took_hold_again() -> voi
 		Story.set_hold(&"raise.three", [], 0.0, 0.0, false)
 	assert_eq(_heard.count(&"marker_lift"), 1, "tapping E is no louder")
 	_take(PackedInt32Array([ME]), 1.0)
-	await wait_seconds(HEARD_AGAIN_IN)
+	# By the clock on the wall, as the hold has it: the first frame after a
+	# level was built counts for longer than it lasts.
+	var since: int = Time.get_ticks_msec()
+	while Time.get_ticks_msec() < since + roundi(HEARD_AGAIN_IN * 1000.0):
+		await get_tree().process_frame
 	assert_eq(_heard.count(&"marker_lift"), 2, "but holding it is heard")
 	await wait_seconds(0.5)
 	assert_eq(_heard.count(&"marker_lift"), 2, "once")

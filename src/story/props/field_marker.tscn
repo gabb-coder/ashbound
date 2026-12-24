@@ -14,9 +14,35 @@ feel = ExtResource("2_feel")
 
 [node name="Drone" parent="." instance=ExtResource("3_drone")]
 
+[node name="BaseRing" parent="Drone/Visual"]
+cast_shadow = 0
+visibility_range_end = 41.0
+visibility_range_end_margin = 4.0
+visibility_range_fade_mode = 1
+
+[node name="Belt" parent="Drone/Visual"]
+cast_shadow = 0
+visibility_range_end = 90.0
+visibility_range_end_margin = 5.0
+visibility_range_fade_mode = 1
+
+[node name="EyeBand" parent="Drone/Visual"]
+cast_shadow = 0
+visibility_range_end = 90.0
+visibility_range_end_margin = 5.0
+visibility_range_fade_mode = 1
+
+[node name="Fin" parent="Drone/Visual"]
+visibility_range_end = 90.0
+visibility_range_end_margin = 5.0
+visibility_range_fade_mode = 1
+
 [node name="RaiseHold" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 script = ExtResource("4_hold")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RaiseHold"]
 shape = SubResource("Shape_hold")
+
+[editable path="Drone"]
+[editable path="Drone/Visual"]
