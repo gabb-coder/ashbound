@@ -183,7 +183,6 @@ func _load(
 
 
 func _put(kind: GameState.WorldKind, new_state: StoryState, said: PackedStringArray) -> void:
-	GameState.world_kind = kind
 	_ground.suit(kind)
 	_messages.live.forget()
 	_messages.lines.forget()

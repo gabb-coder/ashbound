@@ -48,6 +48,14 @@ func test_a_map_of_another_land_is_not_walked_on() -> void:
 	add_child_autofree(other)
 	await pass_time(0.3)
 	assert_false(other.baker.is_ready())
+	other.site_nav.ground_seed = SEED
+	other.site_nav.land_hash = SiteLayout.hash_of(SiteLayout.new())
+	other._start_bake()
+	await pass_time(0.3)
+	assert_false(other.baker.is_ready(), "the same hills with other levelled places")
+	other.site_nav.land_hash = MAP.land_hash
+	other._start_bake()
+	assert_true(await until(func() -> bool: return other.baker.is_ready(), 1.0))
 
 
 func test_it_walks_the_farm_with_the_origin_anywhere() -> void:

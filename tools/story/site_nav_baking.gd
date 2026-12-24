@@ -28,6 +28,7 @@ static func bake(
 	made.origin = middle
 	made.mesh = mesh
 	made.ground_seed = land.ground_seed
+	made.land_hash = SiteLayout.hash_of(land.layout)
 	made.source_hash = NavSource.hash_of(source)
 	return made
 

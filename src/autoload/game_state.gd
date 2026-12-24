@@ -24,7 +24,8 @@ var ground_seed: int = randi_range(1, MAX_WORLD_SEED):
 		if ground_seed == value:
 			return
 		ground_seed = value
-		EventBus.ground_seed_changed.emit(value)
+		if not _is_entering:
+			EventBus.ground_seed_changed.emit(value)
 
 ## What is played here, a WorldKind. Kept like ground_seed: hosting shares
 ## this peer's own, joining takes the host's, leaving keeps it, and reset()
@@ -34,7 +35,8 @@ var world_kind: WorldKind = WorldKind.FREE:
 		if world_kind == value:
 			return
 		world_kind = value
-		EventBus.world_kind_changed.emit(value)
+		if not _is_entering:
+			EventBus.world_kind_changed.emit(value)
 
 ## Whether a menu is covering the game on this peer. Gameplay input is
 ## ignored while it is. Not part of the session: reset() leaves it alone.
@@ -56,6 +58,8 @@ var arcade_feedback: bool = false:
 		arcade_feedback = value
 		EventBus.arcade_feedback_changed.emit(value)
 
+## While enter_world() is at it, which tells of both changes itself.
+var _is_entering: bool = false
 var _player_ids: Array[int] = []
 ## Last known canonical position of each player, by peer id. Kept apart from
 ## the roster because the solo player has a position without a session.
@@ -97,6 +101,22 @@ func player_count() -> int:
 
 func is_full() -> bool:
 	return _player_ids.size() >= MAX_PLAYERS
+
+
+## `kind` of world on the ground of `seed_of_ground`, both at once: whoever
+## hears of either finds the other one there already, and so may ask how high
+## the ground is. The kind is told of first, and each only if it is new.
+func enter_world(kind: WorldKind, seed_of_ground: int) -> void:
+	var is_other_kind: bool = kind != world_kind
+	var is_other_ground: bool = seed_of_ground != ground_seed
+	_is_entering = true
+	world_kind = kind
+	ground_seed = seed_of_ground
+	_is_entering = false
+	if is_other_kind:
+		EventBus.world_kind_changed.emit(world_kind)
+	if is_other_ground:
+		EventBus.ground_seed_changed.emit(ground_seed)
 
 
 func set_player_position(peer_id: int, world_position: Vector3) -> void:

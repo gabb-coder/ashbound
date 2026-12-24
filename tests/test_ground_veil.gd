@@ -14,6 +14,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	veil.free()
+	GameState.world_kind = GameState.WorldKind.FREE
 	super()
 
 
@@ -80,6 +81,20 @@ func test_another_world_hides_until_its_ground_is_there() -> void:
 	_stand_on(FAR)
 	GameState.ground_seed = SEED + 1
 	EventBus.ground_seed_changed.emit(SEED + 1)
+	assert_eq(_darkness(), 1.0, "before anything of it is seen")
+	_run_veil()
+	assert_true(veil.is_down())
+	settle()
+	_run_veil()
+	assert_false(veil.is_down())
+
+
+## The story's levelled places come and go with it on the same seed.
+func test_another_kind_of_world_hides_until_its_ground_is_there() -> void:
+	_stand_on(FAR)
+	manager.story_sites = SiteLayout.new()
+	manager.story_sites.world_seed = SEED
+	GameState.world_kind = GameState.WorldKind.STORY
 	assert_eq(_darkness(), 1.0, "before anything of it is seen")
 	_run_veil()
 	assert_true(veil.is_down())

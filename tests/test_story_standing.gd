@@ -95,6 +95,73 @@ func test_the_killed_and_the_beaten_do_not_stand_again() -> void:
 	assert_null(animals.get_animal(7), "the dead stay dead")
 
 
+## The checkpoint is nearer than any may appear, and looks into the yard.
+func test_starting_over_puts_them_back_whoever_is_near_or_looks() -> void:
+	var player: Player = person(OUT * 200.0)
+	await pass_time(0.5)
+	Combat.damage_target(animals.get_animal(7).get_target_id(), 1000.0, &"body", HOST)
+	animals.get_animal(8).give_up()
+	animals.get_animal(8).set_state(Id.YIELD)
+	animals.get_animal(9).set_state(Id.INVESTIGATE, TestFarm.ground_at(Vector2(30, 40)))
+	await pass_time(1.5)
+	put(player, Vector2(-4, 30))
+	animals.send_home_all()
+	standing.bring_back()
+	await pass_time(0.5)
+	assert_gt(offset_of(animals.get_animal(9)).distance_to(DENS[2]), 1.0, "it only walks home")
+	standing.start_over()
+	assert_true(standing.is_starting_over())
+	await pass_time(0.1)
+	assert_false(standing.is_starting_over())
+	assert_eq(_here(), 2 if animals.get_animal(7) == null else 3)
+	for number: int in [8, 9]:
+		var monster: Monster = animals.get_animal(number)
+		assert_lt(offset_of(monster).distance_to(DENS[number - 7]), 1.0, "%d at its spot" % number)
+		assert_eq(monster.damageable.health, kind.max_health)
+		assert_false(monster.has_given_up())
+	assert_eq(status.get(7), StoryPacks.KILLED)
+	assert_true(animals.is_quiet())
+
+
+## A scene made anew with the crew already at the farm: its map comes later.
+func test_starting_over_waits_for_the_places_map() -> void:
+	person(Vector2(-4, 30))
+	var ready_baker: NavBaker = farm.baker
+	farm.baker = NavBaker.new()
+	standing.start_over()
+	await pass_time(0.3)
+	assert_eq(_here(), 0)
+	farm.baker.free()
+	farm.baker = ready_baker
+	await pass_time(0.1)
+	assert_eq(_here(), 3)
+
+
+func test_starting_over_while_stopped_does_nothing() -> void:
+	standing.stop()
+	person(Vector2(-4, 30))
+	standing.start_over()
+	assert_false(standing.is_starting_over())
+	await pass_time(0.3)
+	assert_eq(_here(), 0)
+
+
+## Ground is made in its turn, not all at once as one is put there.
+func test_none_stands_before_there_is_ground_under_it() -> void:
+	manager.set_process(false)
+	manager.set_physics_process(false)
+	for coord: Vector2i in manager._chunks.keys():
+		manager._drop_chunk(coord)
+	person(OUT * 200.0)
+	await pass_time(0.5)
+	assert_eq(_here(), 0)
+	manager.set_process(true)
+	assert_true(await until(func() -> bool: return _here() == 3, 3.0))
+	for number: int in NUMBERS:
+		var at: Vector3 = animals.get_animal(number).get_world_position()
+		assert_true(manager.has_chunk(TerrainSettings.chunk_at(at.x, at.z)))
+
+
 func test_it_is_quiet_until_they_have_a_player() -> void:
 	var player: Player = person(OUT * 200.0)
 	await pass_time(0.5)
@@ -109,7 +176,8 @@ func test_it_is_quiet_until_they_have_a_player() -> void:
 		return one.state_aux == MonsterStateId.DIG_DIGGING, 10.0))
 	put(player, offset_of(one) + Vector2(3, 0))
 	assert_true(await until(func() -> bool: return not animals.is_quiet(), 3.0), "now it is not")
-	assert_eq(status.get(9), StoryPacks.MET)
+	# They dig side by side: another may be the one to notice.
+	assert_true(status.values().has(StoryPacks.MET), "and is met")
 
 
 func test_the_host_may_be_in_the_yard_while_a_guest_is_at_the_farm() -> void:

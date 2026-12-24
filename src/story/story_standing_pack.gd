@@ -9,7 +9,11 @@ extends Node
 ## They stand from start() to stop(). There is one StoryPacks for each such
 ## place, with `packs` its MonsterPacks. How many players are left, what they
 ## see and where the ground is come from the scene; each look puts out one
-## animal at the most, so that no frame has to make three.
+## animal at the most, so that no frame has to make three, and only once the
+## ground there has been made in good time (ChunkManager.ask_for).
+##
+## start_over() is for when nobody can see the world, or it has only just been
+## made: then they are at their spots whoever is near or looks that way.
 
 ## Who stands here, by number (FetcherRoster), each at the den of `animals`'s
 ## container with the same place in the list.
@@ -22,6 +26,8 @@ var _is_on: bool = false
 var _look_in: float = 0.0
 ## The beaten ones that may stand here again.
 var _forgiven: Dictionary[int, bool] = {}
+## Those start_over() has yet to put at their spots.
+var _due: Dictionary[int, bool] = {}
 
 
 ## From now on they stand there, or are put there when somebody comes.
@@ -33,6 +39,7 @@ func start() -> void:
 ## None is put there any more. Those who are there stay until everyone is far.
 func stop() -> void:
 	_is_on = false
+	_due.clear()
 
 
 ## Everyone has fallen: those beaten so far may stand there again, healed.
@@ -41,9 +48,38 @@ func bring_back() -> void:
 		_forgiven[number] = true
 
 
-func _physics_process(delta: float) -> void:
-	if not NetRole.is_host(self) or animals == null or animals.packs == null:
+## Everyone starts again, before they see anything: a fresh scene, or the
+## moment the first gets up after all fell. Whoever is alive here is taken
+## away, and all but the killed are put at their spots, healed, one a tick
+## from when the place's map is ready. Only from start() to stop().
+func start_over() -> void:
+	if not _is_on or not _is_in_charge():
 		return
+	bring_back()
+	for number: int in numbers:
+		var monster: Monster = animals.get_animal(number)
+		if monster != null and not monster.damageable.is_alive():
+			continue
+		if monster != null:
+			animals.release(number)
+		if _may_stand(number):
+			_due[number] = true
+
+
+## Whether start_over() has yet to put somebody at their spot.
+func is_starting_over() -> bool:
+	return not _due.is_empty()
+
+
+func _is_in_charge() -> bool:
+	return NetRole.is_host(self) and animals != null and animals.packs != null
+
+
+func _physics_process(delta: float) -> void:
+	if not _is_in_charge():
+		return
+	if not _due.is_empty() and animals.packs.baker.is_ready():
+		_put_next_due()
 	_look_in -= delta
 	if _look_in > 0.0:
 		return
@@ -56,20 +92,43 @@ func _physics_process(delta: float) -> void:
 		_put_there(eyes)
 
 
+func _put_next_due() -> void:
+	var number: int = _due.keys()[0]
+	_due.erase(number)
+	var spot: Vector3 = _spot_of(number)
+	if animals.get_animal(number) == null and spot.is_finite():
+		if ChunkManager.active != null:
+			ChunkManager.active.require(spot)
+		_stand(number, spot)
+
+
 ## The first that is missing, and may be put there now.
 func _put_there(eyes: PackedVector3Array) -> void:
-	var dens: Array[Node3D] = animals.packs.get_dens()
-	for index: int in mini(numbers.size(), dens.size()):
-		var number: int = numbers[index]
-		if animals.get_animal(number) != null or not _may_stand(number):
+	for number: int in numbers:
+		if animals.get_animal(number) != null or _due.has(number) or not _may_stand(number):
 			continue
-		var spot: Vector3 = animals.packs.baker.closest_point(
-			WorldOrigin.to_world(dens[index].global_position)
-		)
-		if spot.is_finite() and _is_time_for(spot, dens[index], eyes):
-			_forgiven.erase(number)
-			_stand(number, index, spot, dens[index].global_rotation.y)
+		var spot: Vector3 = _spot_of(number)
+		if not spot.is_finite() or not _is_time_for(spot, _den_of(number), eyes):
+			continue
+		# The host may have nobody near enough for the ground there to be made
+		# yet; once the animal is there it is kept under it (GroundUsers).
+		if ChunkManager.active == null or ChunkManager.active.ask_for(spot):
+			_stand(number, spot)
 			return
+
+
+func _den_of(number: int) -> Node3D:
+	var dens: Array[Node3D] = animals.packs.get_dens()
+	var index: int = numbers.find(number)
+	return dens[index] if index < dens.size() else null
+
+
+## Where animal `number` stands, canonical; INF for nowhere.
+func _spot_of(number: int) -> Vector3:
+	var den: Node3D = _den_of(number)
+	if den == null:
+		return Vector3.INF
+	return animals.packs.baker.closest_point(WorldOrigin.to_world(den.global_position))
 
 
 func _may_stand(number: int) -> bool:
@@ -92,12 +151,10 @@ func _is_time_for(spot: Vector3, den: Node3D, eyes: PackedVector3Array) -> bool:
 	return not watch.is_place_seen(spot, ahead, near)
 
 
-func _stand(number: int, den_index: int, spot: Vector3, facing: float) -> void:
-	# The host may have nobody near enough for the ground there to be made yet;
-	# once the animal is there it is kept under it (GroundUsers).
-	if ChunkManager.active != null:
-		ChunkManager.active.require(spot)
-	var monster: Monster = animals.packs.spawn_here(den_index, spot, facing, number)
+func _stand(number: int, spot: Vector3) -> void:
+	_forgiven.erase(number)
+	var facing: float = _den_of(number).global_rotation.y
+	var monster: Monster = animals.packs.spawn_here(numbers.find(number), spot, facing, number)
 	if monster != null:
 		animals.adopt(number, monster, true)
 

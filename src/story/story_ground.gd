@@ -10,14 +10,17 @@ var sites: SiteLayout = preload("res://src/world/sites/story_sites.tres")
 var _free_seed: int = 0
 
 
-## Has `kind` of world on its own ground. Only while no world is in the tree.
+## `kind` of world is played from now on, on its own ground.
 func suit(kind: GameState.WorldKind) -> void:
+	GameState.enter_world(kind, _seed_for(kind))
+
+
+func _seed_for(kind: GameState.WorldKind) -> int:
 	var is_story_ground: bool = GameState.ground_seed == sites.world_seed
 	if kind == GameState.WorldKind.STORY:
 		if not is_story_ground:
 			_free_seed = GameState.ground_seed
-			GameState.ground_seed = sites.world_seed
-	elif is_story_ground:
-		GameState.ground_seed = (
-			_free_seed if _free_seed != 0 else randi_range(1, GameState.MAX_WORLD_SEED)
-		)
+		return sites.world_seed
+	if not is_story_ground:
+		return GameState.ground_seed
+	return _free_seed if _free_seed != 0 else randi_range(1, GameState.MAX_WORLD_SEED)

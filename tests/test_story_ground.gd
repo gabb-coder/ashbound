@@ -97,7 +97,33 @@ func test_another_kind_of_world_on_the_same_ground_makes_nothing_anew() -> void:
 	assert_eq(unloaded.size(), 0)
 
 
-## A guest hears of the kind first and of the seed in the same breath.
+## What the story adds to the world is made as the kind is heard of, and
+## stands on the ground there is by then: that has to be the host's already.
+func test_whoever_hears_of_the_kind_finds_the_hosts_ground_there() -> void:
+	_stream_with(_layout(SEED + 5))
+	var heights: Array[float] = []
+	var listen: Callable = func(_kind: int) -> void:
+		heights.append(GameState.ground_seed)
+		heights.append(ChunkManager.active.ground_height(on_ground(FAR)))
+	EventBus.world_kind_changed.connect(listen)
+	assert_eq(NetManager.join_game("127.0.0.1", 47839), OK)
+	NetManager._take_world_seed(SEED + 5, STORY)
+	NetManager._take_world_seed(SEED + 5, STORY)
+	EventBus.world_kind_changed.disconnect(listen)
+	assert_eq(heights, [float(SEED + 5), EVERYTHING_LEVEL] as Array[float], "once, and at once")
+
+
+func test_whoever_hears_of_the_ground_finds_the_kind_there() -> void:
+	var seen: Array[int] = []
+	var listen: Callable = func(_seed: int) -> void: seen.append(GameState.world_kind)
+	EventBus.ground_seed_changed.connect(listen)
+	GameState.enter_world(STORY, SEED + 5)
+	GameState.enter_world(FREE, SEED)
+	GameState.enter_world(FREE, SEED)
+	EventBus.ground_seed_changed.disconnect(listen)
+	assert_eq(seen, [STORY, FREE] as Array[int])
+
+
 func test_a_guest_has_its_hosts_ground_places_and_all() -> void:
 	_stream_with(_layout(SEED + 5))
 	assert_eq(NetManager.join_game("127.0.0.1", 47839), OK)
@@ -112,6 +138,7 @@ func test_the_story_is_played_on_its_own_ground_and_gives_free_roam_its_own_back
 	assert_eq(GameState.ground_seed, SEED, "free roam is left alone")
 	ground.suit(STORY)
 	assert_eq(GameState.ground_seed, SITES.world_seed)
+	assert_eq(GameState.world_kind, STORY)
 	ground.suit(STORY)
 	ground.suit(FREE)
 	assert_eq(GameState.ground_seed, SEED)
@@ -120,6 +147,7 @@ func test_the_story_is_played_on_its_own_ground_and_gives_free_roam_its_own_back
 ## A guest of someone's story that goes on alone was given its ground by them.
 func test_free_roam_after_someone_elses_story_is_on_ground_of_its_own() -> void:
 	GameState.ground_seed = SITES.world_seed
+	GameState.world_kind = STORY
 	StoryGround.new().suit(FREE)
 	assert_ne(GameState.ground_seed, SITES.world_seed)
 	assert_between(GameState.ground_seed, 1, GameState.MAX_WORLD_SEED)

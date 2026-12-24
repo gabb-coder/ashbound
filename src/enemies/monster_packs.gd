@@ -191,7 +191,7 @@ func _start_bake() -> void:
 		_spawn_dens()
 		return
 	if site_nav != null:
-		if site_nav.ground_seed != GameState.ground_seed:
+		if not site_nav.is_of_land_here():
 			push_warning("%s was baked for another land: its monsters stand still" % name)
 			return
 		baker.start_prepared(site_nav)

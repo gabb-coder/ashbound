@@ -186,7 +186,6 @@ func _receive_world_seed(world_seed: int, world_kind: int) -> void:
 	links.deliver(sender, _take_world_seed.bind(world_seed, world_kind), true)
 
 
-## The kind first: whoever hears of the ground can then tell what is on it.
 func _take_world_seed(world_seed: int, world_kind: int) -> void:
 	if world_seed < 1 or world_seed > GameState.MAX_WORLD_SEED:
 		push_warning("The host sent an impossible world seed: %d" % world_seed)
@@ -194,9 +193,8 @@ func _take_world_seed(world_seed: int, world_kind: int) -> void:
 	if not GameState.WorldKind.values().has(world_kind):
 		push_warning("The host sent an unknown kind of world: %d" % world_kind)
 		return
-	GameState.world_kind = world_kind as GameState.WorldKind
 	GameState.world_seed = world_seed
-	GameState.ground_seed = world_seed
+	GameState.enter_world(world_kind as GameState.WorldKind, world_seed)
 
 
 func _on_peer_connected(peer_id: int) -> void:

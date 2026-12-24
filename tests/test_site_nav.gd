@@ -133,6 +133,31 @@ func test_loading_it_holds_no_frame_up() -> void:
 	assert_lt(syncing, HITCH_LIMIT)
 
 
+## The story's farm stands on ground levelled for it.
+func test_a_map_is_of_the_ground_with_its_levelled_places() -> void:
+	var stamp: SiteStamp = SiteStamp.new()
+	stamp.centre = TestFarm.AT
+	stamp.level = 30.0
+	stamp.inner_radius = 20.0
+	stamp.blend = 40.0
+	var layout: SiteLayout = SiteLayout.new()
+	layout.world_seed = TestFarm.SEED
+	layout.stamps = [stamp]
+	var land: TerrainGenerator = TerrainGenerator.new(
+		GroundFixtures.SETTINGS, TestFarm.SEED, layout
+	)
+	var map: SiteNav = SiteNavBaking.bake(land, TestFarm.middle(), 12, null, SETTINGS)
+	for corner: Vector3 in map.mesh.get_vertices():
+		assert_almost_eq(map.origin.y + corner.y, 30.0, OFF_GROUND)
+	assert_true(map.is_of(land))
+	assert_false(map.is_of(GroundFixtures.ground(TestFarm.SEED)), "nor of the hills without them")
+	var moved: SiteLayout = layout.duplicate(true)
+	moved.stamps[0].level = 29.0
+	assert_false(map.is_of(
+		TerrainGenerator.new(GroundFixtures.SETTINGS, TestFarm.SEED, moved)
+	), "nor once one is moved")
+
+
 func test_an_empty_map_says_so() -> void:
 	_baker.start_prepared(SiteNav.new())
 	await wait_physics_frames(3)

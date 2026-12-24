@@ -11,6 +11,21 @@ extends Resource
 ## GameState.ground_seed of the land it was baked from. In any other it means
 ## nothing.
 @export var ground_seed: int = 0
+## Which levelled places that land had (SiteLayout.hash_of); 0 for none.
+@export var land_hash: int = 0
 ## What it was baked from (NavSource.hash_of): baked anew from the place as it
 ## is now, a different one says the map is out of date.
 @export var source_hash: int = 0
+
+
+## Whether it was baked from `land`.
+func is_of(land: TerrainGenerator) -> bool:
+	return ground_seed == land.ground_seed and land_hash == SiteLayout.hash_of(land.layout)
+
+
+## Whether it was baked from the land there is here now, levelled places and
+## all. Without streamed ground only the seed can be told.
+func is_of_land_here() -> bool:
+	if ChunkManager.active != null:
+		return is_of(ChunkManager.active.generator)
+	return ground_seed == GameState.ground_seed

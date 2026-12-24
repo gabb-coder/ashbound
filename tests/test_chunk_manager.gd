@@ -162,6 +162,24 @@ func test_ground_asked_for_while_it_is_being_made_is_made_once() -> void:
 	assert_eq(manager.chunk_count(), 9)
 
 
+func test_ground_that_can_wait_is_made_in_its_turn_a_little_each_frame() -> void:
+	_local_at(FAR)
+	stream()
+	settle()
+	manager.streaming = GroundStreaming.new()
+	manager.streaming.budget = 0.0
+	var there: Vector3 = Vector3(20.0 * CHUNK + 0.3, 0.0, 20.0 * CHUNK - 0.3)
+	assert_false(manager.ask_for(there))
+	assert_false(manager.ask_for(there), "nothing is made on the spot")
+	assert_eq(loaded.size(), 9)
+	manager._process(DELTA)
+	assert_false(manager.ask_for(there), "nor all in a frame")
+	manager.streaming.budget = 1.0
+	settle()
+	assert_true(manager.ask_for(there))
+	assert_eq(loaded.size(), 13, "what a body touches, each once")
+
+
 func test_the_host_keeps_ground_round_everyone() -> void:
 	var places: Array[Vector2i] = [FAR, Vector2i(-30, 8), Vector2i(60, -50), Vector2i(3, 90)]
 	_local_at(places[0])

@@ -3,8 +3,8 @@ extends Node3D
 ## Keeps solid ground round the players, made from GameState.ground_seed as
 ## they travel. The host keeps it round everyone in the session and every
 ## monster, since it moves or judges them all; a client only round its own
-## player (GroundUsers). Ground no chunk covers is still there for rays: WorldRay works it out (FarGround),
-## with this node as what was struck.
+## player (GroundUsers). Ground no chunk covers is still there for rays:
+## WorldRay works it out (FarGround), with this node as what was struck.
 ##
 ## New ground is made a little each frame, the nearest first. The block round
 ## a player reaches at least 64 m ahead of them, about nine seconds at a
@@ -89,16 +89,36 @@ func _process(delta: float) -> void:
 ## Makes sure there is ground to stand on at `world_position` (canonical) and
 ## all round a body there, at once. For a player about to be put there.
 func require(world_position: Vector3) -> void:
+	for coord: Vector2i in _missing_under(world_position):
+		var job: HeightJob = _job if _is_making(coord) else TerrainChunk.plan(generator, coord)
+		job.finish()
+		_add_chunk(coord, job)
+
+
+## Whether there is ground for a body at `world_position` (canonical). If not
+## it is made after what is being made already, as time allows: ask again
+## until it is there, and use it then, for nothing keeps it. For whatever can
+## wait, where require() would hold a frame up.
+func ask_for(world_position: Vector3) -> bool:
+	var coords: Array[Vector2i] = _missing_under(world_position)
+	for coord: Vector2i in coords:
+		if not _is_making(coord) and not _missing.has(coord):
+			_missing.append(coord)
+	return coords.is_empty()
+
+
+## The chunks a body at `world_position` would touch that are not solid.
+func _missing_under(world_position: Vector3) -> Array[Vector2i]:
+	var found: Array[Vector2i] = []
 	if not GroundUsers.is_in_world(world_position, terrain):
-		return
+		return found
 	var at: Vector2 = Vector2(world_position.x, world_position.z)
 	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
 		var near: Vector2 = at + corner * BODY_REACH
 		var coord: Vector2i = TerrainSettings.chunk_at(near.x, near.y)
-		if not _is_solid(coord):
-			var job: HeightJob = _job if _is_making(coord) else TerrainChunk.plan(generator, coord)
-			job.finish()
-			_add_chunk(coord, job)
+		if not _is_solid(coord) and not found.has(coord):
+			found.append(coord)
+	return found
 
 
 ## Whether all the ground kept round a player at `world_position` (canonical)

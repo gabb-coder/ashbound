@@ -24,3 +24,17 @@ func get_stamp(id: StringName) -> SiteStamp:
 		if stamp.id == id:
 			return stamp
 	return null
+
+
+## Tells this layout from every other: for whatever was made for its ground
+## beforehand (SiteNav.land_hash). `layout` may be null, for none: 0.
+static func hash_of(layout: SiteLayout) -> int:
+	if layout == null:
+		return 0
+	var told: Array = [layout.world_seed]
+	for stamp: SiteStamp in layout.stamps:
+		told.append_array([
+			stamp.centre, stamp.run, stamp.level, stamp.rise, stamp.dish,
+			stamp.inner_radius, stamp.blend, stamp.evenness,
+		])
+	return hash(told)

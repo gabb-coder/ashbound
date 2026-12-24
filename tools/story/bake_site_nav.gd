@@ -2,12 +2,15 @@ extends SceneTree
 ## Bakes the walking map of one place of the story beforehand:
 ##
 ##   godot --headless --path . -s tools/story/bake_site_nav.gd -- \
-##     --scene=res://src/world/story/cold_acre.tscn --seed=77 --at=600,-500 \
+##     --scene=res://src/world/story/cold_acre_solids.tscn \
+##     --sites=res://src/world/sites/story_sites.tres --at=-620,-600 \
 ##     --half=80 --out=res://assets/story/nav/cold_acre.res
 ##
 ## --scene is the place's solids, its own (0, 0, 0) being the ground at --at
-## (canonical x and z, whole metres). Left out, only the land is baked. --half
-## is how far the map reaches each way, m. Run it again whenever the solids,
+## (canonical x and z, whole metres). Left out, only the land is baked.
+## --sites is the SiteLayout of the land, whose seed it is; for land with no
+## levelled places give --seed=N instead. --half is how far the map reaches
+## each way, m. Run it again whenever the solids, the levelled places,
 ## the land or default_nav_bake.tres change; a test compares
 ## SiteNav.source_hash.
 
@@ -21,15 +24,18 @@ func _initialize() -> void:
 	var given: Dictionary[String, String] = {}
 	for argument: String in OS.get_cmdline_user_args():
 		given[argument.get_slice("=", 0)] = argument.get_slice("=", 1)
-	if not (given.has("--at") and given.has("--out") and given.has("--seed")):
-		printerr("Needs --at=X,Z --seed=N --out=res://....res; see the top of this script")
+	var has_land: bool = given.has("--seed") != given.has("--sites")
+	if not (given.has("--at") and given.has("--out") and has_land):
+		printerr("Needs --at=X,Z, --sites=res://....tres or --seed=N, and --out=res://....res")
 		quit(1)
 		return
 	quit(_bake(given))
 
 
 func _bake(given: Dictionary[String, String]) -> int:
-	var land: TerrainGenerator = TerrainGenerator.new(load(TERRAIN), int(given["--seed"]))
+	var sites: SiteLayout = load(given["--sites"]) if given.has("--sites") else null
+	var ground_seed: int = sites.world_seed if sites != null else int(given["--seed"])
+	var land: TerrainGenerator = TerrainGenerator.new(load(TERRAIN), ground_seed, sites)
 	var at: PackedFloat64Array = given["--at"].split_floats(",")
 	var middle: Vector3 = Vector3(at[0], land.ground_height(at[0], at[1]), at[1])
 	var solids: Node3D = null
