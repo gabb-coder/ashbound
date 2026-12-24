@@ -149,7 +149,7 @@ func test_spawns_wait_for_a_container_then_are_made_there_with_their_states() ->
 	assert_not_null(copy, "made once there is somewhere to put it")
 	assert_eq(copy.get_parent(), _client_packs)
 	assert_eq(copy.damageable.health, 150.0)
-	assert_eq(copy._queue.size(), 2, "its states wait for the view")
+	assert_eq(copy._replica.waiting_count(), 2, "its states wait for the view")
 	assert_eq(_client_sync._held.size(), 0)
 	assert_signal_emitted_with_parameters(EventBus, "enemy_spawned", [COPY_ID, ASHMAW, MOVER_AT])
 

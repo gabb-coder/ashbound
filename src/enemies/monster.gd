@@ -6,15 +6,13 @@ extends CharacterBody3D
 ##
 ## On the host (offline too) it moves through MonsterMotor and
 ## move_and_slide, poses its hitboxes after it moves and tells every peer
-## each state it enters (EnemySync). On a client it is a replica
-## (`is_replica`): ReplicatedMotion places it from the host's canonical
-## snapshots at the client's view time, and in that tick it enters the
-## states started by then (MonsterStateQueue) and poses its hitboxes there.
-## Only MonsterPose poses hitboxes, so a round the host rewinds meets the
-## body its shooter saw. A replica is hidden, and nothing can strike it,
-## until it is first drawn. Dead, it stops colliding on every peer and meets
-## only the world, so the living cannot shove it; the host's lies, sinks
-## (MonsterCorpse) and is despawned.
+## each state it enters (EnemySync). On a client it is a replica (`is_replica`,
+## MonsterReplica): ReplicatedMotion places it at the client's view time, and
+## it is as it was there. Only MonsterPose poses hitboxes, so a round the host
+## rewinds meets the body its shooter saw. A replica is hidden, and nothing
+## can strike it, until it is first drawn. Dead, it stops colliding on every
+## peer and meets only the world, so the living cannot shove it; the host's
+## lies, sinks (MonsterCorpse) and is despawned.
 
 ## Host: once each physics tick, before it moves. Its brain decides here and
 ## moves it with drive() or travel(); left unmoved it brakes to a stand.
@@ -60,11 +58,9 @@ var tilt: Basis = Basis.IDENTITY
 
 var _given_up: bool = false
 var _slope: MonsterSlope
-var _queue: MonsterStateQueue = MonsterStateQueue.new()
+var _replica: MonsterReplica = MonsterReplica.new(self)
 var _moved_in_frame: int = -1
 var _corpse: MonsterCorpse = MonsterCorpse.new(self)
-## A replica: where it was last drawn, canonical; INF until it is.
-var _drawn_at: Vector3 = Vector3.INF
 
 @onready var damageable: Damageable = $Damageable
 @onready var motion: ReplicatedMotion = $Motion
@@ -105,7 +101,8 @@ func _ready() -> void:
 	damageable.caught_up.connect(_update_collision)
 	visibility_changed.connect(_update_collision)
 	motion.posed.connect(_on_posed)
-	EventBus.world_origin_shifted.connect(_on_world_origin_shifted)
+	if is_replica:
+		EventBus.world_origin_shifted.connect(_replica.keep_place.unbind(1))
 	_update_collision()
 	if not is_replica:
 		_enter(MonsterStateId.Id.ROAM, _pose_stamp(), Vector3.ZERO, 0, 0.0)
@@ -185,11 +182,11 @@ func set_state(new_state: int, param: Vector3 = Vector3.ZERO, aux: int = 0) -> v
 	_sync().broadcast_state(self, new_state, started_at, param, aux)
 
 
-## Replica: the host entered `new_state` at `started_at` (session s) with
-## `param` and `aux`. It is entered here once the view reaches that moment.
+## Replica: the host entered `new_state` at `started_at` (session s). It is
+## entered here once the view reaches that moment.
 func queue_state(new_state: int, started_at: float, param: Vector3, aux: int) -> void:
 	if is_replica:
-		_queue.push(new_state, started_at, param, aux)
+		_replica.queue_state(new_state, started_at, param, aux)
 
 
 ## Places the hitboxes where MonsterPose has them `at_time` (a host moment,
@@ -224,16 +221,11 @@ func _move(ground: Vector3, delta: float) -> void:
 	_moved_in_frame = Engine.get_physics_frames()
 
 
-## A replica drawn at `view_time`: it enters the states due by then, takes
-## the head yaw that came with the snapshot, and poses its hitboxes there.
+## A replica drawn at `view_time` poses its hitboxes as it is there.
 func _on_posed(view_time: float) -> void:
-	if not is_replica:
-		return
-	for entry: MonsterStateQueue.Entry in _queue.take_due(view_time):
-		_enter(entry.state, entry.started_at, entry.param, entry.aux, view_time - entry.started_at)
-	head_yaw = motion.get_aux()
-	_drawn_at = get_world_position()
-	pose_hitboxes(view_time)
+	if is_replica:
+		_replica.show_at(view_time, _enter)
+		pose_hitboxes(view_time)
 
 
 func _on_died() -> void:
@@ -251,13 +243,6 @@ func _update_collision() -> void:
 	if not living:
 		collision_mask &= ~PhysicsLayers.ENEMY_BODY
 	hitboxes.set_enabled(solid)
-
-
-## Kept where it was drawn, in canonical space, when the local origin moves;
-## a container's OriginShiftFollower, connected first, has it there already.
-func _on_world_origin_shifted(_shift: Vector3) -> void:
-	if is_replica and _drawn_at.is_finite():
-		global_position = WorldOrigin.to_local(_drawn_at)
 
 
 func _pose_stamp() -> float:
