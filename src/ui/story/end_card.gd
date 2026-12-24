@@ -1,13 +1,18 @@
 class_name EndCard
 extends Control
 ## The end of a chapter: black, then what the chapter leaves you with, a line
-## at a time, then where to go. Any key takes the choice that is marked, the
-## menu unless the player marks the other. While it is up it counts as a menu
+## at a time, then where to go (EndChoices). While it is up it counts as a menu
 ## (GameState.menu_open): the body stands still and the mouse is free.
+##
+## Any key takes the choice that is marked, but going on moves the whole crew:
+## that takes Enter, Space, E or a click. Esc always goes to the menu. When
+## the host goes on, the card comes down by itself.
 
 const LAST_STEP: StringName = &"end_card"
 ## Keys that say nothing by themselves.
 const MODIFIERS: Array[Key] = [KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META, KEY_CAPSLOCK]
+## What says yes to going on.
+const YES_ACTIONS: Array[StringName] = [&"ui_accept", &"interact"]
 ## What moves the mark from one choice to the other.
 const MARK_ACTIONS: Array[StringName] = [
 	&"ui_up", &"ui_down", &"ui_left", &"ui_right", &"ui_focus_next", &"ui_focus_prev",
@@ -43,16 +48,14 @@ var _age: float = 0.0
 @onready var _heading: Label = %Heading
 @onready var _rule: Control = %Rule
 @onready var _lines: VBoxContainer = %Lines
-@onready var _choices: Control = %Choices
-@onready var _menu_button: Button = %ToMenu
-@onready var _stay_button: Button = %Stay
+@onready var _choices: EndChoices = %Choices
 
 
 func _ready() -> void:
 	EventBus.story_changed.connect(_look.unbind(2))
 	EventBus.menu_visibility_changed.connect(_on_menu_visibility_changed)
-	_menu_button.pressed.connect(_leave.bind(true))
-	_stay_button.pressed.connect(_leave.bind(false))
+	for choice: EndChoices.Choice in EndChoices.Choice.values():
+		_choices.button_of(choice).pressed.connect(_take.bind(choice))
 	hide()
 
 
@@ -90,7 +93,7 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not _is_up or not _is_key_press(event):
+	if not _is_up or not _is_key_press(event) or LobbyMenu.is_open_in(get_tree()):
 		return
 	if can_answer() and _is_moving_the_mark(event):
 		return
@@ -98,8 +101,7 @@ func _input(event: InputEvent) -> void:
 	if event.is_echo():
 		return
 	if can_answer():
-		var marked: Button = get_viewport().gui_get_focus_owner() as Button
-		(_stay_button if marked == _stay_button else _menu_button).pressed.emit()
+		_answer(event)
 	elif _age >= deaf_seconds:
 		_show_at(maxf(_age, _choices_at()))
 
@@ -107,6 +109,8 @@ func _input(event: InputEvent) -> void:
 func _look() -> void:
 	if Story.state.flag(StoryState.STEP) != LAST_STEP:
 		_has_left = false
+		if _is_up:
+			_give_the_game_back()
 	elif _is_watching and not _is_up and not _has_left:
 		# A menu that is open is read first.
 		if not GameState.menu_open:
@@ -120,6 +124,7 @@ func _come() -> void:
 	_is_up = true
 	GameState.menu_open = true
 	_write(chapter.end_card)
+	_choices.fit(chapter)
 	modulate.a = 1.0
 	show()
 	_show_at(0.0)
@@ -149,7 +154,7 @@ func _show_at(age: float) -> void:
 	_choices.visible = age >= _choices_at()
 	_choices.modulate.a = smoothstep(0.0, line_fade_seconds, age - _choices_at())
 	if _choices.visible and not had_choices:
-		_menu_button.grab_focus()
+		_choices.mark_first()
 
 
 ## How far line `index` has come, 0 to 1; the heading is the first.
@@ -163,14 +168,35 @@ func _choices_at() -> float:
 	return first_line_seconds + _lines.get_child_count() * line_gap_seconds + choice_gap_seconds
 
 
-func _leave(to_menu: bool) -> void:
+func _answer(event: InputEvent) -> void:
+	var choice: EndChoices.Choice = _choices.marked()
+	if event.is_action(&"ui_cancel"):
+		choice = EndChoices.Choice.TO_MENU
+	elif choice == EndChoices.Choice.GO_ON and not _is_one_of(event, YES_ACTIONS):
+		return
+	_choices.button_of(choice).pressed.emit()
+
+
+func _take(choice: EndChoices.Choice) -> void:
 	if not can_answer():
 		return
+	match choice:
+		EndChoices.Choice.GO_ON:
+			# The change of the story takes the card down, as on every peer.
+			StoryChapters.go_on()
+		EndChoices.Choice.TO_MENU:
+			_is_up = false
+			_has_left = true
+			EventBus.menu_requested.emit()
+		EndChoices.Choice.STAY:
+			_has_left = true
+			_give_the_game_back()
+
+
+## The card goes. A menu that is open over it stays, and keeps the game.
+func _give_the_game_back() -> void:
 	_is_up = false
-	_has_left = true
-	if to_menu:
-		EventBus.menu_requested.emit()
-	else:
+	if not LobbyMenu.is_open_in(get_tree()):
 		GameState.menu_open = false
 
 
@@ -186,6 +212,9 @@ func _take_over() -> void:
 		return
 	if _is_up:
 		GameState.menu_open = true
+		if _choices.visible:
+			# What was marked lost its mark to the menu.
+			_choices.mark_first()
 	else:
 		_look()
 
@@ -198,4 +227,8 @@ static func _is_key_press(event: InputEvent) -> bool:
 
 
 static func _is_moving_the_mark(event: InputEvent) -> bool:
-	return MARK_ACTIONS.any(func(action: StringName) -> bool: return event.is_action(action))
+	return _is_one_of(event, MARK_ACTIONS)
+
+
+static func _is_one_of(event: InputEvent, actions: Array[StringName]) -> bool:
+	return actions.any(func(action: StringName) -> bool: return event.is_action(action))

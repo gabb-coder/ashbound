@@ -28,6 +28,8 @@ const BACKDROP_AMOUNT: StringName = &"amount"
 const ARCADE_TEXT: String = "ARCADE HIT FEEDBACK  -  %s"
 const ON_TEXT: String = "ON"
 const OFF_TEXT: String = "OFF"
+## The menu there is, for is_open_in().
+const GROUP: StringName = &"lobby_menu"
 ## Only a preview build has this, so it goes by its path.
 const TRY_OUT: String = "res://src/tryout/try_out.gd"
 const BROWSER_HINT: String = "ESC opens this menu  //  crouch with C: CTRL + W can close the tab"
@@ -61,6 +63,7 @@ var _intro: Tween
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	_entry = %RoomEntry if in_browser else %AddressEntry
 	_entry.begin()
 	_entry.changed.connect(_refresh)
@@ -76,6 +79,7 @@ func _ready() -> void:
 	_world.kept.connect(set_open.bind(false))
 	EventBus.menu_requested.connect(set_open.bind(true))
 	EventBus.world_kind_changed.connect(_refresh.unbind(1))
+	EventBus.story_step_changed.connect(_refresh.unbind(2))
 	EventBus.session_started.connect(_refresh)
 	EventBus.session_ended.connect(_on_session_ended)
 	EventBus.player_joined.connect(_refresh.unbind(1))
@@ -104,6 +108,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func is_open() -> bool:
 	return visible
+
+
+## Whether the menu of the scene `tree` shows is open, for whatever else sets
+## GameState.menu_open.
+static func is_open_in(tree: SceneTree) -> bool:
+	return tree.get_nodes_in_group(GROUP).any(func(menu: LobbyMenu) -> bool: return menu.is_open())
 
 
 func set_open(open: bool) -> void:

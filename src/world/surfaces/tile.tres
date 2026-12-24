@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://src/world/surface_material.gd" id="1_surface"]
 [ext_resource type="PackedScene" path="res://src/weapons/impacts/tile_impact.tscn" id="2_impact"]
-[ext_resource type="Resource" path="res://src/audio/sets/impact_stone.tres" id="3_sound"]
+[ext_resource type="Resource" path="res://src/audio/sets/impact_tile.tres" id="3_sound"]
 [ext_resource type="Resource" path="res://src/audio/sets/footstep_tile.tres" id="4_step"]
 
 [sub_resource type="Gradient" id="Gradient_mark"]

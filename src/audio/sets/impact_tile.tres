@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="SoundSet" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://src/audio/sound_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://src/audio/sound_layer.gd" id="2_layer"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/tile_burst_01.wav" id="3_tile_burst_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/tile_burst_02.wav" id="4_tile_burst_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/tile_burst_03.wav" id="5_tile_burst_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/tile_burst_04.wav" id="6_tile_burst_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/tile_fall_01.wav" id="7_tile_fall_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/tile_fall_02.wav" id="8_tile_fall_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/tile_fall_03.wav" id="9_tile_fall_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/tile_fall_04.wav" id="10_tile_fall_04"]
+
+[sub_resource type="Resource" id="Layer_tile_burst"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("3_tile_burst_01"), ExtResource("4_tile_burst_02"), ExtResource("5_tile_burst_03"), ExtResource("6_tile_burst_04")])
+volume_db = -7.0
+volume_variation_db = 1.5
+pitch_variation_semitones = 1.5
+full_volume_distance = 4.0
+max_distance = 90.0
+
+[sub_resource type="Resource" id="Layer_tile_fall"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("7_tile_fall_01"), ExtResource("8_tile_fall_02"), ExtResource("9_tile_fall_03"), ExtResource("10_tile_fall_04")])
+volume_db = -16.0
+volume_variation_db = 2.5
+pitch_variation_semitones = 2.0
+full_volume_distance = 3.0
+max_distance = 40.0
+
+[resource]
+script = ExtResource("1_set")
+id = &"impact_tile"
+layers = Array[ExtResource("2_layer")]([SubResource("Layer_tile_burst"), SubResource("Layer_tile_fall")])
+quietest_db = -8.0
+hearing_radius = 30.0

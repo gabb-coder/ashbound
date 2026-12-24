@@ -1,4 +1,66 @@
-[gd_scene format=3]
+[gd_scene load_steps=8 format=3]
 
-[node name="FarmWind" type="Node3D"]
+[ext_resource type="Script" path="res://src/world/story/farm_wind.gd" id="1_wind"]
+[ext_resource type="Resource" path="res://src/world/story/farm_wind_settings.tres" id="2_settings"]
+[ext_resource type="Resource" path="res://src/world/story/roof_bang_settings.tres" id="3_roof"]
+[ext_resource type="Resource" path="res://src/audio/sets/wind_gust.tres" id="4_gust"]
+[ext_resource type="Script" path="res://src/audio/looping_sound.gd" id="5_loop"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/wind_bed.wav" id="6_bed"]
+[ext_resource type="Resource" path="res://src/audio/default_sound_propagation.tres" id="7_way"]
+
+[node name="FarmWind" type="Node3D" node_paths=PackedStringArray("loops", "gust_places")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -620, 14, -600)
+script = ExtResource("1_wind")
+settings = ExtResource("2_settings")
+roof = ExtResource("3_roof")
+gust_sound = ExtResource("4_gust")
+loops = NodePath("Loops")
+gust_places = NodePath("GustPlaces")
+
+[node name="Loops" type="Node3D" parent="."]
+
+[node name="OverTheYard" type="AudioStreamPlayer3D" parent="Loops"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 4.5, -3)
+stream = ExtResource("6_bed")
+unit_size = 60.0
+max_distance = 260.0
+script = ExtResource("5_loop")
+propagation = ExtResource("7_way")
+
+[node name="BarnRidge" type="AudioStreamPlayer3D" parent="Loops"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 8, 28)
+stream = ExtResource("6_bed")
+unit_size = 60.0
+max_distance = 260.0
+script = ExtResource("5_loop")
+propagation = ExtResource("7_way")
+
+[node name="Upwind" type="AudioStreamPlayer3D" parent="Loops"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 5, -2)
+stream = ExtResource("6_bed")
+unit_size = 60.0
+max_distance = 260.0
+script = ExtResource("5_loop")
+propagation = ExtResource("7_way")
+
+[node name="WayOut" type="AudioStreamPlayer3D" parent="Loops"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 85, 10, -14)
+stream = ExtResource("6_bed")
+unit_size = 60.0
+max_distance = 260.0
+script = ExtResource("5_loop")
+propagation = ExtResource("7_way")
+
+[node name="GustPlaces" type="Node3D" parent="."]
+
+[node name="West" type="Marker3D" parent="GustPlaces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 3, -4)
+
+[node name="Barn" type="Marker3D" parent="GustPlaces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 5, 33)
+
+[node name="House" type="Marker3D" parent="GustPlaces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 4, -12)
+
+[node name="Gateposts" type="Marker3D" parent="GustPlaces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 6, 4)

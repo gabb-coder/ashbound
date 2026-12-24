@@ -35,12 +35,12 @@ mouse_filter = 2
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 24.0
-offset_top = 9.0
+offset_top = 5.0
 offset_right = 400.0
-offset_bottom = 33.0
+offset_bottom = 30.0
 theme_override_colors/font_color = Color(1, 0.48, 0.14, 1)
 theme_override_fonts/font = SubResource("font_spaced")
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 23
 vertical_alignment = 1
 
 [node name="Text" type="Label" parent="Body"]

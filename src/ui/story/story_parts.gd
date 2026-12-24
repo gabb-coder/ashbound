@@ -7,11 +7,13 @@ extends Control
 @export var printer: PrinterStrip
 @export var objective: ObjectiveLine
 @export var title_card: TitleCard
+@export var opening_card: OpeningCard
 @export var end_card: EndCard
 @export var host_left_card: HostLeftCard
 
 
 func _ready() -> void:
+	opening_card.begin()
 	if Story.host_left_card:
 		Story.host_left_card = false
 		host_left_card.over.connect(end_card.begin, CONNECT_ONE_SHOT)

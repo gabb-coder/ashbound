@@ -152,11 +152,13 @@ def build(out_dir):
     """Builds every sound this script owns under `out_dir`, from files
     already there."""
     # Imported here: it uses this module's own functions.
+    import acre_sounds
     import ashmaw_sounds
     import story_sounds
     player(out_dir)
     ashmaw_sounds.build(out_dir)
     story_sounds.build(out_dir)
+    acre_sounds.build(out_dir)
 
 
 if __name__ == "__main__":

@@ -11,14 +11,20 @@ All files are 44.1 kHz 16-bit mono WAV, built by
 unpack each pack into the folder the script names for it and run the script.
 The files under `player/`, `ashmaw/` and `story/` are derived from files
 already in this folder, by `tools/audio/creature_sounds.py` (which
-`build_sounds.py` runs last) and the `tools/audio/ashmaw_sounds.py` and
-`tools/audio/story_sounds.py` it runs, with numpy pitch shifts, filters,
+`build_sounds.py` runs last) and the `tools/audio/ashmaw_sounds.py`,
+`tools/audio/story_sounds.py` and `tools/audio/acre_sounds.py` (Chapter 2) it
+runs, with numpy pitch shifts, filters,
 envelopes and mixes and some synthesis: no download is needed to rebuild them,
 and they are CC0 like their sources.
 Nothing here has been mixed by ear yet: levels were set by measuring a
 recording of the game's output (`--write-movie`), not by listening. The
 `player/` and `story/` files have so far only been measured as files (peak,
-RMS, length).
+RMS, length); `tools/audio/measure_sets.py` puts every set beside the others
+as it would reach a listener at so many metres. Chapter 2's have been measured
+in a recording of the mix too (`tests/manual/acre_sounds_capture.sh`). Those of
+them that begin with a blow begin 17 ms late: the engine fades a sound in the
+world in over the first block it mixes, and a dry crack on the first sample is
+lost in that.
 
 ## Packs
 
@@ -101,6 +107,31 @@ Each page was checked on 2026-12-17 and showed CC0 as its only licence.
 | `story/howl_far` | synthesised: a voiced glide from about 220 to 410 Hz and back, low-passed 1.1 kHz, with a valley's echo |
 | `story/printer_tick` | synthesised: a pin on paper over a roller |
 | `story/man_fall` | derived: `foley/land_01` to `03`, lowered six semitones, with `drone/clatter_01` to `03`, lowered four |
+| `story/tile_step` | derived: `footsteps/stone_01` to `05`, band-limited 70 to 900 Hz from their loudest moment, under a synthesised dry crack, a weaker second one and a hollow tick |
+| `story/tile_grit` | synthesised: small pieces of fired clay moving under a boot |
+| `story/tile_burst` | derived: `impacts/stone_01` to `04`, raised three semitones, high-passed 500 Hz, under a synthesised burst |
+| `story/tile_fall` | synthesised: the pieces coming down, for 0.85 s |
+| `story/tin_strike` | derived: `impacts/metal_01` to `05`, lowered six semitones, under a synthesised clap |
+| `story/tin_ring` | synthesised: a loose sheet of roofing tin, struck: 15 disagreeing notes from about 100 Hz that sag as it bends, over 140 more up to 6.5 kHz, for three seconds |
+| `story/tin_rattle` | synthesised: its free edge chattering on its nails |
+| `story/roof_slam` | synthesised: a sheet of four square metres coming down flat, and once more |
+| `story/roof_ring` | synthesised: as `tin_ring`, from about 60 Hz, for nearly four seconds |
+| `story/roof_rattle` | synthesised: it bounces and settles on the battens |
+| `story/wind_bed` | synthesised: wind over open ground and through a ruin, 14 s; loops (brought in at 22 kHz) |
+| `story/gust_air` | synthesised: one gust going by, with a faint whistle at its height |
+| `story/gust_ash` | synthesised: ash driven along the ground |
+| `story/marker_seat` | derived: `foley/land_01` to `03`, lowered four semitones, with `impacts/armor_01` to `04`, lowered seven |
+| `story/marker_creak` | synthesised: an iron frame taking weight in small jerks |
+| `story/marker_tread` | derived: pairs of `footsteps/dirt`, lowered two and three semitones |
+| `story/coat_turn` | derived: pairs of `foley/cloth`, lowered five and seven semitones, and `foley/land` under them |
+| `story/coat_ash` | synthesised: ash running off cloth |
+| `story/paper_crackle` | synthesised: hundreds of small buckles in stiff paper |
+| `story/paper_slide` | synthesised: 1.7 to 7 kHz noise, a hand's slide long |
+| `story/dress_tear` | synthesised: a strip torn from a roll, thread by thread |
+| `story/dress_wrap` | derived: `foley/cloth` three times over, raised two, one and no semitones, band-limited 250 Hz to 5.5 kHz |
+| `story/dig_ash` | derived: `footsteps/dirt_01` to `05`, lowered four semitones, under a synthesised scoop; one stroke |
+| `story/dig_claw` | synthesised: three claws set down |
+| `story/dig_tin` | synthesised: the tin beside it trembling |
 
 ## Not used
 
