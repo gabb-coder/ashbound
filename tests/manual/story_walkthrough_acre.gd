@@ -29,6 +29,7 @@ const BY_HOOKS: Vector3 = Vector3(13.6, 0.0, -9.4)
 ## From the kitchen out by the west doorway, where the water house can be hit.
 const TO_YARD: Array[Vector3] = [Vector3(9.6, 0.0, -9.4), Vector3(9.6, 0.0, -6.0)]
 const AT_DOORWAY: Vector3 = Vector3(8.0, 0.0, -6.0)
+const IN_DOORWAY: float = 8.6
 const BY_COAT: Vector3 = Vector3(-10.6, 0.0, -6.0)
 const IN_YARD: Vector3 = Vector3(-4.0, 0.0, -7.0)
 const IN_THE_AIR: Vector3 = Vector3(0.0, 30.0, -30.0)
@@ -184,8 +185,10 @@ func _read_note() -> void:
 		_work.hold("read.tag")
 
 
+## Nothing, for whoever is out of the house already or in its doorway.
 func _to_yard() -> Array[Vector3]:
-	return _to_house() + TO_YARD
+	var none: Array[Vector3] = []
+	return none if _frame(_walker.at()).x < IN_DOORWAY else _to_house() + TO_YARD
 
 
 ## Nothing, for whoever is in the farm already.
