@@ -8,7 +8,7 @@ const SETS_FOLDER: String = "res://src/audio/sets"
 ## dangerous and tin worth shooting at.
 const HEARD_TO: Dictionary[StringName, float] = {
 	&"footstep_tile": 18.0, &"impact_tin": 120.0, &"impact_tin_roof": 160.0,
-	&"impact_tile": 30.0, &"wind_gust": 0.0, &"marker_raise": 10.0, &"coat_cloth": 0.0,
+	&"impact_tile": 30.0, &"wind_gust": 0.0, &"marker_raise": 10.0, &"marker_lift": 10.0, &"coat_cloth": 0.0,
 	&"note_paper": 0.0, &"dress_wound": 3.0, &"ashmaw_dig": 20.0,
 }
 ## An animal digs a stroke this often, s: src/enemies has nine to a bout.
@@ -26,6 +26,18 @@ func test_each_keeps_its_name_and_its_reach_and_is_layered() -> void:
 		assert_eq(sound.hearing_radius, HEARD_TO[id], "%s is heard so far" % id)
 		assert_gt(sound.layers.size(), 1, "%s is more than one recording deep" % id)
 		assert_eq(sound.get_problems(), PackedStringArray(), "%s is sound" % id)
+
+
+func test_a_man_is_heard_all_the_while_he_is_lifted() -> void:
+	var feel: FieldMarkerFeel = load("res://src/story/props/field_marker_feel.tres")
+	assert_almost_eq(_longest(_set_named(&"marker_lift")), feel.raise_seconds, 0.3)
+
+
+func test_a_falling_man_is_quieter_than_a_shot() -> void:
+	# What that comes to in dB(A), tests/manual/acre_sounds_capture.sh measures.
+	var fall: SoundLayer = _set_named(&"standing_man_fall").layers[0]
+	assert_lte(fall.volume_db, -4.0)
+	assert_lte(fall.full_volume_distance, 3.0)
 
 
 func test_tin_rings_on_and_a_tile_cracks_dry() -> void:

@@ -123,6 +123,8 @@ Each page was checked on 2026-12-17 and showed CC0 as its only licence.
 | `story/marker_seat` | derived: `foley/land_01` to `03`, lowered four semitones, with `impacts/armor_01` to `04`, lowered seven |
 | `story/marker_creak` | synthesised: an iron frame taking weight in small jerks |
 | `story/marker_tread` | derived: pairs of `footsteps/dirt`, lowered two and three semitones |
+| `story/lift_creak` | synthesised: iron groaning in slow jerks, two or three heaves in 2.5 s |
+| `story/lift_ash` | synthesised: a foot turning in ash, and ash running off what is lifted |
 | `story/coat_turn` | derived: pairs of `foley/cloth`, lowered five and seven semitones, and `foley/land` under them |
 | `story/coat_ash` | synthesised: ash running off cloth |
 | `story/paper_crackle` | synthesised: hundreds of small buckles in stiff paper |

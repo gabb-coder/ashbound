@@ -29,6 +29,8 @@ WASH_TO = 6500.0
 # How far apart an animal's strokes are, s: src/enemies has nine to a bout.
 STROKE_SECONDS = 0.3
 WIND_SECONDS = 14.0
+# Standing a man up takes one player this long, s (field_marker_feel.tres).
+LIFT_SECONDS = 2.5
 # The engine fades a sound in the world in over the first block it mixes, up
 # to 17 ms. A crack on the first sample is lost in that (8 dB of it, measured),
 # so what begins with a blow begins this much late, s.
@@ -349,6 +351,33 @@ def digging(put, read, rng):
             dsp.mix(normal(dsp.band(hum, 120, 1800)), 0.25 * normal(tap)), 0.01, 0.25), -5.0))
 
 
+def lifting(put, rng):
+    """A Standing Man on his way up, for as long as it takes one pair of hands."""
+    length = LIFT_SECONDS
+    s = dsp.seconds(length)
+    n = len(s)
+    for index in range(3):
+        # Old iron groans as the weight comes off the ground and onto it: slow
+        # jerks that crowd toward the top, in two or three long heaves.
+        heaves = rng.uniform(2.1, 2.9)
+        pull = 0.4 + 0.6 * np.sin(np.pi * (heaves * s / length + rng.uniform(0.0, 0.15)) % np.pi) ** 2
+        jerks = stick_slip(rng, length, rng.uniform(16, 22), rng.uniform(46, 60), 260, 3600)[:n] * pull
+        frame = dsp.modes(rng, 0.34, [rng.uniform(205, 245), 431, 768, 1240, 1960],
+                          [0.07, 0.05, 0.035, 0.022, 0.014], [0.9, 1.0, 0.7, 0.45, 0.25])
+        groan = through(jerks, frame)[:n]
+        put("lift_creak", index, dsp.level(dsp.fade(groan, 0.05, 0.35), -4.0))
+    for index in range(3):
+        # His foot turns in the ash and pushes a little heap of it before it;
+        # what lay on him runs off, most of it at first.
+        drag = normal(dsp.noise(rng, length, 110, 900)[:n])
+        waver = 1.0 + 0.45 * normal(dsp.band(rng.standard_normal(n), 0, 5))
+        grit = normal(dsp.grains(rng, length, 260, 1300, 6500, 6.0)[:n])
+        off = normal(dsp.grains(rng, length, 320, 2200, 8000, 0.8)[:n])
+        swell = np.sin(np.pi * np.clip(s / length, 0.0, 1.0)) ** 0.6
+        y = (drag * waver + 0.5 * grit) * swell + 0.4 * off * np.exp(-s / 0.9)
+        put("lift_ash", index, dsp.level(dsp.fade(y, 0.08, 0.4), -5.0))
+
+
 def build(out_dir):
     """Writes every sound of the farm under `out_dir`, from files already
     there."""
@@ -369,6 +398,8 @@ def build(out_dir):
     standing_up(put, read, rng)
     cloth_and_paper(put, read, rng)
     digging(put, read, rng)
+    # Last: whatever draws on `rng` before the others changes them.
+    lifting(put, rng)
 
 
 if __name__ == "__main__":
