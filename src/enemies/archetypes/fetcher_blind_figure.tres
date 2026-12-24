@@ -1,0 +1,129 @@
+[gd_resource type="Resource" script_class="MonsterFigureSettings" load_steps=23 format=3]
+
+[ext_resource type="Script" path="res://src/enemies/monster_figure_settings.gd" id="1_figure"]
+[ext_resource type="Script" path="res://src/enemies/hit_reaction_settings.gd" id="2_reaction"]
+[ext_resource type="Texture2D" path="res://assets/textures/dark_rock/dark_rock_diff_1k.jpg" id="3_rock_alb"]
+[ext_resource type="Texture2D" path="res://assets/textures/dark_rock/dark_rock_nor_gl_1k.jpg" id="4_rock_nrm"]
+[ext_resource type="Texture2D" path="res://assets/textures/dark_rock/dark_rock_arm_1k.jpg" id="5_rock_arm"]
+
+[sub_resource type="Resource" id="Reaction_blind"]
+script = ExtResource("2_reaction")
+push_per_damage = 3.5
+zone_scale = Dictionary[StringName, float]({
+&"head": 1.2,
+&"throat": 1.3
+})
+max_push = 85.0
+frequency = 13.0
+stagger_damage = 1000.0
+
+[sub_resource type="FastNoiseLite" id="Noise_patches"]
+frequency = 0.012
+fractal_octaves = 4
+
+[sub_resource type="Gradient" id="Gradient_hide_roughness"]
+colors = PackedColorArray(0.6, 0.6, 0.6, 1, 0.9, 0.9, 0.9, 1)
+
+[sub_resource type="NoiseTexture2D" id="Texture_hide_roughness"]
+width = 256
+height = 256
+seamless = true
+color_ramp = SubResource("Gradient_hide_roughness")
+noise = SubResource("Noise_patches")
+
+[sub_resource type="Gradient" id="Gradient_hide_albedo"]
+colors = PackedColorArray(0.62, 0.58, 0.55, 1, 1, 1, 1, 1)
+
+[sub_resource type="NoiseTexture2D" id="Texture_hide_albedo"]
+width = 256
+height = 256
+seamless = true
+color_ramp = SubResource("Gradient_hide_albedo")
+noise = SubResource("Noise_patches")
+
+[sub_resource type="FastNoiseLite" id="Noise_wrinkles"]
+noise_type = 2
+frequency = 0.05
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="Texture_hide_normal"]
+width = 256
+height = 256
+seamless = true
+as_normal_map = true
+bump_strength = 5.0
+noise = SubResource("Noise_wrinkles")
+
+[sub_resource type="Gradient" id="Gradient_throat_roughness"]
+colors = PackedColorArray(0.5, 0.5, 0.5, 1, 0.7, 0.7, 0.7, 1)
+
+[sub_resource type="NoiseTexture2D" id="Texture_throat_roughness"]
+width = 256
+height = 256
+seamless = true
+color_ramp = SubResource("Gradient_throat_roughness")
+noise = SubResource("Noise_patches")
+
+[sub_resource type="Gradient" id="Gradient_throat_albedo"]
+offsets = PackedFloat32Array(0.3, 0.55, 1)
+colors = PackedColorArray(0.74, 0.64, 0.61, 1, 0.9, 0.85, 0.82, 1, 1, 1, 1, 1)
+
+[sub_resource type="NoiseTexture2D" id="Texture_throat_albedo"]
+width = 256
+height = 256
+seamless = true
+color_ramp = SubResource("Gradient_throat_albedo")
+noise = SubResource("Noise_patches")
+
+[sub_resource type="StandardMaterial3D" id="Material_hide"]
+albedo_color = Color(0.4, 0.37, 0.34, 1)
+albedo_texture = SubResource("Texture_hide_albedo")
+roughness_texture = SubResource("Texture_hide_roughness")
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = SubResource("Texture_hide_normal")
+
+[sub_resource type="StandardMaterial3D" id="Material_plate"]
+albedo_color = Color(0.92, 0.9, 0.87, 1)
+albedo_texture = ExtResource("3_rock_alb")
+roughness_texture = ExtResource("5_rock_arm")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 1.2
+normal_texture = ExtResource("4_rock_nrm")
+
+[sub_resource type="StandardMaterial3D" id="Material_throat"]
+albedo_color = Color(0.55, 0.45, 0.38, 1)
+albedo_texture = SubResource("Texture_throat_albedo")
+roughness_texture = SubResource("Texture_throat_roughness")
+normal_enabled = true
+normal_scale = 0.35
+normal_texture = SubResource("Texture_hide_normal")
+
+[sub_resource type="StandardMaterial3D" id="Material_claw"]
+albedo_color = Color(0.2, 0.18, 0.16, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Material_eye"]
+albedo_color = Color(0.12, 0.11, 0.1, 1)
+roughness = 0.9
+
+[resource]
+script = ExtResource("1_figure")
+reaction = SubResource("Reaction_blind")
+hide_material = SubResource("Material_hide")
+plate_material = SubResource("Material_plate")
+throat_material = SubResource("Material_throat")
+claw_material = SubResource("Material_claw")
+eye_material = SubResource("Material_eye")
+eyes_crusted = true
+carried_head_pitch = -18.0
+sniff_head_pitch = -35.0
+search_head_pitch = -14.0
+notice_head_pitch = 10.0
+ears_rest = 58.0
+ears_pinned = 38.0
+ears_up = 82.0
+ear_splay = 36.0
+head_aside = 32.0
+head_cock = 16.0

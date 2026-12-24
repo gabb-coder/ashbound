@@ -91,8 +91,11 @@ static func _build(pose: MonsterPoseSettings, settings: MonsterFigureSettings) -
 	MonsterHeadBuilder.add_teeth(claws, pose.head_centre)
 	claws.commit(mesh, settings.claw_material)
 	var eyes: TubeBuilder = TubeBuilder.new()
-	MonsterHeadBuilder.add_eyes(eyes, pose.head_centre)
-	eyes.commit(mesh, settings.eye_material)
+	if settings.eyes_crusted:
+		MonsterHeadBuilder.add_eye_crust(eyes, pose.head_centre)
+	else:
+		MonsterHeadBuilder.add_eyes(eyes, pose.head_centre)
+	eyes.commit(mesh, settings.plate_material if settings.eyes_crusted else settings.eye_material)
 	return mesh
 
 

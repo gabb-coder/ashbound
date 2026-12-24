@@ -4,7 +4,8 @@ extends Node
 ## (/root/Combat/Enemies, authority 1). Combat's last child.
 ##
 ## The host spawns each monster under the registered container (the scene's
-## MonsterPacks) and tells every peer what it is, where, its health and its
+## MonsterPacks), or under that of a place of the story (MonsterPacks.site_nav),
+## which a client has no need of: its copies all go under its own. It tells every peer what it is, where, its health and its
 ## state. A client makes a replica of it (Monster.is_replica) that
 ## MotionStream moves from the host's snapshots (mover id = target id) and
 ## that enters each state the host broadcasts once the client's view reaches
@@ -66,35 +67,35 @@ func register_container(packs: MonsterPacks) -> void:
 		_make_replica(id, held[id])
 
 
-## `packs` is going (it calls this as it leaves the tree): its monsters go
-## with it, on every peer from the host's.
+## `packs`, registered or a place's own, is going (it calls this as it leaves
+## the tree): its monsters go with it, on every peer from the host's.
 func unregister_container(packs: MonsterPacks) -> void:
-	if packs != _roster.container:
-		return
 	var in_packs: Callable = func(monster: Monster) -> bool: return monster.get_parent() == packs
 	for monster: Monster in _roster.monsters().filter(in_packs):
 		despawn(monster)
 	_roster.release_where(in_packs)
-	_roster.container = null
+	if packs == _roster.container:
+		_roster.container = null
 
 
 ## Host: spawns a monster of `kind` (MonsterKinds) at `world_position` (canonical) facing
 ## `yaw` (radians) for den `den_index`, and tells every peer. In the story it
 ## is one certain animal, `roster_number` (Monster.roster_number), and it may
-## start hurt, with `health` hp (below 0: all it has). Returns it, or null
-## when this peer is not the host, no container is registered or the kind is
-## unknown.
+## start hurt, with `health` hp (below 0: all it has). It lives under `packs`;
+## left out, the registered container. Returns it, or null when this peer is
+## not the host, there is no container or the kind is unknown.
 func spawn(
 	kind: StringName, den_index: int, world_position: Vector3, yaw: float,
-	roster_number: int = 0, health: float = -1.0,
+	roster_number: int = 0, health: float = -1.0, packs: MonsterPacks = null,
 ) -> Monster:
-	if not NetRole.is_host(self) or not _roster.has_container() or not MonsterKinds.has(kind):
+	var under: MonsterPacks = packs if packs != null else get_container()
+	if not NetRole.is_host(self) or under == null or not MonsterKinds.has(kind):
 		return null
 	_serial += 1
 	var monster: Monster = MonsterKinds.scene_of(kind).instantiate()
 	monster.prepare(ID_BASE + _serial, kind, den_index, false, self)
 	monster.roster_number = roster_number
-	_roster.add(monster, world_position, yaw)
+	_roster.add(monster, world_position, yaw, under)
 	if health > 0.0:
 		monster.damageable.catch_up(health)
 	if not multiplayer.get_peers().is_empty():

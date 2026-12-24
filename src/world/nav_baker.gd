@@ -1,7 +1,9 @@
 class_name NavBaker
 extends Node
 ## The ground monsters find their way over, baked on the host from the
-## level's collision. The host owns enemy AI, so clients never bake.
+## level's collision, or baked beforehand (start_prepared). The host owns
+## enemy AI, so clients never bake. Each NavBaker has a map to itself, so any
+## number of them can be there side by side and none sees another's ground.
 ##
 ## The navigation map is this node's own and canonical: the level's faces go
 ## in at their canonical positions (WorldOrigin.to_world), and every query
@@ -68,6 +70,20 @@ func start(source_root: Node3D, bounds: AABB) -> void:
 	_try_bake()
 
 
+## Takes the ground of `prepared`, baked beforehand, in place of baking: it
+## is ready within a few physics ticks. Like start(), only the first call
+## does anything.
+func start_prepared(prepared: SiteNav) -> void:
+	if _phase != Phase.IDLE:
+		return
+	if prepared == null or prepared.mesh == null or prepared.mesh.get_polygon_count() == 0:
+		_phase = Phase.FAILED
+		push_warning("There is no ground in the prepared map: monsters cannot find their way")
+		return
+	_navigation_mesh = prepared.mesh
+	_make_map(prepared.origin)
+
+
 func is_ready() -> bool:
 	return _phase == Phase.READY
 
@@ -118,9 +134,9 @@ func _exit_tree() -> void:
 ## settings.max_source_retries times.
 func _try_bake() -> void:
 	var source: NavigationMeshSourceGeometryData3D = NavigationMeshSourceGeometryData3D.new()
-	if _collect_faces(source) > 0:
-		_collect_standing_bodies(source)
-		_navigation_mesh = _new_navigation_mesh()
+	if NavSource.add_level(source, _source_root) > 0:
+		NavSource.add_standing_bodies(source, _source_root, settings)
+		_navigation_mesh = NavSource.new_mesh(settings, _bounds)
 		NavigationServer3D.bake_from_source_geometry_data_async(_navigation_mesh, source)
 		_phase = Phase.BAKING
 		return
@@ -131,86 +147,23 @@ func _try_bake() -> void:
 	push_warning("No world collision to bake navigation from: monsters cannot find their way")
 
 
-## Adds each level collider's faces to `source` at its canonical transform,
-## and returns how many face corners (three per face) it added.
-func _collect_faces(source: NavigationMeshSourceGeometryData3D) -> int:
-	if not is_instance_valid(_source_root) or not _source_root.is_inside_tree():
-		return 0
-	var shapes: Array[Node] = _source_root.find_children("*", "CSGShape3D", true, false)
-	shapes.push_front(_source_root)
-	var count: int = 0
-	for node: Node in shapes:
-		var csg: CSGShape3D = node as CSGShape3D
-		if not _is_world_collider(csg):
-			continue
-		var collision: ConcavePolygonShape3D = csg.bake_collision_shape()
-		var faces: PackedVector3Array = (
-			collision.get_faces() if collision != null else PackedVector3Array()
-		)
-		if faces.is_empty():
-			continue
-		var placed: Transform3D = csg.global_transform
-		source.add_faces(faces, Transform3D(placed.basis, WorldOrigin.to_world(placed.origin)))
-		count += faces.size()
-	return count
-
-
-## Leaves out of `source` the ground under each StaticBody3D on the
-## ENEMY_BODY layer: monsters cannot walk through one, down or standing.
-func _collect_standing_bodies(source: NavigationMeshSourceGeometryData3D) -> void:
-	for node: Node in _source_root.find_children("*", "StaticBody3D", true, false):
-		var body: StaticBody3D = node as StaticBody3D
-		if (body.collision_layer & PhysicsLayers.ENEMY_BODY) == 0:
-			continue
-		for child: Node in body.find_children("*", "CollisionShape3D", false, false):
-			var shape: CollisionShape3D = child as CollisionShape3D
-			var bounds: AABB = shape.global_transform * shape.shape.get_debug_mesh().get_aabb()
-			var at: Vector3 = WorldOrigin.to_world(bounds.position)
-			var outline: PackedVector3Array = [
-				at, at + Vector3(bounds.size.x, 0.0, 0.0),
-				at + Vector3(bounds.size.x, 0.0, bounds.size.z), at + Vector3(0.0, 0.0, bounds.size.z),
-			]
-			# From a little under it, so the ground it stands on goes too.
-			var height: float = bounds.size.y + settings.agent_max_climb
-			source.add_projected_obstruction(
-				outline, at.y - settings.agent_max_climb, height, false
-			)
-
-
-## Only a CSG tree's root builds collision; its children only shape it.
-func _is_world_collider(csg: CSGShape3D) -> bool:
-	return (
-		csg != null
-		and csg.is_root_shape()
-		and csg.use_collision
-		and (csg.collision_layer & PhysicsLayers.WORLD) != 0
-	)
-
-
-func _new_navigation_mesh() -> NavigationMesh:
-	var mesh: NavigationMesh = NavigationMesh.new()
-	mesh.cell_size = settings.cell_size
-	mesh.cell_height = settings.cell_height
-	mesh.agent_radius = settings.agent_radius
-	mesh.agent_height = settings.agent_height
-	mesh.agent_max_climb = settings.agent_max_climb
-	mesh.agent_max_slope = settings.agent_max_slope
-	mesh.filter_baking_aabb = _bounds
-	return mesh
-
-
 ## Once the worker thread is done with the mesh, puts it on a new map of its
 ## own. The map is made only now, so its first iteration already holds it.
 func _poll_bake() -> void:
 	if NavigationServer3D.is_baking_navigation_mesh(_navigation_mesh):
 		return
+	_make_map(Vector3.ZERO)
+
+
+## Puts the mesh, whose own (0, 0, 0) is at `origin` (canonical), on a map.
+func _make_map(origin: Vector3) -> void:
 	_map = NavigationServer3D.map_create()
 	NavigationServer3D.map_set_cell_size(_map, settings.cell_size)
 	NavigationServer3D.map_set_cell_height(_map, settings.cell_height)
 	NavigationServer3D.map_set_active(_map, true)
 	_region = NavigationServer3D.region_create()
 	NavigationServer3D.region_set_map(_region, _map)
-	NavigationServer3D.region_set_transform(_region, Transform3D.IDENTITY)
+	NavigationServer3D.region_set_transform(_region, Transform3D(Basis.IDENTITY, origin))
 	NavigationServer3D.region_set_navigation_mesh(_region, _navigation_mesh)
 	_phase = Phase.SYNCING
 

@@ -26,6 +26,8 @@ var _strides: int = 0
 var _breath_in: SoundSet
 var _breath_in_at: Vector3 = Vector3.ZERO
 var _breath_in_ends: float = -INF
+## Strokes heard since it began to dig.
+var _strokes: int = 0
 
 
 ## One sound still to come in this state.
@@ -61,6 +63,7 @@ func _physics_process(_delta: float) -> void:
 		var due: Due = _due.pop_front()
 		if _monster.pose_time - due.at <= _monster.archetype.late_sound_tolerance:
 			_make(due.sound, 1.0, due.what)
+	_hear_digging()
 
 
 func _on_state_entered(
@@ -71,6 +74,7 @@ func _on_state_entered(
 		Sounds.cut(_breath_in, _breath_in_at)
 	_breath_in = null
 	_strides = 0
+	_strokes = 0
 	var archetype: MonsterArchetype = _monster.archetype
 	var attack: MonsterAttack = archetype.get_attack(aux)
 	if state == MonsterStateId.Id.DEAD:
@@ -135,6 +139,26 @@ func _on_strode() -> void:
 	elif _monster.state == MonsterStateId.Id.YIELD:
 		if _strides % archetype.strides_per_huff_yield == 0:
 			_make(_sounds.huff, _sounds.yield_huff_loudness, "limping home")
+
+
+## Each stroke of its paws as it meets the wall. Those that a peer only learns
+## of late are not made up for.
+func _hear_digging() -> void:
+	var dig: DigSettings = _monster.archetype.dig
+	if (
+		dig == null or _monster.state != MonsterStateId.Id.DIG
+		or _monster.state_aux != MonsterStateId.DIG_DIGGING
+	):
+		return
+	var t: float = _monster.pose_time - _monster.state_started_at
+	var struck: int = DigMotion.struck_by(dig, t)
+	if struck <= _strokes:
+		return
+	_strokes = struck
+	var tolerance: float = _monster.archetype.late_sound_tolerance
+	if DigMotion.struck_by(dig, t - tolerance) < struck:
+		var at: Vector3 = _monster.state_param + Vector3.UP * dig.paw_lift
+		Sounds.make(dig.sound, at, dig.loudness, 0, "a monster digging")
 
 
 ## From the head: it is the voice, or the jaws, or near enough.

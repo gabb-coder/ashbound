@@ -7,7 +7,9 @@ extends MonsterState
 ## hit or suspicion that comes meanwhile, of a kind at least as pressing,
 ## moves the point (within the leash) without starting over. Within
 ## reach_point_distance of the point, or at the end of its way there (or
-## with no way there), it goes to SEARCH round it. A player it spots sends
+## with no way there), it goes to SEARCH round it. A kind that
+## digs goes from a sound it cannot leave alone (LURE) to DIG instead, once it
+## is near and there is a place at a wall there for it. A player it spots sends
 ## it to HOWL or HUNT.
 
 var _point: Vector3 = Vector3.INF
@@ -40,6 +42,8 @@ func tick(brain: MonsterBrain, delta: float) -> void:
 		return
 	var off: Vector3 = _point - brain.position
 	var reached: bool = Vector2(off.x, off.z).length() <= brain.settings.reach_point_distance
+	if _picks_place(brain, off, reached):
+		return
 	if not reached:
 		reached = brain.steering.move_to(_point, _speed(brain.archetype), delta)
 		reached = reached or not brain.steering.follower.has_way()
@@ -49,6 +53,19 @@ func tick(brain: MonsterBrain, delta: float) -> void:
 
 func look_target(_brain: MonsterBrain) -> Vector3:
 	return _point
+
+
+## Off to its own place at the wall that rang, if there is one.
+func _picks_place(brain: MonsterBrain, off: Vector3, reached: bool) -> bool:
+	var dig: DigSettings = brain.archetype.dig
+	if dig == null or _kind != Percept.Kind.LURE or not (brain.deciding or reached):
+		return false
+	if not reached and Vector2(off.x, off.z).length() > dig.pick_within:
+		return false
+	var place: Vector3 = DigPlaces.pick(brain, _point)
+	if place.is_finite():
+		brain.go(MonsterStateId.Id.DIG, place, MonsterStateId.DIG_GOING)
+	return place.is_finite()
 
 
 func _speed(archetype: MonsterArchetype) -> float:

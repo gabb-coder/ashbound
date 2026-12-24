@@ -5,6 +5,12 @@ extends RefCounted
 ## all. Metres; the skull rests at its hitbox's centre, the rest in their
 ## bones' own space.
 
+## The lumps over one eye: middle, from the skull's, and half sizes, m.
+const EYE_CRUST: Array[Array] = [
+	[Vector3(0.088, 0.062, -0.075), Vector3(0.03, 0.044, 0.062)],
+	[Vector3(0.098, 0.038, -0.04), Vector3(0.022, 0.03, 0.04)],
+	[Vector3(0.078, 0.05, -0.125), Vector3(0.022, 0.028, 0.036)],
+]
 const Bone = MonsterBones.Bone
 const SKULL_SIDES: int = 18
 const JAW_SIDES: int = 10
@@ -51,6 +57,16 @@ static func add_eyes(tubes: TubeBuilder, head: Vector3) -> void:
 	for side: float in [-1.0, 1.0]:
 		var eye: Vector3 = head + Vector3(side * 0.098, 0.05, -0.08)
 		tubes.add_ball(Bone.HEAD, eye, Vector3(0.022, 0.03, 0.045), SMALL_SIDES)
+
+
+## Lumps of ash plate grown over where the eyes were, on the skull at `head`.
+static func add_eye_crust(tubes: TubeBuilder, head: Vector3) -> void:
+	for side: float in [-1.0, 1.0]:
+		for lump: Array in EYE_CRUST:
+			var at: Vector3 = lump[0]
+			tubes.add_ball(
+				Bone.HEAD, head + Vector3(side * at.x, at.y, at.z), lump[1], SMALL_SIDES
+			)
 
 
 ## A row down each side of the jaw, and one down the skull to meet it.

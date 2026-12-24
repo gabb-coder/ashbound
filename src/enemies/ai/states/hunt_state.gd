@@ -148,8 +148,9 @@ func _close(brain: MonsterBrain, memory: PlayerMemory, sensed_at: float, delta: 
 	var now: float = brain.now()
 	if asks:
 		holding = brain.coordinator.request_token(id, _peer, _info(view, memory), now)
+	var lost: float = AttackReach.lost_to_hill(archetype, brain.monster.tilt)
 	if holding:
-		var attack: int = AttackReach.pick(archetype, apart)
+		var attack: int = AttackReach.pick(archetype, apart + lost)
 		var facing: float = brain.monster.motor.facing
 		var ahead: bool = AttackReach.in_front(facing, to_quarry, brain.settings.attack_front_angle)
 		if attack >= 0 and ahead and brain.begin_attack(attack, _peer):
@@ -157,7 +158,7 @@ func _close(brain: MonsterBrain, memory: PlayerMemory, sensed_at: float, delta: 
 	if refresh or holding != _holding:
 		slot = brain.coordinator.slot_index_for(id, _peer, view, now)
 		if holding:
-			_goal = _around(brain, quarry_at, AttackReach.close_in_distance(archetype))
+			_goal = _around(brain, quarry_at, AttackReach.close_in_distance(archetype) - lost)
 		else:
 			_goal = _slot_goal(brain, view, quarry_at, apart)
 	_holding = holding
@@ -175,7 +176,9 @@ func _attacks_now(brain: MonsterBrain) -> bool:
 		return false
 	_quarry_at = memory.position_at(brain.perception.now())
 	var to_quarry: Vector3 = _quarry_at - brain.position
-	var attack: int = AttackReach.pick(brain.archetype, Vector2(to_quarry.x, to_quarry.z).length())
+	var apart: float = Vector2(to_quarry.x, to_quarry.z).length()
+	apart += AttackReach.lost_to_hill(brain.archetype, brain.monster.tilt)
+	var attack: int = AttackReach.pick(brain.archetype, apart)
 	var front: float = brain.settings.attack_front_angle
 	if attack < 0 or not AttackReach.in_front(brain.monster.motor.facing, to_quarry, front):
 		return false

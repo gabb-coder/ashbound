@@ -24,6 +24,12 @@ extends Node3D
 ## but spawns nothing (automatic): its animals are fetchers and come when
 ## they are called (StoryPacks).
 ##
+## A place of the story away from the arena has one of its own (site_nav): it
+## takes the ground baked for that place, keeps to its own archetype and dens
+## (den_group), and its monsters live and go with it. It is not the container
+## EnemySync puts others under, so there can be any number, and a client,
+## whose copies all live under the scene's own, need not have it at all.
+##
 ## A client never bakes or spawns: its monsters are the host's, copied. As a
 ## client's session starts its solo packs go (EnemySync frees them); once it
 ## ends, it bakes if it never has and spawns packs of its own. A bake that
@@ -49,6 +55,9 @@ const FETCHER: MonsterArchetype = preload("res://src/enemies/archetypes/fetcher.
 ## The canonical box that is baked, m. Left with no size, the baker's own
 ## default_bounds.
 @export var nav_bounds: AABB = AABB()
+## The ground of the place this is for, baked beforehand: in place of baking
+## nav_source, and what makes this a place's own packs. Null for the level's.
+@export var site_nav: SiteNav
 ## How long after this enters the tree, or after a client's session ends,
 ## the bake starts, s: the level's CSG collision builds in the meantime.
 @export var bake_delay_seconds: float = 0.5
@@ -107,7 +116,8 @@ func _enter_tree() -> void:
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_POST_ENTER_TREE:
 		return
-	enemy_sync().register_container(self)
+	if site_nav == null:
+		enemy_sync().register_container(self)
 	if NetRole.is_host(self):
 		_bake_in = bake_delay_seconds
 
@@ -161,6 +171,14 @@ func spawn_points(den_index: int, den: Vector3) -> PackedVector3Array:
 	return _packs.spawn_points(den_index, den)
 
 
+## Host: a monster of what lives here, for den `den_index`, under this
+## (EnemySync.spawn).
+func spawn_here(
+	den_index: int, at: Vector3, yaw: float, roster_number: int = 0, health: float = -1.0
+) -> Monster:
+	return enemy_sync().spawn(archetype.id, den_index, at, yaw, roster_number, health, self)
+
+
 ## The EnemySync its monsters are spawned through.
 func enemy_sync() -> EnemySync:
 	return sync if sync != null else Combat.enemies
@@ -171,6 +189,12 @@ func _start_bake() -> void:
 		return
 	if baker.is_ready():
 		_spawn_dens()
+		return
+	if site_nav != null:
+		if site_nav.ground_seed != GameState.ground_seed:
+			push_warning("%s was baked for another land: its monsters stand still" % name)
+			return
+		baker.start_prepared(site_nav)
 		return
 	var source: Node3D = null
 	if not nav_source.is_empty():
@@ -188,8 +212,10 @@ func _spawn_dens() -> void:
 
 
 ## Fetchers that come when called in the story; as the scene has it in free
-## roam.
+## roam. A place's own keep to what they are.
 func _suit_world_kind() -> void:
+	if site_nav != null:
+		return
 	var in_story: bool = GameState.world_kind == GameState.WorldKind.STORY
 	if in_story == (_roaming != null):
 		return

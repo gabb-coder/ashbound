@@ -5,7 +5,8 @@ extends RefCounted
 ## of the bite's sphere, the attack's bite_forward ahead of the head along
 ## the way the head points (from the head pivot). Pure: the root's
 ## canonical position, its yaw and the head's yaw in (radians, as Godot's),
-## canonical points out; times are seconds into the STRIKE.
+## how the ground tilts its body (Monster.tilt), canonical points out; times
+## are seconds into the STRIKE.
 
 
 ## The head's centre, canonical, `strike_time` s into a STRIKE of attack
@@ -13,9 +14,9 @@ extends RefCounted
 ## the head turned `head_yaw` from straight ahead.
 static func head(
 	archetype: MonsterArchetype, attack_index: int, root: Vector3, facing: float,
-	head_yaw: float, param: Vector3, strike_time: float,
+	head_yaw: float, param: Vector3, strike_time: float, tilt: Basis = Basis.IDENTITY,
 ) -> Vector3:
-	return root + Basis(Vector3.UP, facing) * _head_local(
+	return root + Basis(Vector3.UP, facing) * tilt * _head_local(
 		archetype, attack_index, head_yaw, param, strike_time
 	)
 
@@ -24,7 +25,7 @@ static func head(
 ## the head along the way it points.
 static func centre(
 	archetype: MonsterArchetype, attack_index: int, root: Vector3, facing: float,
-	head_yaw: float, param: Vector3, strike_time: float,
+	head_yaw: float, param: Vector3, strike_time: float, tilt: Basis = Basis.IDENTITY,
 ) -> Vector3:
 	var attack: MonsterAttack = archetype.get_attack(attack_index)
 	var local: Vector3 = _head_local(archetype, attack_index, head_yaw, param, strike_time)
@@ -32,7 +33,7 @@ static func centre(
 	points.y = 0.0
 	var ahead: Vector3 = points.normalized() if not points.is_zero_approx() else Vector3.FORWARD
 	var reach: float = attack.bite_forward if attack != null else 0.0
-	return root + Basis(Vector3.UP, facing) * (local + ahead * reach)
+	return root + Basis(Vector3.UP, facing) * tilt * (local + ahead * reach)
 
 
 static func _head_local(

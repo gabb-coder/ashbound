@@ -9,9 +9,14 @@ extends RefCounted
 const ASHMAW: StringName = &"ashmaw"
 ## The story's Ashmaw: the same animal, but it gives up (YIELD).
 const FETCHER: StringName = &"fetcher"
+## One of the farm's: eyes crusted over, very sharp ears. It feels breath and
+## footfall within a few metres all round (its very short, all-round sight),
+## and otherwise knows only what it hears.
+const FETCHER_BLIND: StringName = &"fetcher_blind"
 const PATHS: Dictionary[StringName, String] = {
 	ASHMAW: "res://src/enemies/monster.tscn",
 	FETCHER: "res://src/enemies/fetcher.tscn",
+	FETCHER_BLIND: "res://src/enemies/fetcher_blind.tscn",
 }
 
 static var _scenes: Dictionary[StringName, PackedScene] = {}

@@ -19,3 +19,10 @@ func _init(of: int, den: int, ring: Vector3, share: float, at: float) -> void:
 	ring_position = ring
 	health_share = share
 	due_at = at
+
+
+## Where `monster` places what it heard: off by as much as a sound that far
+## away is, drawn by `rng`.
+func heard_by(monster: Monster, rng: RandomNumberGenerator) -> Vector3:
+	var distance: float = monster.get_world_position().distance_to(ring_position)
+	return ring_position + NoiseRules.misplacement(distance, rng, monster.archetype.perception)

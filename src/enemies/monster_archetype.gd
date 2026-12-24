@@ -172,6 +172,11 @@ extends Resource
 ## Its body coming to rest on the ground at the end of that.
 @export var settle_sound: SoundSet
 
+@export_group("Digging")
+## How it digs at a wall that rang (perception's lure_prefixes); null for a
+## kind that never does.
+@export var dig: DigSettings
+
 @export_group("Alert")
 ## How long it stands still, head up, when it first notices something
 ## before it moves, s.

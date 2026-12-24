@@ -95,6 +95,11 @@ extends Resource
 @export var ears_up: float = 65.0
 ## How far the ears splay out to the sides, degrees.
 @export var ear_splay: float = 24.0
+## One that goes by its ears holds an ear to the world and not its nose:
+## except to howl and to strike, its head is turned this far aside from where
+## it attends to, and cocked this far over, degrees. To which side is its own.
+@export var head_aside: float = 0.0
+@export var head_cock: float = 0.0
 ## How quickly the head, jaw and ears take up a new pose, per second.
 @export var expression_rate: float = 14.0
 
@@ -174,6 +179,8 @@ extends Resource
 @export var throat_material: Material
 @export var claw_material: Material
 @export var eye_material: Material
+## Its eyes are gone under a crust of ash plate.
+@export var eyes_crusted: bool = false
 
 ## The bodies MonsterFigureBuilder has made in these materials, by the pose
 ## they rest in: built once each and shared by every monster.

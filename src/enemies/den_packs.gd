@@ -80,11 +80,10 @@ func _spawn(pack: DenPack) -> void:
 		push_warning("Den %d has room for %d of its %d monsters" % [
 			pack.den_index, points.size(), _container.pack_size()
 		])
-	var kind: StringName = _container.archetype.id
 	var spawned: Array[Monster] = []
 	for point: Vector3 in points:
 		var facing: float = MonsterMotor.yaw_of(point - pack.den_position)
-		var monster: Monster = _container.enemy_sync().spawn(kind, pack.den_index, point, facing)
+		var monster: Monster = _container.spawn_here(pack.den_index, point, facing)
 		if monster != null:
 			spawned.append(monster)
 	pack.restart(spawned)

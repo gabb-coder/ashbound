@@ -15,15 +15,17 @@ func has_container() -> bool:
 	return is_instance_valid(container) and container.is_inside_tree()
 
 
-## Puts `monster`, already prepared, under the container at `world_position`
-## (canonical) turned to `yaw` (radians).
-func add(monster: Monster, world_position: Vector3, yaw: float) -> void:
+## Puts `monster`, already prepared, under `packs` (the container, left out)
+## at `world_position` (canonical) turned to `yaw` (radians).
+func add(
+	monster: Monster, world_position: Vector3, yaw: float, packs: MonsterPacks = container
+) -> void:
 	var at: Transform3D = Transform3D(Basis(Vector3.UP, yaw), WorldOrigin.to_local(world_position))
-	monster.transform = container.global_transform.affine_inverse() * at
+	monster.transform = packs.global_transform.affine_inverse() * at
 	var id: int = monster.get_target_id()
 	_monsters[id] = monster
 	monster.tree_exited.connect(_on_left.bind(id, monster))
-	container.add_child(monster)
+	packs.add_child(monster)
 
 
 ## Makes a replica of the host's monster `target_id` as `held` describes it

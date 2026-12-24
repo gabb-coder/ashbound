@@ -120,6 +120,31 @@ func get_animal(number: int) -> Monster:
 	return _herd.get_animal(number)
 
 
+## Host: `monster`, of `packs`, is animal `number` from now on. One that
+## `lives_here` is met once it has a player to hunt, and busy only while it does.
+func adopt(number: int, monster: Monster, lives_here: bool = false) -> void:
+	_herd.add(number, monster, lives_here)
+	monster.gave_up.connect(_on_gave_up.bind(number))
+	if lives_here:
+		monster.state_entered.connect(
+			func(state: int, _at: float, _param: Vector3, _aux: int, _late: float) -> void:
+				if PackCueHerd.HUNTING.has(state) and status_of.call(number) != MET:
+					report.call(number, MET))
+
+
+## Host: animal `number` is taken away; nothing has become of it.
+func release(number: int) -> void:
+	var monster: Monster = get_animal(number)
+	_herd.forget(number)
+	if monster != null:
+		_container().enemy_sync().despawn(monster)
+
+
+## Whether animal `number` is up: here, not beaten, and not at rest.
+func is_busy(number: int) -> bool:
+	return _herd.is_up(number, _clock, settings.calm_seconds)
+
+
 ## Host: everyone has fallen, or the chapter is over. The living go home
 ## healed, and nothing that was still to come does.
 func send_home_all() -> void:
@@ -149,8 +174,7 @@ func _take_away_unseen() -> void:
 			and monster.state_aux == MonsterStateId.YIELD_LYING
 		)
 		if is_down and not watch.is_minded(monster):
-			_herd.forget(number)
-			_container().enemy_sync().despawn(monster)
+			release(number)
 			report.call(number, HOME)
 
 
@@ -164,7 +188,7 @@ func _call_next(alone: bool) -> void:
 			_waiting.erase(cue)
 			return
 		var monster: Monster = get_animal(cue.number)
-		var is_up: bool = _herd.is_up(cue.number, _clock, settings.calm_seconds)
+		var is_up: bool = is_busy(cue.number)
 		if alone and not is_up and _busy_count() >= settings.most_at_once_alone:
 			continue
 		if monster == null:
@@ -182,7 +206,7 @@ func _rouse(monster: Monster, cue: PackCue) -> bool:
 		if monster.state == MonsterStateId.Id.ROAM:
 			_send(monster, cue)
 		return true
-	if not YieldState.rouse(monster, _misheard(monster, cue)):
+	if not YieldState.rouse(monster, cue.heard_by(monster, _rng)):
 		return false
 	var health: float = monster.archetype.max_health * cue.health_share
 	_container().enemy_sync().set_health(monster, health)
@@ -198,28 +222,18 @@ func _bring_in(cue: PackCue) -> void:
 		return
 	var facing: float = MonsterMotor.yaw_of(cue.ring_position - at)
 	var health: float = container.archetype.max_health * cue.health_share
-	var monster: Monster = container.enemy_sync().spawn(
-		container.archetype.id, cue.den_index, at, facing, cue.number, health
-	)
+	var monster: Monster = container.spawn_here(cue.den_index, at, facing, cue.number, health)
 	if monster == null:
 		return
-	_herd.add(cue.number, monster)
-	monster.gave_up.connect(_on_gave_up.bind(cue.number))
+	adopt(cue.number, monster)
 	_send(monster, cue)
 	report.call(cue.number, MET)
 
 
 ## `monster`, called by `cue`, goes to look into what it heard.
 func _send(monster: Monster, cue: PackCue) -> void:
-	var at: Vector3 = _misheard(monster, cue)
-	monster.set_state(MonsterStateId.Id.INVESTIGATE, at, Percept.Kind.THREAT)
-
-
-## Where `monster` places what `cue` had it hear: off by as much as a sound
-## that far away is.
-func _misheard(monster: Monster, cue: PackCue) -> Vector3:
-	var distance: float = monster.get_world_position().distance_to(cue.ring_position)
-	return cue.ring_position + NoiseRules.misplacement(distance, _rng, monster.archetype.perception)
+	var heard_at: Vector3 = cue.heard_by(monster, _rng)
+	monster.set_state(MonsterStateId.Id.INVESTIGATE, heard_at, Percept.Kind.THREAT)
 
 
 ## How many are up: neither beaten nor back at rest for calm_seconds.

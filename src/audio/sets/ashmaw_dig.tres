@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="SoundSet" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://src/audio/sound_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://src/audio/sound_layer.gd" id="2_layer"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/step_claw_01.wav" id="c1"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/step_claw_02.wav" id="c2"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/step_claw_03.wav" id="c3"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/step_claw_04.wav" id="c4"]
+[ext_resource type="AudioStream" path="res://assets/audio/impacts/metal_01.wav" id="d1"]
+[ext_resource type="AudioStream" path="res://assets/audio/impacts/metal_02.wav" id="d2"]
+[ext_resource type="AudioStream" path="res://assets/audio/impacts/metal_03.wav" id="d3"]
+
+[sub_resource type="Resource" id="Layer_claw"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("c1"), ExtResource("c2"), ExtResource("c3"), ExtResource("c4")])
+volume_db = -7.0
+volume_variation_db = 2.5
+pitch_variation_semitones = 2.0
+max_voices = 9
+full_volume_distance = 2.0
+max_distance = 60.0
+
+[sub_resource type="Resource" id="Layer_tin"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("d1"), ExtResource("d2"), ExtResource("d3")])
+volume_db = -19.0
+volume_variation_db = 2.5
+pitch_variation_semitones = 2.5
+max_voices = 9
+full_volume_distance = 2.0
+max_distance = 50.0
+
+[resource]
+script = ExtResource("1_set")
+id = &"ashmaw_dig"
+layers = Array[ExtResource("2_layer")]([SubResource("Layer_claw"), SubResource("Layer_tin")])
+quietest_db = -14.0
+hearing_radius = 20.0

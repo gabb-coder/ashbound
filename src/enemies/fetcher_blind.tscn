@@ -1,0 +1,11 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://src/enemies/monster.tscn" id="1_monster"]
+[ext_resource type="Resource" path="res://src/enemies/archetypes/fetcher_blind.tres" id="2_blind"]
+[ext_resource type="Resource" path="res://src/enemies/archetypes/fetcher_blind_figure.tres" id="3_figure"]
+
+[node name="Monster" instance=ExtResource("1_monster")]
+archetype = ExtResource("2_blind")
+
+[node name="Figure" parent="." index="4"]
+settings = ExtResource("3_figure")

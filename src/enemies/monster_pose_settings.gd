@@ -30,6 +30,23 @@ extends Resource
 ## The throat sac's radius fully swollen at an attack's commit, m.
 @export var throat_inflated_radius: float = 0.24
 
+@export_group("On a hill")
+## The body lies along the ground (MonsterSlope) between this far ahead of
+## the root and this far behind it, about where its paws stand, m.
+@export var slope_fore: float = 0.45
+@export var slope_hind: float = 0.6
+## Across the hill it goes by the ground this far to each side, m, and leans
+## this share of the way over with it, 0 to 1: its legs take up the rest, to
+## keep its weight over its paws.
+@export var slope_side: float = 0.35
+@export_range(0.0, 1.0) var slope_side_share: float = 0.5
+## It leans no further than this, degrees: only cliffs are steeper.
+@export var slope_most: float = 40.0
+## Standing on something this far above the land it starts to stand level,
+## and from this far it does, m.
+@export var slope_leaves_from: float = 0.2
+@export var slope_leaves_by: float = 0.5
+
 @export_group("Held poses")
 ## The sniff, the notice, the howl and the heavy stagger ease in over this
 ## at the state's start, and those with a set length ease out over it before

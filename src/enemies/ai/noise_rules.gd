@@ -5,8 +5,8 @@ extends RefCounted
 ## sound set and the monster's PerceptionSettings decide, never who made it.
 ##
 ## By its set's id a sound is a packmate's call (call_ids), the pack's own
-## noise and not listened to (ignore_prefixes, unless a call), a threat
-## (threat_prefixes) or a sound of someone about (everything else). A set
+## noise and not listened to (ignore_prefixes, unless a call), a lure
+## (lure_prefixes), a threat (threat_prefixes) or a sound of someone about (everything else). A set
 ## too slight to give anyone away (hearing_radius 0) is never heard.
 
 
@@ -20,6 +20,8 @@ static func classify(sound: SoundSet, settings: PerceptionSettings) -> Percept.K
 		return Percept.Kind.CALL
 	if _starts_with_any(id, settings.ignore_prefixes):
 		return Percept.Kind.NONE
+	if _starts_with_any(id, settings.lure_prefixes):
+		return Percept.Kind.LURE
 	if _starts_with_any(id, settings.threat_prefixes):
 		return Percept.Kind.THREAT
 	return Percept.Kind.PRESENCE
@@ -39,7 +41,7 @@ static func occluded_reach(open_reach: float, settings: PerceptionSettings) -> f
 ## How sure it is of where a sound of `kind` came from, 0 to 1.
 static func certainty(kind: Percept.Kind, settings: PerceptionSettings) -> float:
 	match kind:
-		Percept.Kind.THREAT:
+		Percept.Kind.THREAT, Percept.Kind.LURE:
 			return settings.threat_certainty
 		Percept.Kind.CALL:
 			return settings.call_certainty
