@@ -2,7 +2,8 @@ extends "res://tests/manual/slope_walk.gd"
 ## Films blind fetchers at the test farm, with their real brains: their heads
 ## beside a seeing fetcher's, three of them called to dig at the tin barn, and
 ## one hunting a player on the steepest ground there. Prints where they stood
-## and what they went through. SCENE=farm_film slope_walk.sh OUT runs it.
+## and what they went through. SCENE=farm_film slope_walk.sh OUT runs it;
+## --dig leaves out all but the digging.
 
 const PLAYER_SCENE: PackedScene = preload("res://src/player/player.tscn")
 const MAP: SiteNav = preload("res://tests/support/test_farm_nav.res")
@@ -49,9 +50,10 @@ func _look_at_place(_place: SlopeGround.Place, bumpy: bool) -> void:
 	add_child(packs)
 	while not packs.baker.is_ready():
 		await get_tree().physics_frame
-	await _heads(packs)
+	if not OS.get_cmdline_user_args().has("--dig"):
+		await _heads(packs)
+		await _hunt(packs)
 	await _dig(packs)
-	await _hunt(packs)
 
 
 func _draw_solids() -> void:
@@ -98,10 +100,13 @@ func _dig(packs: MonsterPacks) -> void:
 	Sounds.make(ring, TestFarm.ground_at(TestFarm.BARN + Vector2(7, 0.5)) + Vector3.UP * 1.5)
 	_look(TestFarm.BARN + Vector2(18, 9), 3.0, TestFarm.BARN + Vector2(9, -2), 0.8)
 	await _roll("dig_come", 7.0, 0.5)
-	_look(TestFarm.BARN + Vector2(10.2, 5.5), 1.4, TestFarm.BARN + Vector2(7.6, 0), 0.6)
-	await _roll("dig_side", 4.6, 0.1)
-	_look(TestFarm.BARN + Vector2(12.2, -0.4), 1.7, TestFarm.BARN + Vector2(7.6, -0.4), 0.5)
-	await _roll("dig_behind", 1.6, 0.2)
+	while pack.any(func(monster: Monster) -> bool:
+		return monster.state_aux != MonsterStateId.DIG_DIGGING):
+		await get_tree().physics_frame
+	_look(TestFarm.BARN + Vector2(8.6, 6.6), 0.9, TestFarm.BARN + Vector2(7.9, 1.5), 0.5)
+	await _roll("dig_side", 4.4, 0.1)
+	_look(TestFarm.BARN + Vector2(12.4, 4.6), 1.8, TestFarm.BARN + Vector2(7.4, 1.0), 0.4)
+	await _roll("dig_behind", 2.0, 0.1)
 	for monster: Monster in pack:
 		var off: Vector3 = monster.get_world_position() - TestFarm.middle()
 		print("slope: digs at %.2f, %.2f from the barn" % [

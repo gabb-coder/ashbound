@@ -29,6 +29,14 @@ static func pick(archetype: MonsterArchetype, distance: float) -> int:
 	return held if held >= 0 else reaching
 
 
+## How much less far it bites with its body tilted by `tilt`, m: going up a
+## hill its head comes up and back. None on level ground, across a hill or
+## down it. It is that much nearer its quarry before it attacks.
+static func lost_to_hill(archetype: MonsterArchetype, tilt: Basis) -> float:
+	var head: Vector3 = archetype.pose.head_centre
+	return maxf((tilt * head).z - head.z, 0.0)
+
+
 ## Whether a quarry `offset` away (from the root, only x and z read) is
 ## within `angle` degrees either way of where a body facing `facing` looks.
 static func in_front(facing: float, offset: Vector3, angle: float) -> bool:
