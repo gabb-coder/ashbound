@@ -7,6 +7,8 @@ const SHOT: SoundSet = preload("res://src/audio/sets/rifle_fire.tres")
 const HOLE: SoundSet = preload("res://src/audio/sets/impact_stone.tres")
 const DOORWAY: Vector2 = Vector2(8.6, -6)
 const BEYOND_THE_MAP: Vector2 = Vector2(90, -5)
+const DIRECTION: Resource = preload("res://src/story/content/ch2/direction.tres")
+const WIND: StringName = &"wind"
 const MUZZLE: float = 1.5
 const SHOT_EVERY: float = 0.5
 ## Where the rounds that miss land, from the shooter, and how many ticks after
@@ -93,3 +95,34 @@ func _see_them_in(from: Vector2, round_: int) -> void:
 	animals.send_home_all()
 	status = {}
 	await pass_time(0.5)
+
+
+## Beaten in the yard, called again by the wind with what health the chapter
+## gives it back, it is worth a fight again, with one player to face.
+func test_a_beaten_one_the_wind_calls_back_takes_a_few_rounds_again() -> void:
+	set_fast(true)
+	person(BARN + Vector2(0, 12))
+	var pack: Array[Monster] = await all_stand()
+	await pass_time(1.0)
+	assert_gt(await _rounds_to_beat(pack[1]), 9, "not one burst")
+	assert_true(await until(func() -> bool:
+		return pack[1].state_aux == MonsterStateId.YIELD_LYING, 60.0), "it lies down")
+	await pass_time(KIND.lie_down_seconds)
+	var share: float = 0.0
+	for cue: Resource in DIRECTION.get("packs"):
+		if cue.get("cue") == WIND:
+			share = cue.get("health_share")
+	assert_gt(share, 0.0)
+	animals.call_pack(0, ground_at(BARN), NUMBERS, share)
+	assert_true(await until(func() -> bool:
+		return animals.get_animal(8) != null and not animals.get_animal(8).has_given_up(), 6.0))
+	assert_gte(await _rounds_to_beat(animals.get_animal(8)), 3, "body rounds, alone")
+
+
+func _rounds_to_beat(monster: Monster) -> int:
+	var rounds: int = 0
+	while not monster.has_given_up() and monster.damageable.is_alive() and rounds < 60:
+		Combat.damage_target(monster.get_target_id(), 20.0, &"body", LOCAL)
+		rounds += 1
+		await pass_time(0.1)
+	return rounds

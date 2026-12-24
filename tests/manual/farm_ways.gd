@@ -12,14 +12,17 @@ extends "res://tests/manual/farm_film_acre.gd"
 ##   fight   fights from the doorway: good in bursts, stepping back from a
 ##           windup; clumsy with the trigger held down, standing still
 ##   spray   stands in the doorway with the trigger held down from the start
-##   four    four stand in the yard and one of them shoots
+##   four    four stand in the yard and one of them shoots; the health lost
+##           is that of all four together
 
 const LANE: Array[Vector2] = [Vector2(7, -6), Vector2(4, -0.5), Vector2(-8, 0.5), Vector2(-10.8, -3.9)]
 const OUT: Array[Vector2] = [Vector2(-8, 0.4), Vector2(-4, 0.6), GATE, Vector2(7, 13), TAG]
 const FOUR: Array[Vector2] = [Vector2(4.5, -6), Vector2(4.5, -3), Vector2(3, -8.5), Vector2(1.5, -5.5)]
-## How far off the aim is, degrees, how long until the first shot at a new
-## target, s, and how long the trigger is down and up, s.
+## How far off the aim is, degrees, and on top of that at any range, m (the
+## target moves); how long until the first shot at a new target, s; and how
+## long the trigger is down and up, s.
 const AIM: Dictionary[String, float] = {"good": 1.5, "clumsy": 4.0}
+const SWAY: Dictionary[String, float] = {"good": 0.15, "clumsy": 0.3}
 const REACTS: Dictionary[String, float] = {"good": 0.35, "clumsy": 0.6}
 const BURST: Dictionary[String, Vector2] = {"good": Vector2(0.45, 0.3), "clumsy": Vector2(100.0, 0.0)}
 const NEW_AIM_SECONDS: float = 0.4
@@ -38,7 +41,6 @@ var _hits_from: Array[String] = []
 var _rang_at: float = INF
 var _quiet_for: float = INF
 var _to_coat: float = INF
-var _standing_there: Array[Player] = []
 
 
 func _ready() -> void:
@@ -138,7 +140,9 @@ func _play_four() -> void:
 		other.set_process(false)
 		other.set_physics_process(false)
 		other.global_position = WorldOrigin.to_local(_at(FOUR[index + 1]))
-		_standing_there.append(other)
+		var health: float = Combat.player_health.settings.max_health
+		Combat.player_health._roster.take_condition(
+			index + 2, PlayerCondition.Kind.ALIVE, health, 0.0, true)
 	await _fight(true)
 	_end()
 
@@ -150,7 +154,7 @@ func _fight(starts_it: bool) -> void:
 		if _foe == null:
 			_walker.cease_fire()
 			_step_back(false)
-			return _seconds > _foe_since + 8.0 or not _is_alive()
+			return _seconds > _foe_since + 20.0 or not _is_alive()
 		_foe_since = _foe_since if _foe_since > 0.0 else _seconds
 		_aim_at(_foe.get_world_position() + Vector3.UP * 0.72, 0.45)
 		_step_back(_options["skill"] == "good" and _foe.state == MonsterStateId.Id.WINDUP and _off(_foe) < 3.6)
@@ -183,11 +187,11 @@ func _aim_at(point: Vector3, leeway: float) -> void:
 	var skill: String = _options["skill"]
 	if _seconds > _aim_until:
 		_aim_until = _seconds + NEW_AIM_SECONDS
-		_aim_off = Vector2(_rng.randfn(0.0, AIM[skill]), _rng.randfn(0.0, AIM[skill] * 0.6))
+		_aim_off = Vector2(_rng.randfn(), _rng.randfn() * 0.6)
 	var way: Vector3 = point - _walker.eyes()
 	var side: Vector3 = way.cross(Vector3.UP).normalized()
-	var wrong: Vector3 = point + way.length() * (
-		side * tan(deg_to_rad(_aim_off.x)) + Vector3.UP * tan(deg_to_rad(_aim_off.y)))
+	var wide: float = SWAY[skill] + way.length() * tan(deg_to_rad(AIM[skill]))
+	var wrong: Vector3 = point + (side * _aim_off.x + Vector3.UP * _aim_off.y) * wide
 	_press(&"aim", true)
 	var off: float = _walker.look_at_point(wrong)
 	var burst: Vector2 = BURST[skill]
