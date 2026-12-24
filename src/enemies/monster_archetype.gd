@@ -105,6 +105,13 @@ extends Resource
 @export var follow_leader_max: float = 6.0
 ## It never goes further than this from its den, m.
 @export var leash_radius: float = 120.0
+## Called to a point further than off_map_margin beyond the ground it can walk,
+## m, it waits at the edge for off_map_seconds, then runs home, and for
+## off_map_shuns seconds after that heeds nothing more from out there. With 0
+## off_map_seconds it never does: it searches along the edge.
+@export var off_map_seconds: float = 0.0
+@export var off_map_margin: float = 4.0
+@export var off_map_shuns: float = 30.0
 
 @export_group("Pack")
 ## How many to a den.
@@ -204,6 +211,9 @@ extends Resource
 @export var victim_capsule_radius: float = 0.4
 ## Only players whose feet are this close are judged against a bite, m.
 @export var strike_candidate_radius: float = 8.0
+## How high its trunk is over its root, m. A head that something solid parts
+## from it has gone through a wall: it neither sees nor bites from there.
+@export var trunk_height: float = 0.8
 ## The point the head and throat turn about, root-local, m.
 @export var head_pivot: Vector3 = Vector3(0.0, 0.85, -0.55)
 ## The furthest the head turns either way from straight ahead, degrees.

@@ -29,7 +29,7 @@ func _ready() -> void:
 func _build_house() -> void:
 	for path: String in _plan.names(HOUSE):
 		var title: String = path.get_file()
-		if title.contains("Gable") or title in ["Hearth", "Chimney"]:
+		if title.contains("Gable") or title.begins_with("Hearth") or title == "Chimney":
 			continue
 		var wall: AABB = _plan.box(path)
 		_mason.sides(wall, true)
@@ -37,13 +37,15 @@ func _build_house() -> void:
 		if wall.end.y > 2.5 and wall.end.x < FarmMasonry.PARTITION_X:
 			continue
 		_mason.ragged_top(wall, 0.05 if wall.end.y > 2.5 else 0.12)
-	_gable("House/Walls/WestGableNorth", -11.5, -8.0, 0.0)
-	_gable("House/Walls/EastGableNorth", -11.5, -8.0, 0.35)
-	_gable("House/Walls/EastGableSouth", -4.5, -8.0, 0.35)
+	var west: AABB = _plan.around(HOUSE, "WestGable")
+	_gable(west.get_center().x, west.position.z, west.end.z, 0.0)
+	var east_x: float = _plan.frame("House/Walls/EastGableNorth").origin.x
+	_gable(east_x, -11.5, -8.0, 0.35)
+	_gable(east_x, -4.5, -8.0, 0.35)
 	_corners()
 	_openings()
 	FarmHearth.new(_plan, _mason).build()
-	# What fell of the west wall lies under where it stood.
+	# What fell of the west wall lies beside where it stood.
 	for index: int in 26:
 		var out: float = absf(_out.rng.randfn(0.0, 0.7))
 		var size: Vector3 = Vector3(
@@ -53,11 +55,11 @@ func _build_house() -> void:
 		_out.stone(at, size, _out.rng.randf() * TAU, 0.3)
 
 
-## A gable's half, from the eaves at `from_z` up to `to_z`.
-func _gable(path: String, from_z: float, to_z: float, coping: float) -> void:
-	var at: Transform3D = _plan.frame(path)
-	var middle_x: float = at.origin.x
-	var half: float = _plan.size(path).x * 0.5
+## A gable's half, from the eaves at `from_z` up to `to_z`, as steep as the
+## roof that lay on it.
+func _gable(middle_x: float, from_z: float, to_z: float, coping: float) -> void:
+	var at: Transform3D = _plan.frame("House/Roof/North")
+	var half: float = _plan.size("House/Walls/East").x * 0.5
 	var eaves: float = _plan.box("House/Walls/East").end.y
 	var pitch: float = absf(at.basis.y.z / at.basis.y.y)
 	var steps: int = 8
@@ -157,7 +159,9 @@ func _openings() -> void:
 	_out.gloss = 0.35
 	_door_stones()
 	_out.box(Vector3(9.5, 0.06, north + 0.22), Vector3(1.02, 0.135, 0.47), Basis.IDENTITY, 0.004)
-	_out.box(Vector3(8.2, 0.06, -6.0), Vector3(0.44, 0.135, 1.5), Basis.IDENTITY, 0.006)
+	var from: float = _plan.box("House/Walls/West").end.z
+	var to: float = _plan.box("House/Walls/South").position.z
+	_out.box(Vector3(8.2, 0.06, (from + to) * 0.5), Vector3(0.44, 0.135, to - from), Basis.IDENTITY, 0.006)
 	_out.gloss = 0.0
 	_out.tint = Color.WHITE
 

@@ -14,7 +14,7 @@ const HALF: int = 48
 ## How near the map has to come to a place, m.
 const ON_MAP: float = 0.05
 ## Where the three animals stand, and beaten ones lie (farm frame, x and z).
-const SPOTS: Array[Vector2] = [Vector2(-9.5, -7.5), Vector2(-3, -12), Vector2(-3, -1)]
+const SPOTS: Array[Vector2] = [Vector2(-15.5, -12.5), Vector2(-3, -12), Vector2(-11.5, 7.5)]
 const BEDS: Vector2 = Vector2(-4, -25)
 ## Along the drag marks, from the coat to the note.
 const MARKS: Array[Vector2] = [
@@ -79,6 +79,39 @@ func test_nothing_stands_beyond_the_levelled_ground_or_hangs_over_it() -> void:
 			lowest = minf(lowest, at.y)
 		if holder.get_parent().get_child(0) == holder and body.name in ["Tiles", "Floor", "Walls", "Tin"]:
 			assert_lt(lowest, 0.0, "%s goes into the ground" % body.name)
+
+
+## What a straight line from `from` to `to` (farm frame) meets first.
+func _ray(from: Vector3, to: Vector3) -> Dictionary:
+	return _solids.get_world_3d().direct_space_state.intersect_ray(
+		PhysicsRayQueryParameters3D.create(from, to, PhysicsLayers.WORLD)
+	)
+
+
+func test_a_round_stops_where_the_gable_and_the_hearth_are_drawn() -> void:
+	await wait_physics_frames(2)
+	for at: Vector2 in [Vector2(3.6, -7.5), Vector2(3.6, -7.0), Vector2(4.4, -7.5)]:
+		assert_eq(_ray(Vector3(5.0, at.x, at.y), Vector3(8.6, at.x, at.y)), {}, "none is drawn at %s" % at)
+	assert_ne(_ray(Vector3(5.0, 3.6, -8.6), Vector3(8.6, 3.6, -8.6)), {}, "but here there is")
+	var into: Dictionary = _ray(Vector3(12.3, 0.8, -8.6), Vector3(12.3, 0.8, -3.0))
+	assert_almost_eq((into["position"] as Vector3).z, -4.95, 0.03, "at the back of the fire's place")
+	for x: float in [11.6, 13.0]:
+		var jamb: Dictionary = _ray(Vector3(x, 0.8, -7.0), Vector3(x, 0.8, -3.0))
+		assert_almost_eq((jamb["position"] as Vector3).z, -5.35, 0.01, "its jambs stand out")
+	var over: Dictionary = _ray(Vector3(12.3, 1.6, -7.4), Vector3(12.3, 1.6, -3.0))
+	assert_almost_eq((over["position"] as Vector3).z, -5.35, 0.01, "and what lies over it")
+
+
+func test_the_door_leaf_the_posts_and_the_manger_stop_a_round_as_wood() -> void:
+	await wait_physics_frames(2)
+	for line: Array in [
+		[Vector3(9.6, 1.2, -10.6), Vector3(8.0, 1.2, -10.6), "the leaf"],
+		[Vector3(-10.6, 0.7, -15.2), Vector3(-10.6, 0.7, -19.6), "a post"],
+		[Vector3(-7.4, 0.7, -15.2), Vector3(-7.4, 0.7, -19.6), "the lowest post"],
+		[Vector3(-9.0, 0.4, -15.2), Vector3(-9.0, 0.4, -19.6), "the manger"],
+	]:
+		var hit: Dictionary = _ray(line[0], line[1])
+		assert_eq(SurfaceMaterial.of(hit["collider"] as Node).id, &"wood", line[2])
 
 
 func test_nothing_of_the_chapter_is_inside_a_solid() -> void:

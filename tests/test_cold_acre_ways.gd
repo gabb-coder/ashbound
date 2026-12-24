@@ -24,7 +24,12 @@ const FLOOR: float = 0.12
 const TILES: float = 0.03
 const TARGET_ID: int = 5 << 40
 const ANIMAL_PACE: float = 3.0
-const ACTIONS: Array[StringName] = [&"move_forward", &"sprint", &"crouch"]
+const ACTIONS: Array[StringName] = [&"move_forward", &"sprint", &"crouch", &"jump"]
+## How thick the byre's walls are, m; how high up one is out of the animals'
+## reach, m; and how long after the first jump the second is pressed, ticks.
+const BYRE_WALL: float = 0.45
+const OUT_OF_REACH: float = 1.3
+const JUMP_AGAIN: Array[int] = [8, 14, 24]
 
 var _heard: Dictionary[StringName, int] = {}
 
@@ -141,7 +146,7 @@ func test_nobody_is_held_up_who_takes_a_door_to_one_side() -> void:
 	for how: StringName in [&"", &"crouch"]:
 		for aside: float in [-0.3, -0.2, 0.2, 0.3]:
 			await _brush(Vector2(9.5 + aside, -14.0), Vector2(9.5 + aside, -9.8), how)
-		for aside: float in [-0.6, -0.45, 0.4, 0.6]:
+		for aside: float in [-0.85, -0.45, 0.4, 0.8]:
 			await _brush(Vector2(6.0, -6.0 + aside), Vector2(9.4, -6.0 + aside), how)
 
 
@@ -186,6 +191,51 @@ func test_through_the_gate_the_byre_and_from_room_to_room() -> void:
 	await _walk(Vector2(3.6, -11.0), Vector2(3.6, -17.0))
 	var feet: PackedVector3Array = await _walk(Vector2(14.0, -5.75), Vector2(18.2, -5.75))
 	assert_almost_eq(feet[-1].y, FLOOR, 0.01, "one floor")
+
+
+## On a wall nothing in the yard could reach him.
+func test_nobody_gets_up_on_a_wall_of_the_byre() -> void:
+	for at: Array in [
+		[Vector2(-1.0, -11.5), Vector2(-1.0, -14.725)], [Vector2(-9.5, -11.5), Vector2(-9.5, -14.725)],
+		[Vector2(5.25, -11.5), Vector2(5.25, -14.725)], [Vector2(1.0, -22.5), Vector2(1.0, -19.275)],
+		[Vector2(-9.0, -22.5), Vector2(-9.0, -19.275)], [Vector2(9.0, -17.0), Vector2(5.775, -17.0)],
+		[Vector2(-17.0, -17.0), Vector2(-13.775, -17.0)], [Vector2(-7.6, -16.0), Vector2(-7.6, -19.275)],
+		[Vector2(1.0, -15.6), Vector2(1.0, -19.275)], [Vector2(1.0, -18.3), Vector2(1.0, -14.725)],
+	]:
+		for again: int in JUMP_AGAIN:
+			await _climb(at[0], at[1], again)
+
+
+## Runs from `from` at the wall whose middle is `wall`, jumping at it, and
+## once more `again` ticks later, holding on forward.
+func _climb(from: Vector2, wall: Vector2, again: int) -> void:
+	var player: Player = PLAYER_SCENE.instantiate()
+	player.position = Vector3(from.x, 0.2, from.y)
+	var way: Vector2 = (wall - from).normalized()
+	player.rotation.y = atan2(-way.x, -way.y)
+	add_child_autofree(player)
+	await wait_physics_frames(SETTLE)
+	Input.action_press(&"move_forward")
+	var jumped: int = -1
+	var highest: float = 0.0
+	for tick: int in 4 * TICKS:
+		await get_tree().physics_frame
+		var at: Vector2 = Vector2(player.global_position.x, player.global_position.z)
+		var short_of: float = way.dot(wall - at)
+		if jumped < 0 and (short_of < 1.4 or tick > 2 * TICKS):
+			jumped = tick
+			Input.action_press(&"jump")
+		elif jumped >= 0 and tick == jumped + 3:
+			Input.action_release(&"jump")
+		elif jumped >= 0 and tick == jumped + again:
+			Input.action_press(&"jump")
+		elif jumped >= 0 and tick == jumped + again + 3:
+			Input.action_release(&"jump")
+		if absf(short_of) <= BYRE_WALL * 0.5:
+			highest = maxf(highest, player.global_position.y)
+	Input.action_release(&"move_forward")
+	assert_lt(highest, OUT_OF_REACH, "at %s from %s, again after %d" % [wall, from, again])
+	player.free()
 
 
 func test_an_animal_goes_over_the_same_edges() -> void:

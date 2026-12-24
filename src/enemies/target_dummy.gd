@@ -32,6 +32,10 @@ var may_rise: bool = true:
 		elif not _damageable.is_alive():
 			_respawn_timer.start(respawn_seconds)
 
+## A player this near its body as it gets up, m, is not to be pushed: it is
+## solid once they have stepped away.
+@export var body_clearance: float = 0.05
+
 @export_group("Sound")
 ## Its motors catching it as a hit rocks it.
 @export var rock_sound: SoundSet
@@ -44,7 +48,11 @@ var may_rise: bool = true:
 ## Health last shown, to tell a hit from a heal.
 var _shown_health: float = 0.0
 
+## Finds the players where its body will be.
+var _body_query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
+
 @onready var _damageable: Damageable = $Damageable
+@onready var _body: CollisionShape3D = $CollisionShape3D
 @onready var _visual: DroneFigure = $Visual
 @onready var _health_label: Label3D = $HealthLabel
 @onready var _respawn_timer: Timer = $RespawnTimer
@@ -52,6 +60,9 @@ var _shown_health: float = 0.0
 
 
 func _ready() -> void:
+	_body_query.shape = _body.shape
+	_body_query.margin = body_clearance
+	_body_query.collision_mask = PhysicsLayers.PLAYER_BODY
 	_damageable.health_changed.connect(_on_health_changed)
 	_damageable.hit_taken.connect(_on_hit_taken)
 	_damageable.died.connect(_on_died)
@@ -62,6 +73,11 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	_on_health_changed(_damageable.health, _damageable.max_health)
 	_set_standing(_damageable.is_alive())
+
+
+## Only while it stands and is not solid yet.
+func _physics_process(_delta: float) -> void:
+	_become_solid()
 
 
 func get_damageable() -> Damageable:
@@ -127,7 +143,21 @@ func _set_standing(standing: bool) -> void:
 		_visual.set_lit(standing)
 	_hum.set_running(standing)
 	_show_health_number()
-	collision_layer = PhysicsLayers.ENEMY_BODY if standing else 0
+	if standing:
+		_become_solid()
+	else:
+		collision_layer = 0
+		set_physics_process(false)
+
+
+## Rounds meet it at once, but a body that came to be where somebody stands
+## would throw them aside: it waits until nobody does.
+func _become_solid() -> void:
+	_body_query.transform = _body.global_transform
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var is_clear: bool = space.intersect_shape(_body_query, 1).is_empty()
+	collision_layer = PhysicsLayers.ENEMY_BODY if is_clear else 0
+	set_physics_process(not is_clear)
 
 
 ## The number over the target is arcade feedback: shown only when the player

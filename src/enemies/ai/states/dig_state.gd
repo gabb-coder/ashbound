@@ -118,16 +118,19 @@ func _go(brain: MonsterBrain, delta: float) -> void:
 		return
 	var aside: float = absf(off.dot(_out.cross(Vector3.UP)))
 	if aside > settings.place_slack and clear > 0.0 and brain.now() < _square_by:
-		var step: Vector3 = (off * 3.0).limit_length(settings.settle_speed)
+		var step: Vector3 = (off * settings.aside_ease).limit_length(settings.settle_speed)
 		brain.steering.drive(step, MonsterMotor.yaw_of(off), delta)
 		return
 	var facing: float = MonsterMotor.yaw_of(-_out)
 	var turned: float = absf(angle_difference(brain.monster.motor.facing, facing))
-	if (absf(clear) < 0.05 and turned < 0.1) or brain.now() >= _square_by + settings.settle_seconds:
+	var is_square: bool = absf(clear) < settings.square_within and turned < settings.square_turn
+	if is_square or brain.now() >= _square_by + settings.settle_seconds:
 		_wall = brain.position - _out * (clear + settings.stand_off)
 		_begin(brain, MonsterStateId.DIG_DIGGING, _lasts)
 		return
-	var closer: float = clampf(clear * 4.0, 0.0, settings.settle_speed) if turned < 0.5 else 0.0
+	var closer: float = 0.0
+	if turned < settings.closing_turn:
+		closer = clampf(clear * settings.closing_ease, 0.0, settings.settle_speed)
 	brain.steering.drive(-_out * closer, facing, delta)
 
 

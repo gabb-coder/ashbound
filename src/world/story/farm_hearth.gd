@@ -16,7 +16,7 @@ func _init(plan: FarmPlan, mason: FarmMasonry) -> void:
 ## The hearth stands out from the south wall of the kitchen, under a beam;
 ## its chimney climbs the wall outside.
 func build() -> void:
-	var breast: AABB = _plan.box("House/Walls/Hearth")
+	var breast: AABB = _plan.around("House/Walls", "Hearth")
 	var front: float = breast.position.z
 	var left: float = breast.end.x
 	var right: float = breast.position.x

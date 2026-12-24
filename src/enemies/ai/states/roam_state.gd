@@ -14,6 +14,11 @@ extends MonsterState
 ## a player it spotted, and for INVESTIGATE on a sound or hit it took in, or
 ## on a player it grew suspicious of since it began to roam.
 
+## The golden angle, rad; ids are taken modulo SWEEP_WRAP, to keep the sine's
+## argument small.
+const GOLDEN_ANGLE: float = 2.4
+const SWEEP_WRAP: int = 64
+
 var _started: bool = false
 var _moving: bool = false
 var _goal: Vector3 = Vector3.INF
@@ -83,8 +88,9 @@ func look_target(brain: MonsterBrain) -> Vector3:
 	var archetype: MonsterArchetype = brain.archetype
 	if _moving or archetype.pause_sweep <= 0.0:
 		return super(brain)
-	# The golden angle apart, so that no two swing together.
-	var swing: float = sin(TAU * brain.now() / archetype.pause_sweep_seconds + brain.id % 64 * 2.4)
+	# So far apart, no two swing together.
+	var apart: float = brain.id % SWEEP_WRAP * GOLDEN_ANGLE
+	var swing: float = sin(TAU * brain.now() / archetype.pause_sweep_seconds + apart)
 	var yaw: float = _ahead + deg_to_rad(archetype.pause_sweep) * swing
 	return brain.position + MonsterMotor.forward_of(yaw)
 

@@ -79,6 +79,7 @@ func queue(
 	strike.bite_radius = bite_radius
 	strike.head = head_position
 	strike.source = monster.get_world_position()
+	strike.trunk = strike.source + Vector3.UP * archetype.trunk_height
 	strike.capsule_radius = archetype.victim_capsule_radius
 	strike.world = monster.get_world_3d()
 	for node: Node in get_tree().get_nodes_in_group(PLAYER_GROUP):
@@ -190,13 +191,16 @@ func _judge(
 
 
 ## Whether nothing on the WORLD layer stands between the bite's head and
-## `point` (canonical).
+## `point` (canonical), nor between the head and the body it is on: a nose
+## held to a wall can be through it.
 func _in_sight(strike: PendingStrike, point: Vector3) -> bool:
 	if strike.world == null:
 		return false
-	return not WorldRay.is_blocked(
-		strike.world.direct_space_state,
-		WorldOrigin.to_local(strike.head), WorldOrigin.to_local(point)
+	var space: PhysicsDirectSpaceState3D = strike.world.direct_space_state
+	var head: Vector3 = WorldOrigin.to_local(strike.head)
+	return not (
+		WorldRay.is_blocked(space, WorldOrigin.to_local(strike.trunk), head)
+		or WorldRay.is_blocked(space, head, WorldOrigin.to_local(point))
 	)
 
 

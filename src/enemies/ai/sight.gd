@@ -10,7 +10,9 @@ extends RefCounted
 ## condition is not DEAD (a dead player is forgotten). A player is checked by
 ## range, then by the view cone (Awareness.in_view), then by one WORLD ray to
 ## its chest (its feet plus the chest height for its stance) and, only if
-## that is blocked, a second to its eyes: at most two rays a player. The
+## that is blocked, a second to its eyes: at most two rays a player. With
+## anyone in the open, one more a look finds whether its head is through a wall
+## it holds its nose to; then it sees nobody. The
 ## players, as they are this physics frame, are gathered once for every
 ## monster's sight (SightRoster).
 
@@ -30,6 +32,10 @@ var _health: Callable
 ## Feet further than this from the eye (sight_range plus the highest chest)
 ## are out of sight's range, m.
 var _out_of_range: float = INF
+## Whether its head is on its own side of every wall, and whether that has
+## been asked this look.
+var _is_head_free: bool = true
+var _is_head_known: bool = false
 
 
 func _init(
@@ -65,6 +71,7 @@ func look(now: float, elapsed: float) -> void:
 	var eye: Vector3 = eye_position()
 	var forward: Vector3 = look_direction()
 	var seen: Array[int] = []
+	_is_head_known = false
 	_gather()
 	var feet: PackedVector3Array = SightRoster.feet
 	var states: Array[MovementState] = SightRoster.states
@@ -91,6 +98,7 @@ func look(now: float, elapsed: float) -> void:
 ## gains hit_awareness at `now`, wherever the head looks.
 func look_along(bearing: Vector3, now: float) -> void:
 	var eye: Vector3 = eye_position()
+	_is_head_known = false
 	_gather()
 	for index: int in SightRoster.feet.size():
 		var stance: PlayerStance.Kind = SightRoster.states[index].stance
@@ -126,9 +134,19 @@ func _saw(index: int, gain: float, now: float) -> void:
 ## `index`'s chest, or failing that its eyes (local space).
 func _can_see(eye: Vector3, chest: Vector3, index: int) -> bool:
 	if _clear(eye, chest):
-		return true
+		return _has_free_head(eye)
 	var player: Player = SightRoster.players[index]
-	return is_instance_valid(player) and _clear(eye, player.get_eye_position())
+	var sees_eyes: bool = is_instance_valid(player) and _clear(eye, player.get_eye_position())
+	return sees_eyes and _has_free_head(eye)
+
+
+## Whether nothing solid parts its head, at `eye`, from its body.
+func _has_free_head(eye: Vector3) -> bool:
+	if not _is_head_known:
+		_is_head_known = true
+		var trunk: Vector3 = _monster.global_position + Vector3.UP * _monster.archetype.trunk_height
+		_is_head_free = _clear(trunk, eye)
+	return _is_head_free
 
 
 func _clear(from: Vector3, to: Vector3) -> bool:

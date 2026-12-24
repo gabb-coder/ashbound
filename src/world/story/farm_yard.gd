@@ -204,8 +204,12 @@ func _build_byre(wood: FarmMesh) -> void:
 		wood.board(
 			foot, foot + Vector3(rng.randf_range(-0.1, 0.1), reach * 0.62, reach * 0.8), 0.09, 0.14, Vector3.RIGHT, Vector2(0.35, 1.0)
 		)
-	for x: float in [-10.6, -7.4, -4.2, -1.0]:
-		var tall: float = rng.randf_range(0.8, 1.9)
+	for path: String in _plan.names("Byre/Stalls"):
+		if path.ends_with("Manger"):
+			continue
+		var post: AABB = _plan.box(path)
+		var x: float = post.get_center().x
+		var tall: float = post.end.y
 		wood.tint = FarmHouse.DARK * 1.1
 		wood.board(Vector3(x, -0.1, -18.2), Vector3(x + rng.randf_range(-0.06, 0.06), tall, -18.2), 0.13, 0.13, Vector3.RIGHT, Vector2(0.1, 0.95))
 		wood.board(Vector3(x, 0.5, -19.0), Vector3(x, 0.52, -18.2), 0.18, 0.035, Vector3.UP, Vector2(0.2, 0.55))

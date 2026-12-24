@@ -91,7 +91,7 @@ func _draped(top: Vector3, radius: float, reach: float) -> void:
 ## Kindling crossed over two logs on the irons, a kettle on the crane, a
 ## basket of wood; the stone swept.
 func _build_hearth() -> void:
-	var breast: AABB = _plan.box("House/Walls/Hearth")
+	var breast: AABB = _plan.around("House/Walls", "Hearth")
 	var fire: Vector3 = Vector3(breast.get_center().x, FLOOR_Y + 0.05, breast.position.z + 0.2)
 	_ware.tint = IRON
 	_ware.ash = 0.3
@@ -147,7 +147,7 @@ func _kettle(foot: Vector3) -> void:
 
 ## The beam over the fire is the mantel: a stopped clock, tins, a candle.
 func _build_mantel() -> void:
-	var breast: AABB = _plan.box("House/Walls/Hearth")
+	var breast: AABB = _plan.around("House/Walls", "Hearth")
 	var front: float = breast.position.z
 	var x: float = breast.get_center().x
 	_wood.ash = 0.2

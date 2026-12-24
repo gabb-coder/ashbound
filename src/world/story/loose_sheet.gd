@@ -13,6 +13,7 @@ const STORM_CUE: StringName = &"wind"
 const CALM_STEP: StringName = &"tile_yard"
 
 @export var settings: RoofBangSettings
+## Its bang in the wind; while the crew looks on, settings.calm_sound.
 @export var bang_sound: SoundSet
 ## Turned by this node.
 @export var sheet: Node3D
@@ -38,7 +39,8 @@ func _process(_delta: float) -> void:
 		# After a wait (a peer just come, a hidden window) the past is past.
 		var from: float = maxf(_heard_until, now - settings.fresh_seconds)
 		for bang: Vector2 in RoofBang.between(from, now, started_at, is_storm, settings):
-			Sounds.make(bang_sound, _sound_position(), bang.y, 0, "the barn's loose sheet")
+			var sound: SoundSet = bang_sound if is_storm else settings.calm_sound
+			Sounds.make(sound, _sound_position(), bang.y, 0, "the barn's loose sheet")
 		_heard_until = now
 
 

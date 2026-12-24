@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://tests/manual/farm_ways.gd" id="1_film"]
+[ext_resource type="PackedScene" path="res://src/main.tscn" id="2_main"]
+
+[node name="FarmWays" type="Node"]
+script = ExtResource("1_film")
+
+[node name="Main" parent="." instance=ExtResource("2_main")]
