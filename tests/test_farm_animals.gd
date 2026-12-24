@@ -14,6 +14,9 @@ const CROUCHED: float = 0.225
 ## The loose sheet, 5 m up the barn's west end.
 const SHEET: Vector2 = Vector2(-9.5, 29)
 const SHEET_HEIGHT: float = 5.0
+## The barn's north wall, and its west one.
+const BARN_NORTH: float = 23.5
+const BARN_WEST: float = -9.0
 const TAG: Vector2 = Vector2(22, 28)
 const COAT: Vector2 = Vector2(-12, -6)
 ## From the west doorway past them to the coat, unheard: along the south wall.
@@ -126,9 +129,9 @@ func test_the_roof_brings_them_to_the_wall_on_their_side() -> void:
 			if digging([monster]) == 1:
 				dug[monster.roster_number] = offset_of(monster)
 		return dug.size() == 3, 25.0), "all three")
-	# At its north wall, or just round that wall's end.
+	# They come from the north-west: at the wall there, or round its west end.
 	for at: Vector2 in dug.values():
-		assert_lt(at.y, BARN.y, "not behind the barn")
+		assert_true(at.y < BARN_NORTH or at.x < BARN_WEST, "not behind the barn: %s" % at)
 
 
 ## While the crew looks on, a bang is for the one nearest to it.
