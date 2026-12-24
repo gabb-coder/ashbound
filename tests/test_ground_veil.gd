@@ -119,6 +119,19 @@ func test_a_new_chapter_hides_for_a_while_though_the_ground_is_there() -> void:
 	assert_false(veil.is_down(), "a step of the same chapter hides nothing")
 
 
+func test_the_same_chapter_hides_again_in_the_next_story() -> void:
+	_stand_on(FAR)
+	EventBus.story_step_changed.emit(&"ch2", &"walk_out")
+	EventBus.world_kind_changed.emit(GameState.WorldKind.FREE)
+	for frame: int in 60:
+		_run_veil()
+	assert_false(veil.is_down())
+	EventBus.world_kind_changed.emit(GameState.WorldKind.STORY)
+	EventBus.story_step_changed.emit(&"ch2", &"walk_out")
+	_run_veil()
+	assert_true(veil.is_down())
+
+
 func test_a_hitch_does_not_shorten_what_a_new_chapter_hides() -> void:
 	_stand_on(FAR)
 	EventBus.story_step_changed.emit(&"ch2", &"walk_out")

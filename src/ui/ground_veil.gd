@@ -39,7 +39,7 @@ var _chapter: StringName = &""
 func _ready() -> void:
 	EventBus.ground_seed_changed.connect(_on_world_changed)
 	# The story's levelled places come and go with it.
-	EventBus.world_kind_changed.connect(_on_world_changed)
+	EventBus.world_kind_changed.connect(_on_kind_changed)
 	EventBus.story_step_changed.connect(_on_step_changed)
 	_tell_ground()
 
@@ -84,7 +84,14 @@ func _own_position() -> Vector3:
 	return GameState.get_player_position(peer_id)
 
 
-func _on_world_changed(_seed_or_kind: int) -> void:
+func _on_world_changed(_seed: int) -> void:
+	_drop()
+
+
+func _on_kind_changed(kind: int) -> void:
+	# The next story may begin with the chapter this one ended in.
+	if kind != GameState.WorldKind.STORY:
+		_chapter = &""
 	_drop()
 
 
