@@ -19,8 +19,8 @@ const CORNER: float = 0.8
 ## In the farm: its north door is a metre wide.
 const FARM_CORNER: float = 0.2
 const THERE: float = 0.5
-## It passes a Standing Man on this side, m.
-const PAST: Vector3 = Vector3(1.6, 0.0, 1.6)
+## It passes every Standing Man on the right, so far from him, m.
+const PAST: float = 1.8
 ## Farm frame, m. From the ledge to the kitchen, by the north door, which it
 ## takes in the middle: its step holds up whoever brushes the wall there.
 const TO_HOUSE: Array[Vector3] = [
@@ -132,10 +132,17 @@ func _go_over_the_hills(before: int) -> void:
 	if _goal != "hills":
 		_goal = "hills"
 		_next_man = _man_ahead()
-	if _next_man < before and _walker.go_to(_places.at[HILL_MEN[_next_man]] + PAST, CORNER):
+	if _next_man < before and _walker.go_to(_beside(_next_man), CORNER):
 		_next_man += 1
 	elif _next_man >= before:
-		_walker.go_to(_places.at[HILL_MEN[before - 1]] + PAST, CORNER)
+		_walker.go_to(_beside(before - 1), CORNER)
+
+
+## Beside man number `index`, where the way on does not lead through him.
+func _beside(index: int) -> Vector3:
+	var from: Vector3 = _places.start[0] if index == 0 else _places.at[HILL_MEN[index - 1]]
+	var way: Vector3 = _places.at[HILL_MEN[index]] - from
+	return _places.at[HILL_MEN[index]] + way.cross(Vector3.UP).normalized() * PAST
 
 
 ## The first of the men that is not further back than where it stands.
