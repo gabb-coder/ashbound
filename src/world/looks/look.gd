@@ -17,6 +17,8 @@ extends Resource
 ## Environment.fog_light_color, at energy 1, and fog_sun_scatter.
 @export var haze_color: Color = Color(0.9775, 0.8821, 0.7976)
 @export var haze_sun_scatter: float = 0.9408
+## Atmosphere.ground_density, 1/m: the smoke's depth over the height it thins in.
+@export var haze_density: float = 0.0013
 
 @export_group("Sky")
 ## The uniforms of ash_sky.gdshader with these names.

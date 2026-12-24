@@ -1,0 +1,20 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://tests/manual/dusk_looks.gd" id="1_looks"]
+[ext_resource type="PackedScene" path="res://src/world/sandbox.tscn" id="2_sandbox"]
+[ext_resource type="Script" path="res://src/world/chunk_manager.gd" id="3_ground"]
+[ext_resource type="Script" path="res://src/world/terrain_view.gd" id="4_view"]
+
+[node name="DuskLooks" type="Node3D"]
+script = ExtResource("1_looks")
+
+[node name="Sandbox" parent="." instance=ExtResource("2_sandbox")]
+
+[node name="ChunkManager" type="Node3D" parent="."]
+script = ExtResource("3_ground")
+
+[node name="TerrainView" type="Node3D" parent="."]
+script = ExtResource("4_view")
+
+[node name="Camera" type="Camera3D" parent="."]
+far = 4000.0

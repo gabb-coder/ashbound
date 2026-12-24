@@ -27,6 +27,7 @@ var _own_air: Environment
 var _own_sun_basis: Basis
 var _own_sun_color: Color
 var _own_sun_energy: float
+var _own_haze_density: float
 
 
 func _ready() -> void:
@@ -39,17 +40,39 @@ func _ready() -> void:
 	_own_sun_basis = _sun.basis
 	_own_sun_color = _sun.light_color
 	_own_sun_energy = _sun.light_energy
+	_own_haze_density = _air.ground_density
 	EventBus.story_step_changed.connect(_on_step_changed)
-	_wear(_look_of(Story.state.flag(StoryState.CHAPTER)))
+	wear(_look_of(Story.state.flag(StoryState.CHAPTER)))
 
 
 func _exit_tree() -> void:
-	_wear(null)
+	wear(null)
 
 
 ## The light worn now, or null while it is the sandbox's own.
 func get_look() -> Look:
 	return _worn
+
+
+## Puts on `look`, or the sandbox's own light for null.
+func wear(look: Look) -> void:
+	if look == _worn or not is_instance_valid(_sun) or not is_instance_valid(_air):
+		return
+	_worn = look
+	if look == null:
+		_sun.basis = _own_sun_basis
+		_sun.light_color = _own_sun_color
+		_sun.light_energy = _own_sun_energy
+		_air.environment = _own_air
+		_air.ground_density = _own_haze_density
+	else:
+		_sun.basis = sun_basis(look)
+		_sun.light_color = look.sun_color
+		_sun.light_energy = look.sun_energy
+		_air.environment = aired(_own_air, look)
+		_air.ground_density = look.haze_density
+	_air.refresh()
+	_renew_probes()
 
 
 ## Turns a node that faces -Z (a DirectionalLight3D) so that it shines from the
@@ -81,25 +104,7 @@ func _look_of(chapter_id: String) -> Look:
 
 
 func _on_step_changed(chapter: StringName, _step: StringName) -> void:
-	_wear(_look_of(chapter))
-
-
-func _wear(look: Look) -> void:
-	if look == _worn or not is_instance_valid(_sun) or not is_instance_valid(_air):
-		return
-	_worn = look
-	if look == null:
-		_sun.basis = _own_sun_basis
-		_sun.light_color = _own_sun_color
-		_sun.light_energy = _own_sun_energy
-		_air.environment = _own_air
-	else:
-		_sun.basis = sun_basis(look)
-		_sun.light_color = look.sun_color
-		_sun.light_energy = look.sun_energy
-		_air.environment = aired(_own_air, look)
-	_air.refresh()
-	_renew_probes()
+	wear(_look_of(chapter))
 
 
 ## A probe that looks once looks again when it is told so anew.
