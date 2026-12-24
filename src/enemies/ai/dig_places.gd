@@ -125,31 +125,55 @@ static func _place(
 	return ground if same else Vector3.INF
 
 
-## Whether a packmate digs there, or is on its way to: its state's param is
-## where it will stand, then the wall in front of it.
+## Whether a packmate digs there, or is on its way to.
 static func _is_taken(brain: MonsterBrain, settings: DigSettings, stand: Vector3) -> bool:
 	for other: Monster in brain.packmates():
 		if other == brain.monster or other.state != MonsterStateId.Id.DIG:
 			continue
-		if _off(other.state_param, stand) < settings.spacing * 0.9:
+		if _off(_stand_of(other), stand) < settings.spacing * 0.9:
 			return true
 	return false
+
+
+## Where one in DIG stands, or will: on its way the state's param says so, at
+## work that is the wall in front of it.
+static func _stand_of(digger: Monster) -> Vector3:
+	if digger.state_aux == MonsterStateId.DIG_GOING:
+		return digger.state_param
+	return digger.get_world_position()
 
 
 ## Whether its way to `stand` keeps clear of every packmate that digs, or
 ## will by the time it is there.
 static func _has_clear_way(brain: MonsterBrain, settings: DigSettings, stand: Vector3) -> bool:
-	var way: PackedVector3Array = brain.steering.find_way(stand)
+	return _in_the_way(brain, settings, stand) == null
+
+
+## Where to pass the packmate that is in the way to `goal`: out from the wall
+## behind it. INF when nobody is.
+static func way_round(brain: MonsterBrain, settings: DigSettings, goal: Vector3) -> Vector3:
+	var other: Monster = _in_the_way(brain, settings, goal)
+	if other == null:
+		return Vector3.INF
+	var at: Vector3 = _stand_of(other)
+	var wall: Wall = wall_near(brain.steering, settings, at)
+	return Vector3.INF if wall == null else (
+		brain.steering.ground_point(at + wall.out * settings.pass_behind))
+
+
+## The packmate that digs, or will by then, nearer than shoulder_room to its
+## way to `goal`; null for none.
+static func _in_the_way(brain: MonsterBrain, settings: DigSettings, goal: Vector3) -> Monster:
+	var way: PackedVector3Array = brain.steering.find_way(goal)
 	for other: Monster in brain.packmates():
 		if other == brain.monster or other.state != MonsterStateId.Id.DIG:
 			continue
-		var is_going: bool = other.state_aux == MonsterStateId.DIG_GOING
-		var at: Vector3 = other.state_param if is_going else other.get_world_position()
+		var at: Vector3 = _stand_of(other)
 		for index: int in range(1, way.size()):
 			var nearest: Vector3 = Geometry3D.get_closest_point_to_segment(at, way[index - 1], way[index])
 			if _off(nearest, at) < settings.shoulder_room:
-				return false
-	return true
+				return other
+	return null
 
 
 static func _wall_towards(

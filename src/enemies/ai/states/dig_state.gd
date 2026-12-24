@@ -12,8 +12,9 @@ extends MonsterState
 ## As it digs it hears nothing but tin. Every ring near there starts its time
 ## again, or sets it digging again; one further off calls it away
 ## (INVESTIGATE). So do a hit and a packmate's howl; a player it spots sends it
-## to HOWL or HUNT. Listening, it heeds whatever a calm animal does. A place it
-## cannot get to it leaves for SEARCH.
+## to HOWL or HUNT. Listening, it heeds whatever a calm animal does. Held up on
+## its way (a packmate got there first) it picks another place, and with none
+## to get to in going_seconds it goes to SEARCH.
 
 var _stand: Vector3 = Vector3.INF
 ## The wall before it: a point of it at its feet, and the way it faces.
@@ -27,6 +28,12 @@ var _lasts: float = 0.0
 var _until: float = INF
 var _there_by: float = INF
 var _square_by: float = INF
+## Where it goes first, round a packmate at work; INF for straight there.
+var _via: Vector3 = Vector3.INF
+var _has_passed: bool = false
+## Where it last got on on its way, and by when it must have again, now().
+var _was_at: Vector3 = Vector3.INF
+var _gets_on_by: float = INF
 ## When it began to listen, on Perception's clock.
 var _since: float = -INF
 
@@ -94,20 +101,21 @@ func _begin(brain: MonsterBrain, doing: int, seconds: float) -> void:
 
 ## It runs to a point a little further out than its place, steps to where it
 ## has its own stretch of wall straight ahead, and squares up to it. It cannot
-## walk backwards, so it never runs right up to the wall.
+## walk backwards, so it never runs right up to the wall, and one that slid too
+## near it turns round and comes again.
 func _go(brain: MonsterBrain, delta: float) -> void:
 	var settings: DigSettings = brain.archetype.dig
 	var short_of: Vector3 = _stand + _out * settings.run_up
 	var off: Vector3 = short_of - brain.position
 	off.y = 0.0
+	var clear: float = (brain.position - _wall).dot(_out) - settings.stand_off
 	if _square_by == INF:
-		if off.length() > brain.archetype.arrive_distance:
-			brain.steering.move_to(short_of, brain.archetype.threat_speed, delta)
-			if not brain.steering.follower.has_way():
-				_there_by = -INF
+		if off.length() > brain.archetype.arrive_distance and not _run_to(brain, short_of, delta):
 			return
 		_square_by = brain.now() + settings.settle_seconds
-	var clear: float = (brain.position - _wall).dot(_out) - settings.stand_off
+	elif clear < -settings.ground_slack:
+		_square_by = INF
+		return
 	var aside: float = absf(off.dot(_out.cross(Vector3.UP)))
 	if aside > settings.place_slack and clear > 0.0 and brain.now() < _square_by:
 		var step: Vector3 = (off * 3.0).limit_length(settings.settle_speed)
@@ -121,6 +129,44 @@ func _go(brain: MonsterBrain, delta: float) -> void:
 		return
 	var closer: float = clampf(clear * 4.0, 0.0, settings.settle_speed) if turned < 0.5 else 0.0
 	brain.steering.drive(-_out * closer, facing, delta)
+
+
+## Runs towards `short_of`, by way of _via until that is behind it. Returns
+## whether it is there.
+func _run_to(brain: MonsterBrain, short_of: Vector3, delta: float) -> bool:
+	if brain.deciding and not _has_passed:
+		_via = DigPlaces.way_round(brain, brain.archetype.dig, short_of)
+	var is_round: bool = _via.is_finite()
+	var goal: Vector3 = _via if is_round else short_of
+	if brain.steering.move_to(goal, brain.archetype.threat_speed, delta):
+		_has_passed = _has_passed or is_round
+		_via = Vector3.INF
+		return not is_round
+	if not brain.steering.follower.has_way():
+		_there_by = -INF
+	elif _is_held_up(brain):
+		_go_elsewhere(brain)
+	return false
+
+
+func _is_held_up(brain: MonsterBrain) -> bool:
+	var settings: DigSettings = brain.archetype.dig
+	if not _was_at.is_finite() or brain.position.distance_to(_was_at) > settings.held_up_within:
+		_was_at = brain.position
+		_gets_on_by = brain.now() + settings.held_up_seconds
+	return brain.now() >= _gets_on_by
+
+
+## To another place at that wall, past where they stand by now; with none it
+## tries on.
+func _go_elsewhere(brain: MonsterBrain) -> void:
+	var place: Vector3 = DigPlaces.pick(brain, _wall)
+	if not place.is_finite() or place.distance_to(_stand) < brain.archetype.dig.spacing * 0.5:
+		_was_at = Vector3.INF
+		_has_passed = false
+		return
+	brain.digs_for = _lasts
+	brain.go(MonsterStateId.Id.DIG, place, MonsterStateId.DIG_GOING)
 
 
 ## Whether something it heeds has taken it off its work.

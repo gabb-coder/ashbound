@@ -27,6 +27,8 @@ var animals: StoryPacks
 var standing: StoryStandingPack
 var status: Dictionary[int, StringName] = {}
 
+var _played: float = 0.0
+
 
 func before_each() -> void:
 	super()
@@ -34,6 +36,8 @@ func before_each() -> void:
 	GameState.ground_seed = SITES.world_seed
 	Combat.player_health.reset()
 	Combat.lag_compensation._clock.reset()
+	_played = NetManager.local_time()
+	process_physics_priority = -100
 	status = {}
 	stream()
 	_enter_farm(MIDDLE)
@@ -48,9 +52,19 @@ func after_each() -> void:
 	set_fast(false)
 	if is_instance_valid(level):
 		level.free()
+	NetManager.clock.reset()
 	Combat.player_health.reset()
 	GameState.world_kind = GameState.WorldKind.FREE
 	super()
+
+
+## The session's clock goes with the ticks, however slow the computer is, so
+## that what an animal does by the clock and by its legs stay in step.
+func _physics_process(_delta: float) -> void:
+	_played += 1.0 / 60.0
+	var now: float = NetManager.local_time()
+	NetManager.clock.reset()
+	NetManager.clock.add_answer(now, _played, now)
 
 
 ## The farm, the local origin at `origin` (canonical) and the ground there
@@ -76,8 +90,7 @@ func _enter_farm(origin: Vector3) -> void:
 	level.add_child(scene)
 
 
-## Physics runs FAST times faster than the clock, with ticks of the usual
-## length.
+## Runs FAST times faster, with ticks of the usual length.
 func set_fast(fast: bool) -> void:
 	Engine.time_scale = FAST if fast else 1
 	Engine.physics_ticks_per_second = 60 * (FAST if fast else 1)

@@ -111,10 +111,10 @@ func test_the_roof_brings_them_to_the_wall_on_their_side() -> void:
 	make(ROOF, SHEET, SHEET_HEIGHT)
 	assert_true(await until(func() -> bool: return digging(pack) > 0, 25.0))
 	await until(func() -> bool: return digging(pack) == 3, 4.0)
-	var north: Array[Monster] = pack.filter(func(monster: Monster) -> bool:
-		return monster.state == Id.DIG and offset_of(monster).y < BARN.y - BARN_HALF.y)
-	gut.p("They dig at %s" % [pack.map(offset_of)])
-	assert_gte(north.size(), 2)
+	# At its north wall, or just round that wall's end.
+	for monster: Monster in pack:
+		assert_eq(monster.state, Id.DIG)
+		assert_lt(offset_of(monster).y, BARN.y, "not behind the barn")
 
 
 ## A walk by, 9 m from the wall they dig at.
@@ -161,13 +161,15 @@ func test_the_wind_brings_back_the_beaten_at_three_quarters() -> void:
 	pack[1].set_state(Id.YIELD)
 	pack[2].give_up()
 	pack[2].set_state(Id.YIELD, Vector3.ZERO, MonsterStateId.YIELD_LYING)
+	assert_true(await until(func() -> bool: return animals.get_animal(9) == null, 5.0))
+	assert_eq(status.get(9), StoryPacks.HOME)
+	# In sight from the note, the other is left where it lies.
+	person(TAG)
 	assert_true(await until(func() -> bool:
 		return pack[1].state_aux == MonsterStateId.YIELD_LYING, 40.0), "it gets to its bed")
 	var bed: Vector3 = DenPacks.bed_of(farm.get_den(1)) - MIDDLE
 	assert_lt(offset_of(pack[1]).distance_to(Vector2(bed.x, bed.z)), 1.2)
 	assert_eq(status.get(7), StoryPacks.KILLED)
-	assert_true(await until(func() -> bool: return animals.get_animal(9) == null, 5.0))
-	assert_eq(status.get(9), StoryPacks.HOME)
 	if animals.get_animal(8) != null:
 		await pass_time(KIND.lie_down_seconds)
 	animals.call_pack(0, ground_at(BARN), NUMBERS, 0.75)

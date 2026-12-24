@@ -29,6 +29,8 @@ extends Resource
 @export var corner_depth: float = 1.0
 ## It cannot get by nearer than this to another at work, m.
 @export var shoulder_room: float = 1.1
+## It passes behind one at work this far from where that one stands, m.
+@export var pass_behind: float = 2.4
 ## A place this far off ground it can walk is none, m.
 @export var ground_slack: float = 0.35
 ## It digs no further than this from its place, along the wall, m.
@@ -43,6 +45,9 @@ extends Resource
 @export var same_wall: float = 9.0
 ## It gives up on a place it has not got to in this long, s.
 @export var going_seconds: float = 20.0
+## It looks for another once it has got no further than this, m, in so long, s.
+@export var held_up_within: float = 0.4
+@export var held_up_seconds: float = 2.0
 ## It runs to this far short of its place, m, then steps up to it and squares
 ## up to the wall at this pace, m/s, taking at most this long over each, s.
 @export var run_up: float = 0.7
