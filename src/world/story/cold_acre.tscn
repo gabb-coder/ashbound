@@ -1,4 +1,32 @@
-[gd_scene format=3]
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://src/world/story/cold_acre_solids.tscn" id="1_solids"]
+[ext_resource type="PackedScene" path="res://src/story/props/torn_coat.tscn" id="2_coat"]
+[ext_resource type="Script" path="res://src/world/story/tin_rings.gd" id="3_rings"]
+[ext_resource type="Resource" path="res://src/audio/sets/impact_tin.tres" id="4_ring"]
+[ext_resource type="Script" path="res://src/world/story/loose_sheet.gd" id="5_sheet"]
+[ext_resource type="Resource" path="res://src/world/story/roof_bang_settings.tres" id="6_bangs"]
+[ext_resource type="Resource" path="res://src/audio/sets/impact_tin_roof.tres" id="7_roof"]
 
 [node name="ColdAcre" type="Node3D"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -620, 14, -600)
+
+[node name="Solids" parent="." instance=ExtResource("1_solids")]
+
+[node name="Coat" parent="." instance=ExtResource("2_coat")]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -12, 0.03, -6)
+
+[node name="TinRings" type="Node" parent="." node_paths=PackedStringArray("farm")]
+script = ExtResource("3_rings")
+ring = ExtResource("4_ring")
+within = 45.0
+farm = NodePath("..")
+
+[node name="LooseSheet" type="Node3D" parent="." node_paths=PackedStringArray("sheet")]
+transform = Transform3D(-1, 0, 0, 0, 0.89838, -0.43921, 0, -0.43921, -0.89838, -8.62, 6.36, 27.9)
+script = ExtResource("5_sheet")
+settings = ExtResource("6_bangs")
+bang_sound = ExtResource("7_roof")
+sheet = NodePath("Sheet")
+
+[node name="Sheet" type="Node3D" parent="LooseSheet"]
