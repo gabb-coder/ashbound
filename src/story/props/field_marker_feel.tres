@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FieldMarkerFeel" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/story/props/field_marker_feel.gd" id="1_feel"]
+[ext_resource type="Resource" path="res://src/audio/sets/marker_raise.tres" id="2_raise"]
+[ext_resource type="Resource" path="res://src/story/content/ch1/feel.tres" id="3_fall"]
+[ext_resource type="Resource" path="res://src/audio/sets/standing_man_fall.tres" id="4_land"]
+
+[resource]
+script = ExtResource("1_feel")
+hum_reach = 200.0
+hum_full_distance = 9.0
+hum_level_db = -16.0
+short_reach = 40.0
+raise_seconds = 2.5
+most_raisers = 2
+lift_rate = 9.0
+hold_height = 0.9
+hold_along = 0.7
+raise_sound = ExtResource("2_raise")
+fall = ExtResource("3_fall")
+land_sound = ExtResource("4_land")
+least_landing = 0.25
+silent_landing = 0.06
+slope_reach = 1.5

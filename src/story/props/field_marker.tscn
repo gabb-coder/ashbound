@@ -1,0 +1,22 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/story/props/field_marker.gd" id="1_marker"]
+[ext_resource type="Resource" path="res://src/story/props/field_marker_feel.tres" id="2_feel"]
+[ext_resource type="PackedScene" path="res://src/enemies/target_dummy.tscn" id="3_drone"]
+[ext_resource type="Script" path="res://src/story/holdable.gd" id="4_hold"]
+
+[sub_resource type="SphereShape3D" id="Shape_hold"]
+radius = 0.5
+
+[node name="FieldMarker" type="Node3D"]
+script = ExtResource("1_marker")
+feel = ExtResource("2_feel")
+
+[node name="Drone" parent="." instance=ExtResource("3_drone")]
+
+[node name="RaiseHold" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+script = ExtResource("4_hold")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RaiseHold"]
+shape = SubResource("Shape_hold")

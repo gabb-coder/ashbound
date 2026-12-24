@@ -5,7 +5,7 @@ extends RefCounted
 ## little where it lands. Pure; the angle is in radians, 0 standing. The
 ## same at any frame rate.
 
-enum State { STANDING, FALLING, LYING, RISING }
+enum State { STANDING, FALLING, LYING, RISING, HELD }
 
 ## The longest step taken at once, s.
 const STEP: float = 1.0 / 240.0
@@ -45,6 +45,13 @@ func rise() -> void:
 	state = State.RISING
 	_rose_from = angle
 	_risen = 0.0
+
+
+## In somebody's hands, `held_at` radians over. Let go of, it needs to
+## fall() or rise().
+func hold(held_at: float) -> void:
+	state = State.HELD
+	angle = held_at
 
 
 ## There at once: found lying, or standing.

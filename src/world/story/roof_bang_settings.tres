@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="RoofBangSettings" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/world/story/roof_bang_settings.gd" id="1_settings"]
+
+[resource]
+script = ExtResource("1_settings")
+calm_every = 45.0
+calm_strength = 0.8
+least_bangs = 3
+most_bangs = 6
+shortest_gap = 0.7
+longest_gap = 1.6
+first_lull = 5.0
+last_lull = 11.0
+lull_grows_for = 90.0
+least_strength = 0.7
+lift_degrees = 38.0
+lift_seconds = 0.55
+slam_seconds = 0.13
+quiver_degrees = 2.6
+quiver_rate = 9.0
+quiver_dying = 6.0
+quiver_seconds = 1.2
+fresh_seconds = 0.5
