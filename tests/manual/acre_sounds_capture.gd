@@ -19,8 +19,8 @@ const PLAYED: Array[Array] = [
 	["footstep_stone", 1.6], ["footstep_tile", 1.6], ["impact_stone", 12.0], ["impact_tile", 12.0],
 	["impact_metal", 30.0], ["impact_tin", 30.0], ["impact_tin", 75.0], ["impact_tin_roof", 20.0],
 	["impact_tin_roof", 75.0], ["rifle_fire", 1.0], ["standing_man_fall", 4.0],
-	["marker_raise", 2.0], ["lid_drag", 2.0], ["coat_cloth", 2.0], ["note_paper", 1.5],
-	["dress_wound", 1.5], ["player_revive", 1.5], ["ashmaw_huff", 10.0], ["ashmaw_dig", 10.0],
+	["marker_raise", 2.0], ["marker_lift", 2.0], ["lid_drag", 2.0], ["coat_cloth", 2.0],
+	["note_paper", 1.5], ["dress_wound", 1.5], ["player_revive", 1.5], ["ashmaw_huff", 10.0], ["ashmaw_dig", 10.0],
 	["wind_gust", 30.0],
 ]
 ## The wind is listened to from these, in the farm's frame, for so long each.
