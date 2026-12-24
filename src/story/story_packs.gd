@@ -198,9 +198,7 @@ func _bring_in(cue: PackCue) -> void:
 		return
 	var facing: float = MonsterMotor.yaw_of(cue.ring_position - at)
 	var health: float = container.archetype.max_health * cue.health_share
-	var monster: Monster = container.enemy_sync().spawn(
-		container.archetype.id, cue.den_index, at, facing, cue.number, health
-	)
+	var monster: Monster = container.spawn_here(cue.den_index, at, facing, cue.number, health)
 	if monster == null:
 		return
 	_herd.add(cue.number, monster)
