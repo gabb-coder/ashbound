@@ -407,7 +407,8 @@ func _aim_eye() -> void:
 	elif not _here().is_empty():
 		var one: Monster = _here()[0]
 		to = one.get_world_position() + Vector3.UP * 0.6
-		from = to + Vector3(2.4, 0.9, 3.2)
+		# From its left, a little ahead of it: head, paws and what it digs at.
+		from = to + Vector3(-1.2, 0.7, 3.4).rotated(Vector3.UP, one.motor.facing - PI * 0.5)
 	_camera.look_at_from_position(WorldOrigin.to_local(from), WorldOrigin.to_local(to))
 
 
