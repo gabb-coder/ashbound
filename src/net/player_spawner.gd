@@ -154,6 +154,7 @@ func _place_on_assigned_spawn_point() -> void:
 	if _assigned_spawn_point == null or local_player == null or NetManager.is_host():
 		return
 	local_player.place(_assigned_spawn_point)
+	StoryStarts.face(local_player, _assigned_spawn_point)
 	_assigned_spawn_point = null
 	_is_placed = true
 
@@ -198,7 +199,10 @@ func _spawn(peer_id: int, is_local: bool, slot: int) -> void:
 	if is_local and _carried_transform != null and not joining_as_client:
 		player.global_transform = _carried_transform
 	else:
-		player.global_position = WorldOrigin.to_local(_slot_position(slot))
+		var at: Vector3 = _slot_position(slot)
+		player.global_position = WorldOrigin.to_local(at)
+		if is_local:
+			StoryStarts.face(player, at)
 	if is_local:
 		_carried_transform = null
 	_players[peer_id] = player

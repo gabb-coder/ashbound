@@ -1,3 +1,32 @@
-[gd_scene format=3]
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://src/story/acre_places.gd" id="1_places"]
+[ext_resource type="Resource" path="res://src/story/content/ch2/places.tres" id="2_at"]
+[ext_resource type="Script" path="res://src/story/cue_sound.gd" id="3_cue"]
+[ext_resource type="Resource" path="res://src/audio/sets/howl_far.tres" id="4_howl"]
+[ext_resource type="Resource" path="res://src/story/content/ch1/feel.tres" id="5_feel"]
+[ext_resource type="Script" path="res://src/story/wake_marks.gd" id="6_marks"]
+[ext_resource type="Resource" path="res://src/story/content/ch2/feel.tres" id="7_acre"]
+[ext_resource type="Script" path="res://src/story/chapter_arrival.gd" id="8_arrival"]
 
 [node name="AcreParts" type="Node3D"]
+
+[node name="Places" type="Node3D" parent="."]
+script = ExtResource("1_places")
+places = ExtResource("2_at")
+
+[node name="FarHowl" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -770, 4.04, -700)
+script = ExtResource("3_cue")
+cue = &"far_howl"
+sound = ExtResource("4_howl")
+feel = ExtResource("5_feel")
+
+[node name="WakeMarks" type="Node3D" parent="."]
+script = ExtResource("6_marks")
+places = ExtResource("2_at")
+feel = ExtResource("7_acre")
+chapter = &"ch2"
+
+[node name="Arrival" type="Node" parent="."]
+script = ExtResource("8_arrival")
