@@ -27,6 +27,11 @@ var rake_lift: float = 0.0
 var rake_reach: float = 0.0
 ## How far it has gone over onto its side, 0 to 1.
 var fall: float = 0.0
+## The forepaw that digs (0 left, 1 right), and how high and how far ahead of
+## where it stands it is, m.
+var dig_paw: int = 0
+var dig_up: float = 0.0
+var dig_ahead: float = 0.0
 ## How lame it goes, and how far it has lain down, 0 to 1.
 var limp: float = 0.0
 var lie: float = 0.0
@@ -65,6 +70,8 @@ func update(
 	rake_lift = 0.0
 	rake_reach = 0.0
 	fall = 0.0
+	dig_up = 0.0
+	dig_ahead = 0.0
 	limp = 0.0
 	lie = 0.0
 	least_effort = 0.0
@@ -101,6 +108,10 @@ func update(
 			jaw = settings.stagger_jaw
 		MonsterStateId.Id.YIELD:
 			_yield(archetype, settings, aux, t)
+		MonsterStateId.Id.DIG:
+			ears = settings.ears_up
+			if aux == MonsterStateId.DIG_DIGGING and archetype.dig != null:
+				_dig(archetype.dig, settings, t)
 		MonsterStateId.Id.DEAD:
 			holds_breath = true
 			aside = 0.0
@@ -128,6 +139,23 @@ func _yield(
 		limp = 1.0
 	head_pitch = lerpf(settings.yield_head_pitch, settings.lying_head_pitch, lie)
 	least_effort = lerpf(settings.yield_effort, settings.lying_effort, lie)
+
+
+## Nose down to the wall, a paw at a time, ears back out of the dust; and head
+## up between bursts, ears up, listening.
+func _dig(dig: DigSettings, settings: MonsterFigureSettings, t: float) -> void:
+	var bent: float = DigMotion.bent(dig, t)
+	head_pitch = lerpf(settings.notice_head_pitch, dig.head_pitch, bent)
+	ears = lerpf(settings.ears_up, settings.ears_rest, bent)
+	aside = 1.0 - bent
+	least_effort = dig.effort
+	var stroke: Vector2 = DigMotion.stroke_at(dig, t)
+	if stroke.x < 0.0:
+		return
+	var paw: Vector2 = DigMotion.paw_at(stroke.y)
+	dig_paw = int(stroke.x) % 2
+	dig_up = dig.paw_lift * paw.x
+	dig_ahead = dig.paw_reach * paw.y
 
 
 func _wind_up(settings: MonsterFigureSettings, attack: MonsterAttack, t: float) -> void:

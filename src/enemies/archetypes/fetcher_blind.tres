@@ -23,6 +23,8 @@
 [ext_resource type="AudioStream" path="res://assets/audio/ashmaw/death_thud_01.wav" id="21_thud1"]
 [ext_resource type="AudioStream" path="res://assets/audio/ashmaw/death_thud_02.wav" id="22_thud2"]
 [ext_resource type="AudioStream" path="res://assets/audio/ashmaw/death_thud_03.wav" id="23_thud3"]
+[ext_resource type="Script" path="res://src/enemies/dig_settings.gd" id="60_dig"]
+[ext_resource type="Resource" path="res://src/audio/sets/ashmaw_dig.tres" id="61_digsound"]
 
 [sub_resource type="Resource" id="Pose_blind"]
 script = ExtResource("3_pose")
@@ -103,6 +105,10 @@ hit_bearing_distance = 15.0
 hit_certainty = 0.5
 hit_awareness = 0.5
 hit_bearing_cone = 20.0
+
+[sub_resource type="Resource" id="Dig_blind"]
+script = ExtResource("60_dig")
+sound = ExtResource("61_digsound")
 
 [sub_resource type="Resource" id="Layer_settle"]
 script = ExtResource("20_layer")
@@ -291,3 +297,4 @@ strides_per_huff_search = 6
 strides_per_huff_yield = 5
 attacks = Array[ExtResource("2_attack")]([SubResource("Attack_lunge"), SubResource("Attack_rake")])
 called_off_recover_seconds = 0.3
+dig = SubResource("Dig_blind")

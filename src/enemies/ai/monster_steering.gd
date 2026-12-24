@@ -210,11 +210,16 @@ func random_ground_point(centre: Vector3, radius: float, rng: RandomNumberGenera
 ## Where a WORLD ray from `from` to `to` first meets the world; INF when
 ## nothing is in the way.
 func first_blocked(from: Vector3, to: Vector3) -> Vector3:
-	var hit: Dictionary = WorldRay.cast(
+	var hit: Dictionary = first_hit(from, to)
+	return WorldOrigin.to_world(hit.position) if not hit.is_empty() else Vector3.INF
+
+
+## What that ray meets, in local space; empty for nothing.
+func first_hit(from: Vector3, to: Vector3) -> Dictionary:
+	return WorldRay.cast(
 		_monster.get_world_3d().direct_space_state,
 		WorldOrigin.to_local(from), WorldOrigin.to_local(to)
 	)
-	return WorldOrigin.to_world(hit.position) if not hit.is_empty() else Vector3.INF
 
 
 ## Whether this tick's move, to `goal` (INF for standing), keeps to the last.

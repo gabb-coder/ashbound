@@ -5,6 +5,9 @@ extends RefCounted
 ## in a leap, raises the one that rakes, lays them under a body that has lain
 ## down, and folds them on one that has fallen. Legs are bent in the root's own space, where the bones are.
 
+## The paws it digs with, by MonsterExpression.dig_paw.
+const DIGGERS: Array[int] = [MonsterGait.Leg.FORE_LEFT, MonsterGait.Leg.FORE_RIGHT]
+
 ## Where the paws are; what the body is doing is given to it.
 var paws: MonsterPaws
 var expression: MonsterExpression
@@ -56,6 +59,9 @@ func _bend(skeleton: Skeleton3D, leg: int, swing: float) -> void:
 		)
 		paw = paw.lerp(raised, expression.rake_lift)
 		fold = lerpf(fold, full_fold * (1.0 - 1.6 * reach), expression.rake_lift)
+	if expression.dig_ahead > 0.0 and leg == DIGGERS[expression.dig_paw]:
+		paw += Vector3(0.0, expression.dig_up, -expression.dig_ahead)
+		fold = lerpf(fold, full_fold, expression.dig_up)
 	if expression.lie > 0.0:
 		var ahead_by: float = _settings.lying_fore_reach if fore else _settings.lying_hind_reach
 		paw = paw.lerp(paws.home_of(leg) + Vector3.FORWARD * ahead_by, expression.lie)

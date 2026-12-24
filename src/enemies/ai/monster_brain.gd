@@ -164,6 +164,11 @@ func pack_leader() -> Monster:
 	return leader if leader != null else monster
 
 
+## Every monster of its container, itself included. Read it, never change it.
+func packmates() -> Array[Monster]:
+	return _container.minds.members()
+
+
 ## Its answer to this tick's hits (the HIT percepts, with their amount, zone
 ## and direction): each takes poise, and a broken poise or a throat hit
 ## before a windup's commit staggers it (StaggerState.react), unless it gives

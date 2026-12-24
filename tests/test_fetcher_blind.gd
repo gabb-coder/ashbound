@@ -13,7 +13,7 @@ var _roam_radius: float
 
 
 func before_each() -> void:
-	super()
+	await super()
 	# It stays where it is put until something draws it.
 	_roam_radius = kind.roam_radius
 	kind.roam_radius = 0.6

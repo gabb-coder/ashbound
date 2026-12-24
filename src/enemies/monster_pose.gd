@@ -106,6 +106,9 @@ static func body_offsets(
 			_stagger(offsets, archetype, aux, param, t)
 		MonsterStateId.Id.YIELD:
 			_yield(offsets, archetype, aux, t)
+		MonsterStateId.Id.DIG:
+			if aux == MonsterStateId.DIG_DIGGING and archetype.dig != null:
+				DigMotion.pose(offsets, archetype.dig, t)
 	return offsets
 
 
