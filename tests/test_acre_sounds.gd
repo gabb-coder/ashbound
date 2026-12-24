@@ -7,7 +7,7 @@ const SETS_FOLDER: String = "res://src/audio/sets"
 ## How far away an animal hears each at full loudness, m: what makes tiles
 ## dangerous and tin worth shooting at.
 const HEARD_TO: Dictionary[StringName, float] = {
-	&"footstep_tile": 18.0, &"impact_tin": 120.0, &"impact_tin_roof": 160.0,
+	&"footstep_tile": 18.0, &"impact_tin": 120.0, &"impact_tin_roof": 160.0, &"impact_tin_loose": 160.0,
 	&"impact_tile": 30.0, &"wind_gust": 0.0, &"marker_raise": 10.0, &"marker_lift": 10.0, &"coat_cloth": 0.0,
 	&"note_paper": 0.0, &"dress_wound": 3.0, &"ashmaw_dig": 20.0,
 }

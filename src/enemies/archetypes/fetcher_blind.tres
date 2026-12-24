@@ -94,6 +94,7 @@ threat_prefixes = PackedStringArray("rifle_fire", "impact_")
 call_ids = PackedStringArray("ashmaw_howl")
 ignore_prefixes = PackedStringArray("ashmaw_")
 lure_prefixes = PackedStringArray("impact_tin")
+lone_ids = PackedStringArray("impact_tin_loose")
 threat_certainty = 0.8
 presence_certainty = 0.4
 call_certainty = 0.6
@@ -110,6 +111,7 @@ hit_bearing_cone = 20.0
 [sub_resource type="Resource" id="Dig_blind"]
 script = ExtResource("60_dig")
 linger = Dictionary[StringName, float]({
+&"impact_tin_loose": 5.0,
 &"impact_tin_roof": 5.0
 })
 sound = ExtResource("61_digsound")
@@ -249,7 +251,7 @@ arrive_distance = 0.8
 slow_down_distance = 1.0
 repath_interval = 0.5
 repath_goal_move = 1.5
-roam_radius = 3.5
+roam_radius = 2.5
 roam_pause_min = 4.0
 roam_pause_max = 10.0
 pause_sweep = 34.0

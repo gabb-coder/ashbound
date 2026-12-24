@@ -10,7 +10,8 @@ extends Node
 ## PerceptionSettings (NoiseRules), drops it before any ray when it is too
 ## far for the monster's head to hear even in the open, as keen as its ear is
 ## just then (NoiseEar.keenness), and drops it when
-## that monster's ear has just heard the same set close by (NoiseEar). What
+## that monster's ear has just heard the same set close by (NoiseEar). A sound
+## in its lone_ids goes to the nearest listener only. What
 ## is left waits for the next physics tick, at most hearing_rays_per_tick of
 ## it: more than that and the oldest waiting is dropped. Each physics tick
 ## then casts one WORLD ray for each waiting sound, from where it was made
@@ -100,6 +101,9 @@ func _on_noise_made(
 	# once here, not by each.
 	var rules: PerceptionSettings = null
 	var kind: Percept.Kind = Percept.Kind.NONE
+	var is_lone: bool = false
+	var nearest: Perception = null
+	var nearest_kind: Percept.Kind = Percept.Kind.NONE
 	if found is Array:
 		for node: Variant in found:
 			var monster: Monster = node as Monster
@@ -108,12 +112,27 @@ func _on_noise_made(
 			if monster.archetype.perception != rules:
 				rules = monster.archetype.perception
 				kind = NoiseRules.classify(sound, rules)
+				is_lone = kind != Percept.Kind.NONE and rules.lone_ids.has(String(sound.id))
 			if kind == Percept.Kind.NONE or not monster.is_inside_tree():
 				continue
 			var perception: Perception = Perception.of(monster)
-			if perception != null and perception.is_live():
+			if perception == null or not perception.is_live():
+				continue
+			if not is_lone:
 				_offer(perception, kind, sound, world_position, loudness)
+			elif not monster.has_given_up() and (
+				nearest == null or _off(perception, world_position) < _off(nearest, world_position)
+			):
+				nearest = perception
+				nearest_kind = kind
+	if nearest != null:
+		_offer(nearest, nearest_kind, sound, world_position, loudness)
 	MonsterBrain.think_usec += Time.get_ticks_usec() - started
+
+
+## How far `perception`'s head is from `world_position` (canonical), m.
+static func _off(perception: Perception, world_position: Vector3) -> float:
+	return WorldOrigin.to_world(perception.head_position()).distance_to(world_position)
 
 
 func _offer(

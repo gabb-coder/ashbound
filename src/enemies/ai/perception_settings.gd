@@ -91,6 +91,10 @@ extends Resource
 ## goes to them before any other sound and any hit, and digs at what gave them
 ## off (DIG).
 @export var lure_prefixes: PackedStringArray = PackedStringArray()
+## Of a sound set with exactly one of these ids only the one nearest to it,
+## among all that could hear it and are not beaten, takes any notice: it is
+## that one's to look into, and the others leave it to it.
+@export var lone_ids: PackedStringArray = PackedStringArray()
 ## Sound sets with exactly these ids are a packmate calling.
 @export var call_ids: PackedStringArray = PackedStringArray(["ashmaw_howl"])
 ## A call made nearer than this to its own head is its own, and it does not

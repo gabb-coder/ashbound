@@ -1,11 +1,13 @@
-[gd_resource type="Resource" script_class="RoofBangSettings" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="RoofBangSettings" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://src/world/story/roof_bang_settings.gd" id="1_settings"]
+[ext_resource type="Resource" path="res://src/audio/sets/impact_tin_loose.tres" id="2_calm"]
 
 [resource]
 script = ExtResource("1_settings")
-calm_every = 45.0
+calm_every = 90.0
 calm_strength = 0.8
+calm_sound = ExtResource("2_calm")
 least_bangs = 3
 most_bangs = 6
 shortest_gap = 0.7

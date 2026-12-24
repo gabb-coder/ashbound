@@ -4,6 +4,7 @@ extends AcreCase
 ## three to dig at whichever wall rang, they hear a walk past the barn in a
 ## lull and not while they dig, and the wind brings the beaten ones back.
 
+const LOOSE: SoundSet = preload("res://src/audio/sets/impact_tin_loose.tres")
 const TIN: SoundSet = preload("res://src/audio/sets/impact_tin.tres")
 const ROOF: SoundSet = preload("res://src/audio/sets/impact_tin_roof.tres")
 const DIRT_STEP: SoundSet = preload("res://src/audio/sets/footstep_dirt.tres")
@@ -15,6 +16,14 @@ const SHEET: Vector2 = Vector2(-9.5, 29)
 const SHEET_HEIGHT: float = 5.0
 const TAG: Vector2 = Vector2(22, 28)
 const COAT: Vector2 = Vector2(-12, -6)
+## From the west doorway past them to the coat, unheard: along the south wall.
+const LANE: Array[Vector2] = [
+	Vector2(7, -6), Vector2(4, -0.5), Vector2(-8, 0.5), Vector2(-10.8, -3.9),
+]
+const CROUCH_PACE: float = 2.0
+const STRIDE: float = 0.7
+## One holds E at the coat from so far off at most, m.
+const COAT_REACH: float = 2.5
 const A_WAY_OFF: Vector2 = Vector2(300, -5)
 
 
@@ -111,12 +120,59 @@ func test_the_roof_brings_them_to_the_wall_on_their_side() -> void:
 	set_fast(true)
 	var pack: Array[Monster] = await all_stand()
 	make(ROOF, SHEET, SHEET_HEIGHT)
-	assert_true(await until(func() -> bool: return digging(pack) > 0, 25.0))
-	await until(func() -> bool: return digging(pack) == 3, 4.0)
+	var dug: Dictionary[int, Vector2] = {}
+	assert_true(await until(func() -> bool:
+		for monster: Monster in pack:
+			if digging([monster]) == 1:
+				dug[monster.roster_number] = offset_of(monster)
+		return dug.size() == 3, 25.0), "all three")
 	# At its north wall, or just round that wall's end.
-	for monster: Monster in pack:
-		assert_eq(monster.state, Id.DIG)
-		assert_lt(offset_of(monster).y, BARN.y, "not behind the barn")
+	for at: Vector2 in dug.values():
+		assert_lt(at.y, BARN.y, "not behind the barn")
+
+
+## While the crew looks on, a bang is for the one nearest to it.
+func test_a_calm_bang_draws_the_nearest_one_only() -> void:
+	set_fast(true)
+	var pack: Array[Monster] = await all_stand()
+	make(LOOSE, SHEET, SHEET_HEIGHT, 0.8)
+	assert_true(await until(func() -> bool: return digging(pack) > 0, 15.0), "one digs")
+	assert_eq(pack[2].state, Id.DIG, "Plum does, who stands nearest")
+	await pass_time(20.0 - 8.0)
+	for index: int in 2:
+		assert_eq(pack[index].state, Id.ROAM)
+		assert_lt(offset_of(pack[index]).distance_to(SPOTS[index]), 8.0, "the others stay")
+	assert_true(await until(func() -> bool:
+		return offset_of(pack[2]).distance_to(SPOTS[2]) < KIND.roam_radius + 0.6, 40.0), "and it comes back")
+	# Beaten, it leaves it to the next.
+	pack[2].give_up()
+	make(LOOSE, SHEET, SHEET_HEIGHT, 0.8)
+	assert_true(await until(func() -> bool: return digging(pack) > 0, 20.0))
+	assert_eq(pack.filter(func(m: Monster) -> bool: return m.state == Id.DIG).size(), 1)
+
+
+## Crouched along the south wall to the coat, with nothing to draw them off:
+## none hears a step, and none comes to sense who it is.
+func test_one_lane_past_them_to_the_coat_is_quiet() -> void:
+	set_fast(true)
+	var pack: Array[Monster] = await all_stand()
+	assert_lt(LANE[-1].distance_to(COAT), COAT_REACH)
+	var player: Player = person(LANE[0])
+	player.get_movement_state().stance = PlayerStance.Kind.CROUCH
+	for round_trip: int in 3:
+		for leg: int in range(1, LANE.size()):
+			var length: float = LANE[leg - 1].distance_to(LANE[leg])
+			for step: int in ceili(length / STRIDE):
+				var at: Vector2 = LANE[leg - 1].move_toward(LANE[leg], step * STRIDE)
+				put(player, at)
+				make(TILE_STEP, at, 0.1, CROUCHED)
+				await pass_time(STRIDE / CROUCH_PACE)
+				for monster: Monster in pack:
+					assert_eq(monster.state, Id.ROAM, "%d at %s" % [monster.roster_number, at])
+		await pass_time(6.0)
+	make(TILE_STEP, LANE[-1], 0.1, WALKED)
+	await pass_time(1.0)
+	assert_eq(pack[0].state, Id.INVESTIGATE, "a walk there would be heard")
 
 
 ## A walk by, 9 m from the wall they dig at.

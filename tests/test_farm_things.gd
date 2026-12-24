@@ -132,19 +132,19 @@ func test_a_round_on_the_farms_tin_rings_once_and_nowhere_else() -> void:
 func test_the_sheet_bangs_as_its_cue_comes_until_tin_is_rung() -> void:
 	_begin(&"tile_yard")
 	await wait_seconds(0.2)
-	assert_eq(_heard.count(&"impact_tin_roof"), 0)
+	assert_eq(_heard.count(&"impact_tin_loose"), 0)
 	var now: float = NetManager.session_time()
 	Story.change({&"cue.sheet": StoryCue.FIRED, &"cue.sheet.at": now})
 	await wait_seconds(0.2)
-	assert_eq(_heard.count(&"impact_tin_roof"), 1)
-	# 45 s later, by a story that began that much earlier.
-	Story.change({&"cue.sheet.at": now - 44.7})
+	assert_eq(_heard.count(&"impact_tin_loose"), 1)
+	# 90 s later, by a story that began that much earlier.
+	Story.change({&"cue.sheet.at": now - 89.7})
 	await wait_seconds(0.8)
-	assert_eq(_heard.count(&"impact_tin_roof"), 2)
+	assert_eq(_heard.count(&"impact_tin_loose"), 2)
 	_ring(BARN_WALL)
-	Story.change({&"cue.sheet.at": now - 89.0})
+	Story.change({&"cue.sheet.at": now - 179.0})
 	await wait_seconds(1.8)
-	assert_eq(_heard.count(&"impact_tin_roof"), 2, "somebody rang tin")
+	assert_eq(_heard.count(&"impact_tin_loose"), 2, "somebody rang tin")
 
 
 func test_in_the_wind_it_bangs_in_gusts_whatever_became_of_the_tin() -> void:
@@ -163,4 +163,4 @@ func test_one_who_comes_in_the_middle_of_it_hears_only_what_is_still_to_come() -
 	})
 	_enter_yard()
 	await wait_seconds(0.4)
-	assert_eq(_heard.count(&"impact_tin_roof"), 0)
+	assert_eq(_heard.count(&"impact_tin_loose"), 0)

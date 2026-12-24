@@ -13,7 +13,7 @@ func _all(is_storm: bool, seconds: float = 200.0) -> Array[Vector2]:
 func test_it_is_the_same_in_whatever_pieces_it_is_asked_for() -> void:
 	for is_storm: bool in [false, true]:
 		var whole: Array[Vector2] = _all(is_storm)
-		assert_gt(whole.size(), 4)
+		assert_gt(whole.size(), 2)
 		for step: float in [0.007, 0.31, 7.0]:
 			var pieces: Array[Vector2] = []
 			var at: float = BEGAN - 5.0
@@ -26,11 +26,11 @@ func test_it_is_the_same_in_whatever_pieces_it_is_asked_for() -> void:
 	assert_eq(late, _all(true).slice(-late.size()), "for one who joins later")
 
 
-func test_while_the_crew_looks_on_it_bangs_at_once_and_every_45_s() -> void:
-	var bangs: Array[Vector2] = _all(false, 100.0)
+func test_while_the_crew_looks_on_it_bangs_at_once_and_every_90_s() -> void:
+	var bangs: Array[Vector2] = _all(false, 200.0)
 	assert_eq(bangs.size(), 3)
 	for number: int in 3:
-		assert_almost_eq(bangs[number].x, BEGAN + 45.0 * number, 0.001)
+		assert_almost_eq(bangs[number].x, BEGAN + 90.0 * number, 0.001)
 
 
 func test_in_the_wind_gusts_of_three_to_six_and_lulls_that_grow() -> void:
@@ -62,9 +62,9 @@ func test_nothing_before_it_began_nor_without_a_moment() -> void:
 
 func test_the_sheet_is_up_before_a_bang_and_down_on_it() -> void:
 	var before: float = LooseSheet.angle_at(
-		BEGAN + 45.0 - SETTINGS.slam_seconds, BEGAN, false, SETTINGS
+		BEGAN + SETTINGS.calm_every - SETTINGS.slam_seconds, BEGAN, false, SETTINGS
 	)
 	assert_almost_eq(rad_to_deg(before), SETTINGS.lift_degrees * SETTINGS.calm_strength, 0.5)
-	assert_almost_eq(LooseSheet.angle_at(BEGAN + 45.0, BEGAN, false, SETTINGS), 0.0, 0.01)
+	assert_almost_eq(LooseSheet.angle_at(BEGAN + SETTINGS.calm_every, BEGAN, false, SETTINGS), 0.0, 0.01)
 	assert_eq(LooseSheet.angle_at(BEGAN + 20.0, BEGAN, false, SETTINGS), 0.0)
 	assert_eq(LooseSheet.angle_at(BEGAN + 20.0, INF, false, SETTINGS), 0.0)

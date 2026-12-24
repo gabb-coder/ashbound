@@ -5,9 +5,12 @@ extends Resource
 
 @export_group("While the crew looks on")
 ## It bangs at once, and again this long after, s.
-@export var calm_every: float = 45.0
+@export var calm_every: float = 90.0
 ## How hard, 0 to 1.
 @export_range(0.0, 1.0) var calm_strength: float = 0.8
+## What it sounds like then: the same tin, under a name of its own by which
+## the animals tell it from a gust (PerceptionSettings.lone_ids).
+@export var calm_sound: SoundSet
 
 @export_group("In the wind")
 ## A gust is between so many bangs...
