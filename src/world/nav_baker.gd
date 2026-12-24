@@ -1,7 +1,9 @@
 class_name NavBaker
 extends Node
 ## The ground monsters find their way over, baked on the host from the
-## level's collision. The host owns enemy AI, so clients never bake.
+## level's collision, or baked beforehand (start_prepared). The host owns
+## enemy AI, so clients never bake. Each NavBaker has a map to itself, so any
+## number of them can be there side by side and none sees another's ground.
 ##
 ## The navigation map is this node's own and canonical: the level's faces go
 ## in at their canonical positions (WorldOrigin.to_world), and every query
@@ -66,6 +68,20 @@ func start(source_root: Node3D, bounds: AABB) -> void:
 	_retries_left = settings.max_source_retries
 	_phase = Phase.COLLECTING
 	_try_bake()
+
+
+## Takes the ground of `prepared`, baked beforehand, in place of baking: it
+## is ready within a few physics ticks. Like start(), only the first call
+## does anything.
+func start_prepared(prepared: SiteNav) -> void:
+	if _phase != Phase.IDLE:
+		return
+	if prepared == null or prepared.mesh == null or prepared.mesh.get_polygon_count() == 0:
+		_phase = Phase.FAILED
+		push_warning("There is no ground in the prepared map: monsters cannot find their way")
+		return
+	_navigation_mesh = prepared.mesh
+	_make_map(prepared.origin)
 
 
 func is_ready() -> bool:
@@ -136,13 +152,18 @@ func _try_bake() -> void:
 func _poll_bake() -> void:
 	if NavigationServer3D.is_baking_navigation_mesh(_navigation_mesh):
 		return
+	_make_map(Vector3.ZERO)
+
+
+## Puts the mesh, whose own (0, 0, 0) is at `origin` (canonical), on a map.
+func _make_map(origin: Vector3) -> void:
 	_map = NavigationServer3D.map_create()
 	NavigationServer3D.map_set_cell_size(_map, settings.cell_size)
 	NavigationServer3D.map_set_cell_height(_map, settings.cell_height)
 	NavigationServer3D.map_set_active(_map, true)
 	_region = NavigationServer3D.region_create()
 	NavigationServer3D.region_set_map(_region, _map)
-	NavigationServer3D.region_set_transform(_region, Transform3D.IDENTITY)
+	NavigationServer3D.region_set_transform(_region, Transform3D(Basis.IDENTITY, origin))
 	NavigationServer3D.region_set_navigation_mesh(_region, _navigation_mesh)
 	_phase = Phase.SYNCING
 
