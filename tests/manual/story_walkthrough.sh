@@ -14,7 +14,9 @@
 #
 #   acre        raises the fallen man, searches the house, rings the water
 #               house, looks at the coat, reads the note, and leaves
-#   acre_run    sprints past everything to the note
+#   acre_run    sprints all the way: past the fallen man, to the hooks, and
+#               through the yard to the coat without calling anything off it
+#   acre_note   goes from the ledge to the note first, and then does the rest
 #   acre_fall   lets the animals of the yard have it, once
 #   acre_kill   shoots the animals of the yard before it looks at the coat
 #   acre_still  does not move while the wind blows
@@ -48,9 +50,9 @@ FAILURES=0
 LINES="rim_station walk_softly start_with_two heard_that let_them_go yard_is_a_roof \
 they_built_down then_it_burned closing_a_grave good_reading"
 ACRE_STEPS="step:fallen_man step:uphill step:house step:tile_yard step:marks step:note step:wind step:end_card"
-# Said however fast one goes, and only to a crew that stays to hear them.
-ACRE_LINES="too_far note_walking note_seven still_alive day_twelve"
-SLOW_LINES="coats_gone one_of_them"
+# Whatever is done first.
+ACRE_LINES="line:too_far line:coats_gone line:one_of_them line:note_walking line:note_seven \
+line:still_alive line:day_twelve"
 
 run() { # name, extra args...
 	local name="$1"
@@ -116,24 +118,19 @@ check_all() { # name: what holds however it is played to its end
 	check "$name: Six's animals only once its lid is on" "$(before "$name" vent.six:set fetcher.4:met)" "yes"
 }
 
-check_acre() { # name: what holds however Chapter 2 is played to its end
-	local name="$1" line
+check_acre() { # name, steps before it: what holds however Chapter 2 is played to its end
+	local name="$1"
 	check "$name: reaches the end card, and answers it" "$(count "$name" finished)" "1"
 	check "$name: every step once, in order" "$(order "$name" 'step:[a-z_]+')" "${2:-}$ACRE_STEPS"
-	for line in $ACRE_LINES; do
-		check "$name: line $line once" "$(count "$name" "line:$line")" "1"
-	done
+	check "$name: Pask speaks of the coats, of the one who wore his, and of the note, once each" \
+		"$(order "$name" 'line:(too_far|coats_gone|one_of_them|still_alive|day_twelve)')" \
+		"$(echo "$ACRE_LINES" | sed 's/line:note_[a-z]* //g')"
+	check "$name: the crew is read the note after she has said so" \
+		"$(order "$name" 'line:[a-z_]+' | grep -c -E "${ACRE_LINES#* * }\$")" "1"
 	check "$name: no step was refused" "$(count "$name" refused)" "0"
 	check "$name: every other cue once" "$(order "$name" 'cue\.(at_[a-z]+|far_howl|sheet|wind)' | tr ' ' '\n' | sort | uniq -d | wc -l | tr -d ' ')" "0"
 	check "$name: no errors or warnings logged" "$(grep -c -E 'ERROR|WARNING' "$LOGS/$name.log")" "0"
 	[ -z "$(field "$name" stand_ins 1 for)" ] || echo "note  $name: stand-ins for $(field "$name" stand_ins 1 for)"
-}
-
-check_slow_lines() { # name
-	local line
-	for line in $SLOW_LINES; do
-		check "$1: line $line once" "$(count "$1" "line:$line")" "1"
-	done
 }
 
 once_put() { # name: the first tick after it was put somewhere, for it may have gone on by then
@@ -148,7 +145,7 @@ between() { # name, event, event: whole seconds from the first of one to the fir
 }
 
 [ $# -eq 0 ] && set -- plain fall carry_on from_far and_back \
-	acre acre_run acre_fall acre_kill acre_still acre_carry both
+	acre acre_run acre_note acre_fall acre_kill acre_still acre_carry both
 for name in "$@"; do
 	echo "--- $name"
 	case "$name" in
@@ -201,7 +198,6 @@ $(order plain 'cue\.[a-z_]+' | wc -w | tr -d ' ')" "0 10"
 	acre)
 		run acre --chapter=ch2
 		check_acre acre
-		check_slow_lines acre
 		check "acre: the man, the tin, the coat and the note, once each" \
 			"$(order acre '(man.three|tin|coat|note.tag):[a-z]+' | sed 's/^man.three:down.*silent //')" \
 			"man.three:up tin:rung coat:seen note.tag:read"
@@ -210,8 +206,15 @@ $(order plain 'cue\.[a-z_]+' | wc -w | tr -d ' ')" "0 10"
 	acre_run)
 		run acre_run --chapter=ch2 --way=run
 		check_acre acre_run
-		check "acre_run: heard nothing about what it did not stop for" \
-			"$(count acre_run 'line:(coats_gone|one_of_them)')" "0"
+		check "acre_run: left the fallen man lying, and saw the coat and the note" \
+			"$(count acre_run man.three:up) $(count acre_run coat:seen) $(count acre_run note.tag:read)" "0 1 1"
+		;;
+	acre_note)
+		run acre_note --chapter=ch2 --way=note
+		check_acre acre_note
+		check "acre_note: the note read first is printed there, and ends nothing" \
+			"$(order acre_note '(note.tag:read|line:note_[a-z]+|step:tile_yard)')" \
+			"note.tag:read line:note_walking line:note_seven step:tile_yard line:note_walking line:note_seven"
 		;;
 	acre_fall)
 		run acre_fall --chapter=ch2 --way=fall
@@ -243,7 +246,6 @@ $(order plain 'cue\.[a-z_]+' | wc -w | tr -d ' ')" "0 10"
 		run both --go-on --until=1200
 		check_start both
 		check_acre both "step:lid_two step:lid_five step:lid_six step:peg step:end_card step:walk_out "
-		check_slow_lines both
 		check "both: in one scene" "$(count both loaded)" "1"
 		check "both: put at the start, whole and with a full weapon" \
 			"$(once_put both | grep -c -E 'hp=100 .*rounds=120 .*at=-1(7[0-9]|8[0-9]|9[0-9]),-3[0-3][0-9] ')" "1"

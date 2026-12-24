@@ -6,5 +6,5 @@
 script = ExtResource("1_line")
 id = &"too_far"
 speaker = "PASK"
-text = "Cold Acre is too far out to hear the bell. Five people."
+text = "One farm lay too far out to be warned. Cold Acre. Five people."
 hold_seconds = 5.0

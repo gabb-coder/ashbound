@@ -23,7 +23,7 @@ const ANIMAL_NAMES: Array[String] = [
 ]
 ## And what each chapter keeps to itself besides.
 const HIDDEN_BESIDES: Dictionary[StringName, Array] = {
-	&"ch1": ["captain", "bell"], &"ch2": [],
+	&"ch1": ["captain", "bell"], &"ch2": ["bell"],
 }
 const STEP_ORDER: Dictionary[StringName, Array] = {
 	&"ch1": [&"walk_in", &"lid_two", &"lid_five", &"lid_six", &"peg", &"end_card"],
@@ -153,13 +153,14 @@ func test_conditions_ask_only_about_what_exists() -> void:
 
 func _check_condition(condition: StoryCondition) -> void:
 	match condition.kind:
-		StoryCondition.Kind.NEAR, StoryCondition.Kind.IN_VIEW, StoryCondition.Kind.ALL_FAR:
+		StoryCondition.Kind.NEAR, StoryCondition.Kind.IN_VIEW, StoryCondition.Kind.ALL_FAR, \
+		StoryCondition.Kind.SEEN_FROM:
 			assert_has(_places(), condition.key)
 		StoryCondition.Kind.CUE_SECONDS:
 			assert_has(_cue_ids(), condition.key)
 		StoryCondition.Kind.ALL_OF, StoryCondition.Kind.ANY_OF:
 			assert_false(condition.parts.is_empty(), "joins nothing")
-		StoryCondition.Kind.FLAG_IS:
+		StoryCondition.Kind.FLAG_IS, StoryCondition.Kind.FLAG_IS_NOT:
 			_check_flag(condition)
 
 
@@ -198,8 +199,9 @@ func test_orders_are_short_and_need_only_the_state() -> void:
 				assert_ne(later.text, "")
 				_check_order(later.text, later.target)
 				for condition: StoryCondition in _with_parts(later.when):
-					assert_has([StoryCondition.Kind.FLAG_IS, StoryCondition.Kind.ALL_OF],
-						condition.kind, "a guest knows no facts"))
+					assert_has([StoryCondition.Kind.FLAG_IS, StoryCondition.Kind.FLAG_IS_NOT,
+						StoryCondition.Kind.ALL_OF, StoryCondition.Kind.ANY_OF], condition.kind,
+						"a guest knows no facts"))
 
 
 func _check_order(text: String, target: StringName) -> void:
@@ -246,6 +248,13 @@ func test_captain_is_only_in_the_note_and_the_question() -> void:
 	assert_eq(naming, [
 		"Who is Captain?", _chapter.get_line(&"note_walking").text,
 	] as Array[String])
+
+
+## Whoever starts with it has seen no other card: the first word is where.
+func test_the_second_chapter_opens_with_the_place_it_counts() -> void:
+	var opening: PackedStringArray = ChapterData.named("ch2").opening
+	assert_eq(opening[0], ChapterData.named("ch1").end_card[0], "as the first one ended")
+	assert_eq(opening.size(), 4)
 
 
 func test_the_plans_words_are_kept() -> void:

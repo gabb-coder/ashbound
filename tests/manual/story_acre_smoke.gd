@@ -7,10 +7,10 @@ extends Node
 ## (AcreStates), hosts, waits until all are in, and sets the part going; what
 ## follows waits for what happens, never for a clock.
 ##
-## User arguments (after `--`): --role=NAME ("host" hosts), --part=on, apart,
-## join, left or fall, --players=N (the host waits for so many), --step=STEP
-## (where the part begins), --port=N, --until=SECONDS, --lag=MS, --jitter=MS,
-## --loss=PERCENT.
+## User arguments (after `--`): --role=NAME ("host" hosts), --part=on, wander,
+## apart, join, left or fall, --at=X,Z (where the friend has wandered to),
+## --players=N (the host waits for so many), --step=STEP (where the part
+## begins), --port=N, --until=SECONDS, --lag=MS, --jitter=MS, --loss=PERCENT.
 
 const Walker: GDScript = preload("res://tests/manual/story_walkthrough_player.gd")
 const Work: GDScript = preload("res://tests/manual/story_walkthrough_work.gd")

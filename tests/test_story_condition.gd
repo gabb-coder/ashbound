@@ -63,6 +63,27 @@ func test_in_view_asks_about_the_named_place() -> void:
 	assert_true(_is_met(condition))
 
 
+func test_seen_from_is_how_near_the_one_who_looks_is() -> void:
+	var condition: StoryCondition = _make(StoryCondition.Kind.SEEN_FROM, &"hooks", 3.5)
+	_facts.near = {&"hooks": 1.0}
+	_facts.in_view = {&"hooks": true}
+	assert_false(_is_met(condition), "somebody near, and somebody looking")
+	_facts.seen_from = {&"hooks": 3.6}
+	assert_false(_is_met(condition))
+	_facts.seen_from[&"hooks"] = 3.5
+	assert_true(_is_met(condition))
+
+
+func test_a_flag_must_not_be_the_value_named() -> void:
+	var condition: StoryCondition = _make(
+		StoryCondition.Kind.FLAG_IS_NOT, &"fetcher.7", 0.0, &"killed")
+	assert_true(_is_met(condition), "never stored")
+	_state.apply({&"fetcher.7": &"met"})
+	assert_true(_is_met(condition))
+	_state.apply({&"fetcher.7": &"killed"})
+	assert_false(_is_met(condition))
+
+
 func test_times_must_have_passed() -> void:
 	var quiet: StoryCondition = _make(StoryCondition.Kind.QUIET_FOR, &"", 5.0)
 	var lasted: StoryCondition = _make(StoryCondition.Kind.STEP_SECONDS, &"", 30.0)

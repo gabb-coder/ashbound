@@ -10,11 +10,12 @@ extends Control
 ## read, but not before there is ground to see.
 
 @export var first_line_seconds: float = 0.4
-@export var line_gap_seconds: float = 1.1
+@export var line_gap_seconds: float = 1.0
 @export var line_fade_seconds: float = 0.5
-## How long it stays black at the least, and unless a key is pressed, s.
-@export var least_seconds: float = 3.2
-@export var black_seconds: float = 4.8
+## How long it stays black at the least, and unless a key is pressed, s. The
+## last of four lines is there after 3.9 s.
+@export var least_seconds: float = 4.0
+@export var black_seconds: float = 5.6
 ## Ground that is not there by then is not waited for any longer, s.
 @export var most_seconds: float = 12.0
 @export var lift_seconds: float = 1.2

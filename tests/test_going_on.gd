@@ -81,6 +81,9 @@ func test_a_guest_is_told_that_the_host_decides() -> void:
 		"The host decides when to go on to Cold Acre.", "BACK TO THE MENU", "STAY HERE",
 	] as Array[String])
 	assert_eq(_card().get_node("%Choices").marked(), EndChoices.Choice.TO_MENU)
+	for key: Key in [KEY_W, KEY_A, KEY_S, KEY_D]:
+		press_key(_card(), key)
+		assert_true(_card().is_up(), "the menu, too, is only for who asks for it")
 
 
 func test_after_the_last_chapter_nobody_is_asked() -> void:
@@ -219,7 +222,7 @@ func test_a_chapter_started_from_the_menu_opens_on_black_at_once() -> void:
 	var texts: Array = _opening().get_node("%Lines").get_children().map(
 		func(line: Label) -> String: return line.text
 	)
-	assert_eq(texts, ["Three vents sealed.", "Lived here: 412.", "Accounted for: 0."])
+	assert_eq(texts, ["Marrable.", "Three vents sealed.", "Lived here: 412.", "Accounted for: 0."])
 
 
 func test_the_first_chapter_opens_without() -> void:
@@ -235,7 +238,7 @@ func test_the_lines_come_one_by_one_and_then_it_lifts() -> void:
 	card._show_at(card.first_line_seconds + card.line_fade_seconds)
 	assert_eq([level.call(0), level.call(1)], [1.0, 0.0])
 	card._show_at(card.least_seconds)
-	assert_eq(level.call(2), 1.0, "all there before anyone can skip it")
+	assert_eq(level.call(3), 1.0, "all there before anyone can skip it")
 	card._show_at(card.black_seconds - 0.05)
 	assert_true(card.is_black())
 	card._show_at(card.black_seconds)

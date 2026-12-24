@@ -69,16 +69,38 @@ func test_a_key_too_soon_is_not_an_answer() -> void:
 	assert_signal_not_emitted(EventBus, "menu_requested")
 
 
-func test_at_the_storys_end_any_key_goes_to_the_menu() -> void:
+## The fingers are still on the keys one runs with as the card comes.
+func test_the_keys_one_plays_with_are_no_answer_and_e_is() -> void:
 	watch_signals(EventBus)
 	Story.state = StoryChapters.prepared(&"ch2")
 	await _end(60.0)
 	assert_eq(_marked(), _card().get_node("%ToMenu"))
-	press_key(_card(), KEY_SHIFT)
-	assert_true(_card().is_up(), "that says nothing")
-	press_key(_card(), KEY_G)
+	for key: Key in [KEY_SHIFT, KEY_W, KEY_A, KEY_S, KEY_D, KEY_R, KEY_C, KEY_G]:
+		press_key(_card(), key)
+		assert_true(_card().is_up(), OS.get_keycode_string(key))
+	assert_signal_not_emitted(EventBus, "menu_requested")
+	press_key(_card(), KEY_E)
 	assert_false(_card().is_up())
 	assert_signal_emit_count(EventBus, "menu_requested", 1)
+
+
+## A key has shown the last question at once: it is there to be read before
+## anything, a second key above all, is taken for an answer to it.
+func test_after_a_skip_there_is_time_to_read() -> void:
+	Story.state = StoryChapters.prepared(&"ch2")
+	await _end(0.0)
+	var card: EndCard = _card()
+	card._show_at(card.deaf_seconds)
+	press_key(card, KEY_W)
+	var skipped_to: float = card._age
+	for later: float in [0.8, 2.0]:
+		card._show_at(skipped_to + later)
+		press_key(card, KEY_E)
+		card.get_node("%ToMenu").pressed.emit()
+		assert_true(card.is_up(), "%.1f s after it" % later)
+	card._show_at(skipped_to + card.read_after_skip_seconds)
+	press_key(card, KEY_E)
+	assert_false(card.is_up())
 
 
 func test_staying_gives_the_game_back_and_the_card_does_not_return() -> void:

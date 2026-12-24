@@ -1,13 +1,14 @@
 // Browser co-op, played by the real game in real browser pages that find each
 // other by room code. Run it through tests/manual/web_smoke.sh.
 //
-// Its four parts run two at a time, each with its own browser and room service.
+// Its five parts run two at a time, each with its own browser and room service.
 // More at once would not get done sooner on four cores, and every page takes some
 // 600 MB of memory.
 //   a hidden host   the host in another tab, and then crashed
 //   a session       from the first friend to the host leaving
 //   getting in      lost messages, seats that free up, refusals, and a hostile
 //                   player
+//   the story       a friend joins a crew in Chapter 2
 //   late addresses  a link that only works by the address found last
 //
 //   LAG, JITTER (ms), LOSS (%)  a stand-in for a poor connection on every page
@@ -377,6 +378,53 @@ describe('browser co-op', { concurrency: 2 }, () => {
 			assert.equal(cutOff.length, 1, cutOff.join('\n'));
 			assert.match(cutOff[0], /sent more than the game can take/);
 		});
+	});
+
+	describe('the story', LIMIT, () => {
+		const stage = setStage();
+		const step = inSteps();
+		const START = [-177.9, -301.7]; // of Cold Acre, in its places.tres
+		const story = ({ chapter, step: reached }) => [chapter, reached];
+		let host, anna;
+		let code;
+
+		step('someone in Cold Acre opens a room', async () => {
+			host = await stage.player('host');
+			assert.deepEqual(story(await host.look()), ['', '']);
+			await host.act('press', 'ColdAcre');
+			await host.until('Cold Acre', ({ chapter }) => chapter === 'ch2', 10_000);
+			await host.settle();
+			await host.act('open_menu');
+			code = await host.host();
+			assert.deepEqual(story(await host.look()), ['ch2', 'walk_out']);
+		});
+
+		step('a friend joins by code from free roam and is in the same chapter and step', async () => {
+			anna = await stage.player('anna');
+			assert.deepEqual(story(await anna.look()), ['', '']);
+			await anna.join(code);
+			await anna.until('Cold Acre', ({ chapter }) => chapter === 'ch2', 10_000);
+			await allSee([host, anna], 2);
+			assert.deepEqual(story(await anna.look()), ['ch2', 'walk_out']);
+			assert.deepEqual(story(await host.look()), ['ch2', 'walk_out']);
+		});
+
+		step('they stand together at its start, and see each other walk', async () => {
+			const { id, players } = await anna.look();
+			for (const at of Object.values(players)) assert.ok(apart(at, START) < 12, `at ${at}`);
+			await seesAt(host, id, await walk(anna, id));
+			await seesAt(anna, HOST_ID, await walk(host, HOST_ID));
+		});
+
+		step('the host closing the page leaves the friend in the chapter, alone', async () => {
+			const closedAt = Date.now();
+			await host.tab.close();
+			await anna.waitForEvent('session_ended', closedAt, 5000);
+			const state = await anna.until('alone', (now) => count(now) === 1, 10_000);
+			assert.deepEqual([...story(state), state.online], ['ch2', 'walk_out', false]);
+		});
+
+		step('no page complained', () => assertQuiet(stage.players));
 	});
 
 	describe('late addresses', { ...LIMIT, skip: process.env.SIGNAL ? 'the room service is a deployment' : false }, () => {

@@ -22,6 +22,13 @@ cue = &"far_howl"
 sound = ExtResource("4_howl")
 feel = ExtResource("5_feel")
 
+[node name="NearerHowl" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -700, 3.98, -500)
+script = ExtResource("3_cue")
+cue = &"at_five"
+sound = ExtResource("4_howl")
+feel = ExtResource("5_feel")
+
 [node name="WakeMarks" type="Node3D" parent="."]
 script = ExtResource("6_marks")
 places = ExtResource("2_at")

@@ -1,46 +1,16 @@
-extends GutTest
-## Chapter 2 played through without the game (AcrePlaythrough): nothing may
-## stall and nothing be missed that the ending needs, however the crew goes
-## about it, whoever falls and whoever leaves.
+extends AcrePlayCase
+## Chapter 2 played through without the game: nothing may stall and nothing be
+## missed, however the crew goes about it. Falling, parting and losing the
+## host: test_story_play_acre_troubles.gd.
 
-const STEP_ORDER: Array[StringName] = [
-	&"walk_out", &"fallen_man", &"uphill", &"house", &"tile_yard", &"marks", &"note", &"wind",
-	&"end_card",
-]
-## What Pask makes of the note, and the note: the ending needs them.
-const NOTE_LINES: Array[StringName] = [
-	&"note_walking", &"note_seven", &"still_alive", &"day_twelve",
-]
-const WAYS: Array[AcrePlaythrough.Way] = [
-	AcrePlaythrough.Way.STRAIGHT, AcrePlaythrough.Way.HASTY, AcrePlaythrough.Way.NOTE_FIRST,
-]
-## How far from a man those who wake at him lie at most, m.
-const WAKE_REACH: float = 8.0
-const LONG_ENOUGH: float = 900.0
-## How long into a step the host leaves, and the clock of whoever plays on, s.
-const LEFT: Array[Vector2] = [Vector2(0.0, 9000.0), Vector2(7.0, 2.0), Vector2(25.0, 9000.0)]
 const RAISE_HIM: String = "This one is silent. Stand him up."
-
-
-func _play(way: AcrePlaythrough.Way = AcrePlaythrough.Way.STRAIGHT) -> AcrePlaythrough:
-	var play: AcrePlaythrough = AcrePlaythrough.new()
-	play.way = way
-	return play
-
-
-func _assert_ends(play: AcrePlaythrough, what: String) -> void:
-	assert_true(
-		play.play_to(&"end_card", LONG_ENOUGH), "%s: stopped at %s" % [what, play.state.flag(&"step")])
 
 
 func test_played_through_from_start_to_end_card() -> void:
 	var play: AcrePlaythrough = _play()
 	_assert_ends(play, "straight")
 	assert_eq(play.steps_seen, STEP_ORDER)
-	assert_eq(play.lines_said, [
-		&"too_far", &"coats_gone", &"one_of_them", &"note_walking", &"note_seven",
-		&"still_alive", &"day_twelve",
-	] as Array[StringName])
+	assert_eq(play.lines_said, LINES)
 	for hint: StringName in [&"silent_hint", &"hooks_hint", &"noise_hint"]:
 		assert_ne(play.state.flag(StoryCue.flag_key(hint)), StoryCue.FIRED, "nobody was stuck")
 	gut.p("Straight: %.0f s" % play.now)
@@ -51,20 +21,55 @@ func test_a_crew_that_runs_past_everything_still_gets_to_the_end() -> void:
 	_assert_ends(play, "hasty")
 	assert_eq(play.steps_seen, STEP_ORDER, "every step begins, if only for a moment")
 	assert_eq(play.state.flag(&"man.three"), &"down", "he was left lying")
-	assert_eq(play.lines_said.slice(-4), NOTE_LINES)
+	assert_eq(play.lines_said, LINES)
 	gut.p("Hasty: %.0f s" % play.now)
 
 
-## It goes by at a run: he, the house and the coat are over before they began.
-func test_the_note_read_first_leaves_out_only_what_makes_no_sense_any_more() -> void:
+## He stands in plain sight of the ledge, after a walk along such men.
+func test_the_note_read_first_leaves_out_nothing() -> void:
 	var play: AcrePlaythrough = _play(AcrePlaythrough.Way.NOTE_FIRST)
+	assert_true(play.play_to(&"house"))
+	while play.state.flag(&"note.tag") != &"read":
+		play.tick()
+	play.way = AcrePlaythrough.Way.STILL
+	play.play_for(60.0)
+	assert_eq(play.state.flag(&"step"), &"house", "the house is still to be searched")
+	assert_eq(play.lines_said, [&"too_far"] as Array[StringName])
+	play.way = AcrePlaythrough.Way.NOTE_FIRST
 	_assert_ends(play, "note first")
 	assert_eq(play.steps_seen, STEP_ORDER)
-	assert_eq(play.lines_dropped, [&"coats_gone", &"one_of_them"] as Array[StringName])
-	assert_eq(play.lines_said, [&"too_far"] + NOTE_LINES as Array[StringName])
-	for line: StoryLine in play.chapter.lines:
-		assert_eq(play.state.flag(StoryLine.flag_key(line.id)), StoryLine.SAID, line.id)
-	assert_eq(play.state.flag(&"coat"), &"unseen")
+	assert_eq(play.lines_dropped, [] as Array[StringName])
+	assert_eq(play.lines_said, LINES)
+	assert_eq(play.state.flag(&"coat"), &"seen")
+
+
+## Pask answers what she said about the coats, and nothing else.
+func test_the_coat_seen_before_the_hooks_still_has_its_question_and_its_answer() -> void:
+	var play: AcrePlaythrough = _play(AcrePlaythrough.Way.COAT_FIRST)
+	play.play_to(&"house")
+	while play.state.flag(&"coat") != &"seen":
+		play.tick()
+	assert_eq(play.state.flag(&"step"), &"house")
+	_assert_ends(play, "coat first")
+	assert_eq(play.steps_seen, STEP_ORDER)
+	assert_eq(play.lines_said, LINES)
+	assert_gte(play.line_times[&"one_of_them"] - play.line_times[&"coats_gone"], 5.0 + 12.0)
+
+
+## With the note read long ago the marks end with her answer, or without it.
+func test_the_marks_wait_for_the_answer_but_not_for_ever() -> void:
+	var play: AcrePlaythrough = _play(AcrePlaythrough.Way.NOTE_FIRST)
+	play.play_to(&"note")
+	assert_eq(play.lines_said.back(), &"one_of_them")
+	assert_almost_eq(play.step_times[&"note"], play.line_times[&"one_of_them"], 0.3)
+	play = _play(AcrePlaythrough.Way.NOTE_FIRST)
+	play.play_to(&"marks")
+	play.is_restless = true
+	assert_true(play.play_to(&"note", 31.0), "though it is never quiet")
+	assert_almost_eq(play.step_times[&"note"] - play.step_times[&"marks"], 30.0, 0.2)
+	play.is_restless = false
+	_assert_ends(play, "after a long fight")
+	assert_eq(play.lines_said, LINES)
 
 
 func test_nobody_moving_stays_where_they_are_and_loses_nothing() -> void:
@@ -120,10 +125,9 @@ func test_the_hints_come_to_those_who_are_stuck_and_only_then() -> void:
 	assert_has(play.orders, "Look at the coat hooks.")
 	play.hesitates = 120.0
 	play.play_to(&"marks")
-	assert_has(play.orders, "Make a noise somewhere else.")
-	assert_eq(play.orders.back(), "Make a noise somewhere else.")
+	assert_eq(play.orders.back(), NOISE)
 	assert_almost_eq(float(play.state.get_value(&"cue.noise_hint.at"))
-		- play.step_times[&"tile_yard"], 90.0, 0.3)
+		- play.step_times[&"tile_yard"], 30.0, 0.3)
 
 
 func test_the_hint_goes_once_it_is_done() -> void:
@@ -137,7 +141,7 @@ func test_the_hint_goes_once_it_is_done() -> void:
 	assert_ne(step.objective_text(play.state), RAISE_HIM)
 	var yard: StoryStep = play.chapter.get_step(&"tile_yard")
 	play.state.apply({&"cue.noise_hint": StoryCue.FIRED, &"tin": &"silent"})
-	assert_eq(yard.objective_text(play.state), "Make a noise somewhere else.")
+	assert_eq(yard.objective_text(play.state), NOISE)
 	play.state.apply({&"tin": &"rung"})
 	assert_eq(yard.objective_text(play.state), yard.objective)
 
@@ -149,6 +153,39 @@ func test_no_noise_hint_for_those_who_have_rung_the_tin() -> void:
 	play.hesitates = 120.0
 	play.play_to(&"marks")
 	assert_ne(play.state.flag(&"cue.noise_hint"), StoryCue.FIRED)
+
+
+## There is nobody left to lure.
+func test_no_noise_hint_once_no_animal_is_left() -> void:
+	for ends: Array in [[&"killed", &"killed", &"killed"], [&"home", &"killed", &"home"]]:
+		var play: AcrePlaythrough = _in_the_yard(ends)
+		play.play_for(120.0)
+		assert_ne(play.state.flag(&"cue.noise_hint"), StoryCue.FIRED, str(ends))
+		assert_eq(play.orders.back(), "See what lies in the yard.")
+		play.hesitates = 0.0
+		_assert_ends(play, str(ends))
+
+
+func test_the_noise_hint_goes_with_the_last_animal_and_comes_back_with_it() -> void:
+	var play: AcrePlaythrough = _in_the_yard([&"killed", &"home", &"met"])
+	play.play_for(40.0)
+	assert_eq(play.orders.back(), NOISE, "one is left")
+	play.state.apply({&"fetcher.9": &"home"})
+	play.play_for(1.0)
+	assert_eq(play.orders.back(), "See what lies in the yard.")
+	play.state.apply({&"fetcher.9": &"met"})
+	play.play_for(1.0)
+	assert_eq(play.orders.back(), NOISE, "as when everybody fell")
+
+
+## Someone who does not find the coat, with the farm's animals so.
+func _in_the_yard(animals: Array) -> AcrePlaythrough:
+	var play: AcrePlaythrough = _play()
+	play.play_to(&"tile_yard")
+	play.hesitates = 1000.0
+	for index: int in ANIMALS.size():
+		play.state.apply({ANIMALS[index]: animals[index]})
+	return play
 
 
 ## One look at the hooks in passing does not end the search of the house.
@@ -171,79 +208,9 @@ func test_a_glance_at_the_hooks_is_not_a_look() -> void:
 func test_pask_leaves_a_silence_after_the_coats() -> void:
 	var play: AcrePlaythrough = _play()
 	play.play_to(&"tile_yard")
-	play.way = AcrePlaythrough.Way.NOTE_FIRST
-	play.play_for(1.5)
-	assert_has(play.lines_said, &"coats_gone")
-	play.at = play.chapter.places.at[&"man.tag"]
+	play.at = play.chapter.places.at[&"coat"]
+	play.play_to(&"marks")
 	play.play_to(&"wind")
 	var over: float = play.line_times[&"coats_gone"] + 5.0
-	assert_gte(play.line_times[&"note_walking"], over + 12.0)
-	assert_eq(play.lines_said.slice(-4), NOTE_LINES, "and all of the note is still read")
-
-
-## At each step, everyone falls, at the start of it and some way in.
-func test_everybody_falling_at_any_step_still_ends_the_chapter() -> void:
-	for way: AcrePlaythrough.Way in WAYS:
-		for step: StringName in STEP_ORDER.slice(0, -1):
-			for wait: float in [0.0, 12.0]:
-				var play: AcrePlaythrough = _play(way)
-				play.play_to(step)
-				play.play_for(wait)
-				play.fall()
-				var what: String = "way %d, %s, %d s in" % [way, step, wait]
-				_assert_ends(play, what)
-				assert_eq(play.lines_said.size() + play.lines_dropped.size(),
-					play.chapter.lines.size(), what)
-				for line: StringName in NOTE_LINES:
-					assert_eq(play.lines_said.count(line), 1, "%s: %s" % [what, line])
-
-
-func test_whoever_falls_wakes_at_the_last_man_who_stands() -> void:
-	var play: AcrePlaythrough = _play()
-	var woken: Dictionary[StringName, StringName] = {
-		&"fallen_man": &"man.two", &"uphill": &"man.three", &"house": &"man.ledge",
-		&"marks": &"man.ledge", &"wind": &"man.ledge",
-	}
-	for step: StringName in woken:
-		assert_true(play.play_to(step), step)
-		play.fall()
-		play.play_for(AcrePlaythrough.FALLEN_SECONDS + 0.05)
-		assert_lt(play.distance_to(woken[step]), WAKE_REACH, "%s: %s" % [step, play.at])
-
-
-## Those who ran past him wake at the last one they came by, not at him.
-func test_he_is_no_place_to_wake_at_while_he_lies() -> void:
-	var play: AcrePlaythrough = _play()
-	play.hesitates = 1000.0
-	play.play_to(&"fallen_man")
-	play.play_for(20.0)
-	play.fall()
-	play.play_for(AcrePlaythrough.FALLEN_SECONDS + 0.05)
-	assert_lt(play.distance_to(&"man.two"), WAKE_REACH)
-
-
-func test_every_step_can_be_started_from_and_finished() -> void:
-	for way: AcrePlaythrough.Way in WAYS:
-		for index: int in STEP_ORDER.size() - 1:
-			var play: AcrePlaythrough = _play(way)
-			play.state.apply(play.chapter.first_step().enter_changes)
-			play.state.apply({&"step": STEP_ORDER[index]})
-			play.at = StoryStarts.start_point(play.chapter, play.state, 0)
-			assert_true(play.play_to(STEP_ORDER[index + 1], LONG_ENOUGH),
-				"way %d from %s" % [way, STEP_ORDER[index]])
-
-
-## A guest carries on from its copy with a clock behind the old one, or ahead
-## of it, and wakes at the last place reached.
-func test_a_host_leaving_at_any_moment_leaves_a_chapter_that_ends() -> void:
-	for way: AcrePlaythrough.Way in WAYS:
-		for step: StringName in STEP_ORDER.slice(0, -1):
-			for left: Vector2 in LEFT:
-				var play: AcrePlaythrough = _play(way)
-				play.play_to(step)
-				play.play_for(left.x)
-				play.change_host(left.y)
-				var what: String = "way %d, %s, %d s in, clock %d" % [way, step, left.x, left.y]
-				_assert_ends(play, what)
-				for line: StringName in NOTE_LINES:
-					assert_eq(play.lines_said.count(line), 1, "%s: %s" % [what, line])
+	assert_gte(play.line_times[&"one_of_them"], over + 12.0)
+	assert_eq(play.lines_said, LINES)

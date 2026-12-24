@@ -110,15 +110,15 @@ What you carry when you fall or leave stays where you were; a lid left far
 outside the yard is back beside the sledge once nobody is near it. If the host
 leaves, everyone else can go on alone from there.
 
-The second chapter, *Cold Acre*, begins 560 m of open ground away from the
-yard, at dusk. Follow the Standing Men uphill to the farm; one of them has
-fallen and can be stood up again (hold E, quicker with two). Three animals
-live at the farm. They are blind and go by what they hear: walk softly near
-them, and a shot at tin, somewhere else, calls them there. The last man before
-the farm has ammunition and dressings beside him, and is where you wake if
-you fall; each man you have reached is a place to wake, and marks on the
-ground show which way you were dragged. When everybody falls, the animals are
-back at their places too.
+The second chapter, *Cold Acre*, begins at dusk, 350 m from the yard, with a
+walk of 560 m over open ground to the farm. Follow the Standing Men uphill to
+the farm; one of them has fallen and can be stood up again (hold E, quicker
+with two). Three animals live at the farm. They are blind and go by what they
+hear: walk softly near them, and a shot at tin, somewhere else, calls them
+there. The last man before the farm has ammunition and dressings beside him,
+and is where you wake if you fall; each man you have reached is a place to
+wake, and marks on the ground show which way you were dragged. When everybody
+falls, the animals are back at their places too.
 
 At the end of the first chapter the host's end card offers to go on: everyone
 in the session goes along, wherever they are, on their feet and with a full
@@ -396,8 +396,9 @@ minutes each; `both` goes on from one to the other), and then the other ways
 they can go. `story_smoke.sh` has a host, a guest and a latecomer play the
 first together, two of whom leave with a lid in their hands.
 `story_acre_smoke.sh` is about the second: going on to it from the end card
-with one friend dead and one in the menu, a guest alone at the farm with the
-host 900 m away, joining late, losing the host, and everybody falling:
+with one friend dead and one in the menu, or with one who has already wandered
+up the valley, a guest alone at the farm with the host 900 m away, joining
+late, losing the host, and everybody falling:
 
 ```bash
 tests/manual/story_walkthrough.sh plain acre
@@ -410,8 +411,11 @@ LAG=120 JITTER=40 LOSS=10 tests/manual/story_acre_smoke.sh
 
 #### How a chapter is written
 
-A chapter is `src/story/content/<id>/`, and nothing else names it but the
-chapter before it (`ChapterData.next`) and the start screen:
+A chapter is `src/story/content/<id>/`. Besides that, it is named by the
+chapter before it (`ChapterData.next`), the start screen, its first step in
+`StoryState.FIRST_STEPS`, whichever of its own scenes ask for it (as
+`acre_parts.tscn` does), and `CHAPTERS` in `tests/test_story_content.gd`. The
+folder holds:
 
 - `chapter.tres`: its steps, each with its order and what ends it; its cues,
   what happens once when something is so; and what the chapters before it
@@ -422,11 +426,13 @@ chapter before it (`ChapterData.next`) and the start screen:
 - `places.tres`: where things are, where the crew starts, and where it wakes
   once which flag is set.
 
-`tests/test_story_content.gd` holds every chapter to the same rules (every
-step can end, every name exists, no line is longer than the strip), and
-`tests/test_story_play_acre.gd` plays the second from start to end on paper in
-several ways. `StoryChapters.prepared()` is the state a later chapter starts
-from; `tests/test_story_chapters.gd` compares it with the first played out.
+`tests/test_story_content.gd` holds every chapter to the same rules (every step
+can end, every name exists, no line is longer than the strip), and
+`tests/test_story_play_acre.gd` and `test_story_play_acre_troubles.gd` play the
+second from start to end on paper in several ways, and with everybody falling,
+parting or leaving at each step. `StoryChapters.prepared()` is the state a
+later chapter starts from; `tests/test_story_chapters.gd` compares it with the
+first played out.
 
 The monsters' sounds, recorded as the game mixes them three metres off and
 measured: a breath, a walk, each attack, the huff, the howl, a stagger, a
@@ -446,7 +452,7 @@ away; requests that fail once, an answer that gets lost, players who give up
 or close their tab, even as the link opens, and a link that works only by the
 address found last; a host who changes the code; a player who sends more than
 the engine can take; a host whose page is hidden for a minute while another
-friend joins, is closed, or crashes):
+friend joins, is closed, or crashes; a friend who joins a crew in Chapter 2):
 
 ```bash
 tests/manual/web_smoke.sh

@@ -13,6 +13,8 @@ var quiet_for: float = 0.0
 var near: Dictionary[StringName, float] = {}
 ## Which named places a living player is looking at.
 var in_view: Dictionary[StringName, bool] = {}
+## Of those: how near the nearest of the players who are looking at it is, m.
+var seen_from: Dictionary[StringName, float] = {}
 ## No printed line is waiting or on the strip (LineQueue.is_idle).
 var lines_idle: bool = false
 ## How long the current step has lasted, s (StepRunner.step_seconds).

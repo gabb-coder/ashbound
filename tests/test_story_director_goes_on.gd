@@ -6,6 +6,9 @@ extends StoryDirectorCase
 const FARM: StringName = &"farm"
 const PLACES_ON: ChapterPlaces = preload("res://src/story/content/ch2/places.tres")
 const CREW: Array[int] = [HOST, FRIEND, LATE]
+const AFTER_THE_HOOKS: Array[StringName] = [
+	&"coats_gone", &"one_of_them", &"note_walking", &"note_seven", &"still_alive", &"day_twelve",
+]
 const ALL_NUMBERS: Array[int] = [7, 8, 9]
 
 var farm: StubStoryPacks
@@ -209,6 +212,86 @@ func test_only_the_animals_of_the_chapter_are_listened_to() -> void:
 	_tick()
 	assert_false(director._animals.is_quiet())
 	assert_eq(director._animals.quiet_for(), 0.0)
+
+
+## A friend who has wandered up to the farm by the end of the first chapter is
+## put at the start like everyone, but is drawn at the farm until their first
+## word from there: that must not walk the crew through three steps at once.
+func test_a_friend_still_drawn_at_the_farm_is_not_there_any_more() -> void:
+	add_child_autofree(MovementWatch.new())
+	_player(HOST, PLACES[&"peg"])
+	var friend: Player = _player(FRIEND, PLACES_ON.at[&"farm"])
+	for peer: int in [HOST, FRIEND]:
+		GameState.add_player(peer)
+	GameState.set_player_position(FRIEND, PLACES_ON.at[&"farm"])
+	_end_first_chapter()
+	StoryChapters.go_on()
+	_play_for(5.0)
+	assert_eq(friend.global_position, PLACES_ON.at[&"farm"], "nothing has been heard of them")
+	assert_eq(Story.state.flag(&"step"), &"walk_out")
+	GameState.set_player_position(FRIEND, PLACES_ON.at[&"man.three"])
+	_play_for(0.3)
+	assert_eq(Story.state.flag(&"step"), &"fallen_man", "where the host has them, they count")
+
+
+## One in the next room and one looking in from the lane have not seen the
+## hooks, taken together.
+func test_the_hooks_are_seen_by_one_who_is_there_and_looks() -> void:
+	var near: Player = _player(HOST, PLACES_ON.at[&"hooks"] + Vector3(-2.0, 0.0, 0.0))
+	var far: Player = _player(FRIEND, PLACES_ON.at[&"hooks"] + Vector3(-20.0, 0.0, 0.0))
+	near.rotation.y = PI * 0.5
+	_face(far, PLACES_ON.at[&"hooks"])
+	_put_into(&"house")
+	_play_for(5.0)
+	assert_true(_facts_now().in_view[&"hooks"], "the far one sees them")
+	assert_lt(_facts_now().near[&"hooks"], 3.5, "and the other is near")
+	assert_eq(Story.state.flag(&"step"), &"house")
+	_face(near, PLACES_ON.at[&"hooks"])
+	assert_true(_play_to(&"tile_yard", 3.0))
+
+
+## One friend walks to the man with the note, whom all can see from the ledge.
+func test_a_friend_who_reads_the_note_early_takes_nothing_from_the_others() -> void:
+	var host: Player = _player(HOST, PLACES_ON.at[&"hooks"] + Vector3(-2.0, 0.0, 0.0))
+	host.rotation.y = PI * 0.5
+	_player(FRIEND, PLACES_ON.at[&"man.tag"])
+	_put_into(&"house")
+	Story.change({&"note.tag": &"read"})
+	_play_for(60.0)
+	assert_eq(Story.state.flag(&"step"), &"house", "somebody is still searching it")
+	_face(host, PLACES_ON.at[&"hooks"])
+	assert_true(_play_to(&"tile_yard", 3.0))
+	_play_for(60.0)
+	assert_eq(Story.state.flag(&"step"), &"tile_yard")
+	Story.change({&"coat": &"seen"})
+	assert_true(_play_to(&"wind", 60.0))
+	assert_eq(said, AFTER_THE_HOOKS)
+	assert_true(_play_to(&"end_card", 121.0), "with nobody going away")
+
+
+## The hooks are seen with an animal after them, and the coat too.
+func test_what_is_said_of_the_coats_waits_for_the_fight_and_is_not_lost() -> void:
+	var host: Player = _player(HOST, PLACES_ON.at[&"hooks"] + Vector3(-2.0, 0.0, 0.0))
+	_face(host, PLACES_ON.at[&"hooks"])
+	_put_into(&"house")
+	farm.fight_seconds = 20.0
+	farm.call_pack(0, Vector3.ZERO, PackedInt32Array([7]))
+	assert_true(_play_to(&"tile_yard", 3.0))
+	_play_for(5.0)
+	Story.change({&"coat": &"seen"})
+	_play_for(5.0)
+	assert_eq(Story.state.flag(&"step"), &"marks")
+	assert_eq(said, [] as Array[StringName], "not while they fight")
+	_play_for(12.0)
+	assert_eq(said, [&"coats_gone"] as Array[StringName])
+	_play_for(20.0)
+	assert_eq(said, AFTER_THE_HOOKS.slice(0, 2))
+
+
+func _facts_now() -> StoryFacts:
+	var facts: StoryFacts = StoryFacts.new()
+	StoryDirectorWatch.new(director, load(StoryDirector.DIRECTION_PATH % &"ch2")).fill(facts)
+	return facts
 
 
 func _connections_to(heard: Signal) -> int:

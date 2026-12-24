@@ -59,8 +59,10 @@ var revision: int = 0
 var values: Dictionary[StringName, Variant] = {}
 
 
-## The story at the start of `chapter`.
+## The story at the start of `chapter`, one of FIRST_STEPS.
 static func new_story(chapter: StringName) -> StoryState:
+	if not FIRST_STEPS.has(chapter):
+		push_warning("StoryState.FIRST_STEPS has no first step for chapter %s" % chapter)
 	var story: StoryState = StoryState.new()
 	story.values = {
 		CHAPTER: chapter,

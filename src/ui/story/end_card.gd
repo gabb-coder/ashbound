@@ -4,14 +4,16 @@ extends Control
 ## at a time, then where to go (EndChoices). While it is up it counts as a menu
 ## (GameState.menu_open): the body stands still and the mouse is free.
 ##
-## Any key takes the choice that is marked, but going on moves the whole crew:
-## that takes Enter, Space, E or a click. Esc always goes to the menu. When
-## the host goes on, the card comes down by itself.
+## It comes while the fingers are still on the keys one runs with, so only a
+## clear yes takes the choice that is marked: Enter, Space, E or a click. Esc
+## always goes to the menu. Any other key only shows the rest of the card at
+## once, and then there is time to read it before anything is an answer. When the
+## host goes on, the card comes down by itself.
 
 const LAST_STEP: StringName = &"end_card"
 ## Keys that say nothing by themselves.
 const MODIFIERS: Array[Key] = [KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META, KEY_CAPSLOCK]
-## What says yes to going on.
+## What says yes to the choice that is marked.
 const YES_ACTIONS: Array[StringName] = [&"ui_accept", &"interact"]
 ## What moves the mark from one choice to the other.
 const MARK_ACTIONS: Array[StringName] = [
@@ -31,6 +33,9 @@ const MARK_ACTIONS: Array[StringName] = [
 @export var deaf_seconds: float = 4.0
 ## Nor is one an answer sooner than this after the choices came, s.
 @export var answer_after_seconds: float = 0.7
+## Nor than this after a key has shown them all at once, with lines nobody has
+## had the time to read yet, s.
+@export var read_after_skip_seconds: float = 2.5
 @export var leave_seconds: float = 0.5
 
 @export var line_font: Font
@@ -43,6 +48,7 @@ static var _has_left: bool = false
 var _is_watching: bool = false
 var _is_up: bool = false
 var _age: float = 0.0
+var _is_skipped: bool = false
 
 @onready var _black: ColorRect = %Black
 @onready var _heading: Label = %Heading
@@ -81,7 +87,8 @@ func is_up() -> bool:
 
 ## Whether the choices are there to be taken.
 func can_answer() -> bool:
-	return _is_up and _age >= _choices_at() + answer_after_seconds
+	var after: float = read_after_skip_seconds if _is_skipped else answer_after_seconds
+	return _is_up and _age >= _choices_at() + after
 
 
 func _process(delta: float) -> void:
@@ -102,8 +109,9 @@ func _input(event: InputEvent) -> void:
 		return
 	if can_answer():
 		_answer(event)
-	elif _age >= deaf_seconds:
-		_show_at(maxf(_age, _choices_at()))
+	elif _age >= deaf_seconds and _age < _choices_at():
+		_is_skipped = true
+		_show_at(_choices_at())
 
 
 func _look() -> void:
@@ -122,6 +130,7 @@ func _come() -> void:
 	if chapter == null:
 		return
 	_is_up = true
+	_is_skipped = false
 	GameState.menu_open = true
 	_write(chapter.end_card)
 	_choices.fit(chapter)
@@ -172,7 +181,7 @@ func _answer(event: InputEvent) -> void:
 	var choice: EndChoices.Choice = _choices.marked()
 	if event.is_action(&"ui_cancel"):
 		choice = EndChoices.Choice.TO_MENU
-	elif choice == EndChoices.Choice.GO_ON and not _is_one_of(event, YES_ACTIONS):
+	elif not _is_one_of(event, YES_ACTIONS):
 		return
 	_choices.button_of(choice).pressed.emit()
 

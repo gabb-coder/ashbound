@@ -2,7 +2,8 @@ class_name AcrePlaythrough
 extends StoryPlaythrough
 ## Plays Chapter 2 without the game, as StoryPlaythrough does Chapter 1: a
 ## crew of one who walks about the real places and holds E at the men, the
-## coat and the note, with everything the farm will answer it with.
+## coat and the note, with everything the farm will answer it with. Friends of
+## theirs (`mates`) stand where they are put and do nothing.
 
 enum Way {
 	## Does what the order says, and goes where it points.
@@ -12,6 +13,8 @@ enum Way {
 	HASTY,
 	## Goes to the last man and reads his note before anything else.
 	NOTE_FIRST,
+	## Goes to the coat before anything else.
+	COAT_FIRST,
 	## Does not move at all.
 	STILL,
 }
@@ -27,6 +30,8 @@ const HOOKS_SEEN_FROM: float = 3.4
 
 var way: Way = Way.STRAIGHT
 var at: Vector3
+## Where the others stand, who are up as long as this one is.
+var mates: Array[Vector3] = []
 ## Stands about this long before holding E on anything, s.
 var hesitates: float = 0.0
 var orders: Array[String] = []
@@ -87,6 +92,8 @@ func _goal() -> StringName:
 			return &""
 		Way.NOTE_FIRST when state.flag(&"note.tag") != &"read":
 			return &"man.tag"
+		Way.COAT_FIRST when state.flag(&"coat") != &"seen":
+			return &"coat"
 		Way.HASTY when state.flag(StepRunner.STEP) in [&"walk_out", &"fallen_man", &"uphill"]:
 			return &"yard"
 	var step: StoryStep = chapter.get_step(state.flag(StepRunner.STEP))
@@ -118,5 +125,9 @@ func _facts() -> StoryFacts:
 	if at.is_finite():
 		for id: StringName in _places.at:
 			facts.near[id] = distance_to(id)
+			for mate: Vector3 in mates:
+				facts.near[id] = minf(facts.near[id], mate.distance_to(_places.at[id]))
 		facts.in_view[&"hooks"] = distance_to(&"hooks") <= HOOKS_SEEN_FROM and _there_for >= hesitates
+		if facts.in_view[&"hooks"]:
+			facts.seen_from[&"hooks"] = distance_to(&"hooks")
 	return facts
