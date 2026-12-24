@@ -1,29 +1,42 @@
-[gd_resource type="Resource" script_class="SoundSet" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="SoundSet" load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://src/audio/sound_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://src/audio/sound_layer.gd" id="2_layer"]
-[ext_resource type="AudioStream" path="res://assets/audio/footsteps/stone_01.wav" id="3_stone1"]
-[ext_resource type="AudioStream" path="res://assets/audio/footsteps/stone_02.wav" id="4_stone2"]
-[ext_resource type="AudioStream" path="res://assets/audio/footsteps/stone_03.wav" id="5_stone3"]
-[ext_resource type="AudioStream" path="res://assets/audio/footsteps/stone_04.wav" id="6_stone4"]
-[ext_resource type="AudioStream" path="res://assets/audio/footsteps/stone_05.wav" id="7_stone5"]
-[ext_resource type="AudioStream" path="res://assets/audio/foley/rattle_01.wav" id="8_rattle1"]
-[ext_resource type="AudioStream" path="res://assets/audio/foley/rattle_02.wav" id="9_rattle2"]
-[ext_resource type="AudioStream" path="res://assets/audio/foley/rattle_03.wav" id="10_rattle3"]
-[ext_resource type="AudioStream" path="res://assets/audio/foley/rattle_04.wav" id="11_rattle4"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/tile_step_01.wav" id="3_tile_step_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/tile_step_02.wav" id="4_tile_step_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/tile_step_03.wav" id="5_tile_step_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/tile_step_04.wav" id="6_tile_step_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/tile_step_05.wav" id="7_tile_step_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/tile_grit_01.wav" id="8_tile_grit_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/tile_grit_02.wav" id="9_tile_grit_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/tile_grit_03.wav" id="10_tile_grit_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/tile_grit_04.wav" id="11_tile_grit_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/rattle_01.wav" id="12_rattle_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/rattle_02.wav" id="13_rattle_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/rattle_03.wav" id="14_rattle_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/rattle_04.wav" id="15_rattle_04"]
 
-[sub_resource type="Resource" id="Layer_stone"]
+[sub_resource type="Resource" id="Layer_tile_step"]
 script = ExtResource("2_layer")
-streams = Array[AudioStream]([ExtResource("3_stone1"), ExtResource("4_stone2"), ExtResource("5_stone3"), ExtResource("6_stone4"), ExtResource("7_stone5")])
-volume_db = -7.0
+streams = Array[AudioStream]([ExtResource("3_tile_step_01"), ExtResource("4_tile_step_02"), ExtResource("5_tile_step_03"), ExtResource("6_tile_step_04"), ExtResource("7_tile_step_05")])
+volume_db = -9.0
 volume_variation_db = 2.0
 pitch_variation_semitones = 1.2
+full_volume_distance = 2.0
+max_distance = 40.0
+
+[sub_resource type="Resource" id="Layer_tile_grit"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("8_tile_grit_01"), ExtResource("9_tile_grit_02"), ExtResource("10_tile_grit_03"), ExtResource("11_tile_grit_04")])
+volume_db = -18.0
+volume_variation_db = 3.0
+pitch_variation_semitones = 2.0
 full_volume_distance = 1.5
-max_distance = 35.0
+max_distance = 25.0
 
 [sub_resource type="Resource" id="Layer_rattle"]
 script = ExtResource("2_layer")
-streams = Array[AudioStream]([ExtResource("8_rattle1"), ExtResource("9_rattle2"), ExtResource("10_rattle3"), ExtResource("11_rattle4")])
+streams = Array[AudioStream]([ExtResource("12_rattle_01"), ExtResource("13_rattle_02"), ExtResource("14_rattle_03"), ExtResource("15_rattle_04")])
 volume_db = -18.0
 volume_variation_db = 2.0
 pitch_variation_semitones = 2.0
@@ -34,6 +47,6 @@ max_distance = 25.0
 [resource]
 script = ExtResource("1_set")
 id = &"footstep_tile"
-layers = Array[ExtResource("2_layer")]([SubResource("Layer_stone"), SubResource("Layer_rattle")])
+layers = Array[ExtResource("2_layer")]([SubResource("Layer_tile_step"), SubResource("Layer_tile_grit"), SubResource("Layer_rattle")])
 quietest_db = -14.0
 hearing_radius = 18.0

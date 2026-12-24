@@ -1,38 +1,55 @@
-[gd_resource type="Resource" script_class="SoundSet" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="SoundSet" load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://src/audio/sound_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://src/audio/sound_layer.gd" id="2_layer"]
-[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/step_claw_01.wav" id="c1"]
-[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/step_claw_02.wav" id="c2"]
-[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/step_claw_03.wav" id="c3"]
-[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/step_claw_04.wav" id="c4"]
-[ext_resource type="AudioStream" path="res://assets/audio/impacts/metal_01.wav" id="d1"]
-[ext_resource type="AudioStream" path="res://assets/audio/impacts/metal_02.wav" id="d2"]
-[ext_resource type="AudioStream" path="res://assets/audio/impacts/metal_03.wav" id="d3"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/dig_ash_01.wav" id="3_dig_ash_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/dig_ash_02.wav" id="4_dig_ash_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/dig_ash_03.wav" id="5_dig_ash_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/dig_ash_04.wav" id="6_dig_ash_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/dig_ash_05.wav" id="7_dig_ash_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/dig_claw_01.wav" id="8_dig_claw_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/dig_claw_02.wav" id="9_dig_claw_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/dig_claw_03.wav" id="10_dig_claw_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/dig_claw_04.wav" id="11_dig_claw_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/dig_claw_05.wav" id="12_dig_claw_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/dig_tin_01.wav" id="13_dig_tin_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/dig_tin_02.wav" id="14_dig_tin_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/dig_tin_03.wav" id="15_dig_tin_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/dig_tin_04.wav" id="16_dig_tin_04"]
 
-[sub_resource type="Resource" id="Layer_claw"]
+[sub_resource type="Resource" id="Layer_dig_ash"]
 script = ExtResource("2_layer")
-streams = Array[AudioStream]([ExtResource("c1"), ExtResource("c2"), ExtResource("c3"), ExtResource("c4")])
-volume_db = -7.0
+streams = Array[AudioStream]([ExtResource("3_dig_ash_01"), ExtResource("4_dig_ash_02"), ExtResource("5_dig_ash_03"), ExtResource("6_dig_ash_04"), ExtResource("7_dig_ash_05")])
+volume_db = -8.0
 volume_variation_db = 2.5
 pitch_variation_semitones = 2.0
 max_voices = 9
 full_volume_distance = 2.0
 max_distance = 60.0
 
-[sub_resource type="Resource" id="Layer_tin"]
+[sub_resource type="Resource" id="Layer_dig_claw"]
 script = ExtResource("2_layer")
-streams = Array[AudioStream]([ExtResource("d1"), ExtResource("d2"), ExtResource("d3")])
-volume_db = -19.0
-volume_variation_db = 2.5
+streams = Array[AudioStream]([ExtResource("8_dig_claw_01"), ExtResource("9_dig_claw_02"), ExtResource("10_dig_claw_03"), ExtResource("11_dig_claw_04"), ExtResource("12_dig_claw_05")])
+volume_db = -13.0
+volume_variation_db = 3.0
 pitch_variation_semitones = 2.5
 max_voices = 9
+full_volume_distance = 2.0
+max_distance = 45.0
+
+[sub_resource type="Resource" id="Layer_dig_tin"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("13_dig_tin_01"), ExtResource("14_dig_tin_02"), ExtResource("15_dig_tin_03"), ExtResource("16_dig_tin_04")])
+volume_db = -17.0
+volume_variation_db = 4.0
+pitch_variation_semitones = 2.5
+max_voices = 6
 full_volume_distance = 2.0
 max_distance = 50.0
 
 [resource]
 script = ExtResource("1_set")
 id = &"ashmaw_dig"
-layers = Array[ExtResource("2_layer")]([SubResource("Layer_claw"), SubResource("Layer_tin")])
+layers = Array[ExtResource("2_layer")]([SubResource("Layer_dig_ash"), SubResource("Layer_dig_claw"), SubResource("Layer_dig_tin")])
 quietest_db = -14.0
 hearing_radius = 20.0

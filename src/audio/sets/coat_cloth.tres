@@ -1,40 +1,36 @@
-[gd_resource type="Resource" script_class="SoundSet" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="SoundSet" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://src/audio/sound_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://src/audio/sound_layer.gd" id="2_layer"]
-[ext_resource type="AudioStream" path="res://assets/audio/foley/cloth_01.wav" id="3_cloth1"]
-[ext_resource type="AudioStream" path="res://assets/audio/foley/cloth_02.wav" id="4_cloth2"]
-[ext_resource type="AudioStream" path="res://assets/audio/foley/cloth_03.wav" id="5_cloth3"]
-[ext_resource type="AudioStream" path="res://assets/audio/foley/cloth_04.wav" id="6_cloth4"]
-[ext_resource type="AudioStream" path="res://assets/audio/foley/cloth_05.wav" id="7_cloth5"]
-[ext_resource type="AudioStream" path="res://assets/audio/foley/cloth_06.wav" id="8_cloth6"]
-[ext_resource type="AudioStream" path="res://assets/audio/foley/rattle_01.wav" id="9_rattle1"]
-[ext_resource type="AudioStream" path="res://assets/audio/foley/rattle_02.wav" id="10_rattle2"]
-[ext_resource type="AudioStream" path="res://assets/audio/foley/rattle_03.wav" id="11_rattle3"]
-[ext_resource type="AudioStream" path="res://assets/audio/foley/rattle_04.wav" id="12_rattle4"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/coat_turn_01.wav" id="3_coat_turn_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/coat_turn_02.wav" id="4_coat_turn_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/coat_turn_03.wav" id="5_coat_turn_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/coat_turn_04.wav" id="6_coat_turn_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/coat_ash_01.wav" id="7_coat_ash_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/coat_ash_02.wav" id="8_coat_ash_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/coat_ash_03.wav" id="9_coat_ash_03"]
 
-[sub_resource type="Resource" id="Layer_cloth"]
+[sub_resource type="Resource" id="Layer_coat_turn"]
 script = ExtResource("2_layer")
-streams = Array[AudioStream]([ExtResource("3_cloth1"), ExtResource("4_cloth2"), ExtResource("5_cloth3"), ExtResource("6_cloth4"), ExtResource("7_cloth5"), ExtResource("8_cloth6")])
-volume_db = -16.0
-volume_variation_db = 2.0
-pitch_variation_semitones = 1.5
-full_volume_distance = 1.0
-max_distance = 12.0
+streams = Array[AudioStream]([ExtResource("3_coat_turn_01"), ExtResource("4_coat_turn_02"), ExtResource("5_coat_turn_03"), ExtResource("6_coat_turn_04")])
+volume_db = -10.0
+volume_variation_db = 1.5
+pitch_variation_semitones = 1.0
+full_volume_distance = 2.0
+max_distance = 20.0
 
-[sub_resource type="Resource" id="Layer_rattle"]
+[sub_resource type="Resource" id="Layer_coat_ash"]
 script = ExtResource("2_layer")
-streams = Array[AudioStream]([ExtResource("9_rattle1"), ExtResource("10_rattle2"), ExtResource("11_rattle3"), ExtResource("12_rattle4")])
-volume_db = -22.0
-volume_variation_db = 2.0
+streams = Array[AudioStream]([ExtResource("7_coat_ash_01"), ExtResource("8_coat_ash_02"), ExtResource("9_coat_ash_03")])
+volume_db = -20.0
+volume_variation_db = 3.0
 pitch_variation_semitones = 2.0
-min_loudness = 0.5
 full_volume_distance = 1.5
-max_distance = 25.0
+max_distance = 12.0
 
 [resource]
 script = ExtResource("1_set")
 id = &"coat_cloth"
-layers = Array[ExtResource("2_layer")]([SubResource("Layer_cloth"), SubResource("Layer_rattle")])
-quietest_db = -12.0
+layers = Array[ExtResource("2_layer")]([SubResource("Layer_coat_turn"), SubResource("Layer_coat_ash")])
+quietest_db = -10.0
 hearing_radius = 0.0

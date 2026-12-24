@@ -5,6 +5,7 @@ const AUDIO_FOLDER: String = "res://assets/audio"
 ## Recordings played some other way than through a set.
 const NOT_IN_A_SET: Array[String] = [
 	"res://assets/audio/drone/hum.wav", "res://assets/audio/story/vent_fire.wav",
+	"res://assets/audio/story/wind_bed.wav",
 ]
 
 

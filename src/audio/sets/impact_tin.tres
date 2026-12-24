@@ -1,25 +1,53 @@
-[gd_resource type="Resource" script_class="SoundSet" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="SoundSet" load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://src/audio/sound_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://src/audio/sound_layer.gd" id="2_layer"]
-[ext_resource type="AudioStream" path="res://assets/audio/impacts/metal_01.wav" id="3_metal1"]
-[ext_resource type="AudioStream" path="res://assets/audio/impacts/metal_02.wav" id="4_metal2"]
-[ext_resource type="AudioStream" path="res://assets/audio/impacts/metal_03.wav" id="5_metal3"]
-[ext_resource type="AudioStream" path="res://assets/audio/impacts/metal_04.wav" id="6_metal4"]
-[ext_resource type="AudioStream" path="res://assets/audio/impacts/metal_05.wav" id="7_metal5"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/tin_strike_01.wav" id="3_tin_strike_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/tin_strike_02.wav" id="4_tin_strike_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/tin_strike_03.wav" id="5_tin_strike_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/tin_strike_04.wav" id="6_tin_strike_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/tin_strike_05.wav" id="7_tin_strike_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/tin_ring_01.wav" id="8_tin_ring_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/tin_ring_02.wav" id="9_tin_ring_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/tin_ring_03.wav" id="10_tin_ring_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/tin_ring_04.wav" id="11_tin_ring_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/tin_rattle_01.wav" id="12_tin_rattle_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/tin_rattle_02.wav" id="13_tin_rattle_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/tin_rattle_03.wav" id="14_tin_rattle_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/tin_rattle_04.wav" id="15_tin_rattle_04"]
 
-[sub_resource type="Resource" id="Layer_metal"]
+[sub_resource type="Resource" id="Layer_tin_strike"]
 script = ExtResource("2_layer")
-streams = Array[AudioStream]([ExtResource("3_metal1"), ExtResource("4_metal2"), ExtResource("5_metal3"), ExtResource("6_metal4"), ExtResource("7_metal5")])
-volume_db = -3.0
+streams = Array[AudioStream]([ExtResource("3_tin_strike_01"), ExtResource("4_tin_strike_02"), ExtResource("5_tin_strike_03"), ExtResource("6_tin_strike_04"), ExtResource("7_tin_strike_05")])
+volume_db = -6.0
 volume_variation_db = 1.5
 pitch_variation_semitones = 1.5
+full_volume_distance = 6.0
+max_distance = 220.0
+
+[sub_resource type="Resource" id="Layer_tin_ring"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("8_tin_ring_01"), ExtResource("9_tin_ring_02"), ExtResource("10_tin_ring_03"), ExtResource("11_tin_ring_04")])
+volume_db = -5.0
+volume_variation_db = 1.5
+pitch_variation_semitones = 1.5
+max_voices = 5
+full_volume_distance = 9.0
+max_distance = 320.0
+
+[sub_resource type="Resource" id="Layer_tin_rattle"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("12_tin_rattle_01"), ExtResource("13_tin_rattle_02"), ExtResource("14_tin_rattle_03"), ExtResource("15_tin_rattle_04")])
+volume_db = -15.0
+volume_variation_db = 2.5
+pitch_variation_semitones = 2.0
+max_voices = 5
 full_volume_distance = 5.0
 max_distance = 140.0
 
 [resource]
 script = ExtResource("1_set")
 id = &"impact_tin"
-layers = Array[ExtResource("2_layer")]([SubResource("Layer_metal")])
+layers = Array[ExtResource("2_layer")]([SubResource("Layer_tin_strike"), SubResource("Layer_tin_ring"), SubResource("Layer_tin_rattle")])
 quietest_db = -8.0
 hearing_radius = 120.0
