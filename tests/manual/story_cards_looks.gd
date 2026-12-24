@@ -22,7 +22,7 @@ func _ready() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		_options[argument.get_slice("=", 0).trim_prefix("--")] = argument.get_slice("=", 1)
 	await get_tree().process_frame
-	await _look("opening", _opening.bind(3.6))
+	await _look("opening", _opening.bind(4.0))
 	await _look("opening_first", _opening.bind(1.0))
 	await _look("end_alone", _end.bind(&"ch1", false))
 	await _look("end_guest", _end.bind(&"ch1", true))
