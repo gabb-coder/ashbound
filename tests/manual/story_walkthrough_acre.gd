@@ -15,12 +15,14 @@ const FARM: Vector3 = Vector3(-620.0, 14.0, -600.0)
 const OUTSIDE: float = 22.0
 ## A corner, or the goal, is reached this near, m.
 const CORNER: float = 0.8
+## In the farm: its north door is a metre wide.
+const FARM_CORNER: float = 0.2
 const THERE: float = 0.5
 ## It passes a Standing Man on this side, m.
 const PAST: Vector3 = Vector3(1.6, 0.0, 1.6)
 ## Farm frame, m. From the ledge to the kitchen, by the north door.
 const TO_HOUSE: Array[Vector3] = [
-	Vector3(24.0, 0.0, -14.5), Vector3(9.5, 0.0, -13.8), Vector3(9.5, 0.0, -10.3),
+	Vector3(24.0, 0.0, -14.5), Vector3(9.5, 0.0, -13.2), Vector3(9.5, 0.0, -10.3),
 ]
 const BY_HOOKS: Vector3 = Vector3(13.6, 0.0, -9.4)
 ## From the kitchen out by the west doorway, where the water house can be hit.
@@ -85,7 +87,7 @@ func play(step: StringName) -> void:
 		&"uphill":
 			_go_over_the_hills(HILL_MEN.size())
 		&"house":
-			if _go("hooks", TO_HOUSE if _is_outside() else [] as Array[Vector3], BY_HOOKS):
+			if _go("hooks", _to_house(), BY_HOOKS):
 				_walker.look_at_point(_places.at[&"hooks"] + Vector3.UP * 1.2)
 		&"tile_yard":
 			_cross_the_yard()
@@ -180,7 +182,13 @@ func _read_note() -> void:
 
 
 func _to_yard() -> Array[Vector3]:
-	return (TO_HOUSE if _is_outside() else [] as Array[Vector3]) + TO_YARD
+	return _to_house() + TO_YARD
+
+
+## Nothing, for whoever is in the farm already.
+func _to_house() -> Array[Vector3]:
+	var none: Array[Vector3] = []
+	return TO_HOUSE if _is_outside() else none
 
 
 ## Walks to `at` by `corners`, all in the farm's frame. True once there.
@@ -188,7 +196,7 @@ func _go(goal: String, corners: Array[Vector3], at: Vector3) -> bool:
 	if _goal != goal:
 		_goal = goal
 		_corners = corners.duplicate()
-	while not _corners.is_empty() and _walker.go_to(FARM + _corners[0], CORNER):
+	while not _corners.is_empty() and _walker.go_to(FARM + _corners[0], FARM_CORNER):
 		_corners.remove_at(0)
 	return _corners.is_empty() and _walker.go_to(FARM + at, THERE)
 
