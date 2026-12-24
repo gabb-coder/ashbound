@@ -4,7 +4,10 @@ extends RefCounted
 ## Nothing here moves, turns or arms it directly, or asks the story for
 ## anything. All points are canonical.
 
-const KEYS: Array[StringName] = [&"move_forward", &"sprint", &"fire", &"aim", &"reload", &"interact"]
+const KEYS: Array[StringName] = [
+	&"move_forward", &"sprint", &"crouch", &"fire", &"aim", &"reload",
+	&"interact",
+]
 ## The furthest it turns in a frame, radians.
 const FASTEST_TURN: float = 0.12
 ## It walks once it faces its way within this, radians.
@@ -26,6 +29,9 @@ var holding: StringName = &""
 ## Knows the ways round what stands in the yard. Left null, the monsters'
 ## own, which a guest does not have.
 var map: NavBaker
+## Off: it walks straight at what it is sent to, and whoever sends it knows
+## the corners.
+var finds_ways: bool = true
 
 var _player: Player
 var _path: PackedVector3Array = PackedVector3Array()
@@ -151,7 +157,17 @@ func put_down() -> void:
 	_press(&"interact", is_down)
 
 
+func sprint(is_on: bool) -> void:
+	_press(&"sprint", is_on)
+
+
+func crouch(is_on: bool) -> void:
+	_press(&"crouch", is_on)
+
+
 func _next_corner(point: Vector3) -> Vector3:
+	if not finds_ways:
+		return point
 	var now: float = NetManager.local_time()
 	if point != _path_to or now >= _path_at + REPATH_SECONDS:
 		_path_to = point

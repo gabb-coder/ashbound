@@ -51,6 +51,12 @@ func accepts(amount: float, now: float) -> bool:
 	return condition == ALIVE and not is_protected(now) and is_finite(amount) and amount > 0.0
 
 
+## Whether `amount` hp would do any good: only a living player is healed, and
+## only one below full health.
+func may_heal(amount: float) -> bool:
+	return condition == ALIVE and health < max_health and is_finite(amount) and amount > 0.0
+
+
 ## Takes a hit of `amount` hp at `now`, if accepts() allows it. Returns true
 ## if it put the player down. `others_alive`: whether any other player is
 ## still up, which decides how long the player has for a revive.

@@ -101,8 +101,8 @@ check "host and guest pack Vent Two together" "$(count host hold:pack.vent.two:2
 	"$(count guest hold:pack.vent.two:2)"
 check "and finish it both" "$(count host finished:pack.vent.two:2) $(count guest finished:pack.vent.two:2)" "1 1"
 
-LATE="$(after late carry:lid.a:-7,-22.1 0)"
-[ -n "$LATE" ] || LATE="$(after late session 3)"
+# Counted from when it is told of the vent, however long it takes to load.
+LATE="$(after late vent.two:lidded 0.5)"
 check "the late one finds Vent Two dark, its lid on it, and all that was said" \
 	"$(field "$LATE" lights | cut -d';' -f1) $(field "$LATE" lids | cut -d';' -f1) $([ "$(field "$LATE" lines)" -ge 4 ] && echo said)" \
 	"0.0 -7,-20 said"

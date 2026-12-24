@@ -9,12 +9,18 @@ extends RefCounted
 ## Only someone up is healed, and a player just back on their feet keeps the
 ## rest of the time in which nothing hurts them. Returns whether it did any
 ## good.
-static func heal(_peer_id: int, _amount: float) -> bool:
-	push_warning("PlayerCare.heal: not built yet (Chapter 2, STORY)")
-	return false
+static func heal(peer_id: int, amount: float) -> bool:
+	return Combat.player_health.heal(peer_id, amount)
 
 
 ## Host: everybody, up, down or dead, is put at their StoryStarts.here() with
-## full health, as after dying but with no mark on the ground.
+## full health, as after dying but with no mark on the ground (WakeMarks).
+## Does nothing where the story has no place for them.
 static func bring_everyone() -> void:
-	push_warning("PlayerCare.bring_everyone: not built yet (Chapter 2, STORY)")
+	var crew: Array[int] = GameState.get_player_ids()
+	if crew.is_empty():
+		crew.append(NetManager.local_player_id())
+	for index: int in crew.size():
+		var at: Vector3 = StoryStarts.here(index)
+		if at.is_finite():
+			Combat.player_health.bring(crew[index], at)

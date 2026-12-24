@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="StoryLine" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/story/story_line.gd" id="1_line"]
+
+[resource]
+script = ExtResource("1_line")
+id = &"note_seven"
+speaker = "NOTE"
+text = "In by Seven. I. Tamblyn, Day 2."
+hold_seconds = 4.0

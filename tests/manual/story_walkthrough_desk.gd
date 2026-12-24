@@ -5,7 +5,10 @@ extends RefCounted
 
 ## Where it is when it starts from far out, canonical m, and how it feels.
 const FAR_OUT: Vector3 = Vector3(600.0, 0.0, 30.0)
+const MENU: NodePath = ^"Main/LobbyMenu"
 const HURT: float = 80.0
+## As many choices as the end card can have.
+const CHOICES: int = 3
 
 ## Main is this one's child, and is replaced by the story.
 var _stage: Node
@@ -25,6 +28,35 @@ func press_button(called: String) -> void:
 		click.position = at
 		click.global_position = at
 		_stage.get_viewport().push_input(click, true)
+
+
+## Presses the button that starts `chapter`.
+func start(chapter: StringName) -> void:
+	if chapter == &"ch1":
+		press_button("Story")
+	elif _stage.has_node(MENU) and _stage.get_node(MENU).has_node(^"%ColdAcre"):
+		press_button("ColdAcre")
+	else:
+		Story.start_story(chapter)
+
+
+## Takes the end card's first choice, which moves the crew on. With a card
+## that has no such choice yet, the story is told itself.
+func go_on() -> void:
+	press_key(KEY_ENTER)
+	if StoryChapters.next_chapter() != &"":
+		push_warning("The end card does not go on")
+		StoryChapters.go_on()
+
+
+## Moves the end card's mark to the choice named `called`, and takes it.
+func answer(called: String) -> void:
+	for step: int in CHOICES:
+		var marked: Control = _stage.get_viewport().gui_get_focus_owner()
+		if marked != null and marked.name == called:
+			break
+		press_key(KEY_DOWN)
+	press_key(KEY_ENTER)
 
 
 func text_of(called: String) -> String:
@@ -81,4 +113,4 @@ func describe_yard() -> String:
 
 
 func _button(called: String) -> Button:
-	return _stage.get_node(^"Main/LobbyMenu").get_node("%" + called) as Button
+	return _stage.get_node(MENU).get_node("%" + called) as Button

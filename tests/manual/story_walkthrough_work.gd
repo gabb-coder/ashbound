@@ -50,17 +50,16 @@ func free_lid() -> StringName:
 	return &""
 
 
-## Shoots at the nearest animal it sees that is after someone. False for
-## none. With a lid in its hands it puts that down first.
-func fight() -> bool:
+## Shoots at the nearest animal it sees that is after someone, or for which
+## `is_target` (a Monster) -> bool says so. False for none. With a lid in its
+## hands it puts that down first.
+func fight(is_target: Callable = _is_awake) -> bool:
 	var space: PhysicsDirectSpaceState3D = _walker.get_player().get_world_3d().direct_space_state
 	var eyes: Vector3 = _walker.eyes()
 	var nearest: float = FIGHT_RANGE
 	var target: Vector3 = Vector3.INF
 	for monster: Monster in Combat.enemies.get_monsters():
-		if not monster.damageable.is_alive() or monster.has_given_up():
-			continue
-		if monster.state == MonsterStateId.Id.ROAM:
+		if not monster.damageable.is_alive() or not is_target.call(monster):
 			continue
 		var chest: Vector3 = monster.get_world_position() + Vector3.UP * CHEST
 		if eyes.distance_to(chest) >= nearest:
@@ -75,6 +74,10 @@ func fight() -> bool:
 		_walker.put_down()
 	_walker.shoot(target)
 	return true
+
+
+static func _is_awake(monster: Monster) -> bool:
+	return monster.state != MonsterStateId.Id.ROAM and not monster.has_given_up()
 
 
 ## `vent` comes first, for Array.any().

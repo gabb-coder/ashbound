@@ -9,8 +9,14 @@
 # Set LAG and JITTER (milliseconds) and LOSS (percent) to run the same checks
 # with a stand-in for a poor connection between the peers:
 #   LAG=120 JITTER=40 LOSS=10 tests/manual/story_net_smoke.sh
+#
+# It goes by the clock, and gives each peer some four seconds to load. PACE
+# (whole) makes each of these seconds last so many: 3 by default, for the
+# level of both chapters can take seven seconds. More on a busy machine:
+#   PACE=5 tests/manual/story_net_smoke.sh
 set -u
 
+PACE="${PACE:-3}"
 GODOT="${GODOT:-godot}"
 PORT="${PORT:-47824}"
 OTHER_PORT="${OTHER_PORT:-47825}"
@@ -30,7 +36,7 @@ run_peer() { # label, mode, port, start, until, extra args...
 	local label="$1" mode="$2" port="$3" start="$4" until="$5"
 	shift 5
 	"$GODOT" --headless --path "$ROOT" res://tests/manual/story_net_smoke.tscn -- \
-		"--$mode" "--label=$label" "--port=$port" "--start=$start" "--until=$until" \
+		"--$mode" "--label=$label" "--port=$port" "--start=$start" "--until=$until" "--pace=$PACE" \
 		${LINK[@]+"${LINK[@]}"} "$@" >"$LOGS/$label.log" 2>&1 &
 }
 
@@ -40,6 +46,12 @@ lines() { # label, event
 
 at() { # label, seconds: its first tick from then on
 	lines "$1" tick | awk -v from="$2" 'match($0, / t=[0-9.]+/) {
+		if (substr($0, RSTART + 3, RLENGTH - 3) + 0 >= from) { print; exit }
+	}'
+}
+
+once_in() { # label, seconds: its first tick from then on in which it has the story
+	lines "$1" tick | grep " story=true " | awk -v from="$2" 'match($0, / t=[0-9.]+/) {
 		if (substr($0, RSTART + 3, RLENGTH - 3) + 0 >= from) { print; exit }
 	}'
 }
@@ -76,14 +88,16 @@ same() { # description, line, line, keys...
 # Each peer takes some two seconds to load before it hosts or joins.
 run_peer host host "$PORT" 0 22 --leave-at=20
 run_peer oldhost host "$OTHER_PORT" 0 12 --other-version
-sleep 1
+sleep "$PACE"
 run_peer guest join "$PORT" 1 27 --ask-hold-at=16.4 --go-on-at=24
 run_peer stranger join "$OTHER_PORT" 1 12
-sleep 9
+sleep $((9 * PACE))
 run_peer late join "$PORT" 10 22 --leave-at=17.2
 wait
 
 HOST="$(at host 13.3)"
+# With a poor connection it is in later in some runs; nothing changes until 14.5.
+JOINED="$(once_in late 13.3)"
 check "host: started the story once, offline" \
 	"$(grep -c 'event=story_loaded ' "$LOGS/host.log") $(grep -c -E 'started_online|cannot_' "$LOGS/host.log")" "1 0"
 check "host: starts south of the arch" "$(field "$(at host 6.2)" at)" "-10,100"
@@ -96,8 +110,8 @@ check "guest: carries, holds with the host" \
 	"$(field "$(at guest 8.3)" carries) $(field "$(at guest 8.3)" holds)" "lid_one:carried vent.two:2"
 check "host: something was lost on the way" "$(field "$HOST" revision)" "3"
 same "guest gets over the lost change" "$(at guest 13.3)" "$HOST" revision values holds carries lines
-same "late joiner is told everything" "$(at late 13.3)" "$HOST" step revision values holds carries lines
-check "late: starts at the respawn point, past the walk in" "$(field "$(at late 13.3)" at)" "4,0"
+same "late joiner is told everything" "$JOINED" "$HOST" step revision values holds carries lines
+check "late: starts at the respawn point, past the walk in" "$(field "$JOINED" at)" "4,0"
 check "late: hears the last line, for the screen to place" "$(lines late line:rim_station | wc -l | tr -d ' ')" "1"
 
 for label in guest late; do
@@ -120,10 +134,12 @@ check "host: goes on alone too, holding and carrying nothing" \
 	"0 none 1"
 
 ALONE="$(at guest 23)"
+# The card goes by itself after some seconds, which PACE does not stretch.
+LOADED="$(grep 'event=story_loaded ' "$LOGS/guest.log" | tail -1)"
 check "guest: told that the host left, and loads its own copy once" \
 	"$(lines guest ended:host_disconnected | wc -l | tr -d ' ') $(grep -c 'event=story_loaded ' "$LOGS/guest.log")" "1 1"
 check "guest: decides the story now, with the card to show" \
-	"$(field "$ALONE" story) $(field "$ALONE" host) $(field "$ALONE" card) $(field "$ALONE" level)" "true true true true"
+	"$(field "$ALONE" story) $(field "$ALONE" host) $(field "$LOADED" card) $(field "$ALONE" level)" "true true true true"
 check "guest: same step, no moments, nothing held or carried" \
 	"$(field "$ALONE" step) $(field "$ALONE" moments) $(field "$ALONE" holds) $(field "$ALONE" carries)" "lid_two 0 none none"
 check "guest: still knows what was said" "$(field "$ALONE" lines)" "rim_station,walk_softly"

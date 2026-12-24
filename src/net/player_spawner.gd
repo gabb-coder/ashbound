@@ -9,17 +9,12 @@ extends Node
 ## since spawn points and player state are sent to it and its child.
 
 const NO_SLOT: int = -1
-## The step of a story at which players start at story_start.
-const WALK_IN_STEP: StringName = &"walk_in"
 ## The child that carries movement and shots. The same name on every peer.
 const STATE_SYNC_NAME: StringName = &"StateSync"
 
 @export var player_scene: PackedScene
-## Metres between players' starting positions.
+## Metres between players' starting positions in free roam.
 @export var spawn_spacing: float = 2.0
-## Where the first slot is while a story is at its walk in, canonical: south
-## of the arch, which players face as they are made.
-@export var story_start: Vector3 = Vector3(-10.0, 0.0, 100.0)
 ## How often this peer sends its own player's state.
 @export var send_rate_hz: float = 20.0
 ## How far a reported shot may start from where its player was last heard to
@@ -145,10 +140,11 @@ func _lowest_free_slot() -> int:
 	return slot
 
 
+## The story's place for that slot as the story stands now; in free roam, in
+## a row from the middle of the yard.
 func _slot_position(slot: int) -> Vector3:
-	var walking_in: bool = Story.is_active() and Story.state.flag(StoryState.STEP) == WALK_IN_STEP
-	var first: Vector3 = story_start if walking_in else Vector3.ZERO
-	return first + Vector3(slot * spawn_spacing, 0.0, 0.0)
+	var in_story: Vector3 = StoryStarts.here(slot)
+	return in_story if in_story.is_finite() else Vector3(slot * spawn_spacing, 0.0, 0.0)
 
 
 ## Waits until this peer's player for the session exists; the host's message
@@ -158,6 +154,7 @@ func _place_on_assigned_spawn_point() -> void:
 	if _assigned_spawn_point == null or local_player == null or NetManager.is_host():
 		return
 	local_player.place(_assigned_spawn_point)
+	StoryStarts.face(local_player, _assigned_spawn_point)
 	_assigned_spawn_point = null
 	_is_placed = true
 
@@ -202,7 +199,10 @@ func _spawn(peer_id: int, is_local: bool, slot: int) -> void:
 	if is_local and _carried_transform != null and not joining_as_client:
 		player.global_transform = _carried_transform
 	else:
-		player.global_position = WorldOrigin.to_local(_slot_position(slot))
+		var at: Vector3 = _slot_position(slot)
+		player.global_position = WorldOrigin.to_local(at)
+		if is_local:
+			StoryStarts.face(player, at)
 	if is_local:
 		_carried_transform = null
 	_players[peer_id] = player

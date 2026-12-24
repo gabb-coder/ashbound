@@ -175,16 +175,21 @@ func take_catch_up(
 	)
 
 
-## Where the host brings dead player `peer_id` back, canonical m: the
-## respawn point for its place in the sorted roster (GameState), or the next
-## point with nobody else within `respawn_clearance` of it, as this peer
-## last heard where players are.
+## Where the host brings dead player `peer_id` back, canonical m: the point
+## (the story's, or the settings') for its place in the sorted roster
+## (GameState), or the next one with nobody else within `respawn_clearance`
+## of it, as this peer last heard where players are.
 func respawn_point(peer_id: int) -> Vector3:
 	var first: int = maxi(GameState.get_player_ids().find(peer_id), 0)
 	for index: int in range(first, first + _entries.size()):
-		if not _anyone_near(settings.respawn_point(index), peer_id):
-			return settings.respawn_point(index)
-	return settings.respawn_point(first)
+		if not _anyone_near(_point(index), peer_id):
+			return _point(index)
+	return _point(first)
+
+
+func _point(index: int) -> Vector3:
+	var in_story: Vector3 = StoryStarts.wake(index)
+	return in_story if in_story.is_finite() else settings.respawn_point(index)
 
 
 func _entry(peer_id: int) -> PlayerVitals:

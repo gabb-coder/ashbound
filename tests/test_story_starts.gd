@@ -58,3 +58,24 @@ func test_free_roam_and_a_chapter_without_places_have_nothing_to_say() -> void:
 	assert_eq(StoryStarts.wake(0), StoryStarts.NONE)
 	assert_eq(StoryStarts.wake_point(ChapterData.new(), _state(&"x"), 0), StoryStarts.NONE)
 	assert_null(ChapterData.named("../ch1"))
+
+
+func test_they_look_where_the_chapter_goes() -> void:
+	var state: StoryState = _state(&"walk_out")
+	var start: Vector3 = _acre.places.start[0]
+	assert_almost_eq(StoryStarts.facing_at(_acre, state, start), _acre.places.start_facing, 0.001)
+	assert_almost_eq(_acre.places.start_facing, _yaw(start, _acre.places.at[&"man.one"]), 0.2,
+		"which is towards the first man")
+	state.apply({StoryState.STEP: &"tile_yard"})
+	var ledge: Vector3 = _acre.places.wakes[-1].spots[0]
+	assert_almost_eq(
+		StoryStarts.facing_at(_acre, state, ledge), _yaw(ledge, _acre.places.at[&"coat"]), 0.001)
+	var yard: ChapterData = ChapterData.named("ch1")
+	assert_eq(StoryStarts.facing_at(yard, StoryState.new_story(&"ch1"), Vector3.ZERO), 0.0)
+	state.apply({StoryState.STEP: &"lid_two"})
+	assert_true(is_nan(StoryStarts.facing_at(yard, state, Vector3.ZERO)), "as they were")
+
+
+static func _yaw(from: Vector3, to: Vector3) -> float:
+	var way: Vector3 = to - from
+	return Vector3.FORWARD.signed_angle_to(Vector3(way.x, 0.0, way.z), Vector3.UP)

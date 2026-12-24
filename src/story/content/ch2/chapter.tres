@@ -1,57 +1,574 @@
-[gd_resource type="Resource" script_class="ChapterData" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="ChapterData" load_steps=116 format=3]
 
 [ext_resource type="Script" path="res://src/story/chapter_data.gd" id="1_chapter_data"]
 [ext_resource type="Script" path="res://src/story/story_step.gd" id="2_story_step"]
-[ext_resource type="Resource" path="res://src/story/content/ch2/places.tres" id="3_places"]
-[ext_resource type="Resource" path="res://src/world/looks/red_dusk.tres" id="4_look"]
+[ext_resource type="Script" path="res://src/story/story_cue.gd" id="3_story_cue"]
+[ext_resource type="Script" path="res://src/story/story_condition.gd" id="4_story_condition"]
+[ext_resource type="Script" path="res://src/story/story_cued_line.gd" id="5_story_cued_line"]
+[ext_resource type="Script" path="res://src/story/story_objective.gd" id="6_story_objective"]
+[ext_resource type="Script" path="res://src/story/story_line.gd" id="7_story_line"]
+[ext_resource type="Resource" path="res://src/story/content/ch2/places.tres" id="8_places"]
+[ext_resource type="Resource" path="res://src/world/looks/red_dusk.tres" id="9_look"]
+[ext_resource type="Resource" path="res://src/story/content/ch2/lines/too_far.tres" id="line_too_far"]
+[ext_resource type="Resource" path="res://src/story/content/ch2/lines/coats_gone.tres" id="line_coats_gone"]
+[ext_resource type="Resource" path="res://src/story/content/ch2/lines/one_of_them.tres" id="line_one_of_them"]
+[ext_resource type="Resource" path="res://src/story/content/ch2/lines/note_walking.tres" id="line_note_walking"]
+[ext_resource type="Resource" path="res://src/story/content/ch2/lines/note_seven.tres" id="line_note_seven"]
+[ext_resource type="Resource" path="res://src/story/content/ch2/lines/still_alive.tres" id="line_still_alive"]
+[ext_resource type="Resource" path="res://src/story/content/ch2/lines/day_twelve.tres" id="line_day_twelve"]
+
+[sub_resource type="Resource" id="If_by_farm"]
+script = ExtResource("4_story_condition")
+kind = 2
+key = &"farm"
+amount = 45.0
+
+[sub_resource type="Resource" id="If_at_one"]
+script = ExtResource("4_story_condition")
+kind = 2
+key = &"man.one"
+amount = 12.0
+
+[sub_resource type="Resource" id="Cue_at_one"]
+script = ExtResource("3_story_cue")
+id = &"at_one"
+condition = SubResource("If_at_one")
+
+[sub_resource type="Resource" id="If_at_two"]
+script = ExtResource("4_story_condition")
+kind = 2
+key = &"man.two"
+amount = 12.0
+
+[sub_resource type="Resource" id="Cue_at_two"]
+script = ExtResource("3_story_cue")
+id = &"at_two"
+condition = SubResource("If_at_two")
+
+[sub_resource type="Resource" id="If_at_three"]
+script = ExtResource("4_story_condition")
+kind = 2
+key = &"man.three"
+amount = 12.0
+
+[sub_resource type="Resource" id="Cue_at_three"]
+script = ExtResource("3_story_cue")
+id = &"at_three"
+condition = SubResource("If_at_three")
+
+[sub_resource type="Resource" id="If_at_four"]
+script = ExtResource("4_story_condition")
+kind = 2
+key = &"man.four"
+amount = 12.0
+
+[sub_resource type="Resource" id="Cue_at_four"]
+script = ExtResource("3_story_cue")
+id = &"at_four"
+condition = SubResource("If_at_four")
+
+[sub_resource type="Resource" id="If_at_five"]
+script = ExtResource("4_story_condition")
+kind = 2
+key = &"man.five"
+amount = 12.0
+
+[sub_resource type="Resource" id="Cue_at_five"]
+script = ExtResource("3_story_cue")
+id = &"at_five"
+condition = SubResource("If_at_five")
+
+[sub_resource type="Resource" id="If_on_ledge"]
+script = ExtResource("4_story_condition")
+kind = 2
+key = &"man.ledge"
+amount = 12.0
+
+[sub_resource type="Resource" id="If_at_ledge"]
+script = ExtResource("4_story_condition")
+kind = 9
+parts = Array[Resource]([SubResource("If_on_ledge"), SubResource("If_by_farm")])
+
+[sub_resource type="Resource" id="Cue_at_ledge"]
+script = ExtResource("3_story_cue")
+id = &"at_ledge"
+condition = SubResource("If_at_ledge")
+
+[sub_resource type="Resource" id="If_near_four"]
+script = ExtResource("4_story_condition")
+kind = 2
+key = &"man.four"
+amount = 15.0
+
+[sub_resource type="Resource" id="Cue_far_howl"]
+script = ExtResource("3_story_cue")
+id = &"far_howl"
+condition = SubResource("If_near_four")
+
+[sub_resource type="Resource" id="If_past_four"]
+script = ExtResource("4_story_condition")
+kind = 2
+key = &"man.four"
+amount = 30.0
+
+[sub_resource type="Resource" id="If_past_five"]
+script = ExtResource("4_story_condition")
+kind = 2
+key = &"man.five"
+amount = 30.0
+
+[sub_resource type="Resource" id="If_past_ledge"]
+script = ExtResource("4_story_condition")
+kind = 2
+key = &"man.ledge"
+amount = 30.0
+
+[sub_resource type="Resource" id="If_near_three"]
+script = ExtResource("4_story_condition")
+kind = 2
+key = &"man.three"
+amount = 20.0
+
+[sub_resource type="Resource" id="If_walked_out"]
+script = ExtResource("4_story_condition")
+kind = 9
+parts = Array[Resource]([SubResource("If_near_three"), SubResource("If_past_four"), SubResource("If_past_five"), SubResource("If_past_ledge"), SubResource("If_by_farm")])
+
+[sub_resource type="Resource" id="If_in_fallen_man"]
+script = ExtResource("4_story_condition")
+key = &"step"
+value = &"fallen_man"
+
+[sub_resource type="Resource" id="If_beside_three"]
+script = ExtResource("4_story_condition")
+kind = 2
+key = &"man.three"
+amount = 15.0
+
+[sub_resource type="Resource" id="If_by_three"]
+script = ExtResource("4_story_condition")
+kind = 8
+parts = Array[Resource]([SubResource("If_in_fallen_man"), SubResource("If_beside_three")])
+
+[sub_resource type="Resource" id="Cue_by_three"]
+script = ExtResource("3_story_cue")
+id = &"by_three"
+condition = SubResource("If_by_three")
+
+[sub_resource type="Resource" id="If_time_by_three"]
+script = ExtResource("4_story_condition")
+kind = 10
+key = &"by_three"
+amount = 20.0
+
+[sub_resource type="Resource" id="If_long_by_three"]
+script = ExtResource("4_story_condition")
+kind = 8
+parts = Array[Resource]([SubResource("If_in_fallen_man"), SubResource("If_time_by_three")])
+
+[sub_resource type="Resource" id="Cue_silent_hint"]
+script = ExtResource("3_story_cue")
+id = &"silent_hint"
+condition = SubResource("If_long_by_three")
+
+[sub_resource type="Resource" id="If_silent_hint"]
+script = ExtResource("4_story_condition")
+key = &"cue.silent_hint"
+value = &"fired"
+
+[sub_resource type="Resource" id="If_three_down"]
+script = ExtResource("4_story_condition")
+key = &"man.three"
+value = &"down"
+
+[sub_resource type="Resource" id="If_three_up"]
+script = ExtResource("4_story_condition")
+key = &"man.three"
+value = &"up"
+
+[sub_resource type="Resource" id="If_three_puzzles"]
+script = ExtResource("4_story_condition")
+kind = 8
+parts = Array[Resource]([SubResource("If_silent_hint"), SubResource("If_three_down")])
+
+[sub_resource type="Resource" id="If_past_fallen_man"]
+script = ExtResource("4_story_condition")
+kind = 9
+parts = Array[Resource]([SubResource("If_three_up"), SubResource("If_past_four"), SubResource("If_past_five"), SubResource("If_past_ledge"), SubResource("If_by_farm")])
+
+[sub_resource type="Resource" id="If_in_house"]
+script = ExtResource("4_story_condition")
+key = &"step"
+value = &"house"
+
+[sub_resource type="Resource" id="If_near_hooks"]
+script = ExtResource("4_story_condition")
+kind = 2
+key = &"hooks"
+amount = 7.0
+
+[sub_resource type="Resource" id="If_in_kitchen"]
+script = ExtResource("4_story_condition")
+kind = 8
+parts = Array[Resource]([SubResource("If_in_house"), SubResource("If_near_hooks")])
+
+[sub_resource type="Resource" id="Cue_in_kitchen"]
+script = ExtResource("3_story_cue")
+id = &"in_kitchen"
+condition = SubResource("If_in_kitchen")
+
+[sub_resource type="Resource" id="If_time_in_kitchen"]
+script = ExtResource("4_story_condition")
+kind = 10
+key = &"in_kitchen"
+amount = 25.0
+
+[sub_resource type="Resource" id="If_long_in_kitchen"]
+script = ExtResource("4_story_condition")
+kind = 8
+parts = Array[Resource]([SubResource("If_in_house"), SubResource("If_time_in_kitchen")])
+
+[sub_resource type="Resource" id="Cue_hooks_hint"]
+script = ExtResource("3_story_cue")
+id = &"hooks_hint"
+condition = SubResource("If_long_in_kitchen")
+
+[sub_resource type="Resource" id="If_hooks_hint"]
+script = ExtResource("4_story_condition")
+key = &"cue.hooks_hint"
+value = &"fired"
+
+[sub_resource type="Resource" id="If_hooks_in_view"]
+script = ExtResource("4_story_condition")
+kind = 3
+key = &"hooks"
+
+[sub_resource type="Resource" id="If_at_hooks"]
+script = ExtResource("4_story_condition")
+kind = 2
+key = &"hooks"
+amount = 3.5
+
+[sub_resource type="Resource" id="If_looks_at_hooks"]
+script = ExtResource("4_story_condition")
+kind = 8
+parts = Array[Resource]([SubResource("If_hooks_in_view"), SubResource("If_at_hooks")])
+
+[sub_resource type="Resource" id="Cue_hooks_seen"]
+script = ExtResource("3_story_cue")
+id = &"hooks_seen"
+condition = SubResource("If_looks_at_hooks")
+once = false
+
+[sub_resource type="Resource" id="If_hooks_looked_at"]
+script = ExtResource("4_story_condition")
+kind = 10
+key = &"hooks_seen"
+amount = 1.5
+
+[sub_resource type="Resource" id="If_note_read"]
+script = ExtResource("4_story_condition")
+key = &"note.tag"
+value = &"read"
+
+[sub_resource type="Resource" id="If_house_done"]
+script = ExtResource("4_story_condition")
+kind = 9
+parts = Array[Resource]([SubResource("If_hooks_looked_at"), SubResource("If_note_read")])
+
+[sub_resource type="Resource" id="If_in_tile_yard"]
+script = ExtResource("4_story_condition")
+key = &"step"
+value = &"tile_yard"
+
+[sub_resource type="Resource" id="If_a_moment_in"]
+script = ExtResource("4_story_condition")
+kind = 5
+amount = 8.0
+
+[sub_resource type="Resource" id="If_near_yard"]
+script = ExtResource("4_story_condition")
+kind = 2
+key = &"yard"
+amount = 11.0
+
+[sub_resource type="Resource" id="If_looks_on"]
+script = ExtResource("4_story_condition")
+kind = 9
+parts = Array[Resource]([SubResource("If_a_moment_in"), SubResource("If_near_yard")])
+
+[sub_resource type="Resource" id="If_sheet_bangs"]
+script = ExtResource("4_story_condition")
+kind = 8
+parts = Array[Resource]([SubResource("If_in_tile_yard"), SubResource("If_looks_on")])
+
+[sub_resource type="Resource" id="Cue_sheet"]
+script = ExtResource("3_story_cue")
+id = &"sheet"
+condition = SubResource("If_sheet_bangs")
+
+[sub_resource type="Resource" id="If_long_in_yard"]
+script = ExtResource("4_story_condition")
+kind = 5
+amount = 90.0
+
+[sub_resource type="Resource" id="If_tin_silent"]
+script = ExtResource("4_story_condition")
+key = &"tin"
+value = &"silent"
+
+[sub_resource type="Resource" id="If_noise_puzzles"]
+script = ExtResource("4_story_condition")
+kind = 8
+parts = Array[Resource]([SubResource("If_in_tile_yard"), SubResource("If_long_in_yard"), SubResource("If_tin_silent")])
+
+[sub_resource type="Resource" id="Cue_noise_hint"]
+script = ExtResource("3_story_cue")
+id = &"noise_hint"
+condition = SubResource("If_noise_puzzles")
+
+[sub_resource type="Resource" id="If_noise_hint"]
+script = ExtResource("4_story_condition")
+key = &"cue.noise_hint"
+value = &"fired"
+
+[sub_resource type="Resource" id="If_still_silent"]
+script = ExtResource("4_story_condition")
+kind = 8
+parts = Array[Resource]([SubResource("If_noise_hint"), SubResource("If_tin_silent")])
+
+[sub_resource type="Resource" id="If_coat_seen"]
+script = ExtResource("4_story_condition")
+key = &"coat"
+value = &"seen"
+
+[sub_resource type="Resource" id="If_yard_done"]
+script = ExtResource("4_story_condition")
+kind = 9
+parts = Array[Resource]([SubResource("If_coat_seen"), SubResource("If_note_read")])
+
+[sub_resource type="Resource" id="If_in_note"]
+script = ExtResource("4_story_condition")
+key = &"step"
+value = &"note"
+
+[sub_resource type="Resource" id="If_in_wind"]
+script = ExtResource("4_story_condition")
+key = &"step"
+value = &"wind"
+
+[sub_resource type="Resource" id="If_day_twelve_said"]
+script = ExtResource("4_story_condition")
+key = &"line.day_twelve"
+value = &"said"
+
+[sub_resource type="Resource" id="If_lines_done"]
+script = ExtResource("4_story_condition")
+kind = 6
+
+[sub_resource type="Resource" id="If_all_read"]
+script = ExtResource("4_story_condition")
+kind = 8
+parts = Array[Resource]([SubResource("If_in_note"), SubResource("If_day_twelve_said"), SubResource("If_lines_done")])
+
+[sub_resource type="Resource" id="If_wind_rises"]
+script = ExtResource("4_story_condition")
+kind = 9
+parts = Array[Resource]([SubResource("If_all_read"), SubResource("If_in_wind")])
+
+[sub_resource type="Resource" id="Cue_wind"]
+script = ExtResource("3_story_cue")
+id = &"wind"
+condition = SubResource("If_wind_rises")
+
+[sub_resource type="Resource" id="If_wind_blows"]
+script = ExtResource("4_story_condition")
+kind = 10
+key = &"wind"
+amount = 6.0
+
+[sub_resource type="Resource" id="If_waited_a_minute"]
+script = ExtResource("4_story_condition")
+kind = 5
+amount = 60.0
+
+[sub_resource type="Resource" id="If_note_done"]
+script = ExtResource("4_story_condition")
+kind = 9
+parts = Array[Resource]([SubResource("If_wind_blows"), SubResource("If_waited_a_minute")])
+
+[sub_resource type="Resource" id="If_wind_heard"]
+script = ExtResource("4_story_condition")
+kind = 5
+amount = 12.0
+
+[sub_resource type="Resource" id="If_all_away"]
+script = ExtResource("4_story_condition")
+kind = 11
+key = &"farm"
+amount = 130.0
+
+[sub_resource type="Resource" id="If_stayed_on"]
+script = ExtResource("4_story_condition")
+kind = 5
+amount = 120.0
+
+[sub_resource type="Resource" id="If_away_or_late"]
+script = ExtResource("4_story_condition")
+kind = 9
+parts = Array[Resource]([SubResource("If_all_away"), SubResource("If_stayed_on")])
+
+[sub_resource type="Resource" id="If_wind_done"]
+script = ExtResource("4_story_condition")
+kind = 8
+parts = Array[Resource]([SubResource("If_wind_heard"), SubResource("If_away_or_late")])
+
+[sub_resource type="Resource" id="Say_too_far"]
+script = ExtResource("5_story_cued_line")
+line = &"too_far"
+delay = 6.0
+
+[sub_resource type="Resource" id="If_been_at_two"]
+script = ExtResource("4_story_condition")
+key = &"cue.at_two"
+value = &"fired"
+
+[sub_resource type="Resource" id="Order_past_two"]
+script = ExtResource("6_story_objective")
+when = SubResource("If_been_at_two")
+text = "Follow the Standing Men uphill."
+target = &"man.three"
 
 [sub_resource type="Resource" id="Step_walk_out"]
 script = ExtResource("2_story_step")
 id = &"walk_out"
 objective = "Follow the Standing Men uphill."
 target = &"man.two"
+later_objectives = Array[ExtResource("6_story_objective")]([SubResource("Order_past_two")])
+enter_changes = {
+&"man.one": &"up",
+&"man.two": &"up",
+&"man.three": &"down",
+&"man.four": &"up",
+&"man.five": &"up",
+&"man.ledge": &"up",
+&"man.tag": &"up",
+&"man.on": &"up",
+&"note.tag": &"unread",
+&"coat": &"unseen",
+&"tin": &"silent"
+}
+enter_lines = Array[ExtResource("5_story_cued_line")]([SubResource("Say_too_far")])
+done = SubResource("If_walked_out")
 next = &"fallen_man"
+
+[sub_resource type="Resource" id="Order_raise"]
+script = ExtResource("6_story_objective")
+when = SubResource("If_three_puzzles")
+text = "This one is silent. Stand him up."
+target = &"man.three"
 
 [sub_resource type="Resource" id="Step_fallen_man"]
 script = ExtResource("2_story_step")
 id = &"fallen_man"
 objective = "Follow the Standing Men uphill."
 target = &"man.three"
+later_objectives = Array[ExtResource("6_story_objective")]([SubResource("Order_raise")])
+done = SubResource("If_past_fallen_man")
 next = &"uphill"
+
+[sub_resource type="Resource" id="If_climbed"]
+script = ExtResource("4_story_condition")
+kind = 9
+parts = Array[Resource]([SubResource("If_on_ledge"), SubResource("If_by_farm")])
 
 [sub_resource type="Resource" id="Step_uphill"]
 script = ExtResource("2_story_step")
 id = &"uphill"
 objective = "Go on to the farm."
 target = &"man.ledge"
+done = SubResource("If_climbed")
 next = &"house"
+
+[sub_resource type="Resource" id="Order_look"]
+script = ExtResource("6_story_objective")
+when = SubResource("If_hooks_hint")
+text = "Look at the coat hooks."
+target = &"hooks"
 
 [sub_resource type="Resource" id="Step_house"]
 script = ExtResource("2_story_step")
 id = &"house"
 objective = "Search the house."
 target = &"hooks"
+later_objectives = Array[ExtResource("6_story_objective")]([SubResource("Order_look")])
+done = SubResource("If_house_done")
 next = &"tile_yard"
+
+[sub_resource type="Resource" id="Say_coats_gone"]
+script = ExtResource("5_story_cued_line")
+line = &"coats_gone"
+delay = 1.0
+only_in = &"tile_yard"
+
+[sub_resource type="Resource" id="Order_noise"]
+script = ExtResource("6_story_objective")
+when = SubResource("If_still_silent")
+text = "Make a noise somewhere else."
+target = &"coat"
 
 [sub_resource type="Resource" id="Step_tile_yard"]
 script = ExtResource("2_story_step")
 id = &"tile_yard"
 objective = "See what lies in the yard."
 target = &"coat"
+later_objectives = Array[ExtResource("6_story_objective")]([SubResource("Order_noise")])
+enter_lines = Array[ExtResource("5_story_cued_line")]([SubResource("Say_coats_gone")])
+done = SubResource("If_yard_done")
 next = &"marks"
+
+[sub_resource type="Resource" id="Say_one_of_them"]
+script = ExtResource("5_story_cued_line")
+line = &"one_of_them"
+delay = 6.0
+only_in = &"marks"
 
 [sub_resource type="Resource" id="Step_marks"]
 script = ExtResource("2_story_step")
 id = &"marks"
 objective = "Follow the drag marks."
 target = &"man.tag"
+enter_lines = Array[ExtResource("5_story_cued_line")]([SubResource("Say_one_of_them")])
+done = SubResource("If_note_read")
 next = &"note"
+
+[sub_resource type="Resource" id="Say_note_walking"]
+script = ExtResource("5_story_cued_line")
+line = &"note_walking"
+delay = 0.5
+
+[sub_resource type="Resource" id="Say_note_seven"]
+script = ExtResource("5_story_cued_line")
+line = &"note_seven"
+delay = 0.6
+
+[sub_resource type="Resource" id="Say_still_alive"]
+script = ExtResource("5_story_cued_line")
+line = &"still_alive"
+delay = 0.7
+
+[sub_resource type="Resource" id="Say_day_twelve"]
+script = ExtResource("5_story_cued_line")
+line = &"day_twelve"
+delay = 0.8
 
 [sub_resource type="Resource" id="Step_note"]
 script = ExtResource("2_story_step")
 id = &"note"
 objective = "Wait for Pask."
 target = &"man.tag"
+enter_lines = Array[ExtResource("5_story_cued_line")]([SubResource("Say_note_walking"), SubResource("Say_note_seven"), SubResource("Say_still_alive"), SubResource("Say_day_twelve")])
+done = SubResource("If_note_done")
 next = &"wind"
 
 [sub_resource type="Resource" id="Step_wind"]
@@ -59,6 +576,7 @@ script = ExtResource("2_story_step")
 id = &"wind"
 objective = "Follow the Standing Men on."
 target = &"man.on"
+done = SubResource("If_wind_done")
 next = &"end_card"
 
 [sub_resource type="Resource" id="Step_end_card"]
@@ -73,13 +591,30 @@ title_step = &"fallen_man"
 opening = PackedStringArray("Three vents sealed.", "Lived here: 412.", "Accounted for: 0.")
 end_card = PackedStringArray("Cold Acre.", "Seen alive after the Fall: 5.", "Who is Captain?")
 steps = Array[ExtResource("2_story_step")]([SubResource("Step_walk_out"), SubResource("Step_fallen_man"), SubResource("Step_uphill"), SubResource("Step_house"), SubResource("Step_tile_yard"), SubResource("Step_marks"), SubResource("Step_note"), SubResource("Step_wind"), SubResource("Step_end_card")])
-places = ExtResource("3_places")
-look = ExtResource("4_look")
+cues = Array[ExtResource("3_story_cue")]([SubResource("Cue_at_one"), SubResource("Cue_at_two"), SubResource("Cue_at_three"), SubResource("Cue_at_four"), SubResource("Cue_at_five"), SubResource("Cue_at_ledge"), SubResource("Cue_far_howl"), SubResource("Cue_by_three"), SubResource("Cue_silent_hint"), SubResource("Cue_in_kitchen"), SubResource("Cue_hooks_hint"), SubResource("Cue_hooks_seen"), SubResource("Cue_sheet"), SubResource("Cue_noise_hint"), SubResource("Cue_wind")])
+lines = Array[ExtResource("7_story_line")]([ExtResource("line_too_far"), ExtResource("line_coats_gone"), ExtResource("line_one_of_them"), ExtResource("line_note_walking"), ExtResource("line_note_seven"), ExtResource("line_still_alive"), ExtResource("line_day_twelve")])
+places = ExtResource("8_places")
+look = ExtResource("9_look")
 before = {
 &"vent.two": &"lidded",
-&"vent.five": &"lidded",
-&"vent.six": &"lidded",
 &"vent.two.packed": 1.0,
+&"vent.two.lid": &"lid.a",
+&"vent.five": &"lidded",
 &"vent.five.packed": 1.0,
-&"vent.six.packed": 1.0
+&"vent.five.lid": &"lid.b",
+&"vent.six": &"lidded",
+&"vent.six.packed": 1.0,
+&"vent.six.lid": &"lid.c",
+&"peg": &"down",
+&"lying.peg": Vector3(0, 0, -1),
+&"cue.howl_ahead": &"fired",
+&"cue.howl_behind": &"fired",
+&"cue.clang": &"fired",
+&"cue.pack_two": &"fired",
+&"cue.first_turn": &"fired",
+&"cue.stone": &"fired",
+&"cue.grave": &"fired",
+&"cue.pack_six": &"fired",
+&"cue.peg_falls": &"fired",
+&"cue.peg_stays_down": &"fired"
 }

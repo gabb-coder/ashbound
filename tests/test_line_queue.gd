@@ -97,3 +97,24 @@ func test_a_waiting_line_is_not_taken_twice() -> void:
 func test_an_unknown_line_blocks_nothing() -> void:
 	_queue.add(&"nobody_wrote_this", 0.0)
 	assert_true(_queue.is_idle(0.0))
+
+
+func test_the_silence_after_a_line_is_broken_only_by_an_urgent_one() -> void:
+	(_queue._chapter.get_line(&"first") as StoryLine).pause_after = 12.0
+	_queue.add(&"first", 0.0)
+	assert_eq(_queue.next(0.0, true), &"first")
+	assert_true(_queue.is_idle(4.5), "over: what waits for the lines does not wait for silence")
+	_queue.add(&"second", 0.0)
+	assert_eq(_queue.next(16.4, true), &"", "twelve seconds from when it is gone")
+	_queue.add(&"alarm", 0.0)
+	assert_eq(_queue.next(16.4, true), &"alarm")
+	assert_eq(_queue.next(20.9, true), &"second", "and the silence is broken for good")
+
+
+func test_a_line_of_one_step_goes_with_it() -> void:
+	_queue.add(&"first", 0.0, &"yard")
+	_queue.add(&"second", 0.0)
+	assert_eq(_queue.drop_outside(&"yard"), [] as Array[StringName])
+	assert_eq(_queue.drop_outside(&"marks"), [&"first"] as Array[StringName])
+	assert_eq(_queue.next(1.0, true), &"second")
+	assert_eq(_queue.next(10.0, true), &"")

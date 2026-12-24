@@ -14,9 +14,10 @@ extends Node
 ## --start=SECONDS, --until=SECONDS, --leave-at=SECONDS,
 ## --ask-hold-at=SECONDS, --go-on-at=SECONDS (one more change of its own),
 ## --other-version (the host's story is a version nobody else has), --lag=MS,
-## --jitter=MS, --loss=PERCENT. Times are seconds since the host was started,
-## the shell's timeline: this peer counts from --start, the moment the shell
-## started it.
+## --jitter=MS, --loss=PERCENT, --pace=N. Times are on the shell's timeline,
+## from when the host was started: this peer counts from --start, the moment
+## the shell started it. A second of it is --pace seconds of the clock, for a
+## machine that takes long to load.
 
 const TICK_SECONDS: float = 0.5
 const MILLISECONDS_PER_SECOND: float = 1000.0
@@ -28,6 +29,7 @@ const GUEST_GROUND_SEED: int = 78
 
 var _label: String = "peer"
 var _start: float = 0.0
+var _pace: float = 1.0
 var _options: Dictionary[String, String] = {}
 ## What this peer does and when: [seconds on the timeline, Callable],
 ## earliest first. Not timers: those count the slow frames of loading.
@@ -50,6 +52,7 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	_label = _options.get("label", _label)
 	_start = float(_options.get("start", "0"))
+	_pace = float(_options.get("pace", "1"))
 	_degrade_link()
 	EventBus.session_started.connect(_log.bind("session_started"))
 	EventBus.session_ended.connect(func(reason: StringName) -> void: _log("ended:%s" % reason))
@@ -151,7 +154,7 @@ func _at(seconds: float, action: Callable) -> void:
 
 
 func _now() -> float:
-	return _start + Time.get_ticks_msec() / MILLISECONDS_PER_SECOND
+	return _start + Time.get_ticks_msec() / MILLISECONDS_PER_SECOND / _pace
 
 
 ## `values` is a hash of all this peer's story holds, moments left out;

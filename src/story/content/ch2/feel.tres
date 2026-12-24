@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AcreFeel" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/story/acre_feel.gd" id="1_feel"]
+
+[resource]
+script = ExtResource("1_feel")
+mark_length = 9.0
+mark_least = 2.0
+mark_short = 0.4
+marks_kept = 4
+mark_clear = 1.0
+mark_turn = 15.0

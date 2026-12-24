@@ -134,3 +134,24 @@ func test_a_client_copy_never_runs_the_hosts_rules() -> void:
 	assert_eq(client.get_health(_client_id()), 100.0)
 	assert_eq(client.get_multiplayer_authority(), HOST)
 	assert_false(client.is_multiplayer_authority())
+
+
+## The story's care for the crew (PlayerCare) goes by the same broadcasts.
+func test_a_client_hears_of_a_dressed_wound_and_of_being_brought_along() -> void:
+	var client: PlayerHealth = _health_of(_client_root)
+	var friend: int = _client_id()
+	assert_true(Combat.player_health.damage(friend, 80.0, HOST_AT, &"test"))
+	_revive_under_way()
+	await wait_process_frames(DELIVERY_FRAMES)
+	assert_false(client.heal(friend, 60.0), "only the host heals")
+	client.bring(friend, HOST_AT)
+	assert_eq(client.get_health(friend), 20.0, "and only the host moves anyone")
+	assert_true(Combat.player_health.heal(friend, 60.0))
+	await wait_process_frames(DELIVERY_FRAMES)
+	assert_eq(client.get_health(friend), 80.0)
+	_raised.clear()
+	Combat.player_health.bring(TARGET, HOST_AT + FAR)
+	await wait_process_frames(DELIVERY_FRAMES)
+	_assert_same_entries(client)
+	assert_eq(client.get_condition(TARGET), PlayerCondition.Kind.ALIVE)
+	assert_eq(_raised.of(&"player_respawned").size(), 2, "on the host and the client")
