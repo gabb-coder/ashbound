@@ -134,6 +134,42 @@ func test_out_by_the_west_doorway_and_over_the_edge_of_the_tiles() -> void:
 	assert_true(_heard.has(&"footstep_tile"), "the tiles crack")
 
 
+## The player's body is 0.8 m wide and the north door 1.0: hardly anybody
+## takes it in the middle. Whoever comes so far to one side brushes its wall on
+## the step, and has to be led in by it.
+func test_nobody_is_held_up_who_takes_a_door_to_one_side() -> void:
+	for how: StringName in [&"", &"crouch"]:
+		for aside: float in [-0.3, -0.2, 0.2, 0.3]:
+			await _brush(Vector2(9.5 + aside, -14.0), Vector2(9.5 + aside, -9.8), how)
+		for aside: float in [-0.6, -0.45, 0.4, 0.6]:
+			await _brush(Vector2(6.0, -6.0 + aside), Vector2(9.4, -6.0 + aside), how)
+
+
+## Pushes straight on from `from` to beyond `to`, never steering.
+func _brush(from: Vector2, to: Vector2, how: StringName) -> void:
+	var player: Player = PLAYER_SCENE.instantiate()
+	player.position = Vector3(from.x, 0.2, from.y)
+	var way: Vector2 = (to - from).normalized()
+	player.rotation.y = atan2(-way.x, -way.y)
+	add_child_autofree(player)
+	await wait_physics_frames(SETTLE)
+	if how != &"":
+		Input.action_press(how)
+	Input.action_press(&"move_forward")
+	var is_through: bool = false
+	for tick: int in 5 * TICKS:
+		await get_tree().physics_frame
+		var at: Vector2 = Vector2(player.global_position.x, player.global_position.z)
+		is_through = is_through or way.dot(at - to) >= 0.0
+		if is_through:
+			break
+	Input.action_release(&"move_forward")
+	if how != &"":
+		Input.action_release(how)
+	assert_true(is_through, "from %s %s it gets in, and not only to %s" % [from, how, player.global_position])
+	player.free()
+
+
 func test_the_edge_of_the_tiles_is_no_step() -> void:
 	for at: Array in [
 		[Vector2(7.5, 0.5), Vector2(2.0, 0.5)], [Vector2(-16.0, -17.0), Vector2(-16.0, -10.0)],

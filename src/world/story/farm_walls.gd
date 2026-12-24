@@ -155,8 +155,30 @@ func _openings() -> void:
 	_out.box(Vector3(12.95, 2.43, north + 0.2), Vector3(1.6, 0.24, 0.44), Basis.IDENTITY, 0.01)
 	_out.box(Vector3(12.95, 1.265, north + 0.2), Vector3(1.4, 0.09, 0.54), Basis.IDENTITY, 0.006)
 	_out.gloss = 0.35
-	_out.box(Vector3(9.5, 0.05, north - 0.16), Vector3(1.24, 0.13, 0.5), Basis.IDENTITY, 0.012)
+	_door_stones()
 	_out.box(Vector3(9.5, 0.06, north + 0.22), Vector3(1.02, 0.135, 0.47), Basis.IDENTITY, 0.004)
 	_out.box(Vector3(8.2, 0.06, -6.0), Vector3(0.44, 0.135, 1.5), Basis.IDENTITY, 0.006)
 	_out.gloss = 0.0
 	_out.tint = Color.WHITE
+
+## A worn stone before each door, half as high as its threshold: over the
+## two of them nobody is held up who does not take the door in the middle.
+func _door_stones() -> void:
+	for path: String in _plan.names("House/Steps"):
+		var stone: AABB = _plan.box(path)
+		var middle: Vector3 = stone.get_center()
+		var is_wide: bool = stone.size.x > stone.size.z
+		var long: float = stone.size.x if is_wide else stone.size.z
+		# Two slabs, one a little proud of the other.
+		for index: int in 2:
+			var share: float = 0.56 if index == 0 else 0.44
+			var along: float = (-0.5 + share * 0.5 if index == 0 else 0.5 - share * 0.5) * long
+			var size: Vector3 = Vector3(
+				long * share - 0.008 if is_wide else stone.size.x - index * 0.03, 0.12,
+				stone.size.z - index * 0.03 if is_wide else long * share - 0.008,
+			)
+			var at: Vector3 = Vector3(
+				middle.x + (along if is_wide else 0.0), stone.end.y - 0.06 - index * 0.004,
+				middle.z + (0.0 if is_wide else along),
+			)
+			_out.box(at, size, Basis(Vector3.UP, index * 0.012), 0.01)

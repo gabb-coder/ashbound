@@ -8,6 +8,12 @@
 [sub_resource type="BoxShape3D" id="HouseFloorPlanks"]
 size = Vector3(11.9, 0.42, 6.9)
 
+[sub_resource type="BoxShape3D" id="HouseStepNorth"]
+size = Vector3(1.6, 0.36, 0.9)
+
+[sub_resource type="BoxShape3D" id="HouseStepWest"]
+size = Vector3(0.8, 0.36, 1.9)
+
 [sub_resource type="BoxShape3D" id="HouseWallsNorthByDoor"]
 size = Vector3(1, 2.9, 0.45)
 
@@ -174,6 +180,18 @@ metadata/surface = ExtResource("wood")
 [node name="Planks" type="CollisionShape3D" parent="House/Floor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, -0.09, -8)
 shape = SubResource("HouseFloorPlanks")
+
+[node name="Steps" type="StaticBody3D" parent="House"]
+collision_mask = 0
+metadata/surface = ExtResource("stone")
+
+[node name="North" type="CollisionShape3D" parent="House/Steps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, -0.12, -11.85)
+shape = SubResource("HouseStepNorth")
+
+[node name="West" type="CollisionShape3D" parent="House/Steps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.7, -0.12, -6)
+shape = SubResource("HouseStepWest")
 
 [node name="Walls" type="StaticBody3D" parent="House"]
 collision_mask = 0

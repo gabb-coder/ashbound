@@ -96,6 +96,17 @@ func test_the_killed_and_the_beaten_do_not_stand_again() -> void:
 
 
 ## The checkpoint is nearer than any may appear, and looks into the yard.
+func test_the_beaten_stay_beaten_when_they_stagger_after() -> void:
+	person(OUT * 200.0)
+	await pass_time(0.5)
+	# As the story's director does.
+	animals.gave_up.connect(func(number: int) -> void: status[number] = StoryPacks.HOME)
+	var beaten: Monster = animals.get_animal(8)
+	beaten.give_up()
+	beaten.set_state(Id.STAGGER)
+	assert_eq(status.get(8), StoryPacks.HOME, "the last round's stagger does not undo it")
+
+
 func test_starting_over_puts_them_back_whoever_is_near_or_looks() -> void:
 	var player: Player = person(OUT * 200.0)
 	await pass_time(0.5)

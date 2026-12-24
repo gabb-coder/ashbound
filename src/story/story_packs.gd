@@ -140,7 +140,8 @@ func adopt(number: int, monster: Monster, lives_here: bool = false) -> void:
 	if lives_here:
 		monster.state_entered.connect(
 			func(state: int, _at: float, _param: Vector3, _aux: int, _late: float) -> void:
-				if PackCueHerd.HUNTING.has(state) and status_of.call(number) != MET:
+				# A beaten one may still stagger: that is not meeting it again.
+				if PackCueHerd.HUNTING.has(state) and not monster.has_given_up() and status_of.call(number) != MET:
 					report.call(number, MET))
 
 
