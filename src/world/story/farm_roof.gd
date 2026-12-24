@@ -100,14 +100,18 @@ func _lay_tiles(ridge: Vector3, down: Vector3, out: Vector3, west: float, size: 
 			var d: Vector3 = a + down * (TILE.y + 0.03) + out * lift + turn
 			var under: Vector3 = out * 0.024
 			var uv: Vector2 = Vector2(rng.randf(), rng.randf()) * 4.0
+			# Only some lie so that one sees how thick they are.
+			var shows_edge: bool = row == rows - 1 or rng.randf() < 0.35
 			var is_seen_from_east: bool = down.z < 0.0
 			if is_seen_from_east:
 				# Seen from the north, west is to the right.
 				_tiles.quad(b, a, d, c, uv)
-				_tiles.quad(c, d, d - under, c - under, uv)
+				if shows_edge:
+					_tiles.quad(c, d, d - under, c - under, uv)
 			else:
 				_tiles.quad(a, b, c, d, uv)
-				_tiles.quad(d, c, c - under, d - under, uv)
+				if shows_edge:
+					_tiles.quad(d, c, c - under, d - under, uv)
 	_tiles.burn = 0.0
 
 

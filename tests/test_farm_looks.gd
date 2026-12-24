@@ -1,0 +1,116 @@
+extends GutTest
+## Cold Acre as it is drawn: over its solids, within its ground, within what
+## it may cost, and with nothing in it that the chapter needs missing.
+
+const FARM: PackedScene = preload("res://src/world/story/cold_acre.tscn")
+const COAT: PackedScene = preload("res://src/story/props/torn_coat.tscn")
+const BOX: PackedScene = preload("res://src/story/props/supply_box.tscn")
+const FAR_TRIANGLES: int = 400
+const NEAR_TRIANGLES: int = 50000
+const NEAR_DRAWS: int = 24
+const MOST_PIECES: int = 900
+## Nothing of the farm lies further from its middle than this, m.
+const REACH: float = 40.0
+
+var _farm: Node3D
+
+
+func before_all() -> void:
+	_farm = FARM.instantiate()
+	add_child(_farm)
+
+
+func after_all() -> void:
+	_farm.free()
+
+
+func _drawn(under: Node) -> Array[GeometryInstance3D]:
+	var found: Array[GeometryInstance3D] = []
+	for figure: Node in under.find_children("*", "GeometryInstance3D", true, false):
+		if figure is MeshInstance3D or figure is MultiMeshInstance3D:
+			found.append(figure)
+	return found
+
+
+func _triangles(figure: GeometryInstance3D) -> int:
+	var mesh: Mesh = (
+		(figure as MeshInstance3D).mesh if figure is MeshInstance3D
+		else (figure as MultiMeshInstance3D).multimesh.mesh
+	)
+	var times: int = 1 if figure is MeshInstance3D else (figure as MultiMeshInstance3D).multimesh.instance_count
+	return mesh.get_faces().size() / 3 * times
+
+
+func test_nothing_drawn_lies_beyond_the_farms_ground() -> void:
+	for figure: GeometryInstance3D in _drawn(_farm):
+		if figure is MultiMeshInstance3D:
+			continue
+		var place: Transform3D = _farm.global_transform.affine_inverse() * figure.global_transform
+		var furthest: float = 0.0
+		for point: Vector3 in (figure as MeshInstance3D).mesh.get_faces():
+			var at: Vector3 = place * point
+			furthest = maxf(furthest, Vector2(at.x, at.z).length())
+		assert_lt(furthest, REACH, str(figure.get_path()))
+
+
+func test_near_and_far_change_over_and_cost_what_they_may() -> void:
+	var far: FarmFar = _farm.get_node(^"Far")
+	assert_lt(far.triangle_count(), FAR_TRIANGLES)
+	var triangles: int = 0
+	var draws: int = 0
+	for figure: GeometryInstance3D in _drawn(_farm):
+		if far.is_ancestor_of(figure):
+			assert_almost_eq(figure.visibility_range_begin, far.from_m - far.early_m, 0.01)
+			continue
+		assert_between(figure.visibility_range_end, 1.0, far.from_m, "%s ends" % figure.name)
+		triangles += _triangles(figure)
+		draws += 1
+	gut.p("Cold Acre near: %d triangles, %d draws; far: %d" % [triangles, draws, far.triangle_count()])
+	assert_lt(triangles, NEAR_TRIANGLES)
+	assert_lte(draws, NEAR_DRAWS)
+	var pieces: MultiMeshInstance3D = _farm.get_node(^"Yard/Pieces")
+	assert_between(pieces.multimesh.instance_count, 1, MOST_PIECES)
+
+
+func test_the_same_farm_is_built_on_every_peer() -> void:
+	var other: Node3D = FARM.instantiate()
+	add_child_autofree(other)
+	for path: NodePath in [^"Walls/House", ^"House/Tiles", ^"Yard/SlidTiles", ^"Kitchen/Ware", ^"Things/Banks"]:
+		var mine: Mesh = (_farm.get_node(path) as MeshInstance3D).mesh
+		assert_eq((other.get_node(path) as MeshInstance3D).mesh.get_faces(), mine.get_faces(), str(path))
+
+
+func test_what_was_dragged_left_no_tile_in_its_way() -> void:
+	var pieces: MultiMesh = (_farm.get_node(^"Yard/Pieces") as MultiMeshInstance3D).multimesh
+	for index: int in pieces.instance_count:
+		var at: Vector3 = pieces.get_instance_transform(index).origin
+		assert_gt(FarmYard.from_drag(Vector2(at.x, at.z)), 0.4)
+
+
+func test_the_roof_is_kept_out_of_the_kitchens_light() -> void:
+	var probe: ReflectionProbe = _farm.get_node(^"KitchenProbe")
+	assert_true(probe.is_in_group(&"look_probes"))
+	assert_eq((_farm.get_node(^"House/Tiles") as MeshInstance3D).layers & probe.reflection_mask, 0)
+	assert_ne((_farm.get_node(^"House/Timber") as MeshInstance3D).layers & probe.reflection_mask, 0)
+
+
+func test_coat_and_box_are_drawn_where_they_are_held() -> void:
+	var coat: Node3D = COAT.instantiate()
+	add_child_autofree(coat)
+	var cloth: AABB = (coat.get_node(^"Figure/Cloth") as MeshInstance3D).get_aabb()
+	assert_between(cloth.size.x, 1.2, 2.2)
+	assert_lt(cloth.size.y, 0.3, "nobody is in it")
+	var box: Node3D = BOX.instantiate()
+	add_child_autofree(box)
+	var planks: AABB = (box.get_node(^"Figure/Box") as MeshInstance3D).get_aabb()
+	assert_almost_eq(planks.get_center().x, 0.0, 0.05)
+	assert_between(planks.size.x, 1.2, 1.4)
+
+
+func test_the_note_has_a_paper_and_a_blank_tag() -> void:
+	var note: NoteTag = (load("res://src/story/props/note_tag.tscn") as PackedScene).instantiate()
+	add_child_autofree(note)
+	var paper: AABB = (note.get_node(^"Looks/Paper") as MeshInstance3D).get_aabb()
+	assert_almost_eq(paper.size.x, 0.4, 0.01)
+	assert_almost_eq(paper.size.y, 0.3, 0.01)
+	assert_not_null(note.get_node_or_null(^"Looks/Tag/Brass"))

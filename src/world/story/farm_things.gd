@@ -13,7 +13,7 @@ const BESIDE: float = 0.82
 const PRINT: float = 0.17
 ## The cart went in at the gate toward the byre, m between its wheels.
 const TRACK: Array[Vector2] = [
-	Vector2(39.0, 6.2), Vector2(34.0, 8.6), Vector2(27.0, 10.2), Vector2(19.0, 8.0), Vector2(12.0, 1.0), Vector2(7.6, -3.2),
+	Vector2(38.0, 6.6), Vector2(34.0, 8.6), Vector2(27.0, 10.2), Vector2(19.0, 8.0), Vector2(12.0, 1.0), Vector2(7.6, -3.2),
 ]
 const AXLE: float = 1.36
 ## The prints and ruts are drawn no further than this, m.
@@ -34,7 +34,6 @@ const BANKS: Array[Array] = [
 
 @export var ash: Material
 @export var timber: Material
-@export var iron: Material
 
 var _soft: StandardMaterial3D = StandardMaterial3D.new()
 
@@ -88,7 +87,7 @@ func _lay_drag() -> void:
 	var to: Vector2 = FarmYard.DRAG_FROM.lerp(FarmYard.DRAG_TO, 0.985)
 	var side: Vector2 = (to - from).normalized().orthogonal()
 	var points: PackedVector3Array = PackedVector3Array()
-	var steps: int = ceili(from.distance_to(to) / 0.34)
+	var steps: int = ceili(from.distance_to(to) / 0.62)
 	for step: int in steps + 1:
 		var along: float = float(step) / steps
 		# Not a ruler's line: whoever pulled had to change their grip.
@@ -110,9 +109,9 @@ func _press_prints() -> void:
 	paw.begin(Mesh.PRIMITIVE_TRIANGLES)
 	paw.set_normal(Vector3.UP)
 	paw.set_color(Color(0.05, 0.046, 0.043, 0.62))
-	_pad(paw, Vector2(0.0, 0.16), Vector2(0.34, 0.27), 7)
+	_pad(paw, Vector2(0.0, 0.16), Vector2(0.34, 0.27), 6)
 	for toe: Vector3 in [Vector3(-0.36, -0.2, 0.13), Vector3(-0.14, -0.42, 0.14), Vector3(0.14, -0.42, 0.14), Vector3(0.36, -0.2, 0.13)]:
-		_pad(paw, Vector2(toe.x, toe.y), Vector2(toe.z * 0.8, toe.z * 1.35), 5)
+		_pad(paw, Vector2(toe.x, toe.y), Vector2(toe.z * 0.8, toe.z * 1.35), 4)
 	var many: MultiMesh = MultiMesh.new()
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.mesh = paw.commit()
@@ -198,9 +197,7 @@ func _lie(figure: GeometryInstance3D) -> void:
 ## A five-barred gate, flat in the ash where it fell inward.
 func _drop_gate() -> void:
 	var wood: FarmMesh = FarmMesh.new(63)
-	var metal: FarmMesh = FarmMesh.new(64)
-	for by: FarmMesh in [wood, metal]:
-		by.frame = Transform3D(Basis(Vector3.UP, 0.62) * Basis(Vector3.RIGHT, -1.53), Vector3(31.3, 0.07, 9.4))
+	wood.frame = Transform3D(Basis(Vector3.UP, 0.62) * Basis(Vector3.RIGHT, -1.53), Vector3(31.3, 0.07, 9.4))
 	wood.ash = 0.55
 	var grey: Color = Color(0.72, 0.65, 0.57)
 	for x: float in [-1.2, 1.2]:
@@ -213,9 +210,9 @@ func _drop_gate() -> void:
 		wood.board(Vector3(-1.22, y, 0.012), Vector3(to, y, 0.012), 0.09, 0.025, Vector3.UP)
 	wood.tint = grey * 0.9
 	wood.board(Vector3(-1.15, 0.12, -0.03), Vector3(1.12, 1.1, -0.03), 0.09, 0.025, Vector3.UP)
-	metal.ash = 0.2
-	metal.tint = Color(0.2, 0.11, 0.07)
+	# Its strap hinges.
+	wood.ash = 0.2
+	wood.tint = Color(0.2, 0.11, 0.07)
 	for y: float in [0.1, 1.14]:
-		metal.board(Vector3(-1.32, y, 0.034), Vector3(-0.8, y, 0.034), 0.05, 0.008, Vector3.UP)
+		wood.board(Vector3(-1.32, y, 0.034), Vector3(-0.8, y, 0.034), 0.05, 0.008, Vector3.UP)
 	wood.place(self, "Gate", timber).visibility_range_end = SEEN_TO
-	metal.place(self, "Hinges", iron).visibility_range_end = SEEN_TO * 0.5

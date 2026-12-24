@@ -100,7 +100,6 @@ sheet = NodePath("Sheet")
 script = ExtResource("21_things")
 ash = ExtResource("23_ash")
 timber = ExtResource("13_timber")
-iron = ExtResource("15_ware")
 
 [node name="Far" type="Node3D" parent="." node_paths=PackedStringArray("solids", "near")]
 script = ExtResource("22_far")

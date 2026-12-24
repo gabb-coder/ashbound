@@ -16,7 +16,7 @@ const TILE: Vector2 = Vector2(0.24, 0.31)
 @export var tile: Material
 @export var timber: Material
 ## Loose pieces lying about on the rest.
-@export var pieces: int = 800
+@export var pieces: int = 640
 ## Kept clear of them: along the drag marks to either side, and round the
 ## coat, m.
 @export var drag_half_width: float = 0.42
