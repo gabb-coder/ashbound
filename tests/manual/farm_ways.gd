@@ -16,7 +16,10 @@ extends "res://tests/manual/farm_film_acre.gd"
 ##           is that of all four together
 
 const LANE: Array[Vector2] = [Vector2(7, -6), Vector2(4, -0.5), Vector2(-8, 0.5), Vector2(-10.8, -3.9)]
-const OUT: Array[Vector2] = [Vector2(-8, 0.4), Vector2(-4, 0.6), GATE, Vector2(7, 13), TAG]
+## Out by the gate, to beside the man with the note.
+const OUT: Array[Vector2] = [
+	Vector2(-8, 0.4), Vector2(-4, 0.6), GATE, Vector2(7, 13), Vector2(20, 25.5),
+]
 const FOUR: Array[Vector2] = [Vector2(4.5, -6), Vector2(4.5, -3), Vector2(3, -8.5), Vector2(1.5, -5.5)]
 ## How far off the aim is, degrees, and on top of that at any range, m (the
 ## target moves); how long until the first shot at a new target, s; and how
