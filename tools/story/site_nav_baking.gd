@@ -2,10 +2,38 @@ class_name SiteNavBaking
 extends RefCounted
 ## Bakes a SiteNav, all at once (bake_site_nav.gd; tests).
 
+const SETTINGS: NavBakeSettings = preload("res://src/world/default_nav_bake.tres")
+const TERRAIN: TerrainSettings = preload("res://src/world/default_terrain.tres")
 const WELD_HEIGHT: float = 0.5
 
 ## Ground that hangs together with nothing (roofs, wall tops, the inside of a
 ## shut barn) is dropped: a noise there is looked for on the ground beside it.
+
+
+## Bakes and writes what the command line of bake_site_nav.gd asks for, with
+## the place's solids under `root` meanwhile. Returns the exit code.
+static func bake_as_asked(given: Dictionary[String, String], root: Node) -> int:
+	var sites: SiteLayout = load(given["--sites"]) if given.has("--sites") else null
+	var ground_seed: int = sites.world_seed if sites != null else int(given["--seed"])
+	var land: TerrainGenerator = TerrainGenerator.new(TERRAIN, ground_seed, sites)
+	var at: PackedFloat64Array = given["--at"].split_floats(",")
+	var middle: Vector3 = Vector3(at[0], land.ground_height(at[0], at[1]), at[1])
+	var solids: Node3D = null
+	if given.has("--scene"):
+		solids = (load(given["--scene"]) as PackedScene).instantiate()
+		root.add_child(solids)
+	var started: int = Time.get_ticks_msec()
+	var made: SiteNav = bake(land, middle, int(given.get("--half", "80")), solids, SETTINGS)
+	DirAccess.make_dir_recursive_absolute(given["--out"].get_base_dir())
+	var error: int = ResourceSaver.save(made, given["--out"], ResourceSaver.FLAG_COMPRESS)
+	print("site_nav: %d polygons, %d corners, %d ms, %d bytes, hash %d, error %d" % [
+		made.mesh.get_polygon_count(), made.mesh.get_vertices().size(),
+		Time.get_ticks_msec() - started, FileAccess.get_file_as_bytes(given["--out"]).size(),
+		made.source_hash, error,
+	])
+	if solids != null:
+		solids.free()
+	return error
 
 
 ## The ground in the square `half` m each way from `middle` (canonical, whole
