@@ -53,8 +53,17 @@ func _process(_delta: float) -> void:
 	_apply(_viewer_height())
 
 
+## Works the haze out afresh and gives it to the sky, for whoever has put
+## another Environment in: the sky is else left alone while the density stays.
+func refresh() -> void:
+	_sky_density = -1.0
+	_apply(_viewer_height())
+
+
 ## Canonical altitude of whichever camera is in use (metres).
 func _viewer_height() -> float:
+	if not is_inside_tree():
+		return reference_height_m
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if camera == null:
 		return reference_height_m

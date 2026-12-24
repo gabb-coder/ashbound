@@ -1,0 +1,9 @@
+{
+ "sun_elevation": 7.0,
+ "sun_azimuth": 39.0,
+ "smoke_depth": 0.25,
+ "horizon_band": 0.1,
+ "exposure": 1.6,
+ "photons": 4000000,
+ "seed": 4871
+}
