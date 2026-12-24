@@ -33,6 +33,7 @@ var _view: MonsterView
 var _skeleton: Skeleton3D
 ## Nothing is drawn yet, or it was hidden: the next frame starts afresh.
 var _fresh: bool = true
+var _slope: MonsterSlope
 var _position: Vector3 = Vector3.ZERO
 var _yaw: float = 0.0
 var _velocity: Vector3 = Vector3.ZERO
@@ -59,6 +60,7 @@ func _ready() -> void:
 	_monster = get_parent() as Monster
 	_view = MonsterView.new(_monster)
 	var pose: MonsterPoseSettings = _monster.archetype.pose
+	_slope = MonsterSlope.new(pose)
 	gait = MonsterGait.new(settings)
 	breath = MonsterBreath.new(settings)
 	legs = MonsterLegs.new(settings, gait, pose)
@@ -98,8 +100,12 @@ func _process(delta: float) -> void:
 	if not visible:
 		_fresh = true
 		return
+	# As its hitboxes are tilted; down on the ground, all the way over with it.
+	var pose: MonsterPoseSettings = _monster.archetype.pose
+	var over: float = lerpf(pose.slope_side_share, 1.0, maxf(expression.fall, expression.lie))
 	global_transform = Transform3D(
-		Basis(Vector3.UP, _view.yaw), WorldOrigin.to_local(_view.position)
+		Basis(Vector3.UP, _view.yaw) * _slope.basis_at(_view.position, _view.yaw, over),
+		WorldOrigin.to_local(_view.position)
 	)
 	_follow_motion(delta)
 	var raised: Vector4 = Vector4(

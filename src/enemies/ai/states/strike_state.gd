@@ -52,7 +52,7 @@ func tick(brain: MonsterBrain, delta: float) -> void:
 	if not _met and judge != null:
 		var jaws: Vector3 = BiteReach.centre(
 			brain.archetype, _index, monster.get_world_position(), monster.motor.facing,
-			monster.head_yaw, _direction, maxf(into - delta, 0.0)
+			monster.head_yaw, _direction, maxf(into - delta, 0.0), monster.tilt
 		)
 		var capsule: float = brain.archetype.victim_capsule_radius
 		_met = judge.touches(jaws, _attack.bite_radius, capsule)
@@ -89,10 +89,10 @@ func _bite(brain: MonsterBrain, judge: StrikeJudge) -> void:
 	var facing: float = monster.motor.facing
 	var contact: float = _attack.contact_at
 	var head: Vector3 = BiteReach.head(
-		archetype, _index, root, facing, monster.head_yaw, _direction, contact
+		archetype, _index, root, facing, monster.head_yaw, _direction, contact, monster.tilt
 	)
 	var centre: Vector3 = BiteReach.centre(
-		archetype, _index, root, facing, monster.head_yaw, _direction, contact
+		archetype, _index, root, facing, monster.head_yaw, _direction, contact, monster.tilt
 	)
 	judge.queue(monster, _attack, _started + contact, centre, _attack.bite_radius, head)
 

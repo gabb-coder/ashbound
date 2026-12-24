@@ -48,9 +48,13 @@ func eye_position() -> Vector3:
 	return _monster.hitboxes.get_hitbox(MonsterPose.HEAD).global_position
 
 
-## Where its head looks, a unit vector on the ground plane.
+## Where its head looks, a unit vector: along the ground plane, tilted as
+## its body is by the ground it stands on.
 func look_direction() -> Vector3:
-	return MonsterMotor.forward_of(_monster.global_rotation.y + _monster.head_yaw)
+	var facing: float = _monster.global_rotation.y
+	if _monster.tilt == Basis.IDENTITY:
+		return MonsterMotor.forward_of(facing + _monster.head_yaw)
+	return Basis(Vector3.UP, facing) * _monster.tilt * MonsterMotor.forward_of(_monster.head_yaw)
 
 
 ## Looks at every player at `now`, `elapsed` s after its last look: each one

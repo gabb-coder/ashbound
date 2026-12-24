@@ -18,7 +18,7 @@ signal landed(leg: int, at: Vector3, surface: SurfaceMaterial)
 signal alighted
 
 enum Doing { PLANTED, SWINGING, SETTLING, CARRIED }
-## How far above and below the root a paw looks for the ground, m.
+## How far above and below where it comes down a paw looks for the ground, m.
 const GROUND_REACH: float = 0.6
 ## Paws a standing body moves at once: it stands on the others.
 const SETTLING_AT_ONCE: int = 2
@@ -219,7 +219,7 @@ func _ground(leg: int) -> SurfaceMaterial:
 	if space == null:
 		return null
 	var at: Vector3 = WorldOrigin.to_local(_at[leg])
-	var top: Vector3 = Vector3(at.x, root.origin.y + GROUND_REACH, at.z)
+	var top: Vector3 = Vector3(at.x, at.y + GROUND_REACH, at.z)
 	var hit: Dictionary = WorldRay.cast(space, top, top + Vector3.DOWN * GROUND_REACH * 2.0)
 	if hit.is_empty():
 		return null

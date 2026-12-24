@@ -54,8 +54,12 @@ var state_param: Vector3 = Vector3.ZERO
 var state_aux: int = 0
 ## The host moment its hitboxes were last posed at, session s.
 var pose_time: float = NAN
+## How the ground it stands on tilts its body, in the root's own space: its
+## hitboxes, collision, jaws and eyes go by it. The root stays upright.
+var tilt: Basis = Basis.IDENTITY
 
 var _given_up: bool = false
+var _slope: MonsterSlope
 var _queue: MonsterStateQueue = MonsterStateQueue.new()
 var _moved_in_frame: int = -1
 var _corpse: MonsterCorpse = MonsterCorpse.new(self)
@@ -65,7 +69,7 @@ var _drawn_at: Vector3 = Vector3.INF
 @onready var damageable: Damageable = $Damageable
 @onready var motion: ReplicatedMotion = $Motion
 @onready var hitboxes: MonsterHitboxes = $Hitboxes
-@onready var _leg: MonsterLeg = $LegRay
+@onready var leg: MonsterLeg = $LegRay
 
 
 ## Before it enters the tree: its network id `id` (the same on every peer),
@@ -96,6 +100,7 @@ func _ready() -> void:
 	# Sent with each snapshot: the head's yaw from the body's.
 	motion.aux_source = func() -> float: return head_yaw
 	motor = MonsterMotor.new(archetype, global_rotation.y)
+	_slope = MonsterSlope.new(archetype.pose, [hitboxes, $BodyShape])
 	damageable.died.connect(_on_died)
 	damageable.caught_up.connect(_update_collision)
 	visibility_changed.connect(_update_collision)
@@ -195,6 +200,7 @@ func pose_hitboxes(at_time: float) -> void:
 		return
 	var state_time: float = at_time - state_started_at
 	hitboxes.pose(archetype, state, state_time, state_aux, state_param, head_yaw)
+	tilt = _slope.lay(get_world_position(), global_rotation.y)
 
 
 func _enter(new_state: int, started_at: float, param: Vector3, aux: int, late_by: float) -> void:
@@ -211,9 +217,9 @@ func _enter(new_state: int, started_at: float, param: Vector3, aux: int, late_by
 
 
 func _move(ground: Vector3, delta: float) -> void:
-	var fall: float = 0.0 if is_on_floor() else velocity.y - archetype.gravity * delta
+	var fall: float = 0.0 if leg.standing else velocity.y - archetype.gravity * delta
 	velocity = Vector3(ground.x, fall, ground.z)
-	_leg.carry(self)
+	leg.carry(self, tilt != Basis.IDENTITY)
 	global_rotation = Vector3(0.0, motor.facing, 0.0)
 	_moved_in_frame = Engine.get_physics_frames()
 
