@@ -56,6 +56,16 @@ uniform float limb_darkening = 0.6;
 /** Upper limit on the disc radiance, light units (stays below half-float overflow). */
 uniform float disc_radiance_max = 4000.0;
 
+group_uniforms sun_glow;
+/** What Compatibility leaves out round the sun, seen only: the ambient light has none of it. The share it gets of the haze's forward scatter near the horizon (1 = as in the other renderers). */
+uniform float haze_glow_share : hint_range(0.0, 1.0) = 0.0;
+/** The halo a low sun has in dust: radiance per unit of its irradiance, taking the sky's place at the sun and falling by e over the reach, radians. Mixed, not added: what is added to a sky this bright only turns white. */
+uniform float sun_halo = 0.0;
+uniform float sun_halo_reach = 0.13;
+/** The bloom of its disc, added: radiance per unit of its irradiance, and the angle at which it has fallen by e, radians. */
+uniform float sun_bloom = 0.0;
+uniform float sun_bloom_reach = 0.045;
+
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 
 vec3 perez(float cos_theta, float gamma, float cos_gamma) {
@@ -79,10 +89,13 @@ void sky() {
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 	// Compatibility leaves a shadow-casting sun out of the fog's sun scatter
 	// (rasterizer_scene_gles3.cpp:1482), so its fog colour is fog_light_color only.
-	vec3 haze = fog_color_linear;
+	// A Look may ask for some of the glow back (haze_glow_share).
+	float scatter_share = AT_CUBEMAP_PASS ? 0.0 : haze_glow_share;
 #else
-	vec3 haze = fog_color_linear + sun_irradiance * PI * pow(max(cos_gamma, 0.0), 8.0) * fog_sun_scatter;
+	const float scatter_share = 1.0;
 #endif
+	vec3 haze = fog_color_linear
+			+ sun_irradiance * PI * pow(max(cos_gamma, 0.0), 8.0) * fog_sun_scatter * scatter_share;
 	vec3 color;
 	if (EYEDIR.y >= 0.0) {
 		vec3 fitted = ls * perez_scale * perez(EYEDIR.y, gamma, cos_gamma);
@@ -106,6 +119,13 @@ void sky() {
 		}
 	}
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	if (!AT_CUBEMAP_PASS) {
+		// Its LIGHT0_COLOR is sRGB as it stands.
+		vec3 sun_warm = LIGHT0_ENERGY * pow(LIGHT0_COLOR, vec3(2.2)) * float(LIGHT0_ENABLED);
+		float halo = sun_halo > 0.0 ? exp(-gamma / sun_halo_reach) : 0.0;
+		color = mix(color, sun_warm * sun_halo, halo);
+		color += sun_warm * sun_bloom * exp(-pow(gamma / sun_bloom_reach, 4.0));
+	}
 	// Compatibility reads a sky's colour as sRGB and turns it into linear light
 	// itself (gles3/shaders/sky.glsl), for the radiance map too. Given linear
 	// light it draws the haze too red and the sky light too dark.

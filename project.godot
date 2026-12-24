@@ -123,3 +123,11 @@ terrain_eye={
 "type": "vec2",
 "value": Vector2(0, 0)
 }
+crack_shine={
+"type": "float",
+"value": 1.0
+}
+block_gain_linear={
+"type": "float",
+"value": 0.0
+}

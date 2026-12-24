@@ -29,6 +29,21 @@ extends Resource
 @export var sky_irradiance_ratio: Vector3 = Vector3(0.4291, 0.4406, 0.4639)
 @export var horizon_band: float = 0.07
 
+## What the browser's renderer leaves out round the sun, by the same names in
+## that shader; nothing of it is drawn at 0.
+@export var haze_glow_share: float = 0.0
+@export var sun_halo: float = 0.0
+@export var sun_halo_reach: float = 0.13
+@export var sun_bloom: float = 0.0
+@export var sun_bloom_reach: float = 0.045
+
+@export_group("Surfaces")
+## Global shader parameters with these names: the share of its highlight that
+## the floor of a crack in the ground keeps, and how far (0 to 1) blocks of
+## stone are as dark in the browser as on the desktop.
+@export var crack_shine: float = 1.0
+@export var block_gain_linear: float = 0.0
+
 @export_group("Camera")
 ## Environment.tonemap_exposure.
 @export var exposure: float = 1.0
