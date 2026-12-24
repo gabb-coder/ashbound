@@ -7,7 +7,7 @@ extends RefCounted
 ##     var changes: Dictionary = StepRunner.advance(chapter, state, facts)
 ##     Story.change(changes)
 ##     for cued: StoryCuedLine in StepRunner.lines_for(chapter, changes):
-##         line_queue.add(cued.line, now + cued.delay)
+##         line_queue.add(cued.line, now + StepRunner.wait_of(chapter, changes, cued))
 ##     var line: StringName = line_queue.next(now, is_quiet)
 ##     if line != &"":
 ##         Story.play_line(line, now)
@@ -59,6 +59,16 @@ static func lines_for(
 	var is_waiting: Callable = func(cued: StoryCuedLine) -> bool:
 		return values.get(StoryLine.flag_key(cued.line), &"") == StoryLine.WAITING
 	return written.filter(is_waiting)
+
+
+## How long the line `cued`, one of lines_for(chapter, values), still has to
+## wait, s: its own delay, but none for a line of a step that is over. Whoever
+## carries a story on so keeps such a line ahead of the present step's.
+static func wait_of(chapter: ChapterData, values: Dictionary, cued: StoryCuedLine) -> float:
+	for step: StoryStep in chapter.steps:
+		if step.enter_lines.has(cued) and step.id != values.get(STEP, step.id):
+			return 0.0
+	return cued.delay
 
 
 ## How long the current step has lasted, s, for StoryFacts.step_seconds.

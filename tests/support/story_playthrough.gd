@@ -115,7 +115,7 @@ func change_host(new_clock: float) -> void:
 
 func _take_up_lines(values: Dictionary) -> void:
 	for cued: StoryCuedLine in StepRunner.lines_for(chapter, values):
-		_queue.add(cued.line, now + cued.delay, cued.only_in)
+		_queue.add(cued.line, now + StepRunner.wait_of(chapter, values, cued), cued.only_in)
 
 
 func _act() -> void:

@@ -10,6 +10,8 @@ const TELLING: Dictionary[StringName, float] = {
 	&"note_walking": 0.5, &"note_seven": 6.1, &"still_alive": 10.7, &"day_twelve": 16.3,
 }
 const OVER: float = 32.0
+## How long it is not quiet in the yard once its step has begun, s.
+const FIGHTS: Array[float] = [0.0, 6.0, 10.0, 14.0, 20.0, 30.0]
 
 var _note: NoteTag
 var _now: float = 0.0
@@ -105,7 +107,7 @@ func test_read_early_it_waits_for_pask_and_is_then_printed_in_full() -> void:
 
 ## Every way it is read, the reader sees it soon.
 func test_read_with_nothing_else_to_print_it_comes_soon() -> void:
-	for step: StringName in [&"house", &"marks", &"wind"]:
+	for step: StringName in [&"house", &"wind"]:
 		_begin(step)
 		_read()
 		for tick: int in roundi(2.0 / TICK):
@@ -121,3 +123,52 @@ func test_read_again_while_it_is_coming_it_comes_once() -> void:
 		_tick()
 	assert_eq(_order, [&"note_walking", &"note_seven"] as Array[StringName])
 	assert_almost_eq(_shown[&"note_walking"], _hold_of(&"note_walking"), 0.3)
+
+
+## The chapter's own steps and lines, played from the yard on by somebody who
+## walks or runs and fights on the way: wherever Pask is with her lines as the
+## note is read, it is told once.
+func test_read_in_its_time_it_is_told_once_and_nothing_is_cut_short() -> void:
+	for fight: float in FIGHTS:
+		for way: AcrePlaythrough.Way in [AcrePlaythrough.Way.STRAIGHT, AcrePlaythrough.Way.HASTY]:
+			_play_from_the_yard(way, fight)
+			var what: String = "way %d, %.0f s of fighting" % [way, fight]
+			var told: Array[StringName] = [&"coats_gone", &"one_of_them"]
+			told.append_array(TELLING.keys())
+			assert_eq(_order, told, what)
+			for line: StringName in told:
+				assert_gte(_shown.get(line, 0.0), _hold_of(line) - 2.0 * TICK, "%s: %s" % [what, line])
+
+
+## A friend reads it as the coat is looked at: the copy that was still to come
+## would only be in the way.
+func test_a_copy_not_yet_begun_is_given_up_as_the_marks_are_found() -> void:
+	_begin(&"tile_yard")
+	_read()
+	_tick()
+	Story.change({&"step": &"marks"})
+	for tick: int in roundi(5.0 / TICK):
+		_tick()
+	assert_eq(_order, [] as Array[StringName])
+
+
+func _play_from_the_yard(way: AcrePlaythrough.Way, fight: float) -> void:
+	var play: AcrePlaythrough = AcrePlaythrough.new()
+	play.way = way
+	play.play_to(&"tile_yard")
+	var began: float = play.now
+	var said: int = play.lines_said.size()
+	_begin(&"tile_yard")
+	while play.now < began + 120.0 and play.state.flag(&"step") != &"wind":
+		play.is_restless = play.now <= began + fight
+		play.tick()
+		if play.state.flag(&"step") != Story.state.flag(&"step"):
+			Story.change({&"step": play.state.flag(&"step")})
+		_now = play.now - TICK
+		_set_clock()
+		while play.lines_said.size() > said:
+			Story.play_line(play.lines_said[said], _now)
+			said += 1
+		if play.state.flag(&"note.tag") != Story.state.flag(&"note.tag"):
+			_read()
+		_tick()

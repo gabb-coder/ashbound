@@ -3,6 +3,8 @@ extends AcrePlayCase
 ## missed, however the crew goes about it. Falling, parting and losing the
 ## host: test_story_play_acre_troubles.gd.
 
+## Pask's answer about the coat is due so long after the marks are found, s.
+const ANSWER_DUE: float = 6.0
 const RAISE_HIM: String = "This one is silent. Stand him up."
 
 
@@ -56,17 +58,16 @@ func test_the_coat_seen_before_the_hooks_still_has_its_question_and_its_answer()
 	assert_gte(play.line_times[&"one_of_them"] - play.line_times[&"coats_gone"], 5.0 + 12.0)
 
 
-## With the note read long ago the marks end with her answer, or without it.
-func test_the_marks_wait_for_the_answer_but_not_for_ever() -> void:
+## With the note read, the marks end as soon as Pask's answer about the coat is
+## due, so that it comes ahead of the note; whether there is quiet for it or not.
+func test_the_marks_end_with_the_note_and_the_answer_still_goes_first() -> void:
 	var play: AcrePlaythrough = _play(AcrePlaythrough.Way.NOTE_FIRST)
-	play.play_to(&"note")
-	assert_eq(play.lines_said.back(), &"one_of_them")
-	assert_almost_eq(play.step_times[&"note"], play.line_times[&"one_of_them"], 0.3)
-	play = _play(AcrePlaythrough.Way.NOTE_FIRST)
 	play.play_to(&"marks")
 	play.is_restless = true
 	assert_true(play.play_to(&"note", 31.0), "though it is never quiet")
-	assert_almost_eq(play.step_times[&"note"] - play.step_times[&"marks"], 30.0, 0.2)
+	assert_almost_eq(play.step_times[&"note"] - play.step_times[&"marks"], ANSWER_DUE, 0.2)
+	play.play_for(20.0)
+	assert_eq(play.lines_said.back(), &"coats_gone")
 	play.is_restless = false
 	_assert_ends(play, "after a long fight")
 	assert_eq(play.lines_said, LINES)

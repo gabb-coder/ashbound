@@ -160,7 +160,7 @@ func _is_quiet() -> bool:
 
 func _take_up_lines(values: Dictionary, now: float) -> void:
 	for cued: StoryCuedLine in StepRunner.lines_for(_settings.chapter, values):
-		_lines.add(cued.line, now + cued.delay, cued.only_in)
+		_lines.add(cued.line, now + StepRunner.wait_of(_settings.chapter, values, cued), cued.only_in)
 
 
 func _call_packs(cue_id: StringName) -> void:

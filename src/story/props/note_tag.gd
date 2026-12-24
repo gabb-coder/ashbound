@@ -7,8 +7,10 @@ extends Node3D
 ## led the crew here the story prints it for everybody, with what Pask makes of
 ## it. In that step it cannot be read: the printer is busy with it.
 ##
-## Until the story prints it, and afterwards, it is printed for the reader
-## alone, on their own peer, and nobody else hears of it. That never takes the
+## Before the crew follows the marks to it, and after the story has printed it,
+## it is printed for the reader alone, on their own peer, and nobody else hears
+## of it. Read in the step of the marks it is left to the story, whose lines
+## for it come next (LEADING_STEP). A reader's own copy never takes the
 ## place of a line of the story's: it waits until the strip has been empty for
 ## a while, and is given up when the story goes on speaking in the middle of it
 ## or prints the note itself.
@@ -19,6 +21,8 @@ const UNREAD: StringName = &"unread"
 const HOLD: StringName = &"read.tag"
 ## The step in which the story prints it.
 const TELLING_STEP: StringName = &"note"
+## The step that leads to it, and is over as soon as it is read.
+const LEADING_STEP: StringName = &"marks"
 ## What it says, as the printer has it, in order.
 const LINES: Array[StringName] = [&"note_walking", &"note_seven"]
 const NOTHING: int = -1
@@ -72,6 +76,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _next_line == 0 and _is_left_to_the_story():
+		_next_line = NOTHING
 	if _next_line != NOTHING and NetManager.session_time() >= _due_at:
 		_print_alone()
 	_age += delta
@@ -99,9 +105,13 @@ func _on_read(peer_ids: PackedInt32Array) -> void:
 	if Story.is_host() and Story.state.flag(KEY) == UNREAD:
 		Story.change({KEY: READ})
 	# Read again while it is still coming, it comes once.
-	if _next_line == NOTHING and peer_ids.has(NetManager.local_player_id()):
+	if _next_line == NOTHING and not _is_left_to_the_story() and peer_ids.has(NetManager.local_player_id()):
 		_next_line = 0
 		_due_at = maxf(NetManager.session_time(), _free_at) + story_first
+
+
+func _is_left_to_the_story() -> bool:
+	return Story.state.flag(StoryState.STEP) in [LEADING_STEP, TELLING_STEP]
 
 
 ## The next line on the reader's own strip.

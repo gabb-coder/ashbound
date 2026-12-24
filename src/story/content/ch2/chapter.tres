@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ChapterData" load_steps=126 format=3]
+[gd_resource type="Resource" script_class="ChapterData" load_steps=124 format=3]
 
 [ext_resource type="Script" path="res://src/story/chapter_data.gd" id="1_chapter_data"]
 [ext_resource type="Script" path="res://src/story/story_step.gd" id="2_story_step"]
@@ -261,25 +261,15 @@ script = ExtResource("4_story_condition")
 key = &"note.tag"
 value = &"read"
 
-[sub_resource type="Resource" id="If_answered"]
-script = ExtResource("4_story_condition")
-key = &"line.one_of_them"
-value = &"said"
-
-[sub_resource type="Resource" id="If_long_at_marks"]
+[sub_resource type="Resource" id="If_answer_is_due"]
 script = ExtResource("4_story_condition")
 kind = 5
-amount = 30.0
-
-[sub_resource type="Resource" id="If_answered_or_late"]
-script = ExtResource("4_story_condition")
-kind = 9
-parts = Array[Resource]([SubResource("If_answered"), SubResource("If_long_at_marks")])
+amount = 6.0
 
 [sub_resource type="Resource" id="If_marks_done"]
 script = ExtResource("4_story_condition")
 kind = 8
-parts = Array[Resource]([SubResource("If_note_read"), SubResource("If_answered_or_late")])
+parts = Array[Resource]([SubResource("If_note_read"), SubResource("If_answer_is_due")])
 
 [sub_resource type="Resource" id="If_in_tile_yard"]
 script = ExtResource("4_story_condition")
