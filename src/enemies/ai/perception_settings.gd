@@ -87,6 +87,10 @@ extends Resource
 ## Sound sets whose id starts with one of these are a threat: gunfire and
 ## rounds striking.
 @export var threat_prefixes: PackedStringArray = PackedStringArray(["rifle_fire", "impact_"])
+## Sound sets whose id starts with one of these it cannot leave alone: it
+## goes to them before any other sound and any hit, and digs at what gave them
+## off (DIG).
+@export var lure_prefixes: PackedStringArray = PackedStringArray()
 ## Sound sets with exactly these ids are a packmate calling.
 @export var call_ids: PackedStringArray = PackedStringArray(["ashmaw_howl"])
 ## A call made nearer than this to its own head is its own, and it does not

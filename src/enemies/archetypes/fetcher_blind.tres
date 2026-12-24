@@ -1,0 +1,293 @@
+[gd_resource type="Resource" script_class="MonsterArchetype" load_steps=30 format=3]
+
+[ext_resource type="Script" path="res://src/enemies/monster_archetype.gd" id="1_archetype"]
+[ext_resource type="Script" path="res://src/enemies/monster_attack.gd" id="2_attack"]
+[ext_resource type="Script" path="res://src/enemies/monster_pose_settings.gd" id="3_pose"]
+[ext_resource type="Script" path="res://src/enemies/ai/perception_settings.gd" id="4_perception"]
+[ext_resource type="Script" path="res://src/enemies/monster_sounds.gd" id="5_sounds"]
+[ext_resource type="Resource" path="res://src/audio/sets/ashmaw_step.tres" id="6_step"]
+[ext_resource type="Resource" path="res://src/audio/sets/ashmaw_step_hard.tres" id="7_step_hard"]
+[ext_resource type="Resource" path="res://src/audio/sets/ashmaw_breath.tres" id="8_breath"]
+[ext_resource type="Resource" path="res://src/audio/sets/ashmaw_huff.tres" id="9_huff"]
+[ext_resource type="Resource" path="res://src/audio/sets/ashmaw_howl.tres" id="10_howl"]
+[ext_resource type="Resource" path="res://src/audio/sets/ashmaw_hurt.tres" id="11_hurt"]
+[ext_resource type="Resource" path="res://src/audio/sets/ashmaw_death.tres" id="12_death"]
+[ext_resource type="Resource" path="res://src/audio/sets/ashmaw_skid.tres" id="13_skid"]
+[ext_resource type="Resource" path="res://src/audio/sets/ashmaw_sink.tres" id="14_sink"]
+[ext_resource type="Resource" path="res://src/audio/sets/ashmaw_inhale.tres" id="15_inhale"]
+[ext_resource type="Resource" path="res://src/audio/sets/ashmaw_hiss.tres" id="16_hiss"]
+[ext_resource type="Resource" path="res://src/audio/sets/ashmaw_lunge.tres" id="17_lunge"]
+[ext_resource type="Resource" path="res://src/audio/sets/ashmaw_snap.tres" id="18_snap"]
+[ext_resource type="Script" path="res://src/audio/sound_set.gd" id="19_set"]
+[ext_resource type="Script" path="res://src/audio/sound_layer.gd" id="20_layer"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/death_thud_01.wav" id="21_thud1"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/death_thud_02.wav" id="22_thud2"]
+[ext_resource type="AudioStream" path="res://assets/audio/ashmaw/death_thud_03.wav" id="23_thud3"]
+
+[sub_resource type="Resource" id="Pose_blind"]
+script = ExtResource("3_pose")
+throat_centre = Vector3(0, 0.7, -0.88)
+head_centre = Vector3(0, 0.95, -1.05)
+chest_centre = Vector3(0, 0.78, -0.4)
+belly_centre = Vector3(0, 0.66, 0.15)
+haunch_centre = Vector3(0, 0.66, 0.6)
+throat_radius = 0.16
+head_radius = 0.22
+chest_radius = 0.4
+belly_radius = 0.32
+haunch_radius = 0.34
+throat_inflated_radius = 0.24
+hold_ease_seconds = 0.15
+sniff_head_drop = 0.08
+notice_head_rise = 0.08
+howl_haunch_drop = 0.1
+howl_chest_rise = 0.05
+howl_head_rise = 0.25
+howl_head_back = 0.2
+howl_throat_radius = 0.22
+howl_throat_pulse = 0.02
+howl_pulse_rate = 6.0
+light_head_push = 0.1
+light_push_seconds = 0.15
+heavy_chest_drop = 0.25
+heavy_head_drop = 0.2
+yield_head_drop = 0.34
+yield_chest_drop = 0.08
+yield_ease_seconds = 0.6
+lying_head_drop = 0.66
+lying_chest_drop = 0.4
+lying_haunch_drop = 0.33
+
+[sub_resource type="Resource" id="Perception_blind"]
+script = ExtResource("4_perception")
+sight_range = 4.5
+near_sight_range = 4.5
+sight_half_angle = 180.0
+near_half_angle = 180.0
+focus_half_angle = 180.0
+periphery_factor = 1.0
+sight_rate_hz = 10.0
+sight_gain = 2.0
+awareness_decay = 0.25
+suspicious_awareness = 0.35
+spotted_awareness = 1.0
+crouch_factor = 0.8
+downed_factor = 0.6
+sprint_factor = 1.2
+still_motion_factor = 0.8
+motion_full_speed = 4.0
+chest_height_stand = 1.1
+chest_height_crouch = 0.7
+chest_height_downed = 0.3
+hearing_scale = 1.8
+occluded_hearing_factor = 0.6
+hearing_rays_per_tick = 24
+coalesce_distance = 3.0
+coalesce_seconds = 0.25
+localization_error_fraction = 0.05
+localization_error_min = 1.0
+noise_ray_offset = 0.05
+threat_prefixes = PackedStringArray("rifle_fire", "impact_")
+call_ids = PackedStringArray("ashmaw_howl")
+ignore_prefixes = PackedStringArray("ashmaw_")
+lure_prefixes = PackedStringArray("impact_tin")
+threat_certainty = 0.8
+presence_certainty = 0.4
+call_certainty = 0.6
+memory_seconds = 8.0
+lost_sight_seconds = 1.5
+search_seconds = 10.0
+search_radius = 6.0
+search_points = 3
+hit_bearing_distance = 15.0
+hit_certainty = 0.5
+hit_awareness = 0.5
+hit_bearing_cone = 20.0
+
+[sub_resource type="Resource" id="Layer_settle"]
+script = ExtResource("20_layer")
+streams = Array[AudioStream]([ExtResource("21_thud1"), ExtResource("22_thud2"), ExtResource("23_thud3")])
+volume_db = -11.0
+volume_variation_db = 1.5
+pitch_variation_semitones = 1.0
+full_volume_distance = 1.5
+max_distance = 25.0
+
+[sub_resource type="Resource" id="Settle_blind"]
+script = ExtResource("19_set")
+id = &"ashmaw_settle"
+layers = Array[ExtResource("20_layer")]([SubResource("Layer_settle")])
+quietest_db = -10.0
+hearing_radius = 8.0
+
+[sub_resource type="Resource" id="Sounds_blind"]
+script = ExtResource("5_sounds")
+step = ExtResource("6_step")
+step_hard = ExtResource("7_step_hard")
+soft_surfaces = Array[StringName]([&"dirt"])
+step_quietest = 0.25
+step_loudest = 1.0
+breath = ExtResource("8_breath")
+breath_quietest = 0.3
+breath_loudest = 0.6
+skid = ExtResource("13_skid")
+huff = ExtResource("9_huff")
+search_huff_loudness = 0.6
+yield_huff_loudness = 0.45
+howl = ExtResource("10_howl")
+hurt = ExtResource("11_hurt")
+light_hurt_loudness = 0.6
+death = ExtResource("12_death")
+sink = ExtResource("14_sink")
+
+[sub_resource type="Resource" id="Attack_lunge"]
+script = ExtResource("2_attack")
+id = &"lunge"
+damage = 25.0
+min_range = 1.8
+max_range = 3.0
+abort_range = 3.4
+windup_seconds = 1.0
+commit_at = 0.55
+lead_seconds = 0.35
+travel_distance = 1.8
+travel_seconds = 0.45
+contact_at = 0.25
+bite_radius = 0.45
+bite_forward = 0.25
+recover_seconds = 0.9
+windup_chest_drop = 0.12
+windup_head_drop = 0.12
+windup_haunch_drop = 0.05
+windup_ease_seconds = 0.25
+windup_head_turn = 0.0
+inflates_throat = true
+inflate_from = 0.15
+strike_reach = 0.15
+rakes = false
+telegraph_sound = ExtResource("15_inhale")
+strike_sound = ExtResource("17_lunge")
+strike_loudness = 1.0
+contact_sound = ExtResource("18_snap")
+
+[sub_resource type="Resource" id="Attack_rake"]
+script = ExtResource("2_attack")
+id = &"rake"
+damage = 12.0
+min_range = 0.0
+max_range = 1.6
+abort_range = 2.0
+windup_seconds = 0.8
+commit_at = 0.4
+lead_seconds = 0.0
+travel_distance = 0.5
+travel_seconds = 0.25
+contact_at = 0.1
+bite_radius = 0.55
+bite_forward = 0.6
+recover_seconds = 0.6
+windup_chest_drop = 0.08
+windup_head_drop = 0.0
+windup_haunch_drop = 0.0
+windup_ease_seconds = 0.25
+windup_head_turn = 20.0
+inflates_throat = false
+inflate_from = 0.0
+strike_reach = 0.15
+rakes = true
+telegraph_sound = ExtResource("16_hiss")
+strike_sound = ExtResource("17_lunge")
+strike_loudness = 0.6
+contact_sound = ExtResource("18_snap")
+
+[resource]
+script = ExtResource("1_archetype")
+id = &"fetcher_blind"
+display_name = "ASHMAW"
+max_health = 180.0
+poise = 80.0
+poise_regen_delay = 1.0
+poise_regen_rate = 40.0
+zone_poise_scale = Dictionary[StringName, float]({
+&"body": 0.6,
+&"head": 1.0,
+&"throat": 2.0
+})
+light_stagger_zone = &"throat"
+light_stagger_seconds = 0.4
+heavy_stagger_seconds = 0.9
+heavy_stagger_slide = 0.4
+stagger_immunity_seconds = 2.0
+roam_speed = 1.0
+search_speed = 2.0
+investigate_speed = 3.0
+threat_speed = 4.5
+stalk_speed = 2.5
+run_speed = 6.5
+acceleration = 6.0
+braking = 9.0
+turn_rate_slow = 180.0
+turn_rate_fast = 110.0
+fast_turn_speed = 3.0
+max_side_slip = 35.0
+recover_turn_rate = 60.0
+windup_turn_rate = 180.0
+gravity = 9.81
+corner_advance = 0.6
+arrive_distance = 0.8
+slow_down_distance = 1.0
+repath_interval = 0.5
+repath_goal_move = 1.5
+roam_radius = 5.0
+roam_pause_min = 4.0
+roam_pause_max = 10.0
+follow_leader_min = 4.0
+follow_leader_max = 6.0
+leash_radius = 120.0
+pack_size = 3
+slot_radius = 3.5
+slot_angles = PackedFloat32Array(0, 75, -75, 180, 130, -130)
+min_slot_radius = 2.5
+front_cross_penalty = 4.0
+reslot_move = 1.5
+reslot_turn = 30.0
+reslot_interval = 0.5
+separation_distance = 2.4
+min_spacing = 1.8
+spacing_lead_seconds = 0.3
+separation_acceleration = 4.0
+stalk_radius = 4.5
+max_attackers_per_target = 2
+max_windups = 2
+windup_gap = 0.6
+attack_cooldown = 3.0
+token_timeout = 3.0
+token_max_distance = 5.0
+flank_angle = 60.0
+howl_seconds = 1.1
+howl_cooldown = 20.0
+yield_health_share = 0.5
+yield_health_share_alone = 0.65
+yield_speed = 1.1
+yield_rest_radius = 3.0
+lie_down_seconds = 1.6
+get_up_seconds = 1.2
+settle_sound = SubResource("Settle_blind")
+notice_seconds = 0.6
+perception = SubResource("Perception_blind")
+collapse_seconds = 0.8
+corpse_seconds = 20.0
+sink_seconds = 3.0
+sink_depth = 0.9
+victim_capsule_radius = 0.4
+strike_candidate_radius = 8.0
+head_pivot = Vector3(0, 0.85, -0.55)
+max_head_yaw = 60.0
+pose = SubResource("Pose_blind")
+sounds = SubResource("Sounds_blind")
+late_sound_tolerance = 0.25
+timed_sound_tolerance = 0.05
+strides_per_huff_search = 6
+strides_per_huff_yield = 5
+attacks = Array[ExtResource("2_attack")]([SubResource("Attack_lunge"), SubResource("Attack_rake")])
+called_off_recover_seconds = 0.3

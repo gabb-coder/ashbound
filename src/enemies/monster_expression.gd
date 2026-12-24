@@ -11,6 +11,9 @@ extends RefCounted
 ## Where the head and ears are heading, degrees (see MonsterFigureSettings).
 var head_pitch: float = 0.0
 var ears: float = 0.0
+## How far it holds its head aside to listen (MonsterFigureSettings.head_aside
+## and head_cock), 0 to 1.
+var aside: float = 1.0
 ## How far the jaw is open, degrees. In a strike it is exactly this: the
 ## teeth meet at the contact.
 var jaw: float = 0.0
@@ -56,6 +59,7 @@ func update(
 	ears = settings.ears_rest
 	jaw = settings.pant_jaw * exertion
 	jaw_is_exact = false
+	aside = 1.0
 	leap = 0.0
 	skid = 0.0
 	rake_lift = 0.0
@@ -82,12 +86,15 @@ func update(
 				head_pitch = settings.howl_head_pitch
 				jaw = settings.howl_jaw
 			ears = settings.ears_pinned
+			aside = 0.0
 			holds_breath = true
 		MonsterStateId.Id.HUNT, MonsterStateId.Id.RECOVER:
 			ears = settings.ears_pinned
 		MonsterStateId.Id.WINDUP:
+			aside = 0.0
 			_wind_up(settings, archetype.get_attack(aux), t)
 		MonsterStateId.Id.STRIKE:
+			aside = 0.0
 			_strike(settings, archetype.get_attack(aux), t)
 		MonsterStateId.Id.STAGGER:
 			ears = settings.ears_pinned
@@ -96,6 +103,7 @@ func update(
 			_yield(archetype, settings, aux, t)
 		MonsterStateId.Id.DEAD:
 			holds_breath = true
+			aside = 0.0
 			jaw = settings.windup_jaw
 			# Buckles slowly, then drops.
 			var share: float = clampf(t / maxf(archetype.collapse_seconds, 0.01), 0.0, 1.0)

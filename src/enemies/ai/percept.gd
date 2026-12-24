@@ -8,8 +8,9 @@ extends RefCounted
 ## What was sensed, in rising order of how much it matters: a monster
 ## attends to a spotted player before a threatening noise, that before the
 ## bearing of a hit, that before a packmate's call, and that before a sound
-## of someone about.
-enum Kind { NONE, PRESENCE, CALL, HIT, THREAT, SIGHT }
+## of someone about. What its kind cannot leave alone (LURE) comes before
+## everything but a player.
+enum Kind { NONE, PRESENCE, CALL, HIT, THREAT, LURE, SIGHT }
 
 ## How sure it is of a player it saw where it saw it.
 const SEEN_CERTAINTY: float = 1.0

@@ -29,6 +29,7 @@ var _side: float
 var _head_pitch: float = 0.0
 var _jaw: float = 0.0
 var _ears: float = 0.0
+var _aside: float = 0.0
 var _tail_swing: float = 0.0
 
 
@@ -105,6 +106,7 @@ func _express(delta: float) -> void:
 	var blend: float = 1.0 - exp(-_settings.expression_rate * delta)
 	_head_pitch = lerpf(_head_pitch, expression.head_pitch, blend)
 	_ears = lerpf(_ears, expression.ears, blend)
+	_aside = lerpf(_aside, expression.aside, blend)
 	_jaw = expression.jaw if expression.jaw_is_exact else lerpf(_jaw, expression.jaw, blend)
 
 
@@ -114,8 +116,13 @@ func _place_head(skeleton: Skeleton3D, frame: Transform3D, chest: Transform3D) -
 	var pivot: Vector3 = _archetype.head_pivot
 	var out: Vector3 = centres[MonsterPose.HEAD] - pivot
 	var turned: Basis = Basis(Vector3.UP, atan2(-out.x, -out.z))
+	var listening: Basis = (
+		Basis(Vector3.UP, _side * deg_to_rad(_settings.head_aside) * _aside)
+		* Basis(Vector3.BACK, _side * deg_to_rad(_settings.head_cock) * _aside)
+	)
 	var head: Transform3D = frame * Transform3D(
-		turned * Basis(Vector3.RIGHT, deg_to_rad(_head_pitch)), centres[MonsterPose.HEAD]
+		turned * listening * Basis(Vector3.RIGHT, deg_to_rad(_head_pitch)),
+		centres[MonsterPose.HEAD]
 	)
 	var lying: float = minf(head.origin.y, _settings.fallen_head_height)
 	head.origin.y = lerpf(head.origin.y, lying, expression.fall)

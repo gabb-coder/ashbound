@@ -78,7 +78,7 @@ func _look_at_place(place: SlopeGround.Place, bumpy: bool) -> void:
 
 ## The world moved to `place`, with its ground there.
 func _settle_at(place: SlopeGround.Place) -> void:
-	WorldOrigin.update_origin(place.at)
+	WorldOrigin.update_origin(WorldOrigin.to_local(place.at))
 	GameState.set_player_position(NetManager.local_player_id(), place.at)
 	_manager.require(place.at)
 	while not _manager.is_ready_round(place.at):
