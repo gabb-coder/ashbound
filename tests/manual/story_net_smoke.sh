@@ -11,11 +11,12 @@
 #   LAG=120 JITTER=40 LOSS=10 tests/manual/story_net_smoke.sh
 #
 # It goes by the clock, and gives each peer some four seconds to load. PACE
-# (whole, 1 by default) makes each second last so many, on a busy machine:
-#   PACE=3 tests/manual/story_net_smoke.sh
+# (whole) makes each of these seconds last so many: 3 by default, for the
+# level of both chapters can take seven seconds. More on a busy machine:
+#   PACE=5 tests/manual/story_net_smoke.sh
 set -u
 
-PACE="${PACE:-1}"
+PACE="${PACE:-3}"
 GODOT="${GODOT:-godot}"
 PORT="${PORT:-47824}"
 OTHER_PORT="${OTHER_PORT:-47825}"
