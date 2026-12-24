@@ -99,6 +99,25 @@ func test_the_howl_comes_from_its_place_and_only_as_it_happens() -> void:
 	assert_has(_heard, &"howl_far")
 
 
+## The long way from the fifth man to the ledge begins with another, nearer.
+func test_a_nearer_howl_comes_at_the_fifth_man_and_only_as_it_happens() -> void:
+	var howl: CueSound = _parts.get_node("NearerHowl")
+	var five: Vector3 = _places.at[&"man.five"]
+	var here: Vector3 = howl.global_position
+	assert_lt(here.distance_to(five), _places.at[&"far_howl"].distance_to(five) - 100.0)
+	assert_gt(here.distance_to(five), 150.0, "and still far off")
+	assert_almost_eq(here.y, ChunkManager.active.ground_height(here), 0.1)
+	Story.change({
+		&"cue.at_five.at": NetManager.session_time() - LONG_AGO, &"cue.at_five": &"fired",
+	})
+	assert_does_not_have(_heard, &"howl_far", "told of it late")
+	Story.change({&"cue.at_five": &"ready"})
+	Story.change({&"cue.at_five.at": NetManager.session_time(), &"cue.at_five": &"fired"})
+	assert_eq(_heard.count(&"howl_far"), 1)
+	Story.change({&"step": &"house"})
+	assert_eq(_heard.count(&"howl_far"), 1, "once")
+
+
 func test_marks_lead_up_to_whoever_wakes_from_where_they_fell() -> void:
 	_die_and_wake(FRIEND, _places.at[&"yard"])
 	assert_eq(_marks().size(), 1)
