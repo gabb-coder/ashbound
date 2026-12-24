@@ -61,6 +61,8 @@ var quarry: int = 0
 ## How long it is to dig at what it is looking into, s (DigSettings); 0 when
 ## that is nothing it digs at.
 var digs_for: float = 0.0
+## Until when it heeds nothing from beyond the ground it can walk, now().
+var shuns_until: float = -INF
 ## Its den (else where it first thought), and where it lies down when it is
 ## beaten (INF: somewhere round home), canonical; INF until it thinks.
 var home: Vector3 = Vector3.INF

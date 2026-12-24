@@ -105,6 +105,13 @@ extends Resource
 @export var follow_leader_max: float = 6.0
 ## It never goes further than this from its den, m.
 @export var leash_radius: float = 120.0
+## Called to a point further than off_map_margin beyond the ground it can walk,
+## m, it waits at the edge for off_map_seconds, then runs home, and for
+## off_map_shuns seconds after that heeds nothing more from out there. With 0
+## off_map_seconds it never does: it searches along the edge.
+@export var off_map_seconds: float = 0.0
+@export var off_map_margin: float = 4.0
+@export var off_map_shuns: float = 30.0
 
 @export_group("Pack")
 ## How many to a den.

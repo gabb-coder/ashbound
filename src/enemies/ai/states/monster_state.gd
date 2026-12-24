@@ -54,7 +54,21 @@ func _can_reach(point: Vector3, brain: MonsterBrain) -> bool:
 
 ## What to look into (Leads.lead), seen after `since` on Perception's clock.
 func _lead(brain: MonsterBrain, since: float) -> Percept:
-	return Leads.lead(brain.percepts, brain.perception.memory, since)
+	if brain.now() >= brain.shuns_until:
+		return Leads.lead(brain.percepts, brain.perception.memory, since)
+	var within: Array[Percept] = brain.percepts.filter(
+		func(percept: Percept) -> bool: return not _is_off_map(brain, percept.position)
+	)
+	return Leads.lead(within, brain.perception.memory, since)
+
+
+## Whether `point` is too far beyond the ground it can walk to be worth
+## waiting for (MonsterArchetype.off_map_seconds); never for most kinds.
+func _is_off_map(brain: MonsterBrain, point: Vector3) -> bool:
+	var archetype: MonsterArchetype = brain.archetype
+	return archetype.off_map_seconds > 0.0 and not brain.steering.can_reach(
+		point, archetype.off_map_margin
+	)
 
 
 ## It has spotted `peer`: it howls first (HOWL) unless its pack has within
