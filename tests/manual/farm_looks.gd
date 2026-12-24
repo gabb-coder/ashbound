@@ -21,6 +21,11 @@ const VIEWS: Array[Array] = [
 	["yard", Vector3(-15.5, EYE, -0.5), Vector3(9, 1.0, -9), 0.0],
 	["house_door", Vector3(10.5, EYE, -18), Vector3(10.5, 1.2, -11), 0.0],
 	["kitchen", Vector3(9.4, EYE + 0.12, -5.6), Vector3(16, 1.3, -8.2), 0.0],
+	["west_door", Vector3(2.5, EYE, -8.5), Vector3(8.5, 1.6, -6.0), 0.0],
+	["byre", Vector3(-1, EYE, -7), Vector3(-5, 1.1, -15), 0.0],
+	["stalls", Vector3(1.5, EYE, -16.2), Vector3(-7.5, 0.7, -18.4), 0.0],
+	["door_leaf", Vector3(11.5, EYE + 0.12, -8.6), Vector3(9.0, 1.1, -10.8), 0.0],
+	["from_the_door", Vector3(8.9, EYE + 0.12, -6.0), Vector3(-10, 0.4, -6.0), 0.0],
 	["gate", Vector3(-4, EYE, 14), Vector3(-4, 1.0, 0), 0.0],
 	["hooks", Vector3(13.2, EYE, -7.0), Vector3(16, 1.15, -7.9), 0.0],
 	["hearth", Vector3(13.6, EYE, -10.4), Vector3(12.0, 0.95, -5.0), 0.0],
@@ -37,7 +42,7 @@ const FROM_MEN: Array[Array] = [
 	["man_three", &"man.three", 0.0], ["man_three_close", &"man.three", 14.0],
 	["man_five", &"man.five", 0.0], ["ledge", &"man.ledge", 0.0],
 ]
-const SPOTS: Array[Vector2] = [Vector2(-9.5, -7.5), Vector2(-3, -12), Vector2(-3, -1)]
+const SPOTS: Array[Vector2] = [Vector2(-15.5, -12.5), Vector2(-3, -12), Vector2(-11.5, 7.5)]
 const COLOURS: Dictionary[StringName, Color] = {
 	&"stone": Color(0.4, 0.39, 0.37), &"wood": Color(0.36, 0.26, 0.17),
 	&"tile": Color(0.38, 0.2, 0.15), &"tin": Color(0.45, 0.5, 0.54),

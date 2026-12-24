@@ -35,6 +35,16 @@ func box(path: String) -> AABB:
 	return AABB(middle - size(path) * 0.5, size(path))
 
 
+## The room taken up together by all solids of one body whose names begin
+## with `prefix` (`House/Walls`, `Hearth`).
+func around(body: String, prefix: String) -> AABB:
+	var room: AABB = AABB()
+	for path: String in names(body):
+		if path.get_file().begins_with(prefix):
+			room = room.merge(box(path)) if room.has_volume() else box(path)
+	return room
+
+
 ## The names of all solids of one body (`Yard/Walls`).
 func names(body: String) -> PackedStringArray:
 	var found: PackedStringArray = PackedStringArray()
