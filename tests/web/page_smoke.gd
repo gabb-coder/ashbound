@@ -33,9 +33,16 @@ var _heard: int = 0
 var _heard_at: int = 0
 var _longest_silence: int = 0
 
-@onready var _menu: LobbyMenu = $Main/LobbyMenu
-@onready var _players: PlayerSpawner = $Main/Players
-@onready var _drone: Damageable = $Main/Sandbox/DummyNear/Damageable
+## Looked up each time: a chapter, or free roam again, puts a new Main there.
+var _menu: LobbyMenu:
+	get:
+		return $Main/LobbyMenu
+var _players: PlayerSpawner:
+	get:
+		return $Main/Players
+var _drone: Damageable:
+	get:
+		return $Main/Sandbox/DummyNear/Damageable
 
 
 func _ready() -> void:
@@ -82,6 +89,8 @@ func _on_command(arguments: Array) -> void:
 			var field: LineEdit = _menu.get_node("%RoomCode")
 			field.text = value
 			field.text_changed.emit(value)
+		"open_menu":
+			_menu.set_open(true)
 		"close_menu":
 			_menu.set_open(false)
 		"hold":
@@ -120,8 +129,8 @@ func _tell(event: String) -> void:
 
 
 ## `players` holds the canonical x and z of each player by peer id, as this
-## page draws them, and `monsters` how many monsters it has. `frames`,
-## `ticks` and `heard` count from the start, `now` is in ms.
+## page draws them, and `monsters` how many monsters it has. `chapter` is ""
+## in free roam. `frames`, `ticks` and `heard` count from the start, `now` is in ms.
 func _state() -> Dictionary:
 	var rooms: RoomService = NetManager.rooms
 	var players: Dictionary = {}
@@ -142,6 +151,8 @@ func _state() -> Dictionary:
 		"online": NetManager.is_online(),
 		"id": NetManager.local_peer_id(),
 		"seed": GameState.world_seed,
+		"chapter": Story.state.flag(StoryState.CHAPTER),
+		"step": Story.state.flag(StoryState.STEP),
 		"players": players,
 		"monsters": Combat.enemies.get_monsters().size(),
 		"drone_health": _drone.health,
