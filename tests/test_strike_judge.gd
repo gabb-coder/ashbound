@@ -8,6 +8,8 @@ extends StrikeCase
 
 const SOON: float = 0.1
 const LATER: float = 0.3
+## How thick the farmhouse's walls are, m.
+const HOUSE_WALL: float = 0.45
 
 
 func test_a_client_standing_still_is_hit_once_its_report_reaches_its_view() -> void:
@@ -96,6 +98,17 @@ func test_a_wall_between_the_head_and_the_victim_blocks_the_bite() -> void:
 	add_player(NetManager.HOST_PEER_ID, IN_REACH)
 	bite()
 	assert_eq(bitten(), [] as Array[int])
+
+
+## Its head reaches a metre past its body: nose to a wall it is through it.
+func test_a_head_that_is_through_a_wall_bites_nobody_behind_it() -> void:
+	add_player(NetManager.HOST_PEER_ID, IN_REACH)
+	bite()
+	assert_eq(bitten().size(), 1, "with no wall there")
+	add_wall(STAND_AT + Vector3(0.0, 1.25, -0.85), Vector3(4.0, 2.5, HOUSE_WALL))
+	await wait_physics_frames(2)
+	bite()
+	assert_eq(bitten().size(), 1, "with its trunk on one side of it and its head in it")
 
 
 func test_players_down_or_protected_are_not_bitten() -> void:

@@ -121,7 +121,7 @@ static func _place(
 	var ahead: Wall = _wall_towards(
 		steering, settings, ground, -wall.out, settings.stand_off + settings.ground_slack * 2.0
 	)
-	var same: bool = ahead != null and ahead.out.dot(wall.out) > 0.95
+	var same: bool = ahead != null and ahead.out.dot(wall.out) > settings.same_facing
 	return ground if same else Vector3.INF
 
 
@@ -130,7 +130,7 @@ static func _is_taken(brain: MonsterBrain, settings: DigSettings, stand: Vector3
 	for other: Monster in brain.packmates():
 		if other == brain.monster or other.state != MonsterStateId.Id.DIG:
 			continue
-		if _off(_stand_of(other), stand) < settings.spacing * 0.9:
+		if _off(_stand_of(other), stand) < settings.spacing * settings.taken_share:
 			return true
 	return false
 

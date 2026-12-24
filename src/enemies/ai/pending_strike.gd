@@ -38,6 +38,8 @@ var bite_radius: float = 0.0
 var head: Vector3 = Vector3.ZERO
 ## Where the monster stood at the contact: where the blow comes from.
 var source: Vector3 = Vector3.ZERO
+## The middle of its trunk then, that carries the head.
+var trunk: Vector3 = Vector3.ZERO
 ## A victim's capsule radius, m.
 var capsule_radius: float = 0.0
 ## The world whose WORLD layer can block the bite.

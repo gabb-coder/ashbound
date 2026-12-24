@@ -92,6 +92,20 @@ func test_a_wall_hides_a_player_at_two_rays_a_look() -> void:
 	assert_eq(perception.rays_cast() - rays, 2 * (perception.sight.looks - looks), "chest, eyes")
 
 
+## Its head reaches a metre past its body: nose to a wall it is through it.
+func test_a_head_that_is_through_a_wall_sees_nobody_behind_it() -> void:
+	var monster: Monster = _monster()
+	var perception: Perception = _perception(monster)
+	await wait_physics_frames(SETTLE_FRAMES)
+	var trunk: Vector3 = monster.get_world_position()
+	var head: Vector3 = WorldOrigin.to_world(perception.head_position())
+	var in_it: Vector3 = Vector3(trunk.lerp(head, 0.8).x, trunk.y + 1.0, trunk.lerp(head, 0.8).z)
+	_wall(in_it, Vector3(0.45, 2.0, 0.45))
+	_player(OTHER, _feet_for(perception, 3.0, 0.0))
+	await wait_physics_frames(_ticks(0.5))
+	assert_null(perception.memory_of(OTHER))
+
+
 func test_a_low_wall_hides_the_chest_but_not_the_eyes() -> void:
 	var perception: Perception = _perception(_monster())
 	await wait_physics_frames(SETTLE_FRAMES)
@@ -106,10 +120,11 @@ func test_a_low_wall_hides_the_chest_but_not_the_eyes() -> void:
 	var looks: int = perception.sight.looks
 	await wait_physics_frames(_ticks(0.3))
 	assert_gt(_awareness(perception, OTHER), 0.0, "seen by its eyes")
-	assert_eq(perception.rays_cast() - rays, 2 * (perception.sight.looks - looks))
+	assert_eq(perception.rays_cast() - rays, 3 * (perception.sight.looks - looks))
 
 
-func test_a_player_in_the_open_costs_one_ray_a_look() -> void:
+## One to the player, and one that its head is on its own side of the walls.
+func test_a_player_in_the_open_costs_two_rays_a_look() -> void:
 	var perception: Perception = _perception(_monster())
 	await wait_physics_frames(SETTLE_FRAMES)
 	_player(OTHER, _feet_for(perception, 10.0, 0.0))
@@ -118,7 +133,7 @@ func test_a_player_in_the_open_costs_one_ray_a_look() -> void:
 	var looks: int = perception.sight.looks
 	await wait_physics_frames(_ticks(0.3))
 	assert_gt(perception.sight.looks, looks)
-	assert_eq(perception.rays_cast() - rays, perception.sight.looks - looks)
+	assert_eq(perception.rays_cast() - rays, 2 * (perception.sight.looks - looks))
 
 
 func test_players_out_of_range_or_out_of_the_cone_cost_no_ray() -> void:
@@ -135,7 +150,7 @@ func test_players_out_of_range_or_out_of_the_cone_cost_no_ray() -> void:
 	assert_null(perception.memory_of(OTHER), "beyond 28 m")
 	assert_null(perception.memory_of(THIRD), "outside the cone")
 	assert_gt(_awareness(perception, near.get_multiplayer_authority()), 0.0, "near cone")
-	assert_eq(perception.rays_cast() - rays, perception.sight.looks - looks, "only the near one")
+	assert_eq(perception.rays_cast() - rays, 2 * (perception.sight.looks - looks), "only the near one")
 
 
 func test_dead_players_are_not_looked_at_and_are_forgotten() -> void:

@@ -204,6 +204,9 @@ extends Resource
 @export var victim_capsule_radius: float = 0.4
 ## Only players whose feet are this close are judged against a bite, m.
 @export var strike_candidate_radius: float = 8.0
+## How high its trunk is over its root, m. A head that something solid parts
+## from it has gone through a wall: it neither sees nor bites from there.
+@export var trunk_height: float = 0.8
 ## The point the head and throat turn about, root-local, m.
 @export var head_pivot: Vector3 = Vector3(0.0, 0.85, -0.55)
 ## The furthest the head turns either way from straight ahead, degrees.

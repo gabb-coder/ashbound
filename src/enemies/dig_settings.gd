@@ -31,6 +31,11 @@ extends Resource
 @export var shoulder_room: float = 1.1
 ## It passes behind one at work this far from where that one stands, m.
 @export var pass_behind: float = 2.4
+## Another at work takes up this share of `spacing` to either side of it.
+@export_range(0.0, 1.0) var taken_share: float = 0.9
+## Two bits of wall whose faces turn no more than this from each other are the
+## same wall: the cosine of the angle between them.
+@export_range(0.0, 1.0) var same_facing: float = 0.95
 ## A place this far off ground it can walk is none, m.
 @export var ground_slack: float = 0.35
 ## It digs no further than this from its place, along the wall, m.
@@ -53,6 +58,15 @@ extends Resource
 @export var run_up: float = 0.7
 @export var settle_speed: float = 1.2
 @export var settle_seconds: float = 1.5
+## Stepping up, it slows as it gets near: sideways along the wall by so much
+## for each metre left, and straight at it by so much, (m/s)/m = 1/s.
+@export var aside_ease: float = 3.0
+@export var closing_ease: float = 4.0
+## It steps straight at the wall once it is turned this near square to it, and
+## digs once it is this near its distance and turned this near, m and rad.
+@export var closing_turn: float = 0.5
+@export var square_within: float = 0.05
+@export var square_turn: float = 0.1
 
 @export_group("Listening")
 ## When it stops it lifts its head and stands listening for this long, s, and
