@@ -16,8 +16,10 @@ const TRACK: Array[Vector2] = [
 	Vector2(38.0, 6.6), Vector2(34.0, 8.6), Vector2(27.0, 10.2), Vector2(19.0, 8.0), Vector2(12.0, 1.0), Vector2(7.6, -3.2),
 ]
 const AXLE: float = 1.36
-## The prints and ruts are drawn no further than this, m.
-const SEEN_TO: float = 90.0
+## The ruts and the gate are drawn no further than this, m, and the prints no
+## further than this from the middle of the marks they go beside.
+const SEEN_TO: float = 86.0
+const PRINTS_SEEN_TO: float = 41.0
 ## Banks of ash: foot of the wall from, to (x and z), how high and how far
 ## out, m; it lies to the left of the way from one to the other.
 const BANKS: Array[Array] = [
@@ -31,6 +33,11 @@ const BANKS: Array[Array] = [
 	[Vector2(-14.0, -19.52), Vector2(6.0, -19.52), 0.4, 1.4], [Vector2(5.5, -19.02), Vector2(-13.4, -19.02), 0.3, 0.7],
 	[Vector2(19.54, -4.96), Vector2(19.54, -11.0), 0.2, 0.6], [Vector2(-13.52, -15.0), Vector2(-13.52, -19.0), 0.28, 0.8],
 ]
+
+## Height over the ground at which nothing drifted lies on a bank any more,
+## and from which it is all drift, m: at its rim it is as coarse as the ground.
+const RIM_BARE: float = -0.03
+const RIM_COVERED: float = 0.07
 
 @export var ash: Material
 @export var timber: Material
@@ -54,6 +61,7 @@ func _ready() -> void:
 
 func _bank_ash() -> void:
 	var heap: FarmMesh = FarmMesh.new(61)
+	var lying: PackedFloat32Array = PackedFloat32Array()
 	for bank: Array in BANKS:
 		var from: Vector2 = bank[0]
 		var to: Vector2 = bank[1]
@@ -71,6 +79,8 @@ func _bank_ash() -> void:
 				full = 0.12
 			var high: float = bank[2] * full
 			var far: float = bank[3] * (0.75 + 0.4 * full)
+			# Its rim runs out unevenly, under the ground.
+			far *= 1.0 + 0.16 * sin(foot.x * 2.9 + foot.y * 3.7) + 0.09 * sin(foot.x * 7.3 - foot.y * 6.1)
 			var shape: Array[Vector2] = [Vector2(-0.05, high), Vector2(0.24, high * 0.72), Vector2(0.62, high * 0.2), Vector2(1.0, -0.03)]
 			for row: int in 4:
 				var at: Vector2 = foot + out * far * shape[row].x
@@ -78,6 +88,10 @@ func _bank_ash() -> void:
 		for row: PackedVector3Array in rows:
 			row.reverse()
 		heap.skin(rows)
+		for row: PackedVector3Array in rows:
+			for point: Vector3 in row:
+				lying.append(smoothstep(RIM_BARE, RIM_COVERED, point.y - floor_y))
+	heap.set_ash(lying)
 	heap.place(self, "Banks", ash)
 
 
@@ -145,7 +159,7 @@ func _press_prints() -> void:
 	var prints: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	prints.name = "Prints"
 	prints.multimesh = many
-	_lie(prints)
+	_lie(prints, PRINTS_SEEN_TO)
 
 
 func _pad(tool: SurfaceTool, middle: Vector2, size: Vector2, sides: int) -> void:
@@ -187,12 +201,12 @@ func _draw_ruts() -> void:
 	ruts.mesh = tool.commit()
 	_soft.cull_mode = BaseMaterial3D.CULL_DISABLED
 	ruts.mesh.surface_set_material(0, _soft)
-	_lie(ruts)
+	_lie(ruts, SEEN_TO)
 
 
-func _lie(figure: GeometryInstance3D) -> void:
+func _lie(figure: GeometryInstance3D, seen_to: float) -> void:
 	figure.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	figure.visibility_range_end = SEEN_TO
+	FarmMesh.end_at(figure, seen_to)
 	add_child(figure)
 
 
@@ -217,4 +231,4 @@ func _drop_gate() -> void:
 	wood.tint = Color(0.2, 0.11, 0.07)
 	for y: float in [0.1, 1.14]:
 		wood.board(Vector3(-1.32, y, 0.034), Vector3(-0.8, y, 0.034), 0.05, 0.008, Vector3.UP)
-	wood.place(self, "Gate", timber).visibility_range_end = SEEN_TO
+	FarmMesh.end_at(wood.place(self, "Gate", timber), SEEN_TO)

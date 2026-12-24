@@ -33,6 +33,8 @@ const PORCELAIN: Color = Color(0.86, 0.85, 0.8)
 @export var timber: Material
 @export var tile: Material
 @export var iron: Material
+## Hooks and hinges are drawn no further than this, m.
+@export var iron_seen_to: float = 86.0
 
 var _plan: FarmPlan
 var _wood: FarmMesh = FarmMesh.new(21)
@@ -50,7 +52,7 @@ func _ready() -> void:
 	_build_door()
 	_wood.place(self, "Timber", timber)
 	_tiles.place(self, "Tiles", tile, OUTSIDE)
-	_iron.place(self, "Iron", iron)
+	FarmMesh.end_at(_iron.place(self, "Iron", iron), iron_seen_to)
 
 
 func _lay_floor() -> void:

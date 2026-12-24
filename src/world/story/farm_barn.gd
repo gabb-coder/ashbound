@@ -13,6 +13,8 @@ const DOORS: Vector3 = Vector3(-1.4, 1.75, 3.35)
 const OVER: float = 0.22
 ## The loose sheet, across its waves and along them, m.
 const LOOSE: Vector2 = Vector2(0.9, 2.05)
+## Its hinges and straps are drawn no further than this, m.
+const IRON_SEEN_TO: float = 86.0
 
 @export var solids: Node3D
 @export var tin: Material
@@ -37,7 +39,7 @@ func _ready() -> void:
 	FarmWaterHouse.new(_plan, _tin, _wood, _iron).build()
 	_tin.place(self, "Tin", tin)
 	_wood.place(self, "Frame", timber)
-	_iron.place(self, "Iron", iron).visibility_range_end = 90.0
+	FarmMesh.end_at(_iron.place(self, "Iron", iron), IRON_SEEN_TO)
 	FarmSheets.hang(loose, -0.28, LOOSE, tin)
 
 

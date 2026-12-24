@@ -155,15 +155,18 @@ func _openings() -> void:
 	_out.box(Vector3(12.95, 2.43, north + 0.2), Vector3(1.6, 0.24, 0.44), Basis.IDENTITY, 0.01)
 	_out.box(Vector3(12.95, 1.265, north + 0.2), Vector3(1.4, 0.09, 0.54), Basis.IDENTITY, 0.006)
 	_out.gloss = 0.35
-	_door_stones()
 	_out.box(Vector3(9.5, 0.06, north + 0.22), Vector3(1.02, 0.135, 0.47), Basis.IDENTITY, 0.004)
 	_out.box(Vector3(8.2, 0.06, -6.0), Vector3(0.44, 0.135, 1.5), Basis.IDENTITY, 0.006)
+	_door_stones()
 	_out.gloss = 0.0
 	_out.tint = Color.WHITE
+
 
 ## A worn stone before each door, half as high as its threshold: over the
 ## two of them nobody is held up who does not take the door in the middle.
 func _door_stones() -> void:
+	# Swept by the wind and by feet: they are to be seen as stone.
+	_out.ash = 0.3
 	for path: String in _plan.names("House/Steps"):
 		var stone: AABB = _plan.box(path)
 		var middle: Vector3 = stone.get_center()
