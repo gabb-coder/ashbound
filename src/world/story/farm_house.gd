@@ -60,6 +60,9 @@ func _lay_floor() -> void:
 		var x: float = WEST_X
 		while x < EAST_X - 0.01:
 			var to: float = minf(x + _wood.rng.randf_range(2.2, 4.1), EAST_X)
+			# The boards of the two rooms meet under the partition.
+			if x < WALL_X + 0.05 and to > WALL_X - 0.8:
+				to = WALL_X + 0.05
 			var middle: float = (x + to) * 0.5
 			var is_burnt: bool = middle > WALL_X
 			_wood.tint = OILED * _wood.rng.randf_range(0.8, 1.05)
@@ -75,6 +78,14 @@ func _lay_floor() -> void:
 			x = to
 		z += BOARD
 	_wood.gloss = 0.0
+	# Dark between the boards.
+	_wood.ash = 0.0
+	_wood.burn = 1.0
+	_wood.box(
+		Vector3((WEST_X + EAST_X) * 0.5, FLOOR_Y - 0.03, RIDGE_Z),
+		Vector3(EAST_X - WEST_X, 0.01, ROOMS_Z.y - ROOMS_Z.x),
+	)
+	_wood.burn = 0.0
 
 
 ## Boards on end between posts, from the floor to under the roof.

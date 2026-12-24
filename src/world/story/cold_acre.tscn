@@ -16,6 +16,13 @@
 [ext_resource type="Material" path="res://src/world/story/materials/tile.tres" id="14_tile"]
 [ext_resource type="Material" path="res://src/world/story/materials/ware.tres" id="15_ware"]
 [ext_resource type="Material" path="res://src/world/story/materials/cloth.tres" id="16_cloth"]
+[ext_resource type="Script" path="res://src/world/story/farm_barn.gd" id="17_barn"]
+[ext_resource type="Script" path="res://src/world/story/farm_yard.gd" id="18_yard"]
+[ext_resource type="Material" path="res://src/world/story/materials/tin.tres" id="19_tin"]
+[ext_resource type="Material" path="res://src/world/story/materials/shards.tres" id="20_shards"]
+[ext_resource type="Script" path="res://src/world/story/farm_things.gd" id="21_things"]
+[ext_resource type="Script" path="res://src/world/story/farm_far.gd" id="22_far"]
+[ext_resource type="Material" path="res://src/world/story/materials/ash.tres" id="23_ash"]
 
 [node name="ColdAcre" type="Node3D"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -620, 14, -600)
@@ -54,7 +61,22 @@ enable_shadows = true
 reflection_mask = 524287
 ambient_mode = 2
 ambient_color = Color(1, 0.8, 0.62, 1)
-ambient_color_energy = 0.17
+ambient_color_energy = 0.2
+
+[node name="Barn" type="Node3D" parent="." node_paths=PackedStringArray("solids", "loose")]
+script = ExtResource("17_barn")
+solids = NodePath("../Solids")
+tin = ExtResource("19_tin")
+timber = ExtResource("13_timber")
+iron = ExtResource("15_ware")
+loose = NodePath("../LooseSheet/Sheet")
+
+[node name="Yard" type="Node3D" parent="." node_paths=PackedStringArray("solids")]
+script = ExtResource("18_yard")
+solids = NodePath("../Solids")
+shards = ExtResource("20_shards")
+tile = ExtResource("14_tile")
+timber = ExtResource("13_timber")
 
 [node name="Coat" parent="." instance=ExtResource("2_coat")]
 transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -12, 0.03, -6)
@@ -73,3 +95,17 @@ bang_sound = ExtResource("7_roof")
 sheet = NodePath("Sheet")
 
 [node name="Sheet" type="Node3D" parent="LooseSheet"]
+
+[node name="Things" type="Node3D" parent="."]
+script = ExtResource("21_things")
+ash = ExtResource("23_ash")
+timber = ExtResource("13_timber")
+iron = ExtResource("15_ware")
+
+[node name="Far" type="Node3D" parent="." node_paths=PackedStringArray("solids", "near")]
+script = ExtResource("22_far")
+solids = NodePath("../Solids")
+stone = ExtResource("9_stone")
+tile = ExtResource("14_tile")
+tin = ExtResource("19_tin")
+near = [NodePath("../Walls"), NodePath("../House"), NodePath("../Kitchen"), NodePath("../Barn"), NodePath("../Yard"), NodePath("../Coat"), NodePath("../LooseSheet"), NodePath("../Things")]

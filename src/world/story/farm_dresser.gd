@@ -63,12 +63,12 @@ func _fill_shelves() -> void:
 		_ware.turned(foot, [
 			Vector2(wide * 0.78, tall), Vector2(wide * 0.78, tall * 0.88), Vector2(wide, tall * 0.76), Vector2(wide, tall * 0.1),
 			Vector2(wide * 0.9, 0.0),
-		], 12)
+		], 8)
 		_ware.tint = FarmRoom.LINEN * 0.9
 		_ware.gloss = 0.0
 		_ware.turned(foot + Vector3.UP * (tall - 0.028), [
 			Vector2(0.001, 0.036), Vector2(wide * 0.6, 0.036), Vector2(wide * 0.84, 0.026), Vector2(wide * 0.84, 0.01), Vector2(wide * 1.02, -0.012),
-		], 12)
+		], 8)
 	_ware.gloss = 0.5
 	for index: int in 4:
 		var foot: Vector3 = Vector3(10.92 + index * 0.23, HEIGHTS[1] + 0.112, WALL_Z + 0.055)
@@ -76,7 +76,7 @@ func _fill_shelves() -> void:
 		_ware.tint = FarmKitchen.ENAMEL if index != 2 else FarmKitchen.RIM * 2.2
 		_ware.turned(Vector3.ZERO, [
 			Vector2(0.002, 0.0), Vector2(0.07, 0.0), Vector2(0.082, 0.008), Vector2(0.108, 0.014), Vector2(0.11, 0.01),
-		], 16, true)
+		], 12, true)
 	_ware.frame = Transform3D.IDENTITY
 
 
@@ -93,22 +93,22 @@ func _hang_curtains() -> void:
 	for side: float in [-1.0, 1.0]:
 		var outer: float = under.get_center().x + side * (under.size.x * 0.5 + 0.13)
 		var rows: Array[PackedVector3Array] = []
-		for step: int in 13:
-			var down: float = step / 12.0
+		for step: int in 9:
+			var down: float = step / 8.0
 			var y: float = lerpf(top + 0.015, low, down)
 			# Drawn in at the tie, loose again below it.
 			var gathered: float = exp(-pow((down - 0.62) / 0.16, 2.0))
 			var wide: float = lerpf(lerpf(0.42, 0.3, down), 0.09, gathered)
 			var row: PackedVector3Array = PackedVector3Array()
-			for column: int in 17:
-				var across: float = column / 16.0
+			for column: int in 13:
+				var across: float = column / 12.0
 				var fold: float = 0.02 * sin(across * 26.0 + down * 1.4) * lerpf(1.0, 0.6, gathered)
 				row.append(Vector3(outer - side * across * wide, y, z + fold + 0.006))
 			rows.append(row)
 		var tints: PackedColorArray = PackedColorArray()
-		for step: int in 13:
-			for column: int in 17:
-				var band: float = 0.72 if step in [10, 11] else 1.0
+		for step: int in 9:
+			for column: int in 13:
+				var band: float = 0.72 if step == 7 else 1.0
 				tints.append(Color(0.52 * band, 0.44 * band, 0.31 * band))
 		_cloth.skin(rows, true, tints)
 		_cloth.tint = Color(0.42, 0.2, 0.15)
@@ -140,7 +140,7 @@ func _stand_broom() -> void:
 	_ware.ash = 0.3
 	_ware.turned(bucket, [
 		Vector2(0.001, 0.27), Vector2(0.105, 0.27), Vector2(0.108, 0.262), Vector2(0.145, 0.02), Vector2(0.152, 0.015), Vector2(0.15, 0.0),
-	], 16)
+	], 11)
 
 
 ## Of rags sewn round and round, before the hearth.
@@ -156,8 +156,8 @@ func _lay_rug() -> void:
 		for edge: int in 2:
 			var size: float = maxf((band + edge) / float(bands.size()), 0.01)
 			var row: PackedVector3Array = PackedVector3Array()
-			for side: int in 25:
-				var angle: float = -TAU * side / 24.0
+			for side: int in 19:
+				var angle: float = -TAU * side / 18.0
 				var ripple: float = 0.004 * sin(angle * 3.0 + band) + 0.008 * (1.0 - absf(edge * 2.0 - 1.0))
 				var height: float = 0.012 if not (band == bands.size() - 1 and edge == 1) else -0.002
 				row.append(middle + Vector3(sin(angle) * 0.62 * size, height + ripple, cos(angle) * 0.4 * size))

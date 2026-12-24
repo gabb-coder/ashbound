@@ -19,4 +19,4 @@ shader_parameter/roughness_low = 0.62
 shader_parameter/normal_strength = 1.4
 shader_parameter/broad_tone = 0.3
 shader_parameter/specular_share = 0.35
-shader_parameter/shard_m = 0.13
+shader_parameter/shard_m = 0.1

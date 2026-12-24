@@ -12,7 +12,7 @@ const PARTITION_X: float = 16.08
 ## Faces are cut into pieces of about this, m, so that soot can fade over them.
 const PIECE: Vector2 = Vector2(0.6, 0.65)
 ## A wall top's stones: how long each is, m.
-const COPING: Vector2 = Vector2(0.17, 0.34)
+const COPING: Vector2 = Vector2(0.2, 0.42)
 const GROUND: float = 0.0
 const LIME: Color = Color(1.0, 0.97, 0.92)
 const SMOKED: Color = Color(0.72, 0.68, 0.64)
@@ -102,8 +102,9 @@ func _sides(wall: AABB, indoors: bool, by: FarmMesh = _out) -> void:
 func _face(by: FarmMesh, a: Vector3, b: Vector3, floor_y: float, is_room: bool) -> void:
 	by.ash = 0.0
 	var right: Vector3 = (b - a).normalized()
-	var columns: int = maxi(roundi(a.distance_to(b) / PIECE.x), 1)
-	var rows: int = maxi(roundi((a.y - floor_y) / PIECE.y), 1)
+	var piece: Vector2 = PIECE if by != _yard else PIECE * 4.0
+	var columns: int = maxi(roundi(a.distance_to(b) / piece.x), 1)
+	var rows: int = maxi(roundi((a.y - floor_y) / piece.y), 1)
 	for column: int in columns:
 		var left_top: Vector3 = a.lerp(b, float(column) / columns)
 		var right_top: Vector3 = a.lerp(b, float(column + 1) / columns)

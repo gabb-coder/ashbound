@@ -42,7 +42,7 @@ func _dress_table() -> void:
 	_ware.turned(jug, [
 		Vector2(0.05, 0.215), Vector2(0.045, 0.19), Vector2(0.07, 0.14), Vector2(0.082, 0.09), Vector2(0.07, 0.03),
 		Vector2(0.056, 0.0),
-	], 14)
+	], 10)
 	_ware.board(jug + Vector3(0.05, 0.19, 0.0), jug + Vector3(0.115, 0.165, 0.0), 0.022, 0.012, Vector3.BACK)
 	_ware.board(jug + Vector3(0.115, 0.168, 0.0), jug + Vector3(0.082, 0.085, 0.0), 0.022, 0.012, Vector3.BACK)
 	_cloth.tint = LINEN
@@ -62,13 +62,13 @@ func _lamp(foot: Vector3) -> void:
 	_ware.turned(foot, [
 		Vector2(0.018, 0.135), Vector2(0.03, 0.13), Vector2(0.03, 0.115), Vector2(0.062, 0.1), Vector2(0.068, 0.07),
 		Vector2(0.05, 0.04), Vector2(0.03, 0.03), Vector2(0.07, 0.012), Vector2(0.074, 0.0),
-	], 14)
+	], 10)
 	# Lamp black up the inside of the glass: drawn as smoked, not clear.
 	_ware.tint = Color(0.17, 0.165, 0.155)
 	_ware.gloss = 0.95
 	_ware.turned(foot, [
 		Vector2(0.021, 0.36), Vector2(0.023, 0.27), Vector2(0.042, 0.2), Vector2(0.036, 0.155), Vector2(0.027, 0.135),
-	], 14, true)
+	], 9, true)
 	_ware.gloss = 0.4
 
 
@@ -119,7 +119,7 @@ func _build_hearth() -> void:
 	_wood.tint = Color(0.5, 0.36, 0.22)
 	_wood.turned(basket, [
 		Vector2(0.25, 0.3), Vector2(0.262, 0.28), Vector2(0.24, 0.27), Vector2(0.22, 0.13), Vector2(0.19, 0.0),
-	], 12, true)
+	], 10, true)
 	for index: int in 7:
 		_wood.tint = Color(0.62, 0.5, 0.4) * _wood.rng.randf_range(0.8, 1.05)
 		var at: Vector3 = basket + Vector3(_wood.rng.randf_range(-0.12, 0.12), 0.1 + index * 0.035, -0.13 + 0.045 * index)
@@ -138,7 +138,7 @@ func _kettle(foot: Vector3) -> void:
 	_ware.turned(foot, [
 		Vector2(0.001, 0.185), Vector2(0.014, 0.18), Vector2(0.012, 0.165), Vector2(0.06, 0.155), Vector2(0.1, 0.11),
 		Vector2(0.108, 0.06), Vector2(0.09, 0.0), Vector2(0.001, 0.0),
-	], 14)
+	], 10)
 	_ware.board(foot + Vector3(-0.08, 0.06, 0.0), foot + Vector3(-0.17, 0.14, 0.0), 0.028, 0.026, Vector3.BACK)
 	for side: float in [-1.0, 1.0]:
 		_ware.board(foot + Vector3(side * 0.085, 0.12, 0.0), foot + Vector3(side * 0.07, 0.23, 0.0), 0.012, 0.012, Vector3.BACK)
@@ -175,9 +175,9 @@ func _build_mantel() -> void:
 		_ware.turned(Vector3(x + tin[0], y, front - 0.02), [
 			Vector2(0.001, tin[2]), Vector2(tin[1], tin[2]), Vector2(tin[1], tin[2] - 0.02), Vector2(tin[1] * 0.96, tin[2] - 0.022),
 			Vector2(tin[1] * 0.96, 0.0),
-		], 12)
+		], 8)
 	_ware.tint = TIN
-	_ware.turned(Vector3(x + 0.5, y, front - 0.03), [Vector2(0.014, 0.03), Vector2(0.016, 0.01), Vector2(0.06, 0.012), Vector2(0.06, 0.0)], 12)
+	_ware.turned(Vector3(x + 0.5, y, front - 0.03), [Vector2(0.014, 0.03), Vector2(0.016, 0.01), Vector2(0.06, 0.012), Vector2(0.06, 0.0)], 8)
 	_ware.tint = Color(0.62, 0.56, 0.42)
 	_ware.turned(Vector3(x + 0.5, y + 0.01, front - 0.03), [Vector2(0.001, 0.075), Vector2(0.008, 0.074), Vector2(0.011, 0.06), Vector2(0.012, 0.0)], 8)
 

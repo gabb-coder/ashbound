@@ -52,7 +52,7 @@ uniform float joint_m = 0.004;
 uniform float round_m = 0.05;
 /** Peak brightness change from stone to stone. */
 uniform float stone_tone = 0.3;
-uniform vec3 mortar_color = vec3(0.078, 0.071, 0.062);
+uniform vec3 mortar_color = vec3(0.15, 0.135, 0.115);
 /** Share of the wall still under limewash and plaster. */
 uniform float plaster : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 plaster_color = vec3(0.36, 0.33, 0.28);
@@ -67,7 +67,7 @@ group_uniforms rubble;
 /** Middling size of the broken pieces the ground is covered with, metres (0 = none). */
 uniform float shard_m = 0.0;
 /** What lies between them. */
-uniform vec3 crumb_color = vec3(0.09, 0.07, 0.058);
+uniform vec3 crumb_color = vec3(0.15, 0.132, 0.115);
 
 group_uniforms cloth;
 /** From thread to thread, metres (0 = not woven). */
@@ -212,18 +212,18 @@ void fragment() {
 	}
 
 	if (shard_m > 0.0) {
-		vec2 bend = vec2(grain(m * 4.0, 12), grain(m * 4.0, 13)) * 0.5;
+		vec2 bend = vec2(grain(m * 4.0, 12), grain(m * 4.0, 13)) * 0.7 + vec2(fine, speck) * 0.12;
 		vec2 field = crack_field(m, vec2(0.0), shard_m, bend);
-		float gap = 1.0 - smoothstep(0.03, 0.03 + (footprint * 2.0 + 0.004) / shard_m, field.x);
+		float gap = 1.0 - smoothstep(0.012, 0.03 + (footprint * 2.0 + 0.004) / shard_m, field.x);
 		// Some lie flat, some on edge, some have gone under.
-		float sunk = smoothstep(0.62, 0.7, fract(field.y * 7.3) * 0.7 + fine * 0.3);
+		float sunk = smoothstep(0.5, 0.62, fract(field.y * 7.3) * 0.55 + fine * 0.25 + broad * 0.2);
 		float tone = fract(field.y * 13.7);
-		albedo *= mix(0.62, 1.25, tone);
+		albedo *= mix(0.55, 1.2, tone);
 		relief += (vec2(fract(field.y * 5.1), fract(field.y * 9.7)) - 0.5) * 0.5 * detail;
 		float lost = max(gap * detail, sunk);
 		albedo = mix(albedo, crumb_color * (0.7 + 0.6 * speck), lost);
 		roughness = mix(roughness, 0.98, lost);
-		occlusion *= mix(1.0, 0.5, gap * detail);
+		occlusion *= mix(1.0, 0.75, gap * detail);
 	}
 
 	if (weave_m > 0.0) {

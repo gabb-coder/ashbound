@@ -124,7 +124,7 @@ func _lay_place(seat: Vector3) -> void:
 
 ## White enamel turned on a lathe, its rings `dark` in blue black.
 func _enamel(foot: Vector3, profile: PackedVector2Array, size: float, dark: Array[int]) -> void:
-	var sides: int = 16
+	var sides: int = 12
 	var rows: Array[PackedVector3Array] = []
 	var tints: PackedColorArray = PackedColorArray()
 	for ring: int in profile.size():

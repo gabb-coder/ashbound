@@ -79,7 +79,7 @@ func _build_bedding(wide: float, long: float, top: float, blanket: Color) -> voi
 ## Drawn tight over the bed from `from` to `to`, and tucked in at `low`.
 func _cover(half: float, from: float, to: float, top: float, low: float) -> void:
 	var rows: Array[PackedVector3Array] = []
-	var steps: int = maxi(ceili((to - from) / 0.16), 2)
+	var steps: int = maxi(ceili((to - from) / 0.3), 2)
 	for step: int in steps + 1:
 		var z: float = lerpf(from, to, float(step) / steps)
 		var sag: float = 0.012 * sin(z * 9.0) + 0.006 * sin(z * 23.0)

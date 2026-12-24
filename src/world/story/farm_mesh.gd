@@ -15,7 +15,6 @@ const PLANKS: int = 5
 const FACES: Array[Array] = [
 	[7, 3, 1, 5], [2, 6, 4, 0], [2, 3, 7, 6], [4, 5, 1, 0], [6, 7, 5, 4], [3, 2, 0, 1],
 ]
-const END_FACES: Array[int] = [2, 3]
 
 ## What is built next.
 var tint: Color = Color.WHITE
@@ -78,7 +77,7 @@ func block(corners: PackedVector3Array, burns: Vector2, uv: Vector2, skip: Array
 
 
 ## A box round `centre`; the grain runs along its own Y.
-func box(centre: Vector3, size: Vector3, turn: Basis = Basis.IDENTITY, loose: float = 0.0) -> void:
+func box(centre: Vector3, size: Vector3, turn: Basis = Basis.IDENTITY, loose: float = 0.0, skip: Array[int] = []) -> void:
 	var corners: PackedVector3Array = PackedVector3Array()
 	for index: int in 8:
 		var corner: Vector3 = Vector3(
@@ -86,7 +85,7 @@ func box(centre: Vector3, size: Vector3, turn: Basis = Basis.IDENTITY, loose: fl
 			size.z if index & 4 else -size.z,
 		) * 0.5
 		corners.append(centre + turn * corner + _shift(loose))
-	block(corners, Vector2(burn, burn), _anywhere())
+	block(corners, Vector2(burn, burn), _anywhere(), skip)
 
 
 ## A board or a beam from `from` to `to`, `width` across `side` and `depth`
@@ -114,9 +113,9 @@ func board(
 	block(corners, burns, uv, skip)
 
 
-## A rough stone.
+## A rough stone; what it lies on hides its lower side.
 func stone(centre: Vector3, size: Vector3, turn: float = 0.0, loose: float = 0.18) -> void:
-	box(centre, size, Basis(Vector3.UP, turn), minf(size.x, minf(size.y, size.z)) * loose)
+	box(centre, size, Basis(Vector3.UP, turn), minf(size.x, minf(size.y, size.z)) * loose, [3])
 
 
 ## A smooth skin over rows of points, seen from the side its rows and columns
@@ -176,6 +175,12 @@ func turned(foot: Vector3, profile: PackedVector2Array, sides: int, both_sides: 
 			row.append(foot + Vector3(sin(angle) * ring.x, ring.y, cos(angle) * ring.x))
 		rows.append(row)
 	skin(rows, both_sides)
+
+
+## Gives each corner built so far its own share of ash.
+func set_ash(shares: PackedFloat32Array) -> void:
+	for index: int in mini(shares.size(), _uv2s.size()):
+		_uv2s[index].x = shares[index]
 
 
 func triangle_count() -> int:
