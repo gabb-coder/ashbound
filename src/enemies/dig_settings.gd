@@ -18,11 +18,17 @@ extends Resource
 @export var wall_reach: float = 4.0
 @export var probe_height: float = 0.5
 @export var most_lean: float = 25.0
+## What rang more than this high up rang overhead: it then looks for its wall
+## up to this far from there towards itself, m.
+@export var overhead: float = 3.0
+@export var overhead_aside: float = 6.0
 ## It tries this many places to each side of the nearest one.
 @export var places_a_side: int = 4
 ## Where the wall is full it goes on round the corner, from this far behind
 ## the first one's face, m.
 @export var corner_depth: float = 1.0
+## It cannot get by nearer than this to another at work, m.
+@export var shoulder_room: float = 1.1
 ## A place this far off ground it can walk is none, m.
 @export var ground_slack: float = 0.35
 ## It digs no further than this from its place, along the wall, m.

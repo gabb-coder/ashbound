@@ -125,6 +125,16 @@ func test_it_listens_harder_when_it_has_just_stopped() -> void:
 	assert_eq(pack[0].state, Id.ROAM, "not at any other time")
 
 
+## Tin that rang high up: it digs at the wall on its own side.
+func test_what_rang_overhead_brings_it_to_the_nearest_side() -> void:
+	set_fast(true)
+	var monster: Monster = blind(BARN + Vector2(-9, 12))
+	await pass_time(0.3)
+	sound(&"impact_tin", 120.0, BARN + Vector2(HALF.x - 1.0, HALF.y), 4.5)
+	assert_true(await until(func() -> bool: return _digging([monster]) == 1, 15.0), "it digs")
+	assert_almost_eq(offset_of(monster).y, BARN.y + HALF.y + kind.dig.stand_off, 0.15)
+
+
 func test_shots_do_not_take_it_off_and_a_player_close_by_does() -> void:
 	var pack: Array[Monster] = [blind(BARN + Vector2(12, 0))]
 	await pass_time(0.3)

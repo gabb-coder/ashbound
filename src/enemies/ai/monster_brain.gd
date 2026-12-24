@@ -203,8 +203,9 @@ func begin_attack(attack_index: int, peer: int) -> bool:
 ## The first time it thinks: its den's coordinator, its home, its steering.
 func _start(container: MonsterPacks) -> void:
 	coordinator = container.minds.coordinator_for(monster.den_index)
-	home = container.home_of(monster)
-	bed = container.bed_of(monster.den_index)
+	var den: Node3D = container.get_den(monster.den_index)
+	home = WorldOrigin.to_world(den.global_position) if den != null else monster.get_world_position()
+	bed = DenPacks.bed_of(den)
 	steering = MonsterSteering.new(monster, settings, coordinator, container.baker, _state_look)
 	steering.home = home
 

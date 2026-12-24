@@ -109,7 +109,7 @@ static func _has_had_enough(brain: MonsterBrain) -> bool:
 	return brain.monster.damageable.health <= archetype.max_health * share
 
 
-## The ground it lies down on: its den's bed (MonsterPacks.bed_of), else its
+## The ground it lies down on: its den's bed (DenPacks.bed_of), else its
 ## own place round the den, or the den.
 func _bed_of(brain: MonsterBrain) -> Vector3:
 	if brain.bed.is_finite():

@@ -25,10 +25,9 @@ extends Node3D
 ##
 ## A place of the story away from the arena has one of its own (site_nav): it
 ## takes the ground baked for that place, keeps to its own archetype and dens
-## (den_group), and its monsters are one pack that comes and goes with it. It
-## is not the container EnemySync puts others under, so there can be any
-## number, and a client, whose copies all live under the scene's own, need not
-## have it at all.
+## (den_group), and its monsters are one pack that comes and goes with it.
+## EnemySync puts no others under it, so there can be any number, and a client,
+## whose copies all live under the scene's own, need not have it.
 ##
 ## A client never bakes or spawns: its monsters are the host's, copied. As a
 ## client's session starts its solo packs go (EnemySync frees them); once it
@@ -153,15 +152,10 @@ func get_dens() -> Array[Node3D]:
 	return _packs.dens()
 
 
-## Where `monster` lives, canonical: its den, else where it is now; and where
-## one of den `den_index` lies down when it is beaten: the den's child "Bed",
-## INF for a den without one.
-func home_of(monster: Monster) -> Vector3:
-	return _packs.home_of(monster)
-
-
-func bed_of(den_index: int) -> Vector3:
-	return _packs.bed_of(den_index)
+## Den `den_index`; null for none.
+func get_den(den_index: int) -> Node3D:
+	var dens: Array[Node3D] = get_dens()
+	return dens[den_index] if den_index >= 0 and den_index < dens.size() else null
 
 
 ## Host: the monsters of den `den_index`'s pack still here and alive.

@@ -182,6 +182,11 @@ func ground_point(point: Vector3) -> Vector3:
 	return _baker.closest_point(point)
 
 
+## Its way to `goal`, corner by corner; empty for none.
+func find_way(goal: Vector3) -> PackedVector3Array:
+	return _baker.find_path(_monster.get_world_position(), goal)
+
+
 ## Whether `point` is within `margin` m, across the ground, of ground it can
 ## walk inside its leash. With no ground baked it cannot tell: true.
 func can_reach(point: Vector3, margin: float) -> bool:

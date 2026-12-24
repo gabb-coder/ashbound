@@ -33,20 +33,10 @@ func dens() -> Array[Node3D]:
 	return found
 
 
-## Where `monster` lives, canonical (MonsterPacks.home_of).
-func home_of(monster: Monster) -> Vector3:
-	var all: Array[Node3D] = dens()
-	var den: int = monster.den_index
-	var at_den: bool = den >= 0 and den < all.size()
-	return WorldOrigin.to_world(all[den].global_position) if at_den else monster.get_world_position()
-
-
-## The bed of den `den_index`, canonical; INF for none (MonsterPacks.bed_of).
-func bed_of(den_index: int) -> Vector3:
-	var all: Array[Node3D] = dens()
-	if den_index < 0 or den_index >= all.size():
-		return Vector3.INF
-	var bed: Node3D = all[den_index].get_node_or_null(BED) as Node3D
+## Where one of `den` lies down when it is beaten, canonical: at the den's
+## child "Bed". INF for no den, or one without.
+static func bed_of(den: Node3D) -> Vector3:
+	var bed: Node3D = den.get_node_or_null(BED) as Node3D if den != null else null
 	return WorldOrigin.to_world(bed.global_position) if bed != null else Vector3.INF
 
 

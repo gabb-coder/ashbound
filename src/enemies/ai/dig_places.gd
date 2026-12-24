@@ -4,7 +4,10 @@ extends RefCounted
 ## upright WORLD surface nearest the ground beside it, and along it places
 ## DigSettings.spacing apart that have that wall in front of them and ground
 ## to stand on under them; and where that wall is full, round the corner at
-## either end of it. Points are canonical, directions across the ground.
+## either end of it. A place it could only get to through a packmate at work
+## is left for when there is no other. What rang overhead rang in the whole building: then it
+## is the wall on the animal's own side. Points are canonical, directions
+## across the ground.
 
 const RING: int = 16
 ## It feels for the end of a wall this far on at a time, m.
@@ -27,36 +30,47 @@ class Wall:
 static func pick(brain: MonsterBrain, lure: Vector3) -> Vector3:
 	var settings: DigSettings = brain.archetype.dig
 	var beside: Vector3 = brain.steering.ground_point(lure)
+	if beside.is_finite() and lure.y - beside.y > settings.overhead:
+		var to_it: Vector3 = brain.position - lure
+		to_it.y = 0.0
+		beside = brain.steering.ground_point(lure + to_it.limit_length(settings.overhead_aside))
 	if not beside.is_finite():
 		return Vector3.INF
 	var wall: Wall = wall_near(brain.steering, settings, beside)
 	if wall == null:
 		return Vector3.INF
-	var place: Vector3 = _free_along(brain, settings, wall)
-	if place.is_finite():
-		return place
+	var walls: Array[Wall] = [wall]
 	for side: float in [1.0, -1.0]:
 		var next: Wall = _round_corner(brain.steering, settings, wall, side)
 		if next != null:
-			place = _free_along(brain, settings, next)
-		if place.is_finite():
-			return place
-	return Vector3.INF
+			walls.append(next)
+	var barred: Vector3 = Vector3.INF
+	for one: Wall in walls:
+		for place: Vector3 in _free_along(brain, settings, one):
+			if _has_clear_way(brain, settings, place):
+				return place
+			if not barred.is_finite():
+				barred = place
+	return barred
 
 
-## The free place along `wall` nearest the point of it that is given.
-static func _free_along(brain: MonsterBrain, settings: DigSettings, wall: Wall) -> Vector3:
+## The free places along `wall`, the nearest to the point of it that is given
+## first.
+static func _free_along(
+	brain: MonsterBrain, settings: DigSettings, wall: Wall
+) -> PackedVector3Array:
 	var along: Vector3 = wall.out.cross(Vector3.UP)
 	# Every packmate counts its places from the same points of the wall,
 	# wherever it takes the ring to have come from.
 	var off_lattice: float = wrapf(wall.at.dot(along), -settings.spacing * 0.5, settings.spacing * 0.5)
 	var from: Wall = Wall.new(wall.at - along * off_lattice, wall.out)
+	var free: PackedVector3Array = PackedVector3Array()
 	for step: int in settings.places_a_side * 2 + 1:
 		var aside: float = ceilf(step * 0.5) * (1.0 if step % 2 == 1 else -1.0)
 		var stand: Vector3 = _place(brain.steering, settings, from, along * aside * settings.spacing)
 		if stand.is_finite() and not _is_taken(brain, settings, stand):
-			return stand
-	return Vector3.INF
+			free.append(stand)
+	return free
 
 
 ## The upright surface nearest `ground`, seen all round from just above it;
@@ -120,6 +134,22 @@ static func _is_taken(brain: MonsterBrain, settings: DigSettings, stand: Vector3
 		if _off(other.state_param, stand) < settings.spacing * 0.9:
 			return true
 	return false
+
+
+## Whether its way to `stand` keeps clear of every packmate that digs, or
+## will by the time it is there.
+static func _has_clear_way(brain: MonsterBrain, settings: DigSettings, stand: Vector3) -> bool:
+	var way: PackedVector3Array = brain.steering.find_way(stand)
+	for other: Monster in brain.packmates():
+		if other == brain.monster or other.state != MonsterStateId.Id.DIG:
+			continue
+		var is_going: bool = other.state_aux == MonsterStateId.DIG_GOING
+		var at: Vector3 = other.state_param if is_going else other.get_world_position()
+		for index: int in range(1, way.size()):
+			var nearest: Vector3 = Geometry3D.get_closest_point_to_segment(at, way[index - 1], way[index])
+			if _off(nearest, at) < settings.shoulder_room:
+				return false
+	return true
 
 
 static func _wall_towards(
