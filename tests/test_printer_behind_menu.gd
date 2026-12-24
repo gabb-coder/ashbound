@@ -1,5 +1,6 @@
 extends StoryScreenCase
-## The printer strip while the menu covers it: nothing is lost behind it.
+## The printer strip while the menu, or the black a chapter opens on, covers
+## it: nothing is lost behind it.
 
 var _ticks: int = 0
 
@@ -79,3 +80,15 @@ func test_nothing_is_made_up_for_after_the_end_card() -> void:
 	GameState.menu_open = false
 	await _frames(2)
 	assert_null(parts.printer.get_line())
+
+
+func test_a_line_waits_until_the_black_of_the_opening_is_gone() -> void:
+	parts.opening_card.show()
+	parts.opening_card.set_process(false)
+	_print_line(&"walk_softly", 0.0)
+	await _frames(3)
+	assert_null(parts.printer.get_line())
+	assert_eq(_ticks, 0, "nor is it heard")
+	parts.opening_card.hide()
+	await _frames(2)
+	assert_eq(parts.printer.get_line().id, &"walk_softly")

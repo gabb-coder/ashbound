@@ -6,8 +6,9 @@ extends Control
 ## word on the session clock. A line that was over before this peer heard of
 ## it is not printed.
 ##
-## Nobody can read it behind the menu. It stands still while that is open, and
-## what comes meanwhile waits; then everything is printed in turn. Once the
+## Nobody can read it behind the menu, or behind the black a chapter opens on,
+## which stays longer where the ground is slow to come. It stands still
+## meanwhile, and what comes waits; then everything is printed in turn. Once the
 ## chapter's end card is up, nothing is made up for any more.
 
 const TICK_SOUND: String = "res://src/audio/sets/printer_tick.tres"
@@ -33,6 +34,9 @@ const TICK_SOUND: String = "res://src/audio/sets/printer_tick.tres"
 @export var bottom_margin: float = 12.0
 ## The print head: a bar after the last letter while more are to come, px.
 @export var head_size: Vector2 = Vector2(12.0, 24.0)
+
+## The black a chapter opens on; null where there is none.
+var opening_card: OpeningCard
 
 var _line: StoryLine
 var _print: LinePrint
@@ -64,7 +68,7 @@ func _process(delta: float) -> void:
 	if _is_at_the_end():
 		_held.clear()
 		_held_ages.clear()
-	elif GameState.menu_open:
+	elif _is_covered():
 		if _line != null:
 			_starts_at += delta
 			_is_behind = true
@@ -95,12 +99,16 @@ func _on_story_line_started(line_id: StringName, starts_at: float) -> void:
 	var age: float = NetManager.session_time() - starts_at
 	if age >= line.hold_seconds:
 		return
-	if not _is_at_the_end() and (GameState.menu_open or _is_behind):
+	if not _is_at_the_end() and (_is_covered() or _is_behind):
 		_is_behind = true
 		_held.append(line)
 		_held_ages.append(age)
 		return
 	_print_line(line, age)
+
+
+func _is_covered() -> bool:
+	return GameState.menu_open or (opening_card != null and opening_card.visible)
 
 
 func _is_at_the_end() -> bool:
