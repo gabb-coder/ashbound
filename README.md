@@ -387,6 +387,16 @@ tests/manual/story_smoke.sh
 LAG=120 JITTER=40 LOSS=10 tests/manual/story_smoke.sh
 ```
 
+The way round the story's valley (yard, farm, kennels, High Ear and home,
+3 km) on foot, past plain boxes where nothing is built yet: how long each leg
+takes, whether one gets stuck, and whether there is ground all the way and
+the host lets a guest walk it (`guest`, 10 minutes in real time):
+
+```bash
+tests/manual/valley_walk.sh
+LAG=120 JITTER=40 LOSS=10 tests/manual/valley_walk.sh guest
+```
+
 The monsters' sounds, recorded as the game mixes them three metres off and
 measured: a breath, a walk, each attack, the huff, the howl, a stagger, a
 death and the corpse sinking are each heard, and each breath in before an
@@ -440,6 +450,15 @@ climb. Ground steeper than 42° cannot be walked on: you slide down it.
   and a place, the same to the bit on every platform tried (x86-64, arm64,
   browser). `default_terrain.tres` holds the shape of the land. Changing it
   changes the world for everyone, so all players need the same version.
+- **Levelled places** (`src/world/sites/`): a `SiteLayout` lists shelves,
+  bowls and cuttings (`SiteStamp`) that the generator works into those
+  heights, so solid ground, drawn ground, rays and the host's check of
+  movement all have them. Only the story has any (`story_sites.tres`), and
+  only on the seed they were fitted to, which `StoryGround` sets; free roam's
+  ground is what it was, to the last bit. `tools/story/find_valley.tscn`
+  looks for a seed that has room for them and fits them. Moving a place
+  changes the story's land: every player needs the same build, and
+  `tests/test_story_valley.gd` has to be pinned anew.
 - **Solid ground** (`chunk_manager.gd`): height maps of 64 × 64 m in a block of
   three by three round each player: on the host round everyone and every
   monster, on a client round its own player. `ChunkManager.require()` makes the ground under a
