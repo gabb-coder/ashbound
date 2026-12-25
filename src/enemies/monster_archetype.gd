@@ -114,6 +114,9 @@ extends Resource
 @export var off_map_margin: float = 4.0
 @export var off_map_shuns: float = 30.0
 @export var off_map_doubt: float = 10.0
+## When a search further than this from its den has found nothing, m, it runs
+## home at threat_speed; nearer, or with 0, it wanders back at roam_speed.
+@export var run_home_beyond: float = 0.0
 
 @export_group("Pack")
 ## How many to a den.

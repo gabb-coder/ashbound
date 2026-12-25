@@ -58,7 +58,7 @@ func _lead(brain: MonsterBrain, since: float) -> Percept:
 		return Leads.lead(brain.percepts, brain.perception.memory, since)
 	var within: Array[Percept] = brain.percepts.filter(
 		func(percept: Percept) -> bool: return not _is_off_map(
-			brain, _further_out(brain, percept.position, brain.archetype.off_map_doubt))
+			brain, _further_out(brain, percept.position, brain.archetype.off_map_doubt), percept.kind)
 	)
 	return Leads.lead(within, brain.perception.memory, since)
 
@@ -68,13 +68,16 @@ static func _further_out(brain: MonsterBrain, point: Vector3, by: float) -> Vect
 	return point + (point - brain.home).normalized() * by
 
 
-## Whether `point` is too far beyond the ground it can walk to be worth
-## waiting for (MonsterArchetype.off_map_seconds); never for most kinds.
-func _is_off_map(brain: MonsterBrain, point: Vector3) -> bool:
+## Whether `point`, where something of `kind` (Percept.Kind) was, is too far
+## beyond the ground it can walk to be worth waiting for (MonsterArchetype.
+## off_map_seconds); never for most kinds. The middle of a roof that rang is no
+## such place: it digs at the building's wall.
+func _is_off_map(brain: MonsterBrain, point: Vector3, kind: int) -> bool:
 	var archetype: MonsterArchetype = brain.archetype
-	return archetype.off_map_seconds > 0.0 and not brain.steering.can_reach(
-		point, archetype.off_map_margin
-	)
+	var margin: float = archetype.off_map_margin
+	if kind == Percept.Kind.LURE and archetype.dig != null:
+		margin = maxf(margin, archetype.dig.overhead_aside)
+	return archetype.off_map_seconds > 0.0 and not brain.steering.can_reach(point, margin)
 
 
 ## It has spotted `peer`: it howls first (HOWL) unless its pack has within

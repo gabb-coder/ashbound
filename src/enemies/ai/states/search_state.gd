@@ -4,7 +4,8 @@ extends MonsterState
 ## be (param, canonical): at search_speed to search_points points of the
 ## ground within search_radius of it (and its leash), one after another,
 ## then it stands and sniffs. When the time is up it goes back to ROAM,
-## which heads home. A sound, hit or new suspicion sends it to INVESTIGATE;
+## which heads home; one that runs home from so far off (run_home_beyond) does
+## that first, as INVESTIGATE of its den. A sound, hit or new suspicion sends it to INVESTIGATE;
 ## a player it spots, to HOWL or HUNT.
 
 var _points: Array[Vector3] = []
@@ -34,7 +35,7 @@ func tick(brain: MonsterBrain, delta: float) -> void:
 	if _heed(brain, _since):
 		return
 	if brain.now() >= _until:
-		brain.go(MonsterStateId.Id.ROAM)
+		_give_up(brain)
 		return
 	if _next >= _points.size():
 		brain.steering.stand(delta)
@@ -42,6 +43,16 @@ func tick(brain: MonsterBrain, delta: float) -> void:
 	var arrived: bool = brain.steering.move_to(_points[_next], brain.archetype.search_speed, delta)
 	if arrived or not brain.steering.follower.has_way():
 		_next += 1
+
+
+func _give_up(brain: MonsterBrain) -> void:
+	var furthest: float = brain.archetype.run_home_beyond
+	var off: Vector3 = brain.home - brain.position
+	if furthest > 0.0 and Vector2(off.x, off.z).length() > furthest:
+		brain.digs_for = 0.0
+		brain.go(MonsterStateId.Id.INVESTIGATE, brain.home, Percept.Kind.THREAT)
+	else:
+		brain.go(MonsterStateId.Id.ROAM)
 
 
 ## The points it goes to, in order, canonical.

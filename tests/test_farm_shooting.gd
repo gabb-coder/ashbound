@@ -9,7 +9,13 @@ const DOORWAY: Vector2 = Vector2(8.6, -6)
 const BEYOND_THE_MAP: Vector2 = Vector2(122, -5)
 const BEHIND_THE_BOX: Array[Vector2] = [
 	Vector2(84, -5), Vector2(88, -5), Vector2(100, -5), Vector2(112, -5), Vector2(118, -5),
+	Vector2(115, -5), Vector2(116, -5), Vector2(115, 63), Vector2(4, -116),
 ]
+## On the way down from the fifth man, and how long after shots there the yard
+## may be without them, s.
+const ON_THE_WAY_DOWN: Vector2 = Vector2(110, 60)
+const BACK_WITHIN: float = 80.0
+const YARD_REACH: float = 40.0
 ## Aimed fire: for so long, s, a round every so many ticks, thirty of them
 ## between reloads, half of which hit at so many metres.
 const AIMED_FOR: float = 60.0
@@ -69,6 +75,20 @@ func test_shots_from_beyond_their_map_leave_none_standing_in_sight() -> void:
 	assert_eq(turned_to_it.size(), 3, "they do hear it")
 	for number: int in nearest:
 		assert_gt(nearest[number], 60.0, "%d comes to be shot at the edge" % number)
+
+
+## A few shots on the way down bring them out to look; finding nobody, they do
+## not leave the yard empty for whoever comes to it next.
+func test_drawn_out_by_shots_and_finding_nobody_they_run_home() -> void:
+	set_fast(true)
+	var pack: Array[Monster] = await all_stand()
+	for shot: int in 3:
+		_fire(ON_THE_WAY_DOWN)
+		await pass_time(1.0)
+	var is_out: Callable = func(m: Monster) -> bool: return offset_of(m).length() > YARD_REACH
+	assert_true(await until(func() -> bool: return pack.any(is_out), 20.0), "they come to look")
+	assert_true(
+		await until(func() -> bool: return not pack.any(is_out), BACK_WITHIN), "and are back in time")
 
 
 ## How far `offset` is from the ground they can walk, across the ground, m.
