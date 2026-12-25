@@ -58,7 +58,7 @@ func _lead(brain: MonsterBrain, since: float) -> Percept:
 		return Leads.lead(brain.percepts, brain.perception.memory, since)
 	var within: Array[Percept] = brain.percepts.filter(
 		func(percept: Percept) -> bool: return not _is_off_map(
-			brain, _further_out(brain, percept.position, brain.archetype.off_map_doubt), percept.kind)
+			brain, _further_out(brain, percept.position, brain.archetype.off_map_doubt))
 	)
 	return Leads.lead(within, brain.perception.memory, since)
 
@@ -68,16 +68,21 @@ static func _further_out(brain: MonsterBrain, point: Vector3, by: float) -> Vect
 	return point + (point - brain.home).normalized() * by
 
 
-## Whether `point`, where something of `kind` (Percept.Kind) was, is too far
-## beyond the ground it can walk to be worth waiting for (MonsterArchetype.
-## off_map_seconds); never for most kinds. The middle of a roof that rang is no
-## such place: it digs at the building's wall.
-func _is_off_map(brain: MonsterBrain, point: Vector3, kind: int) -> bool:
+## Whether `point` is too far beyond the ground it can walk to be worth
+## waiting for (MonsterArchetype.off_map_seconds); never for most kinds. What
+## is near its den (run_home_beyond) and not on that ground is in a house or on
+## its roof, not out there: it goes as near to that as it can.
+func _is_off_map(brain: MonsterBrain, point: Vector3) -> bool:
 	var archetype: MonsterArchetype = brain.archetype
-	var margin: float = archetype.off_map_margin
-	if kind == Percept.Kind.LURE and archetype.dig != null:
-		margin = maxf(margin, archetype.dig.overhead_aside)
-	return archetype.off_map_seconds > 0.0 and not brain.steering.can_reach(point, margin)
+	if archetype.off_map_seconds <= 0.0 or not _is_far_out(brain, point):
+		return false
+	return not brain.steering.can_reach(point, archetype.off_map_margin)
+
+
+## Whether `point` is further from its den than run_home_beyond.
+static func _is_far_out(brain: MonsterBrain, point: Vector3) -> bool:
+	var off: Vector3 = point - brain.home
+	return Vector2(off.x, off.z).length() > brain.archetype.run_home_beyond
 
 
 ## It has spotted `peer`: it howls first (HOWL) unless its pack has within

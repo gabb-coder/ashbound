@@ -30,7 +30,8 @@ var _goes_home: bool = false
 
 
 func enter(brain: MonsterBrain) -> void:
-	_aim(brain, brain.monster.state_param, brain.monster.state_aux)
+	_aim(brain, brain.monster.state_param)
+	_kind = brain.monster.state_aux
 	_moves_at = brain.now() + brain.archetype.notice_seconds
 	_since = brain.perception.now()
 	_looks_since = INF
@@ -46,7 +47,8 @@ func tick(brain: MonsterBrain, delta: float) -> void:
 		var lead: Percept = _lead(brain, _since)
 		_since = brain.perception.now()
 		if lead != null and lead.kind >= _kind and not _keeps_going_home(lead):
-			_aim(brain, _leashed(brain, lead.position), lead.kind)
+			_aim(brain, _leashed(brain, lead.position))
+			_kind = lead.kind
 			brain.digs_for = maxf(brain.digs_for, _digs_for(brain, lead))
 	if brain.now() < _moves_at:
 		return
@@ -68,13 +70,12 @@ func look_target(_brain: MonsterBrain) -> Vector3:
 	return _point
 
 
-func _aim(brain: MonsterBrain, point: Vector3, kind: int) -> void:
+func _aim(brain: MonsterBrain, point: Vector3) -> void:
 	_point = point
-	_kind = kind
 	# From far off it may have heard it further out than it was: only what is
 	# out there all the same is given up.
 	var misheard: float = brain.archetype.perception.localization_error_fraction * _off(brain.position, point)
-	_is_beyond = _is_off_map(brain, _further_out(brain, point, -misheard), kind)
+	_is_beyond = _is_off_map(brain, _further_out(brain, point, -misheard))
 
 
 static func _off(from: Vector3, to: Vector3) -> float:
@@ -91,7 +92,8 @@ func _look_that_way(brain: MonsterBrain, delta: float) -> void:
 	brain.shuns_until = brain.now() + brain.archetype.off_map_shuns
 	_looks_since = INF
 	_goes_home = true
-	_aim(brain, brain.home, Percept.Kind.THREAT)
+	_aim(brain, brain.home)
+	_kind = Percept.Kind.THREAT
 	brain.restate(_point, _kind)
 
 

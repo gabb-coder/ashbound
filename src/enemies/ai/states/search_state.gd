@@ -48,9 +48,8 @@ func tick(brain: MonsterBrain, delta: float) -> void:
 ## Judged by where it searched: one that has no way home, and searched there
 ## in its mind, does not set out for it again and again.
 func _give_up(brain: MonsterBrain) -> void:
-	var furthest: float = brain.archetype.run_home_beyond
-	var off: Vector3 = brain.home - brain.monster.state_param
-	if furthest > 0.0 and Vector2(off.x, off.z).length() > furthest:
+	var is_runner: bool = brain.archetype.run_home_beyond > 0.0
+	if is_runner and _is_far_out(brain, brain.monster.state_param):
 		brain.digs_for = 0.0
 		brain.go(MonsterStateId.Id.INVESTIGATE, brain.home, Percept.Kind.THREAT)
 	else:
