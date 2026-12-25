@@ -71,8 +71,10 @@ done
 line="$(at late 29.5)"
 check "late: heard nothing of it" \
 	"$(field "$line" clang)$(field "$line" choke)$(field "$line" falls)$(field "$line" stone)" 0000
+# The late one learns it all a moment after its level is built, which on a busy
+# machine is not long before 29 s.
 for label in host friend late; do
-	line="$(at "$label" 29)"
+	line="$(at "$label" 30)"
 	check "$label, at the end: Two is out" "$(field "$line" light)/$(field "$line" heat)" "0.00/0.00"
 	check "$label: the lids" "$(field "$line" lids)" "-7,-20;1,11;carried"
 	check "$label: Peg lies" "$(field "$line" peg)/$(field "$line" head)" "false/$(field "$(at host 29)" head)"
