@@ -264,6 +264,10 @@ func test_tapping_at_a_lid_is_no_louder_than_holding_it() -> void:
 			Story.set_hold(id, [ME], 0.0, 0.3, false)
 			Story.set_hold(id, [], 0.0, 0.0, false)
 		assert_eq(_heard.count(&"lid_drag"), 1, id)
-		await wait_seconds(0.4)
+		# By the clock on the wall, as the hold has it: the first frame after a
+		# level was built counts for longer than it lasts.
+		var since: int = Time.get_ticks_msec()
+		while Time.get_ticks_msec() < since + 400:
+			await get_tree().process_frame
 		Story.set_hold(id, [ME], 0.0, 0.3, false)
 		assert_eq(_heard.count(&"lid_drag"), 2, "%s, tried again later" % id)

@@ -9,7 +9,7 @@ const DOORWAY: Vector2 = Vector2(8.6, -6)
 const BEYOND_THE_MAP: Vector2 = Vector2(122, -5)
 const BEHIND_THE_BOX: Array[Vector2] = [
 	Vector2(84, -5), Vector2(88, -5), Vector2(100, -5), Vector2(112, -5), Vector2(118, -5),
-	Vector2(115, -5), Vector2(116, -5), Vector2(115, 63), Vector2(4, -116),
+	Vector2(115, -5), Vector2(116, -5), Vector2(115, 63),
 ]
 ## On the way down from the fifth man, and how long after shots there the yard
 ## may be without them, s.
