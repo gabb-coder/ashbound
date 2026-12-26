@@ -1,0 +1,3092 @@
+[gd_resource type="Resource" script_class="SceneryArrangement" load_steps=342 format=3]
+
+[ext_resource type="Script" path="res://src/world/scenery/scenery_arrangement.gd" id="1_arrangement"]
+[ext_resource type="Script" path="res://src/world/scenery/scenery_entry.gd" id="3_entry"]
+[ext_resource type="Script" path="res://src/world/scenery/kit/building_spec.gd" id="4_building"]
+[ext_resource type="Script" path="res://src/world/scenery/kit/building_opening.gd" id="5_opening"]
+
+[sub_resource type="Resource" id="Y1_open_1"]
+script = ExtResource("5_opening")
+from = 3.0
+to = 4.4
+sill = 1.4
+head = 3.0
+
+[sub_resource type="Resource" id="Y1_open_2"]
+script = ExtResource("5_opening")
+from = 9.0
+to = 10.4
+sill = 1.4
+head = 3.0
+
+[sub_resource type="Resource" id="Y1_open_3"]
+script = ExtResource("5_opening")
+from = 16.0
+to = 17.4
+sill = 1.4
+head = 3.0
+
+[sub_resource type="Resource" id="Y1_open_4"]
+script = ExtResource("5_opening")
+from = 23.0
+to = 24.4
+sill = 1.4
+head = 3.0
+
+[sub_resource type="Resource" id="Y1_open_5"]
+script = ExtResource("5_opening")
+from = 27.0
+to = 32.0
+sill = 0.9
+head = 99.0
+state = 2
+
+[sub_resource type="Resource" id="Y1_open_6"]
+script = ExtResource("5_opening")
+side = 1
+from = 4.3
+to = 7.7
+head = 4.0
+
+[sub_resource type="Resource" id="Y1_open_7"]
+script = ExtResource("5_opening")
+side = 2
+from = 2.0
+to = 5.0
+head = 4.2
+
+[sub_resource type="Resource" id="Y1_open_8"]
+script = ExtResource("5_opening")
+side = 2
+from = 8.0
+to = 11.0
+head = 4.2
+
+[sub_resource type="Resource" id="Y1_open_9"]
+script = ExtResource("5_opening")
+side = 2
+from = 14.0
+to = 17.0
+head = 4.2
+
+[sub_resource type="Resource" id="Y1_open_10"]
+script = ExtResource("5_opening")
+side = 2
+from = 18.0
+to = 25.0
+head = 99.0
+state = 2
+
+[sub_resource type="Resource" id="Y1_open_11"]
+script = ExtResource("5_opening")
+side = 2
+from = 28.0
+to = 31.0
+head = 4.2
+
+[sub_resource type="Resource" id="Y1_spec"]
+script = ExtResource("4_building")
+footprint = Vector2(36, 12)
+wall_height = 6.0
+wall_thickness = 0.7
+openings = Array[ExtResource("5_opening")]([SubResource("Y1_open_1"), SubResource("Y1_open_2"), SubResource("Y1_open_3"), SubResource("Y1_open_4"), SubResource("Y1_open_5"), SubResource("Y1_open_6"), SubResource("Y1_open_7"), SubResource("Y1_open_8"), SubResource("Y1_open_9"), SubResource("Y1_open_10"), SubResource("Y1_open_11")])
+gable_height = 10.8
+gable_left = Vector2(0.5, 1)
+roof = 1
+trusses = PackedFloat32Array(3.5, 8.5, 13.5)
+burn = 0.9
+from_seed = 1
+
+[sub_resource type="Resource" id="Y1"]
+script = ExtResource("3_entry")
+resource_name = "Y1 long hall"
+building = SubResource("Y1_spec")
+at = Vector3(-58, 0, -32)
+
+[sub_resource type="Resource" id="Y1b_1"]
+script = ExtResource("3_entry")
+resource_name = "Y1b sawn block in the long hall"
+kind = &"works_block"
+at = Vector3(-46, 0, -29.4)
+from_seed = 1
+size = Vector3(2.6, 0.9, 1.4)
+
+[sub_resource type="Resource" id="Y2_open_1"]
+script = ExtResource("5_opening")
+from = 3.0
+to = 8.4
+head = 99.0
+
+[sub_resource type="Resource" id="Y2_open_2"]
+script = ExtResource("5_opening")
+side = 1
+from = 3.2
+to = 4.8
+sill = 1.4
+head = 2.7
+
+[sub_resource type="Resource" id="Y2_open_3"]
+script = ExtResource("5_opening")
+side = 3
+from = 5.0
+to = 8.0
+head = 99.0
+state = 2
+
+[sub_resource type="Resource" id="Y2_spec"]
+script = ExtResource("4_building")
+footprint = Vector2(10, 8)
+wall_height = 3.6
+wall_thickness = 0.6
+openings = Array[ExtResource("5_opening")]([SubResource("Y2_open_1"), SubResource("Y2_open_2"), SubResource("Y2_open_3")])
+ridge = 1
+gable_height = 6.4
+gable_left = Vector2(0, 1)
+burn = 0.8
+from_seed = 2
+
+[sub_resource type="Resource" id="Y2"]
+script = ExtResource("3_entry")
+resource_name = "Y2 tool-dressing shed"
+building = SubResource("Y2_spec")
+at = Vector3(-41, 0, 10)
+
+[sub_resource type="Resource" id="Y2_derrick"]
+script = ExtResource("3_entry")
+resource_name = "Y2 mason's derrick"
+kind = &"stone_derrick"
+at = Vector3(-53, 0, 13)
+from_seed = 1
+
+[sub_resource type="Resource" id="Y3_open_1"]
+script = ExtResource("5_opening")
+from = 3.0
+to = 4.4
+sill = 3.8
+head = 5.2
+
+[sub_resource type="Resource" id="Y3_open_2"]
+script = ExtResource("5_opening")
+from = 8.0
+to = 9.4
+sill = 3.8
+head = 5.2
+
+[sub_resource type="Resource" id="Y3_open_3"]
+script = ExtResource("5_opening")
+from = 14.0
+to = 17.0
+head = 99.0
+state = 2
+
+[sub_resource type="Resource" id="Y3_open_4"]
+script = ExtResource("5_opening")
+from = 19.0
+to = 20.4
+sill = 3.8
+head = 5.2
+
+[sub_resource type="Resource" id="Y3_open_5"]
+script = ExtResource("5_opening")
+side = 1
+from = 3.6
+to = 7.0
+sill = 0.9
+head = 99.0
+state = 2
+
+[sub_resource type="Resource" id="Y3_spec"]
+script = ExtResource("4_building")
+footprint = Vector2(24, 7)
+wall_height = 6.4
+wall_thickness = 0.6
+wall_tops = PackedVector2Array(6.4, 5, 4.6, 3.4, 0, 0, 6.2, 3.4)
+openings = Array[ExtResource("5_opening")]([SubResource("Y3_open_1"), SubResource("Y3_open_2"), SubResource("Y3_open_3"), SubResource("Y3_open_4"), SubResource("Y3_open_5")])
+roof = 3
+roof_from = 0.0
+roof_to = 13.0
+burn = 0.6
+from_seed = 3
+
+[sub_resource type="Resource" id="Y3"]
+script = ExtResource("3_entry")
+resource_name = "Y3 cart shed"
+building = SubResource("Y3_spec")
+at = Vector3(74, 0, 5.5)
+
+[sub_resource type="Resource" id="Y3b_1"]
+script = ExtResource("3_entry")
+resource_name = "Y3b post of the cart shed"
+kind = &"post"
+at = Vector3(66, 0, 8.8)
+from_seed = 1
+size = Vector3(0.3, 3.4, 0.3)
+burn = 0.7
+
+[sub_resource type="Resource" id="Y3b_2"]
+script = ExtResource("3_entry")
+resource_name = "Y3b post of the cart shed"
+kind = &"post"
+at = Vector3(70, 0, 8.8)
+from_seed = 2
+size = Vector3(0.3, 3.3, 0.3)
+burn = 0.7
+
+[sub_resource type="Resource" id="Y3b_3"]
+script = ExtResource("3_entry")
+resource_name = "Y3b post of the cart shed"
+kind = &"post"
+at = Vector3(74, 0, 8.8)
+from_seed = 3
+size = Vector3(0.3, 3.4, 0.3)
+burn = 0.7
+
+[sub_resource type="Resource" id="Y3b_4"]
+script = ExtResource("3_entry")
+resource_name = "Y3b post of the cart shed"
+kind = &"post"
+at = Vector3(78, 0, 8.8)
+from_seed = 4
+size = Vector3(0.3, 3.1, 0.3)
+burn = 0.7
+
+[sub_resource type="Resource" id="Y3b_5"]
+script = ExtResource("3_entry")
+resource_name = "Y3b post of the cart shed"
+kind = &"post"
+at = Vector3(82, 0, 8.8)
+from_seed = 5
+size = Vector3(0.3, 0.3, 0.3)
+burn = 0.7
+
+[sub_resource type="Resource" id="Y3_cart_1"]
+script = ExtResource("3_entry")
+resource_name = "Y3 cart in the shed"
+kind = &"hand_cart"
+at = Vector3(69.8, 0, 5.7)
+yaw_deg = 100.0
+from_seed = 1
+
+[sub_resource type="Resource" id="Y4"]
+script = ExtResource("3_entry")
+resource_name = "Y4 water tank"
+kind = &"water_tank"
+at = Vector3(56, 0, -30)
+yaw_deg = 8.0
+from_seed = 1
+
+[sub_resource type="Resource" id="Y5_open_1"]
+script = ExtResource("5_opening")
+from = 1.0
+to = 3.2
+head = 2.4
+
+[sub_resource type="Resource" id="Y5_open_2"]
+script = ExtResource("5_opening")
+side = 1
+from = 1.1
+to = 3.5
+head = 99.0
+state = 2
+
+[sub_resource type="Resource" id="Y5_spec"]
+script = ExtResource("4_building")
+footprint = Vector2(5, 4)
+wall_height = 3.0
+wall_thickness = 0.5
+openings = Array[ExtResource("5_opening")]([SubResource("Y5_open_1"), SubResource("Y5_open_2")])
+gable_height = 4.7
+gable_left = Vector2(1, 0)
+burn = 0.7
+from_seed = 5
+
+[sub_resource type="Resource" id="Y5"]
+script = ExtResource("3_entry")
+resource_name = "Y5 tool shed"
+building = SubResource("Y5_spec")
+at = Vector3(-38, 0, 26)
+
+[sub_resource type="Resource" id="Y6_spec"]
+script = ExtResource("4_building")
+material = &"iron"
+footprint = Vector2(3.4, 3)
+wall_height = 3.0
+wall_thickness = 0.1
+wall_tops = PackedVector2Array(3, 3, 3, 3, 0, 0, 0, 0)
+burn = 0.5
+from_seed = 6
+
+[sub_resource type="Resource" id="Y6"]
+script = ExtResource("3_entry")
+resource_name = "Y6 oil store"
+building = SubResource("Y6_spec")
+at = Vector3(67.7, 0, 27.5)
+
+[sub_resource type="Resource" id="Y6_drums"]
+script = ExtResource("3_entry")
+resource_name = "Y6 oil drums"
+kind = &"oil_drums"
+at = Vector3(61.6, 0, 26.6)
+from_seed = 1
+
+[sub_resource type="Resource" id="Y7"]
+script = ExtResource("3_entry")
+resource_name = "Y7 weighbridge"
+kind = &"weighbridge"
+at = Vector3(74, 0, 20)
+from_seed = 1
+
+[sub_resource type="Resource" id="Y8_open_1"]
+script = ExtResource("5_opening")
+from = 4.0
+to = 7.0
+head = 3.6
+
+[sub_resource type="Resource" id="Y8_open_2"]
+script = ExtResource("5_opening")
+side = 1
+from = 4.0
+to = 5.4
+sill = 1.4
+head = 3.0
+
+[sub_resource type="Resource" id="Y8_open_3"]
+script = ExtResource("5_opening")
+side = 1
+from = 11.0
+to = 17.0
+head = 99.0
+state = 2
+
+[sub_resource type="Resource" id="Y8_open_4"]
+script = ExtResource("5_opening")
+side = 3
+from = 3.0
+to = 6.4
+head = 3.8
+
+[sub_resource type="Resource" id="Y8_open_5"]
+script = ExtResource("5_opening")
+side = 3
+from = 10.0
+to = 13.4
+head = 99.0
+state = 2
+
+[sub_resource type="Resource" id="Y8_open_6"]
+script = ExtResource("5_opening")
+side = 3
+from = 17.6
+to = 21.0
+head = 3.8
+
+[sub_resource type="Resource" id="Y8_spec"]
+script = ExtResource("4_building")
+footprint = Vector2(11, 24)
+wall_height = 5.0
+wall_thickness = 0.7
+openings = Array[ExtResource("5_opening")]([SubResource("Y8_open_1"), SubResource("Y8_open_2"), SubResource("Y8_open_3"), SubResource("Y8_open_4"), SubResource("Y8_open_5"), SubResource("Y8_open_6")])
+ridge = 1
+gable_height = 8.8
+gable_left = Vector2(0.7, 1)
+roof = 1
+trusses = PackedFloat32Array(17.4, 21)
+burn = 0.6
+from_seed = 8
+
+[sub_resource type="Resource" id="Y8"]
+script = ExtResource("3_entry")
+resource_name = "Y8 slab store"
+building = SubResource("Y8_spec")
+at = Vector3(22.5, 0, 68)
+
+[sub_resource type="Resource" id="Y8b_1"]
+script = ExtResource("3_entry")
+resource_name = "Y8b slab block inside"
+kind = &"works_slabs"
+at = Vector3(18.45, 0, 64.2)
+from_seed = 1
+size = Vector3(1.4, 0.9, 2.4)
+
+[sub_resource type="Resource" id="Y8b_2"]
+script = ExtResource("3_entry")
+resource_name = "Y8b slab block inside"
+kind = &"works_slabs"
+at = Vector3(26.55, 0, 62)
+from_seed = 2
+size = Vector3(1.4, 0.9, 2.4)
+
+[sub_resource type="Resource" id="Y9_open_1"]
+script = ExtResource("5_opening")
+side = 2
+from = 4.0
+to = 7.0
+head = 99.0
+
+[sub_resource type="Resource" id="Y9_open_2"]
+script = ExtResource("5_opening")
+side = 3
+from = 5.0
+to = 6.4
+sill = 1.4
+head = 2.8
+
+[sub_resource type="Resource" id="Y9_open_3"]
+script = ExtResource("5_opening")
+side = 3
+from = 12.0
+to = 15.4
+head = 99.0
+state = 2
+
+[sub_resource type="Resource" id="Y9_open_4"]
+script = ExtResource("5_opening")
+side = 3
+from = 19.0
+to = 20.4
+sill = 1.4
+head = 2.8
+
+[sub_resource type="Resource" id="Y9_spec"]
+script = ExtResource("4_building")
+footprint = Vector2(11, 24)
+wall_height = 4.0
+wall_thickness = 0.6
+wall_tops = PackedVector2Array(4, 4, 0, 0, 4, 4, 4, 4)
+openings = Array[ExtResource("5_opening")]([SubResource("Y9_open_1"), SubResource("Y9_open_2"), SubResource("Y9_open_3"), SubResource("Y9_open_4")])
+ridge = 1
+gable_height = 7.4
+gable_left = Vector2(1, 0)
+burn = 0.8
+from_seed = 9
+
+[sub_resource type="Resource" id="Y9"]
+script = ExtResource("3_entry")
+resource_name = "Y9 wheelwright's"
+building = SubResource("Y9_spec")
+at = Vector3(-22.5, 0, 62)
+
+[sub_resource type="Resource" id="Y9b_1"]
+script = ExtResource("3_entry")
+resource_name = "Y9b post of the wheelwright's front"
+kind = &"post"
+at = Vector3(-17.2, 0, 54.4)
+from_seed = 1
+size = Vector3(0.3, 3.8, 0.3)
+burn = 0.8
+
+[sub_resource type="Resource" id="Y9b_2"]
+script = ExtResource("3_entry")
+resource_name = "Y9b post of the wheelwright's front"
+kind = &"post"
+at = Vector3(-17.2, 0, 58.2)
+from_seed = 2
+size = Vector3(0.3, 3.7, 0.3)
+burn = 0.8
+
+[sub_resource type="Resource" id="Y9b_3"]
+script = ExtResource("3_entry")
+resource_name = "Y9b post of the wheelwright's front"
+kind = &"post"
+at = Vector3(-17.2, 0, 62)
+from_seed = 3
+size = Vector3(0.3, 0.3, 0.3)
+burn = 0.8
+
+[sub_resource type="Resource" id="Y9b_4"]
+script = ExtResource("3_entry")
+resource_name = "Y9b post of the wheelwright's front"
+kind = &"post"
+at = Vector3(-17.2, 0, 65.8)
+from_seed = 4
+size = Vector3(0.3, 3.8, 0.3)
+burn = 0.8
+
+[sub_resource type="Resource" id="Y9b_5"]
+script = ExtResource("3_entry")
+resource_name = "Y9b post of the wheelwright's front"
+kind = &"post"
+at = Vector3(-17.2, 0, 69.6)
+from_seed = 5
+size = Vector3(0.3, 3.2, 0.3)
+burn = 0.8
+
+[sub_resource type="Resource" id="Y9_rack_1"]
+script = ExtResource("3_entry")
+resource_name = "Y9 rack of charred baulks"
+kind = &"baulk_rack"
+at = Vector3(-31.4, 0, 54)
+yaw_deg = 92.0
+from_seed = 1
+
+[sub_resource type="Resource" id="Y9_rack_2"]
+script = ExtResource("3_entry")
+resource_name = "Y9 rack of charred baulks"
+kind = &"baulk_rack"
+at = Vector3(-31.4, 0, 60.2)
+yaw_deg = 86.0
+from_seed = 2
+
+[sub_resource type="Resource" id="Y9_rack_3"]
+script = ExtResource("3_entry")
+resource_name = "Y9 rack of charred baulks"
+kind = &"baulk_rack"
+at = Vector3(-31.4, 0, 66.4)
+yaw_deg = 96.0
+from_seed = 3
+
+[sub_resource type="Resource" id="Y9_cart"]
+script = ExtResource("3_entry")
+resource_name = "Y9 cart before the wheelwright's"
+kind = &"hand_cart"
+at = Vector3(-20.4, 0, 45.8)
+yaw_deg = 70.0
+from_seed = 3
+
+[sub_resource type="Resource" id="Y16_open_1"]
+script = ExtResource("5_opening")
+side = 1
+from = 9.0
+to = 14.0
+head = 99.0
+state = 2
+
+[sub_resource type="Resource" id="Y16_open_2"]
+script = ExtResource("5_opening")
+side = 2
+from = 4.5
+to = 7.5
+head = 3.4
+
+[sub_resource type="Resource" id="Y16_open_3"]
+script = ExtResource("5_opening")
+side = 3
+from = 3.0
+to = 4.4
+sill = 1.4
+head = 3.0
+
+[sub_resource type="Resource" id="Y16_open_4"]
+script = ExtResource("5_opening")
+side = 3
+from = 8.0
+to = 12.0
+head = 4.0
+
+[sub_resource type="Resource" id="Y16_spec"]
+script = ExtResource("4_building")
+footprint = Vector2(12, 20)
+wall_height = 5.0
+wall_thickness = 0.7
+openings = Array[ExtResource("5_opening")]([SubResource("Y16_open_1"), SubResource("Y16_open_2"), SubResource("Y16_open_3"), SubResource("Y16_open_4")])
+ridge = 1
+gable_height = 9.4
+gable_left = Vector2(1, 0.4)
+burn = 0.5
+from_seed = 16
+
+[sub_resource type="Resource" id="Y16"]
+script = ExtResource("3_entry")
+resource_name = "Y16 lime store"
+building = SubResource("Y16_spec")
+at = Vector3(84, 0, -88)
+
+[sub_resource type="Resource" id="Y34_open_1"]
+script = ExtResource("5_opening")
+from = 1.6
+to = 4.0
+head = 2.5
+
+[sub_resource type="Resource" id="Y34_open_2"]
+script = ExtResource("5_opening")
+side = 1
+from = 1.4
+to = 2.7
+sill = 1.4
+head = 2.5
+
+[sub_resource type="Resource" id="Y34_open_3"]
+script = ExtResource("5_opening")
+side = 3
+from = 2.2
+to = 5.0
+head = 99.0
+state = 2
+
+[sub_resource type="Resource" id="Y34_spec"]
+script = ExtResource("4_building")
+footprint = Vector2(5.6, 6.1)
+wall_height = 3.4
+wall_thickness = 0.5
+openings = Array[ExtResource("5_opening")]([SubResource("Y34_open_1"), SubResource("Y34_open_2"), SubResource("Y34_open_3")])
+ridge = 1
+gable_height = 5.6
+gable_left = Vector2(1, 0.6)
+roof = 1
+trusses = PackedFloat32Array(1.6, 3.4)
+burn = 0.5
+from_seed = 11
+
+[sub_resource type="Resource" id="Y34"]
+script = ExtResource("3_entry")
+resource_name = "Y34 lodge of the south gate"
+building = SubResource("Y34_spec")
+at = Vector3(-19.6, 0, 104.65)
+
+[sub_resource type="Resource" id="Y35_open_1"]
+script = ExtResource("5_opening")
+side = 3
+from = 1.2
+to = 3.6
+head = 2.5
+
+[sub_resource type="Resource" id="Y35_open_2"]
+script = ExtResource("5_opening")
+side = 2
+from = 1.6
+to = 2.9
+sill = 1.4
+head = 2.5
+
+[sub_resource type="Resource" id="Y35_open_3"]
+script = ExtResource("5_opening")
+from = 2.0
+to = 4.8
+head = 99.0
+state = 2
+
+[sub_resource type="Resource" id="Y35_spec"]
+script = ExtResource("4_building")
+footprint = Vector2(5.7, 6)
+wall_height = 3.4
+wall_thickness = 0.5
+openings = Array[ExtResource("5_opening")]([SubResource("Y35_open_1"), SubResource("Y35_open_2"), SubResource("Y35_open_3")])
+gable_height = 5.4
+gable_left = Vector2(1, 0)
+burn = 0.6
+from_seed = 12
+
+[sub_resource type="Resource" id="Y35"]
+script = ExtResource("3_entry")
+resource_name = "Y35 lodge of the east gate"
+building = SubResource("Y35_spec")
+at = Vector3(100.85, 0, 9.2)
+
+[sub_resource type="Resource" id="Y36_open_1"]
+script = ExtResource("5_opening")
+side = 2
+from = 2.0
+to = 4.2
+head = 2.4
+
+[sub_resource type="Resource" id="Y36_open_2"]
+script = ExtResource("5_opening")
+side = 2
+from = 5.0
+to = 6.0
+sill = 1.4
+head = 2.3
+
+[sub_resource type="Resource" id="Y36_open_3"]
+script = ExtResource("5_opening")
+side = 2
+from = 8.8
+to = 11.0
+head = 2.4
+
+[sub_resource type="Resource" id="Y36_open_4"]
+script = ExtResource("5_opening")
+side = 2
+from = 13.5
+to = 18.5
+head = 99.0
+state = 2
+
+[sub_resource type="Resource" id="Y36_open_5"]
+script = ExtResource("5_opening")
+from = 3.0
+to = 4.2
+sill = 1.4
+head = 2.3
+
+[sub_resource type="Resource" id="Y36_open_6"]
+script = ExtResource("5_opening")
+from = 9.0
+to = 13.0
+head = 99.0
+state = 2
+
+[sub_resource type="Resource" id="Y36_open_7"]
+script = ExtResource("5_opening")
+side = 1
+from = 1.6
+to = 4.0
+head = 99.0
+state = 2
+
+[sub_resource type="Resource" id="Y36_spec"]
+script = ExtResource("4_building")
+footprint = Vector2(20, 5.6)
+wall_height = 3.2
+wall_thickness = 0.55
+openings = Array[ExtResource("5_opening")]([SubResource("Y36_open_1"), SubResource("Y36_open_2"), SubResource("Y36_open_3"), SubResource("Y36_open_4"), SubResource("Y36_open_5"), SubResource("Y36_open_6"), SubResource("Y36_open_7")])
+gable_height = 5.6
+gable_left = Vector2(1, 0)
+roof = 1
+trusses = PackedFloat32Array(3, 6.4)
+burn = 0.7
+from_seed = 13
+
+[sub_resource type="Resource" id="Y36"]
+script = ExtResource("3_entry")
+resource_name = "Y36 the masons' row"
+building = SubResource("Y36_spec")
+at = Vector3(-47, 0, -72)
+yaw_deg = 8.0
+
+[sub_resource type="Resource" id="Y37_open_1"]
+script = ExtResource("5_opening")
+side = 2
+from = 2.0
+to = 5.0
+head = 3.2
+
+[sub_resource type="Resource" id="Y37_open_2"]
+script = ExtResource("5_opening")
+side = 2
+from = 8.0
+to = 13.0
+head = 99.0
+state = 2
+
+[sub_resource type="Resource" id="Y37_open_3"]
+script = ExtResource("5_opening")
+side = 3
+from = 3.0
+to = 6.0
+head = 99.0
+
+[sub_resource type="Resource" id="Y37_open_4"]
+script = ExtResource("5_opening")
+from = 4.0
+to = 5.4
+sill = 1.4
+head = 2.8
+
+[sub_resource type="Resource" id="Y37_open_5"]
+script = ExtResource("5_opening")
+from = 9.0
+to = 10.4
+sill = 1.4
+head = 2.8
+
+[sub_resource type="Resource" id="Y37_spec"]
+script = ExtResource("4_building")
+footprint = Vector2(15, 9)
+wall_height = 4.2
+wall_thickness = 0.6
+wall_tops = PackedVector2Array(4.2, 4.2, 4, 2.8, 4.2, 4.2, 4.2, 4.2)
+openings = Array[ExtResource("5_opening")]([SubResource("Y37_open_1"), SubResource("Y37_open_2"), SubResource("Y37_open_3"), SubResource("Y37_open_4"), SubResource("Y37_open_5")])
+gable_height = 7.4
+gable_left = Vector2(1, 0)
+roof = 1
+trusses = PackedFloat32Array(3.4, 6.6)
+burn = 0.7
+from_seed = 14
+
+[sub_resource type="Resource" id="Y37"]
+script = ExtResource("3_entry")
+resource_name = "Y37 saw house"
+building = SubResource("Y37_spec")
+at = Vector3(65, 0, -75.5)
+yaw_deg = -6.0
+
+[sub_resource type="Resource" id="Y37b_1"]
+script = ExtResource("3_entry")
+resource_name = "Y37b frame saw over its last block"
+kind = &"saw_frame"
+at = Vector3(63, 0, -75.9)
+yaw_deg = -6.0
+from_seed = 1
+size = Vector3(4.6, 3.4, 2.4)
+burn = 0.5
+
+[sub_resource type="Resource" id="Y37b_2"]
+script = ExtResource("3_entry")
+resource_name = "Y37b block waiting for the saw"
+kind = &"block_rough"
+at = Vector3(54.6, 0, -73)
+yaw_deg = 80.0
+from_seed = 2
+size = Vector3(2.6, 0.9, 1.3)
+
+[sub_resource type="Resource" id="Y38_1"]
+script = ExtResource("3_entry")
+resource_name = "Y38 loading platform"
+kind = &"loading_dock"
+at = Vector3(75, 0, -16)
+yaw_deg = 3.0
+from_seed = 1
+size = Vector3(11, 1, 2.45)
+burn = 0.7
+
+[sub_resource type="Resource" id="Y38b_1"]
+script = ExtResource("3_entry")
+resource_name = "Y38b post of its roof"
+kind = &"post"
+at = Vector3(71, 0, -17.6)
+yaw_deg = 3.0
+from_seed = 1
+size = Vector3(0.26, 3.6, 0.26)
+burn = 0.8
+
+[sub_resource type="Resource" id="Y38b_2"]
+script = ExtResource("3_entry")
+resource_name = "Y38b post of its roof"
+kind = &"post"
+at = Vector3(76, 0, -17.6)
+yaw_deg = 3.0
+from_seed = 2
+size = Vector3(0.26, 3.1, 0.26)
+burn = 0.8
+
+[sub_resource type="Resource" id="Y28_open_1"]
+script = ExtResource("5_opening")
+from = 4.0
+to = 7.0
+head = 99.0
+
+[sub_resource type="Resource" id="Y28_open_2"]
+script = ExtResource("5_opening")
+side = 1
+from = 2.5
+to = 5.5
+head = 99.0
+state = 2
+
+[sub_resource type="Resource" id="Y28_open_3"]
+script = ExtResource("5_opening")
+side = 2
+from = 2.0
+to = 3.4
+sill = 1.4
+head = 2.4
+
+[sub_resource type="Resource" id="Y28_spec"]
+script = ExtResource("4_building")
+footprint = Vector2(12, 8)
+wall_height = 3.6
+wall_thickness = 0.6
+wall_tops = PackedVector2Array(3.6, 3.6, 3, 3, 3.6, 3, 3.6, 3.6)
+openings = Array[ExtResource("5_opening")]([SubResource("Y28_open_1"), SubResource("Y28_open_2"), SubResource("Y28_open_3")])
+gable_height = 7.0
+gable_left = Vector2(1, 0)
+burn = 0.6
+from_seed = 28
+
+[sub_resource type="Resource" id="Y28"]
+script = ExtResource("3_entry")
+resource_name = "Y28 masons' lodge"
+building = SubResource("Y28_spec")
+at = Vector3(74, 0, 46)
+yaw_deg = -9.0
+
+[sub_resource type="Resource" id="Y29_open_1"]
+script = ExtResource("5_opening")
+side = 1
+from = 2.0
+to = 5.0
+head = 3.0
+
+[sub_resource type="Resource" id="Y29_open_2"]
+script = ExtResource("5_opening")
+side = 1
+from = 12.0
+to = 16.0
+head = 99.0
+state = 2
+
+[sub_resource type="Resource" id="Y29_open_3"]
+script = ExtResource("5_opening")
+side = 2
+from = 3.5
+to = 6.5
+head = 3.0
+
+[sub_resource type="Resource" id="Y29_open_4"]
+script = ExtResource("5_opening")
+side = 3
+from = 8.0
+to = 11.0
+head = 99.0
+state = 2
+
+[sub_resource type="Resource" id="Y29_spec"]
+script = ExtResource("4_building")
+footprint = Vector2(10, 18)
+wall_height = 4.4
+wall_thickness = 0.6
+wall_tops = PackedVector2Array(4.4, 4.4, 4.4, 3, 4, 4, 4.4, 4.4)
+openings = Array[ExtResource("5_opening")]([SubResource("Y29_open_1"), SubResource("Y29_open_2"), SubResource("Y29_open_3"), SubResource("Y29_open_4")])
+ridge = 1
+gable_height = 8.2
+gable_left = Vector2(1, 0.2)
+roof = 1
+trusses = PackedFloat32Array(2.5, 5.5)
+burn = 0.6
+from_seed = 29
+
+[sub_resource type="Resource" id="Y29"]
+script = ExtResource("3_entry")
+resource_name = "Y29 tile store"
+building = SubResource("Y29_spec")
+at = Vector3(-68, 0, 62)
+yaw_deg = 12.0
+
+[sub_resource type="Resource" id="Y29_tiles"]
+script = ExtResource("3_entry")
+resource_name = "Y29 stacks of tiles"
+kind = &"tile_stack"
+at = Vector3(-59.675, 0, 57.879)
+yaw_deg = 12.0
+from_seed = 1
+
+[sub_resource type="Resource" id="Y15"]
+script = ExtResource("3_entry")
+resource_name = "Y15 loading gantry"
+kind = &"loading_gantry"
+at = Vector3(-27, 0, -98)
+from_seed = 1
+
+[sub_resource type="Resource" id="Y18"]
+script = ExtResource("3_entry")
+resource_name = "Y18 sheerlegs"
+kind = &"sheerlegs"
+at = Vector3(38, 0, -25)
+from_seed = 1
+
+[sub_resource type="Resource" id="Y19"]
+script = ExtResource("3_entry")
+resource_name = "Y19 kerb stock"
+kind = &"kerb_stock"
+at = Vector3(37, 0, -1)
+from_seed = 1
+
+[sub_resource type="Resource" id="Y20_cart_1"]
+script = ExtResource("3_entry")
+resource_name = "Y20 hand cart"
+kind = &"hand_cart"
+at = Vector3(20, 0, 27.2)
+yaw_deg = -25.0
+from_seed = 5
+
+[sub_resource type="Resource" id="Y21"]
+script = ExtResource("3_entry")
+resource_name = "Y21 bankers"
+kind = &"banker_row"
+at = Vector3(-33, 0, -7)
+from_seed = 1
+
+[sub_resource type="Resource" id="Y30_1"]
+script = ExtResource("3_entry")
+resource_name = "Y30 spoil tip"
+kind = &"mound"
+at = Vector3(-76, 0, -104)
+yaw_deg = 20.0
+from_seed = 1
+size = Vector3(12, 1, 10.4)
+
+[sub_resource type="Resource" id="Y31"]
+script = ExtResource("3_entry")
+resource_name = "Y31 weathering racks"
+kind = &"weathering_rack"
+at = Vector3(-52, 0, -120)
+yaw_deg = 6.0
+from_seed = 1
+
+[sub_resource type="Resource" id="Y32"]
+script = ExtResource("3_entry")
+resource_name = "Y32 cart stand"
+kind = &"cart_stand"
+at = Vector3(60, 0, 62)
+yaw_deg = 20.0
+from_seed = 1
+
+[sub_resource type="Resource" id="Y14S_1"]
+script = ExtResource("3_entry")
+resource_name = "Y14S boundary, south"
+kind = &"yard_wall"
+at = Vector3(-95, 0, 108)
+yaw_deg = 180.0
+from_seed = 1
+size = Vector3(10, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14S_2"]
+script = ExtResource("3_entry")
+resource_name = "Y14S boundary, south"
+kind = &"yard_wall"
+at = Vector3(-78, 0, 108)
+yaw_deg = 180.0
+from_seed = 2
+size = Vector3(16, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14S_3"]
+script = ExtResource("3_entry")
+resource_name = "Y14S boundary, south"
+kind = &"yard_wall_broken"
+at = Vector3(-66, 0, 108)
+yaw_deg = 180.0
+from_seed = 3
+size = Vector3(8, 0.9, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14S_4"]
+script = ExtResource("3_entry")
+resource_name = "Y14S boundary, south"
+kind = &"yard_wall"
+at = Vector3(-47, 0, 108)
+yaw_deg = 180.0
+from_seed = 4
+size = Vector3(22, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14S_5"]
+script = ExtResource("3_entry")
+resource_name = "Y14S boundary, south"
+kind = &"yard_wall"
+at = Vector3(-28.75, 0, 108)
+yaw_deg = 180.0
+from_seed = 5
+size = Vector3(5.5, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14S_6"]
+script = ExtResource("3_entry")
+resource_name = "Y14S boundary, south"
+kind = &"yard_wall_broken"
+at = Vector3(-22.5, 0, 108)
+yaw_deg = 180.0
+from_seed = 6
+size = Vector3(7, 0.9, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14S_7"]
+script = ExtResource("3_entry")
+resource_name = "Y14S boundary, south"
+kind = &"yard_wall"
+at = Vector3(-17.375, 0, 108)
+yaw_deg = 180.0
+from_seed = 7
+size = Vector3(3.25, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14S_8"]
+script = ExtResource("3_entry")
+resource_name = "Y14S boundary, south"
+kind = &"yard_wall"
+at = Vector3(18.875, 0, 108)
+yaw_deg = 180.0
+from_seed = 8
+size = Vector3(6.25, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14S_9"]
+script = ExtResource("3_entry")
+resource_name = "Y14S boundary, south"
+kind = &"yard_wall"
+at = Vector3(44.5, 0, 108)
+yaw_deg = 180.0
+from_seed = 9
+size = Vector3(23, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14S_10"]
+script = ExtResource("3_entry")
+resource_name = "Y14S boundary, south"
+kind = &"yard_wall"
+at = Vector3(62, 0, 108)
+yaw_deg = 180.0
+from_seed = 10
+size = Vector3(4, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14S_11"]
+script = ExtResource("3_entry")
+resource_name = "Y14S boundary, south"
+kind = &"yard_wall_broken"
+at = Vector3(68, 0, 108)
+yaw_deg = 180.0
+from_seed = 11
+size = Vector3(8, 0.9, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14S_12"]
+script = ExtResource("3_entry")
+resource_name = "Y14S boundary, south"
+kind = &"yard_wall"
+at = Vector3(83, 0, 108)
+yaw_deg = 180.0
+from_seed = 12
+size = Vector3(14, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14S_13"]
+script = ExtResource("3_entry")
+resource_name = "Y14S boundary, south"
+kind = &"yard_wall"
+at = Vector3(99, 0, 108)
+yaw_deg = 180.0
+from_seed = 13
+size = Vector3(10, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14E_1"]
+script = ExtResource("3_entry")
+resource_name = "Y14E boundary, east"
+kind = &"yard_wall"
+at = Vector3(104, 0, -123.5)
+yaw_deg = -90.0
+from_seed = 1
+size = Vector3(9, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14E_2"]
+script = ExtResource("3_entry")
+resource_name = "Y14E boundary, east"
+kind = &"yard_wall"
+at = Vector3(104, 0, -107.5)
+yaw_deg = -90.0
+from_seed = 2
+size = Vector3(15, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14E_3"]
+script = ExtResource("3_entry")
+resource_name = "Y14E boundary, east"
+kind = &"yard_wall_broken"
+at = Vector3(104, 0, -95)
+yaw_deg = -90.0
+from_seed = 3
+size = Vector3(10, 0.9, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14E_4"]
+script = ExtResource("3_entry")
+resource_name = "Y14E boundary, east"
+kind = &"yard_wall"
+at = Vector3(104, 0, -82.5)
+yaw_deg = -90.0
+from_seed = 4
+size = Vector3(7, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14E_5"]
+script = ExtResource("3_entry")
+resource_name = "Y14E boundary, east"
+kind = &"yard_wall"
+at = Vector3(104, 0, -66.5)
+yaw_deg = -90.0
+from_seed = 5
+size = Vector3(17, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14E_6"]
+script = ExtResource("3_entry")
+resource_name = "Y14E boundary, east"
+kind = &"yard_wall_broken"
+at = Vector3(104, 0, -54)
+yaw_deg = -90.0
+from_seed = 6
+size = Vector3(8, 0.9, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14E_7"]
+script = ExtResource("3_entry")
+resource_name = "Y14E boundary, east"
+kind = &"yard_wall"
+at = Vector3(104, 0, -34)
+yaw_deg = -90.0
+from_seed = 7
+size = Vector3(24, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14E_8"]
+script = ExtResource("3_entry")
+resource_name = "Y14E boundary, east"
+kind = &"yard_wall"
+at = Vector3(104, 0, 1.75)
+yaw_deg = -90.0
+from_seed = 8
+size = Vector3(21.5, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14E_9"]
+script = ExtResource("3_entry")
+resource_name = "Y14E boundary, east"
+kind = &"yard_wall"
+at = Vector3(104, 0, 38.75)
+yaw_deg = -90.0
+from_seed = 9
+size = Vector3(22.5, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14E_10"]
+script = ExtResource("3_entry")
+resource_name = "Y14E boundary, east"
+kind = &"yard_wall"
+at = Vector3(104, 0, 77)
+yaw_deg = -90.0
+from_seed = 10
+size = Vector3(24, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14E_11"]
+script = ExtResource("3_entry")
+resource_name = "Y14E boundary, east"
+kind = &"yard_wall"
+at = Vector3(104, 0, 100.85)
+yaw_deg = -90.0
+from_seed = 11
+size = Vector3(13.7, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14W_1"]
+script = ExtResource("3_entry")
+resource_name = "Y14W boundary, west"
+kind = &"yard_wall"
+at = Vector3(-100, 0, -134.5)
+yaw_deg = 90.0
+from_seed = 1
+size = Vector3(17, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14W_2"]
+script = ExtResource("3_entry")
+resource_name = "Y14W boundary, west"
+kind = &"yard_wall_broken"
+at = Vector3(-100, 0, -122)
+yaw_deg = 90.0
+from_seed = 2
+size = Vector3(8, 0.9, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14W_3"]
+script = ExtResource("3_entry")
+resource_name = "Y14W boundary, west"
+kind = &"yard_wall"
+at = Vector3(-100, 0, -111)
+yaw_deg = 90.0
+from_seed = 3
+size = Vector3(6, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14W_4"]
+script = ExtResource("3_entry")
+resource_name = "Y14W boundary, west"
+kind = &"yard_wall"
+at = Vector3(-100, 0, -92)
+yaw_deg = 90.0
+from_seed = 4
+size = Vector3(24, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14W_5"]
+script = ExtResource("3_entry")
+resource_name = "Y14W boundary, west"
+kind = &"yard_wall"
+at = Vector3(-100, 0, -67.5)
+yaw_deg = 90.0
+from_seed = 5
+size = Vector3(5, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14W_6"]
+script = ExtResource("3_entry")
+resource_name = "Y14W boundary, west"
+kind = &"yard_wall"
+at = Vector3(-100, 0, -52.5)
+yaw_deg = 90.0
+from_seed = 6
+size = Vector3(17, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14W_7"]
+script = ExtResource("3_entry")
+resource_name = "Y14W boundary, west"
+kind = &"yard_wall_broken"
+at = Vector3(-100, 0, -40.5)
+yaw_deg = 90.0
+from_seed = 7
+size = Vector3(7, 0.9, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14W_8"]
+script = ExtResource("3_entry")
+resource_name = "Y14W boundary, west"
+kind = &"yard_wall"
+at = Vector3(-100, 0, -18.35)
+yaw_deg = 90.0
+from_seed = 8
+size = Vector3(23.3, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14W_9"]
+script = ExtResource("3_entry")
+resource_name = "Y14W boundary, west"
+kind = &"yard_wall"
+at = Vector3(-100, 0, 11.35)
+yaw_deg = 90.0
+from_seed = 9
+size = Vector3(9.3, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14W_10"]
+script = ExtResource("3_entry")
+resource_name = "Y14W boundary, west"
+kind = &"yard_wall"
+at = Vector3(-100, 0, 28)
+yaw_deg = 90.0
+from_seed = 10
+size = Vector3(16, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14W_11"]
+script = ExtResource("3_entry")
+resource_name = "Y14W boundary, west"
+kind = &"yard_wall_broken"
+at = Vector3(-100, 0, 40.5)
+yaw_deg = 90.0
+from_seed = 11
+size = Vector3(9, 0.9, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14W_12"]
+script = ExtResource("3_entry")
+resource_name = "Y14W boundary, west"
+kind = &"yard_wall"
+at = Vector3(-100, 0, 52.5)
+yaw_deg = 90.0
+from_seed = 12
+size = Vector3(7, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14W_13"]
+script = ExtResource("3_entry")
+resource_name = "Y14W boundary, west"
+kind = &"yard_wall"
+at = Vector3(-100, 0, 72)
+yaw_deg = 90.0
+from_seed = 13
+size = Vector3(24, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14W_14"]
+script = ExtResource("3_entry")
+resource_name = "Y14W boundary, west"
+kind = &"yard_wall"
+at = Vector3(-100, 0, 100.85)
+yaw_deg = 90.0
+from_seed = 14
+size = Vector3(13.7, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14N_1"]
+script = ExtResource("3_entry")
+resource_name = "Y14N boundary, north"
+kind = &"yard_wall"
+at = Vector3(-78, 0, -160)
+from_seed = 1
+size = Vector3(12, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14N_2"]
+script = ExtResource("3_entry")
+resource_name = "Y14N boundary, north"
+kind = &"yard_wall_broken"
+at = Vector3(-68, 0, -160)
+from_seed = 2
+size = Vector3(8, 0.9, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14N_3"]
+script = ExtResource("3_entry")
+resource_name = "Y14N boundary, north"
+kind = &"yard_wall"
+at = Vector3(-48, 0, -160)
+from_seed = 3
+size = Vector3(24, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14N_4"]
+script = ExtResource("3_entry")
+resource_name = "Y14N boundary, north"
+kind = &"yard_wall"
+at = Vector3(-15.65, 0, -160)
+from_seed = 4
+size = Vector3(20.7, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14N_5"]
+script = ExtResource("3_entry")
+resource_name = "Y14N boundary, north"
+kind = &"yard_wall"
+at = Vector3(15.9, 0, -160)
+from_seed = 5
+size = Vector3(21.2, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14N_6"]
+script = ExtResource("3_entry")
+resource_name = "Y14N boundary, north"
+kind = &"yard_wall_broken"
+at = Vector3(34.5, 0, -160)
+from_seed = 6
+size = Vector3(9, 0.9, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y14N_7"]
+script = ExtResource("3_entry")
+resource_name = "Y14N boundary, north"
+kind = &"yard_wall"
+at = Vector3(54.5, 0, -160)
+from_seed = 7
+size = Vector3(23, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y10_1"]
+script = ExtResource("3_entry")
+resource_name = "Y10 pier of the south gate"
+kind = &"works_pier"
+at = Vector3(-15, 0, 108)
+from_seed = 1
+size = Vector3(1.5, 6, 1.5)
+
+[sub_resource type="Resource" id="Y10_2"]
+script = ExtResource("3_entry")
+resource_name = "Y10 pier of the south gate"
+kind = &"works_pier"
+at = Vector3(15, 0, 108)
+from_seed = 2
+size = Vector3(1.5, 6, 1.5)
+
+[sub_resource type="Resource" id="Y11_1"]
+script = ExtResource("3_entry")
+resource_name = "Y11 pier of the north gate"
+kind = &"works_pier"
+at = Vector3(-4.6, 0, -160)
+from_seed = 1
+size = Vector3(1.4, 4.8, 1.4)
+
+[sub_resource type="Resource" id="Y11_2"]
+script = ExtResource("3_entry")
+resource_name = "Y11 pier of the north gate"
+kind = &"works_pier"
+at = Vector3(4.6, 0, -160)
+from_seed = 2
+size = Vector3(1.4, 4.8, 1.4)
+
+[sub_resource type="Resource" id="Y11b_1"]
+script = ExtResource("3_entry")
+resource_name = "Y11b fallen cap of the north gate"
+kind = &"box"
+at = Vector3(7.6, 0, -157)
+yaw_deg = 20.0
+from_seed = 1
+size = Vector3(1.6, 0.6, 1.2)
+
+[sub_resource type="Resource" id="Y12_1"]
+script = ExtResource("3_entry")
+resource_name = "Y12 pier of the east gate"
+kind = &"works_pier"
+at = Vector3(104, 0, 13.2)
+from_seed = 1
+size = Vector3(1.4, 5, 1.4)
+
+[sub_resource type="Resource" id="Y12_2"]
+script = ExtResource("3_entry")
+resource_name = "Y12 pier of the east gate, broken"
+kind = &"works_pier_broken"
+at = Vector3(104, 0, 26.8)
+from_seed = 2
+size = Vector3(1.4, 3, 1.4)
+
+[sub_resource type="Resource" id="Y13_1"]
+script = ExtResource("3_entry")
+resource_name = "Y13 pier of the west gate"
+kind = &"works_pier"
+at = Vector3(-100, 0, -6)
+from_seed = 1
+size = Vector3(1.4, 5, 1.4)
+
+[sub_resource type="Resource" id="Y13_2"]
+script = ExtResource("3_entry")
+resource_name = "Y13 pier of the west gate, broken"
+kind = &"works_pier_broken"
+at = Vector3(-100, 0, 6)
+from_seed = 2
+size = Vector3(1.4, 3.6, 1.4)
+
+[sub_resource type="Resource" id="Y22_1"]
+script = ExtResource("3_entry")
+resource_name = "Y22 division wall"
+kind = &"yard_wall"
+at = Vector3(-50, 0, 27)
+yaw_deg = 90.0
+from_seed = 1
+size = Vector3(10, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y22_2"]
+script = ExtResource("3_entry")
+resource_name = "Y22 division wall"
+kind = &"yard_wall_broken"
+at = Vector3(-50, 0, 35)
+yaw_deg = 90.0
+from_seed = 2
+size = Vector3(6, 0.9, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y22_3"]
+script = ExtResource("3_entry")
+resource_name = "Y22 division wall"
+kind = &"yard_wall"
+at = Vector3(71, 0, 34)
+yaw_deg = 180.0
+from_seed = 3
+size = Vector3(10, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y22_4"]
+script = ExtResource("3_entry")
+resource_name = "Y22 division wall"
+kind = &"yard_wall_broken"
+at = Vector3(79, 0, 34)
+yaw_deg = 180.0
+from_seed = 4
+size = Vector3(6, 0.9, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="Y22_5"]
+script = ExtResource("3_entry")
+resource_name = "Y22 division wall"
+kind = &"yard_wall"
+at = Vector3(40, 0, 61)
+yaw_deg = -90.0
+from_seed = 5
+size = Vector3(10, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="L_MonolithA_stone_tower"]
+script = ExtResource("3_entry")
+resource_name = "The great stack A"
+kind = &"stone_tower"
+at = Vector3(-34.162, 0.014, -52.525)
+yaw_deg = 17.189
+tilt_deg = Vector2(2.865, 0)
+from_seed = 0
+size = Vector3(6, 22, 6)
+burn = 0.6
+
+[sub_resource type="Resource" id="L_MonolithA_tower_crown"]
+script = ExtResource("3_entry")
+resource_name = "What is left of its head"
+kind = &"tower_crown"
+at = Vector3(-33.838, 21.986, -51.475)
+yaw_deg = 17.189
+tilt_deg = Vector2(2.865, 0)
+from_seed = 0
+size = Vector3(5.9, 3.4, 5.9)
+burn = 0.6
+
+[sub_resource type="Resource" id="L_MonolithA_tower_strap"]
+script = ExtResource("3_entry")
+resource_name = "An iron band round it"
+kind = &"tower_strap"
+at = Vector3(-34.026, 9.242, -52.084)
+yaw_deg = 17.189
+tilt_deg = Vector2(2.865, 0)
+from_seed = 0
+size = Vector3(6, 0.16, 6)
+
+[sub_resource type="Resource" id="L_MonolithA_tower_strap"]
+script = ExtResource("3_entry")
+resource_name = "An iron band round it"
+kind = &"tower_strap"
+at = Vector3(-33.909, 17.152, -51.706)
+yaw_deg = 17.189
+tilt_deg = Vector2(2.865, 0)
+from_seed = 3
+size = Vector3(6, 0.16, 6)
+
+[sub_resource type="Resource" id="SA_2"]
+script = ExtResource("3_entry")
+resource_name = "SA a fallen course"
+kind = &"fallen_course"
+at = Vector3(-31.849, 0, -49.514)
+yaw_deg = 21.189
+from_seed = 2
+size = Vector3(2.6, 0.95, 1.15)
+burn = 0.3
+
+[sub_resource type="Resource" id="L_MonolithB_stone_tower"]
+script = ExtResource("3_entry")
+resource_name = "The great stack B"
+kind = &"stone_tower"
+at = Vector3(29.751, 0.026, -57.411)
+yaw_deg = -22.918
+tilt_deg = Vector2(-4.584, 0)
+from_seed = 9
+size = Vector3(5, 16, 5)
+burn = 0.5
+
+[sub_resource type="Resource" id="L_MonolithB_tower_crown"]
+script = ExtResource("3_entry")
+resource_name = "What is left of its head"
+kind = &"tower_crown"
+at = Vector3(30.249, 15.974, -58.589)
+yaw_deg = -22.918
+tilt_deg = Vector2(-4.584, 0)
+from_seed = 9
+size = Vector3(4.9, 2.2, 4.9)
+burn = 0.5
+
+[sub_resource type="Resource" id="L_MonolithB_tower_strap"]
+script = ExtResource("3_entry")
+resource_name = "An iron band round it"
+kind = &"tower_strap"
+at = Vector3(29.96, 6.724, -57.906)
+yaw_deg = -22.918
+tilt_deg = Vector2(-4.584, 0)
+from_seed = 1
+size = Vector3(5, 0.16, 5)
+
+[sub_resource type="Resource" id="L_MonolithB_tower_strap"]
+script = ExtResource("3_entry")
+resource_name = "An iron band round it"
+kind = &"tower_strap"
+at = Vector3(30.139, 12.466, -58.33)
+yaw_deg = -22.918
+tilt_deg = Vector2(-4.584, 0)
+from_seed = 4
+size = Vector3(5, 0.16, 5)
+
+[sub_resource type="Resource" id="SB_2"]
+script = ExtResource("3_entry")
+resource_name = "SB a fallen course"
+kind = &"fallen_course"
+at = Vector3(29.929, 0, -60.658)
+yaw_deg = 160.082
+from_seed = 2
+size = Vector3(2.6, 0.8, 1.15)
+burn = 0.3
+
+[sub_resource type="Resource" id="L_MonolithC_stone_tower"]
+script = ExtResource("3_entry")
+resource_name = "The great stack C"
+kind = &"stone_tower"
+at = Vector3(-58.439, 0.011, -14.348)
+yaw_deg = 51.566
+tilt_deg = Vector2(2.292, 0)
+from_seed = 18
+size = Vector3(8, 28, 7)
+burn = 0.7
+
+[sub_resource type="Resource" id="L_MonolithC_tower_crown"]
+script = ExtResource("3_entry")
+resource_name = "What is left of its head"
+kind = &"tower_crown"
+at = Vector3(-57.561, 27.989, -13.652)
+yaw_deg = 51.566
+tilt_deg = Vector2(2.292, 0)
+from_seed = 18
+size = Vector3(7.9, 4.2, 6.9)
+burn = 0.7
+
+[sub_resource type="Resource" id="L_MonolithC_tower_strap"]
+script = ExtResource("3_entry")
+resource_name = "An iron band round it"
+kind = &"tower_strap"
+at = Vector3(-58.07, 11.762, -14.056)
+yaw_deg = 51.566
+tilt_deg = Vector2(2.292, 0)
+from_seed = 2
+size = Vector3(8, 0.16, 7)
+
+[sub_resource type="Resource" id="L_MonolithC_tower_strap"]
+script = ExtResource("3_entry")
+resource_name = "An iron band round it"
+kind = &"tower_strap"
+at = Vector3(-57.754, 21.834, -13.805)
+yaw_deg = 51.566
+tilt_deg = Vector2(2.292, 0)
+from_seed = 5
+size = Vector3(8, 0.16, 7)
+
+[sub_resource type="Resource" id="L_MonolithD_stone_tower"]
+script = ExtResource("3_entry")
+resource_name = "The great stack D"
+kind = &"stone_tower"
+at = Vector3(52.643, 0.05, -6.764)
+yaw_deg = -40.107
+tilt_deg = Vector2(5.73, 0)
+from_seed = 3
+size = Vector3(6, 20, 6)
+burn = 0.4
+
+[sub_resource type="Resource" id="L_MonolithD_tower_crown"]
+script = ExtResource("3_entry")
+resource_name = "What is left of its head"
+kind = &"tower_crown"
+at = Vector3(51.357, 19.95, -5.236)
+yaw_deg = -40.107
+tilt_deg = Vector2(5.73, 0)
+from_seed = 3
+size = Vector3(5.9, 2.8, 5.9)
+burn = 0.4
+
+[sub_resource type="Resource" id="L_MonolithD_tower_strap"]
+script = ExtResource("3_entry")
+resource_name = "An iron band round it"
+kind = &"tower_strap"
+at = Vector3(52.103, 8.408, -6.122)
+yaw_deg = -40.107
+tilt_deg = Vector2(5.73, 0)
+from_seed = 3
+size = Vector3(6, 0.16, 6)
+
+[sub_resource type="Resource" id="L_MonolithD_tower_strap"]
+script = ExtResource("3_entry")
+resource_name = "An iron band round it"
+kind = &"tower_strap"
+at = Vector3(51.64, 15.572, -5.572)
+yaw_deg = -40.107
+tilt_deg = Vector2(5.73, 0)
+from_seed = 6
+size = Vector3(6, 0.16, 6)
+
+[sub_resource type="Resource" id="SD_2"]
+script = ExtResource("3_entry")
+resource_name = "SD a fallen course"
+kind = &"fallen_course"
+at = Vector3(54.516, 0, -3.461)
+yaw_deg = 44.893
+from_seed = 2
+size = Vector3(2, 0.95, 1.15)
+burn = 0.3
+
+[sub_resource type="Resource" id="L_MonolithE_stone_tower"]
+script = ExtResource("3_entry")
+resource_name = "The great stack E"
+kind = &"stone_tower"
+at = Vector3(-25.917, 0.013, 40.411)
+yaw_deg = 11.459
+tilt_deg = Vector2(-3.438, 0)
+from_seed = 12
+size = Vector3(5, 14, 5)
+burn = 0.5
+
+[sub_resource type="Resource" id="L_MonolithE_tower_crown"]
+script = ExtResource("3_entry")
+resource_name = "What is left of its head"
+kind = &"tower_crown"
+at = Vector3(-26.083, 13.987, 39.589)
+yaw_deg = 11.459
+tilt_deg = Vector2(-3.438, 0)
+from_seed = 12
+size = Vector3(4.9, 2, 4.9)
+burn = 0.5
+
+[sub_resource type="Resource" id="L_MonolithE_tower_strap"]
+script = ExtResource("3_entry")
+resource_name = "An iron band round it"
+kind = &"tower_strap"
+at = Vector3(-25.987, 5.882, 40.066)
+yaw_deg = 11.459
+tilt_deg = Vector2(-3.438, 0)
+from_seed = 4
+size = Vector3(5, 0.16, 5)
+
+[sub_resource type="Resource" id="L_MonolithE_tower_strap"]
+script = ExtResource("3_entry")
+resource_name = "An iron band round it"
+kind = &"tower_strap"
+at = Vector3(-26.047, 10.913, 39.77)
+yaw_deg = 11.459
+tilt_deg = Vector2(-3.438, 0)
+from_seed = 7
+size = Vector3(5, 0.16, 5)
+
+[sub_resource type="Resource" id="L_MonolithF_stone_tower"]
+script = ExtResource("3_entry")
+resource_name = "The great stack F"
+kind = &"stone_tower"
+at = Vector3(33.679, 0.005, 45.837)
+yaw_deg = 63.025
+tilt_deg = Vector2(1.719, 0)
+from_seed = 21
+size = Vector3(7, 24, 6)
+burn = 0.4
+
+[sub_resource type="Resource" id="L_MonolithF_tower_crown"]
+script = ExtResource("3_entry")
+resource_name = "What is left of its head"
+kind = &"tower_crown"
+at = Vector3(34.321, 23.995, 46.163)
+yaw_deg = 63.025
+tilt_deg = Vector2(1.719, 0)
+from_seed = 21
+size = Vector3(6.9, 3.2, 5.9)
+burn = 0.4
+
+[sub_resource type="Resource" id="L_MonolithF_tower_strap"]
+script = ExtResource("3_entry")
+resource_name = "An iron band round it"
+kind = &"tower_strap"
+at = Vector3(33.949, 10.081, 45.974)
+yaw_deg = 63.025
+tilt_deg = Vector2(1.719, 0)
+from_seed = 5
+size = Vector3(7, 0.16, 6)
+
+[sub_resource type="Resource" id="L_MonolithF_tower_strap"]
+script = ExtResource("3_entry")
+resource_name = "An iron band round it"
+kind = &"tower_strap"
+at = Vector3(34.18, 18.717, 46.091)
+yaw_deg = 63.025
+tilt_deg = Vector2(1.719, 0)
+from_seed = 8
+size = Vector3(7, 0.16, 6)
+
+[sub_resource type="Resource" id="SF_2"]
+script = ExtResource("3_entry")
+resource_name = "SF a fallen course"
+kind = &"fallen_course"
+at = Vector3(37.55, 0, 46.079)
+yaw_deg = 67.025
+from_seed = 2
+size = Vector3(2.6, 0.8, 1.15)
+burn = 0.3
+
+[sub_resource type="Resource" id="L_ArchLeft_stone_tower"]
+script = ExtResource("3_entry")
+resource_name = "A pier of the arch"
+kind = &"stone_tower"
+at = Vector3(-9, 0, -72)
+from_seed = 3
+size = Vector3(4, 13.45, 4)
+burn = 0.35
+
+[sub_resource type="Resource" id="L_ArchLeft_arch_pad"]
+script = ExtResource("3_entry")
+resource_name = "What its lintel beds on"
+kind = &"arch_pad"
+at = Vector3(-9, 13.45, -72)
+from_seed = 2
+size = Vector3(4, 0.55, 4)
+
+[sub_resource type="Resource" id="L_ArchLeft_tower_strap"]
+script = ExtResource("3_entry")
+resource_name = "An iron band round it"
+kind = &"tower_strap"
+at = Vector3(-9, 9.4, -72)
+from_seed = 1
+size = Vector3(4, 0.16, 4)
+
+[sub_resource type="Resource" id="L_ArchRight_stone_tower"]
+script = ExtResource("3_entry")
+resource_name = "A pier of the arch"
+kind = &"stone_tower"
+at = Vector3(9, 0, -72)
+from_seed = 6
+size = Vector3(4, 13.45, 4)
+burn = 0.35
+
+[sub_resource type="Resource" id="L_ArchRight_arch_pad"]
+script = ExtResource("3_entry")
+resource_name = "What its lintel beds on"
+kind = &"arch_pad"
+at = Vector3(9, 13.45, -72)
+from_seed = 2
+size = Vector3(4, 0.55, 4)
+
+[sub_resource type="Resource" id="L_ArchRight_tower_strap"]
+script = ExtResource("3_entry")
+resource_name = "An iron band round it"
+kind = &"tower_strap"
+at = Vector3(9, 4.6, -72)
+from_seed = 1
+size = Vector3(4, 0.16, 4)
+
+[sub_resource type="Resource" id="L_ArchLintel_arch_lintel"]
+script = ExtResource("3_entry")
+resource_name = "The lintel of the arch"
+kind = &"arch_lintel"
+at = Vector3(0, 14, -72)
+from_seed = 1
+size = Vector3(26, 3, 4.6)
+burn = 0.4
+
+[sub_resource type="Resource" id="L_ArchLintel_parapet_ruin"]
+script = ExtResource("3_entry")
+resource_name = "What is left over it"
+kind = &"parapet_ruin"
+at = Vector3(0, 17, -72)
+from_seed = 4
+size = Vector3(25.4, 1.5, 4.2)
+burn = 0.5
+
+[sub_resource type="Resource" id="L_Wall_works_wall"]
+script = ExtResource("3_entry")
+resource_name = "The high wall"
+kind = &"works_wall"
+at = Vector3(0, 0, -24)
+from_seed = 2
+size = Vector3(16, 3, 1)
+burn = 0.35
+
+[sub_resource type="Resource" id="L_Curb_slab_faced"]
+script = ExtResource("3_entry")
+resource_name = "Worn stone over the course"
+kind = &"slab_faced"
+at = Vector3(-3, 0, -8)
+from_seed = 4
+size = Vector3(3, 0.25, 3)
+
+[sub_resource type="Resource" id="L_StepLow_slab_faced"]
+script = ExtResource("3_entry")
+resource_name = "Worn stone over the course"
+kind = &"slab_faced"
+at = Vector3(-6, 0, -8)
+from_seed = 7
+size = Vector3(3, 0.5, 3)
+
+[sub_resource type="Resource" id="L_StepMid_slab_faced"]
+script = ExtResource("3_entry")
+resource_name = "Worn stone over the course"
+kind = &"slab_faced"
+at = Vector3(-9, 0, -8)
+from_seed = 7
+size = Vector3(3, 1, 3)
+
+[sub_resource type="Resource" id="L_StepHigh_slab_faced"]
+script = ExtResource("3_entry")
+resource_name = "Worn stone over the course"
+kind = &"slab_faced"
+at = Vector3(-12, 0, -8)
+from_seed = 0
+size = Vector3(3, 3, 3)
+
+[sub_resource type="Resource" id="L_Ramp_slab_faced"]
+script = ExtResource("3_entry")
+resource_name = "Worn stone over the course"
+kind = &"slab_faced"
+at = Vector3(8, 0.612, -12.068)
+tilt_deg = Vector2(20, 0)
+from_seed = 4
+size = Vector3(4, 0.4, 10)
+
+[sub_resource type="Resource" id="L_FallenSlab_slab_faced"]
+script = ExtResource("3_entry")
+resource_name = "Worn stone over the course"
+kind = &"slab_faced"
+at = Vector3(17.803, -0.565, -34.36)
+yaw_deg = 28.648
+tilt_deg = Vector2(20, 0)
+from_seed = 2
+size = Vector3(9, 1.2, 3)
+
+[sub_resource type="Resource" id="L_PlankBarrier_planks_faced"]
+script = ExtResource("3_entry")
+resource_name = "Boards of the barrier"
+kind = &"planks_faced"
+at = Vector3(-7, 0, -15)
+yaw_deg = 15.0
+from_seed = 1
+size = Vector3(3, 1.2, 0.12)
+
+[sub_resource type="Resource" id="L_SteelPlate_plate_faced"]
+script = ExtResource("3_entry")
+resource_name = "A frame round the plate"
+kind = &"plate_faced"
+at = Vector3(-2.5, 0, -16)
+from_seed = 1
+size = Vector3(1.2, 1.2, 0.04)
+
+[sub_resource type="Resource" id="B3_1"]
+script = ExtResource("3_entry")
+resource_name = "B3 lamp post, dead"
+kind = &"lamp_post"
+at = Vector3(62, 0, 14.6)
+from_seed = 1
+size = Vector3(0.5, 4.4, 0.5)
+
+[sub_resource type="Resource" id="B3_2"]
+script = ExtResource("3_entry")
+resource_name = "B3 lamp post, dead"
+kind = &"lamp_post"
+at = Vector3(-15.6, 0, 72)
+yaw_deg = 37.0
+from_seed = 2
+size = Vector3(0.5, 4.5, 0.5)
+
+[sub_resource type="Resource" id="B3_3"]
+script = ExtResource("3_entry")
+resource_name = "B3 lamp post, dead"
+kind = &"lamp_post"
+at = Vector3(-60, 0, -5.2)
+yaw_deg = 74.0
+from_seed = 3
+size = Vector3(0.5, 4.3, 0.5)
+
+[sub_resource type="Resource" id="B3_4"]
+script = ExtResource("3_entry")
+resource_name = "B3 lamp post, dead"
+kind = &"lamp_post"
+at = Vector3(-22, 0, -66.4)
+yaw_deg = 111.0
+from_seed = 4
+size = Vector3(0.5, 4.4, 0.5)
+
+[sub_resource type="Resource" id="B4_1"]
+script = ExtResource("3_entry")
+resource_name = "B4 lean-to on the long hall"
+kind = &"lean_to"
+at = Vector3(-44, 0, -24.8)
+from_seed = 1
+size = Vector3(5.4, 3, 2.4)
+burn = 0.7
+
+[sub_resource type="Resource" id="B4_2"]
+script = ExtResource("3_entry")
+resource_name = "B4 lean-to on the slab store"
+kind = &"lean_to"
+at = Vector3(29.2, 0, 60.2)
+yaw_deg = 90.0
+from_seed = 2
+size = Vector3(5, 3, 2.4)
+burn = 0.5
+
+[sub_resource type="Resource" id="B4_3"]
+script = ExtResource("3_entry")
+resource_name = "B4 lean-to on the tile store"
+kind = &"lean_to"
+at = Vector3(-74.3, 0, 64)
+yaw_deg = -78.0
+from_seed = 3
+size = Vector3(5.4, 3.1, 2.4)
+burn = 0.5
+
+[sub_resource type="Resource" id="I1_3"]
+script = ExtResource("3_entry")
+resource_name = "I1 in the long hall"
+kind = &"stone_rack"
+at = Vector3(-71.5, 0, -37)
+from_seed = 3
+size = Vector3(3.4, 1.1, 0.6)
+burn = 0.4
+
+[sub_resource type="Resource" id="I1_6"]
+script = ExtResource("3_entry")
+resource_name = "I1 in the long hall"
+kind = &"cornice_row"
+at = Vector3(-55.4, 0, -36.7)
+yaw_deg = 4.0
+from_seed = 6
+size = Vector3(2.8, 0.75, 0.7)
+
+[sub_resource type="Resource" id="I1_7"]
+script = ExtResource("3_entry")
+resource_name = "I1 in the long hall"
+kind = &"mould_boards"
+at = Vector3(-71.5, 0, -26.65)
+yaw_deg = 180.0
+from_seed = 7
+size = Vector3(2.6, 1.6, 0.09)
+
+[sub_resource type="Resource" id="I8_4"]
+script = ExtResource("3_entry")
+resource_name = "I8 in the slab store"
+kind = &"stone_rack"
+at = Vector3(27.1, 0, 57.6)
+yaw_deg = -90.0
+from_seed = 4
+size = Vector3(3, 1.1, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="I9_4"]
+script = ExtResource("3_entry")
+resource_name = "I9 in the wheelwright's"
+kind = &"mould_boards"
+at = Vector3(-27.35, 0, 71.4)
+yaw_deg = 90.0
+from_seed = 4
+size = Vector3(2.4, 1.6, 0.09)
+burn = 0.2
+
+[sub_resource type="Resource" id="I9_5"]
+script = ExtResource("3_entry")
+resource_name = "I9 a wheel on its peg"
+kind = &"wheel"
+at = Vector3(-27.45, 1.6, 58.4)
+yaw_deg = 90.0
+from_seed = 5
+size = Vector3(1.1, 1.1, 0.24)
+burn = 0.3
+
+[sub_resource type="Resource" id="I9_6"]
+script = ExtResource("3_entry")
+resource_name = "I9 a wheel on its peg"
+kind = &"wheel"
+at = Vector3(-27.45, 1.6, 65.8)
+yaw_deg = 90.0
+from_seed = 6
+size = Vector3(1.1, 1.1, 0.24)
+burn = 0.3
+
+[sub_resource type="Resource" id="I16_2"]
+script = ExtResource("3_entry")
+resource_name = "I16 in the lime store"
+kind = &"sacks_burst"
+at = Vector3(80.6, 0, -95.6)
+yaw_deg = 20.0
+from_seed = 2
+size = Vector3(2, 0.26, 1.4)
+
+[sub_resource type="Resource" id="I36_2"]
+script = ExtResource("3_entry")
+resource_name = "I36 in the masons' row"
+kind = &"stone_rack"
+at = Vector3(-55.788, 0, -72.734)
+yaw_deg = 8.0
+from_seed = 2
+size = Vector3(2.2, 1.05, 0.55)
+burn = 0.4
+
+[sub_resource type="Resource" id="W1_1"]
+script = ExtResource("3_entry")
+resource_name = "W1 sawn stone in its row"
+kind = &"stack_high"
+at = Vector3(-24, 0, -17)
+yaw_deg = 2.0
+from_seed = 1
+size = Vector3(3.4, 2.9, 1.7)
+burn = 0.3
+
+[sub_resource type="Resource" id="W1_2"]
+script = ExtResource("3_entry")
+resource_name = "W1 sawn stone in its row"
+kind = &"stack_high"
+at = Vector3(-24.2, 0, -12.1)
+yaw_deg = -2.0
+from_seed = 2
+size = Vector3(3.4, 2.9, 1.7)
+burn = 0.3
+
+[sub_resource type="Resource" id="W1_3"]
+script = ExtResource("3_entry")
+resource_name = "W1 cases of finished work"
+kind = &"crates_high"
+at = Vector3(-17.2, 0, -15)
+yaw_deg = 8.0
+from_seed = 1
+size = Vector3(2.9, 2.9, 1.9)
+burn = 0.3
+
+[sub_resource type="Resource" id="W1_4"]
+script = ExtResource("3_entry")
+resource_name = "W1 the mast crane"
+kind = &"mast_crane"
+at = Vector3(-21.2, 0, -7.95)
+yaw_deg = 24.0
+from_seed = 1
+size = Vector3(9, 12, 2.4)
+burn = 0.4
+
+[sub_resource type="Resource" id="W1_5"]
+script = ExtResource("3_entry")
+resource_name = "W1 a slab half sawn"
+kind = &"trestle_slab"
+at = Vector3(-19.2, 0, -1.4)
+yaw_deg = -12.0
+from_seed = 1
+size = Vector3(3.2, 0.9, 1.4)
+burn = 0.3
+
+[sub_resource type="Resource" id="W1_6"]
+script = ExtResource("3_entry")
+resource_name = "W1 goods under a sheet"
+kind = &"covered_stack"
+at = Vector3(-26.2, 0, 0.5)
+yaw_deg = 82.0
+from_seed = 1
+size = Vector3(4.2, 2.9, 2.3)
+burn = 0.3
+
+[sub_resource type="Resource" id="W2_1"]
+script = ExtResource("3_entry")
+resource_name = "W2 the head of a stack"
+kind = &"tower_section"
+at = Vector3(-22.465, 1.355, -28.501)
+yaw_deg = -24.0
+tilt_deg = Vector2(90, 0)
+from_seed = 2
+size = Vector3(4.4, 4.6, 2.95)
+burn = 0.4
+
+[sub_resource type="Resource" id="W2_2"]
+script = ExtResource("3_entry")
+resource_name = "W2 baulks laid up to season"
+kind = &"baulk_stack"
+at = Vector3(-16.2, 0, -23.7)
+yaw_deg = 14.0
+from_seed = 2
+size = Vector3(4.6, 2.85, 1.7)
+burn = 0.3
+
+[sub_resource type="Resource" id="W2_3"]
+script = ExtResource("3_entry")
+resource_name = "W2 cases of finished work"
+kind = &"crates_high"
+at = Vector3(-26, 0, -46)
+yaw_deg = -14.0
+from_seed = 2
+size = Vector3(2.9, 2.9, 1.9)
+burn = 0.3
+
+[sub_resource type="Resource" id="W2_4"]
+script = ExtResource("3_entry")
+resource_name = "W2 barrels on their planks"
+kind = &"barrels_high"
+at = Vector3(-18.6, 0, -61.4)
+yaw_deg = 96.0
+from_seed = 3
+size = Vector3(2.25, 2.85, 1.5)
+burn = 0.3
+
+[sub_resource type="Resource" id="W2_5"]
+script = ExtResource("3_entry")
+resource_name = "W2 the head of a stack"
+kind = &"tower_section"
+at = Vector3(-27.9, 1.43, -65.752)
+yaw_deg = 30.0
+tilt_deg = Vector2(90, 0)
+from_seed = 4
+size = Vector3(4.6, 5.2, 3.1)
+burn = 0.4
+
+[sub_resource type="Resource" id="W3_1"]
+script = ExtResource("3_entry")
+resource_name = "W3 slabs"
+kind = &"works_slabs"
+at = Vector3(13.9, 0, -41.4)
+yaw_deg = 86.0
+from_seed = 1
+size = Vector3(2.6, 0.9, 1.4)
+burn = 0.3
+
+[sub_resource type="Resource" id="W3_2"]
+script = ExtResource("3_entry")
+resource_name = "W3 a wagon tipped over"
+kind = &"tram_tipped"
+at = Vector3(19.4, 0, -39.2)
+yaw_deg = 28.0
+from_seed = 1
+size = Vector3(3.6, 0.9, 1.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="W3_3"]
+script = ExtResource("3_entry")
+resource_name = "W3 sawn stone"
+kind = &"stack_high"
+at = Vector3(20, 0, -54.4)
+yaw_deg = 94.0
+from_seed = 4
+size = Vector3(3.4, 2.9, 1.7)
+burn = 0.3
+
+[sub_resource type="Resource" id="W3_4"]
+script = ExtResource("3_entry")
+resource_name = "W3 sawn stone"
+kind = &"stack_high"
+at = Vector3(24.3, 0, -63)
+yaw_deg = 94.0
+from_seed = 3
+size = Vector3(3.4, 2.9, 1.7)
+burn = 0.3
+
+[sub_resource type="Resource" id="W4_1"]
+script = ExtResource("3_entry")
+resource_name = "W4 goods under a sheet"
+kind = &"covered_stack"
+at = Vector3(-14.4, 0, 13.8)
+yaw_deg = 80.0
+from_seed = 4
+size = Vector3(4.2, 2.9, 2.3)
+burn = 0.3
+
+[sub_resource type="Resource" id="W4_2"]
+script = ExtResource("3_entry")
+resource_name = "W4 a slab half sawn"
+kind = &"trestle_slab"
+at = Vector3(-11.2, 0, 6.4)
+yaw_deg = 24.0
+from_seed = 2
+size = Vector3(3.2, 0.9, 1.4)
+burn = 0.3
+
+[sub_resource type="Resource" id="W4_3"]
+script = ExtResource("3_entry")
+resource_name = "W4 cases of finished work"
+kind = &"crates_high"
+at = Vector3(-21.8, 0, 10)
+yaw_deg = -8.0
+from_seed = 4
+size = Vector3(2.9, 2.9, 1.9)
+burn = 0.3
+
+[sub_resource type="Resource" id="W4_4"]
+script = ExtResource("3_entry")
+resource_name = "W4 sawn stone"
+kind = &"stack_high"
+at = Vector3(-20.4, 0, 18.2)
+yaw_deg = 62.0
+from_seed = 5
+size = Vector3(3.4, 2.9, 1.7)
+burn = 0.3
+
+[sub_resource type="Resource" id="W4_5"]
+script = ExtResource("3_entry")
+resource_name = "W4 sawn stone"
+kind = &"stack_high"
+at = Vector3(19, 0, 9.9)
+yaw_deg = -44.0
+from_seed = 6
+size = Vector3(3.4, 2.9, 1.7)
+burn = 0.3
+
+[sub_resource type="Resource" id="W4_6"]
+script = ExtResource("3_entry")
+resource_name = "W4 cases of finished work"
+kind = &"crates_high"
+at = Vector3(18.4, 0, 20.4)
+yaw_deg = -18.0
+from_seed = 5
+size = Vector3(2.9, 2.9, 1.9)
+burn = 0.3
+
+[sub_resource type="Resource" id="W4_7"]
+script = ExtResource("3_entry")
+resource_name = "W4 barrels on their planks"
+kind = &"barrels_high"
+at = Vector3(26, 0, 19.2)
+yaw_deg = -40.0
+from_seed = 5
+size = Vector3(2.25, 2.85, 1.5)
+burn = 0.3
+
+[sub_resource type="Resource" id="W4_8"]
+script = ExtResource("3_entry")
+resource_name = "W4 a mason at his bench"
+kind = &"mason_tent"
+at = Vector3(14, 0, 3.6)
+yaw_deg = -78.0
+from_seed = 1
+size = Vector3(3.3, 3.12, 2.7)
+burn = 0.3
+
+[sub_resource type="Resource" id="W4_9"]
+script = ExtResource("3_entry")
+resource_name = "W4 a cart loaded to go"
+kind = &"cart_loaded"
+at = Vector3(13.5, 0, 15.5)
+yaw_deg = 152.0
+from_seed = 2
+size = Vector3(3.7, 1.05, 1.5)
+burn = 0.3
+
+[sub_resource type="Resource" id="W4_10"]
+script = ExtResource("3_entry")
+resource_name = "W4 a block on its rollers"
+kind = &"block_rolled"
+at = Vector3(-7.6, 0, 10.3)
+yaw_deg = 31.0
+from_seed = 1
+size = Vector3(4.3, 1.05, 1.3)
+burn = 0.3
+
+[sub_resource type="Resource" id="W4_11"]
+script = ExtResource("3_entry")
+resource_name = "W4 what was being packed"
+kind = &"goods_low"
+at = Vector3(14.4, 0, -14)
+yaw_deg = 12.0
+from_seed = 11
+size = Vector3(3.4, 0.95, 1.9)
+burn = 0.3
+
+[sub_resource type="Resource" id="W5_1"]
+script = ExtResource("3_entry")
+resource_name = "W5 cases of finished work"
+kind = &"crates_high"
+at = Vector3(23.5, 0, -9.45)
+yaw_deg = 4.0
+from_seed = 6
+size = Vector3(2.9, 2.9, 1.9)
+burn = 0.3
+
+[sub_resource type="Resource" id="W5_2"]
+script = ExtResource("3_entry")
+resource_name = "W5 sawn stone"
+kind = &"stack_high"
+at = Vector3(31.4, 0, -25.4)
+yaw_deg = 86.0
+from_seed = 7
+size = Vector3(3.4, 2.9, 1.7)
+burn = 0.3
+
+[sub_resource type="Resource" id="W5_3"]
+script = ExtResource("3_entry")
+resource_name = "W5 goods under a sheet"
+kind = &"covered_stack"
+at = Vector3(24.8, 0, -3.2)
+yaw_deg = -45.0
+from_seed = 6
+size = Vector3(4.2, 2.9, 2.3)
+burn = 0.3
+
+[sub_resource type="Resource" id="W5_7"]
+script = ExtResource("3_entry")
+resource_name = "W5 a van on the siding"
+kind = &"tram_van"
+at = Vector3(31, 0, -11)
+yaw_deg = 90.0
+from_seed = 7
+size = Vector3(3.8, 2.95, 1.9)
+burn = 0.3
+
+[sub_resource type="Resource" id="W5_8"]
+script = ExtResource("3_entry")
+resource_name = "W5 a wagon on the siding"
+kind = &"tram_low"
+at = Vector3(31, 0, -3.9)
+yaw_deg = 90.0
+from_seed = 1
+size = Vector3(3.6, 0.9, 1.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="W5_17"]
+script = ExtResource("3_entry")
+resource_name = "W5 a van on the line"
+kind = &"tram_van"
+at = Vector3(57, 0, -19.4)
+from_seed = 1
+size = Vector3(3.8, 2.95, 1.9)
+burn = 0.3
+
+[sub_resource type="Resource" id="W5_18"]
+script = ExtResource("3_entry")
+resource_name = "W5 a wagon on the line"
+kind = &"tram_low"
+at = Vector3(66.4, 0, -19.4)
+from_seed = 2
+size = Vector3(3.6, 0.9, 1.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="W5_19"]
+script = ExtResource("3_entry")
+resource_name = "W5 a van on the line"
+kind = &"tram_van"
+at = Vector3(84, 0, -19.4)
+from_seed = 2
+size = Vector3(3.8, 2.95, 1.9)
+burn = 0.3
+
+[sub_resource type="Resource" id="W5_20"]
+script = ExtResource("3_entry")
+resource_name = "W5 a wagon tipped over"
+kind = &"tram_tipped"
+at = Vector3(47, 0, -16.4)
+yaw_deg = -20.0
+from_seed = 2
+size = Vector3(3.6, 0.9, 1.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="W6_1"]
+script = ExtResource("3_entry")
+resource_name = "W6 shores against a stack"
+kind = &"raking_shore"
+at = Vector3(-29.004, 0, -54.121)
+yaw_deg = 107.189
+from_seed = 1
+size = Vector3(3.4, 9, 5)
+burn = 0.4
+
+[sub_resource type="Resource" id="W6_2"]
+script = ExtResource("3_entry")
+resource_name = "W6 a scaffold on a stack"
+kind = &"works_scaffold"
+at = Vector3(-33.811, 0, -48.342)
+yaw_deg = 17.189
+from_seed = 1
+size = Vector3(3.9, 9.7, 1.5)
+burn = 0.4
+
+[sub_resource type="Resource" id="W6_3"]
+script = ExtResource("3_entry")
+resource_name = "W6 shores against a stack"
+kind = &"raking_shore"
+at = Vector3(-54.46, 0, -19.361)
+yaw_deg = 141.566
+from_seed = 3
+size = Vector3(3.4, 9, 5)
+burn = 0.4
+
+[sub_resource type="Resource" id="W6_4"]
+script = ExtResource("3_entry")
+resource_name = "W6 a scaffold on a stack"
+kind = &"works_scaffold"
+at = Vector3(-54.462, 0, -11.959)
+yaw_deg = 51.566
+from_seed = 3
+size = Vector3(3.9, 9.7, 1.5)
+burn = 0.4
+
+[sub_resource type="Resource" id="W6_5"]
+script = ExtResource("3_entry")
+resource_name = "W6 shores against a stack"
+kind = &"raking_shore"
+at = Vector3(48.513, 0, -10.242)
+yaw_deg = 229.893
+from_seed = 4
+size = Vector3(3.4, 9, 5)
+burn = 0.4
+
+[sub_resource type="Resource" id="W6_6"]
+script = ExtResource("3_entry")
+resource_name = "W6 a scaffold on a stack"
+kind = &"works_scaffold"
+at = Vector3(50.308, 0, -3.37)
+yaw_deg = -40.107
+from_seed = 4
+size = Vector3(3.9, 9.7, 1.5)
+burn = 0.4
+
+[sub_resource type="Resource" id="W6_7"]
+script = ExtResource("3_entry")
+resource_name = "W6 shores against a stack"
+kind = &"raking_shore"
+at = Vector3(-21.114, 0, 39.438)
+yaw_deg = 101.459
+from_seed = 5
+size = Vector3(3.4, 9, 5)
+burn = 0.4
+
+[sub_resource type="Resource" id="W6_8"]
+script = ExtResource("3_entry")
+resource_name = "W6 a scaffold on a stack"
+kind = &"works_scaffold"
+at = Vector3(-26.632, 0, 36.883)
+yaw_deg = 191.459
+from_seed = 5
+size = Vector3(3.9, 9.7, 1.5)
+burn = 0.4
+
+[sub_resource type="Resource" id="W6_9"]
+script = ExtResource("3_entry")
+resource_name = "W6 shores against a stack"
+kind = &"raking_shore"
+at = Vector3(28.867, 0, 43.387)
+yaw_deg = 243.025
+from_seed = 6
+size = Vector3(3.4, 9, 5)
+burn = 0.4
+
+[sub_resource type="Resource" id="W6_10"]
+script = ExtResource("3_entry")
+resource_name = "W6 a scaffold on a stack"
+kind = &"works_scaffold"
+at = Vector3(36.3, 0, 42.009)
+yaw_deg = 153.025
+from_seed = 6
+size = Vector3(3.9, 9.7, 1.5)
+burn = 0.4
+
+[sub_resource type="Resource" id="W6_11"]
+script = ExtResource("3_entry")
+resource_name = "W6 a trestle under the ramp"
+kind = &"ramp_trestle"
+at = Vector3(8, 0, -15.9)
+from_seed = 1
+size = Vector3(3.5, 1.98, 0.5)
+burn = 0.1
+
+[sub_resource type="Resource" id="W6_12"]
+script = ExtResource("3_entry")
+resource_name = "W6 a trestle under the ramp"
+kind = &"ramp_trestle"
+at = Vector3(8, 0, -13.8)
+from_seed = 1
+size = Vector3(3.5, 1.2, 0.5)
+burn = 0.1
+
+[sub_resource type="Resource" id="W7_1"]
+script = ExtResource("3_entry")
+resource_name = "W7 an open shed"
+kind = &"works_shed"
+at = Vector3(20.6, 0, 38)
+yaw_deg = -88.0
+from_seed = 1
+size = Vector3(8, 3.9, 4.6)
+burn = 0.4
+
+[sub_resource type="Resource" id="W7_2"]
+script = ExtResource("3_entry")
+resource_name = "W7 an open shed"
+kind = &"works_shed"
+at = Vector3(-21.6, 0, 27.6)
+yaw_deg = 92.0
+from_seed = 2
+size = Vector3(8, 3.9, 4.6)
+burn = 0.6
+
+[sub_resource type="Resource" id="W7_3"]
+script = ExtResource("3_entry")
+resource_name = "W7 an open shed"
+kind = &"works_shed"
+at = Vector3(47, 0, 8.6)
+yaw_deg = 250.0
+from_seed = 3
+size = Vector3(8, 3.9, 4.6)
+burn = 0.5
+
+[sub_resource type="Resource" id="W7_4"]
+script = ExtResource("3_entry")
+resource_name = "W7 an open shed"
+kind = &"works_shed"
+at = Vector3(51, 0, 50.4)
+yaw_deg = 176.0
+from_seed = 4
+size = Vector3(8, 3.9, 4.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="W7_5"]
+script = ExtResource("3_entry")
+resource_name = "W7 an open shed"
+kind = &"works_shed"
+at = Vector3(-64.4, 0, 8.4)
+yaw_deg = 90.0
+from_seed = 5
+size = Vector3(8, 3.9, 4.6)
+burn = 0.6
+
+[sub_resource type="Resource" id="W7_6"]
+script = ExtResource("3_entry")
+resource_name = "W7 an open shed"
+kind = &"works_shed"
+at = Vector3(52.4, 0, -60)
+yaw_deg = 236.0
+from_seed = 6
+size = Vector3(8, 3.9, 4.6)
+burn = 0.5
+
+[sub_resource type="Resource" id="W7_7"]
+script = ExtResource("3_entry")
+resource_name = "W7 planks put up to dry"
+kind = &"plank_rack"
+at = Vector3(-58, 0, 43)
+yaw_deg = 20.0
+from_seed = 1
+size = Vector3(3.8, 2.95, 0.6)
+burn = 0.4
+
+[sub_resource type="Resource" id="W7_8"]
+script = ExtResource("3_entry")
+resource_name = "W7 planks put up to dry"
+kind = &"plank_rack"
+at = Vector3(49, 0, -33.4)
+yaw_deg = 82.0
+from_seed = 2
+size = Vector3(3.8, 2.95, 0.6)
+burn = 0.4
+
+[sub_resource type="Resource" id="W7_9"]
+script = ExtResource("3_entry")
+resource_name = "W7 division wall"
+kind = &"yard_wall"
+at = Vector3(-30.4, 0, 10)
+yaw_deg = 90.0
+from_seed = 9
+size = Vector3(8, 2.8, 0.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="W7_10"]
+script = ExtResource("3_entry")
+resource_name = "W7 stock of the yard"
+kind = &"barrels_lying"
+at = Vector3(-29.4, 0, 3.4)
+yaw_deg = 40.0
+from_seed = 7
+size = Vector3(2.1, 0.62, 0.95)
+burn = 0.3
+
+[sub_resource type="Resource" id="W7_11"]
+script = ExtResource("3_entry")
+resource_name = "W7 stock of the yard"
+kind = &"trestle_slab"
+at = Vector3(36.6, 0, 8.4)
+yaw_deg = 20.0
+from_seed = 8
+size = Vector3(3.2, 0.9, 1.4)
+burn = 0.3
+
+[sub_resource type="Resource" id="W7_12"]
+script = ExtResource("3_entry")
+resource_name = "W7 stock of the yard"
+kind = &"stack_high"
+at = Vector3(46.4, 0, -40)
+yaw_deg = 86.0
+from_seed = 9
+size = Vector3(3.4, 2.9, 1.7)
+burn = 0.3
+
+[sub_resource type="Resource" id="W7_13"]
+script = ExtResource("3_entry")
+resource_name = "W7 stock of the yard"
+kind = &"crates_high"
+at = Vector3(-36, 0, -15.6)
+yaw_deg = 20.0
+from_seed = 10
+size = Vector3(2.9, 2.9, 1.9)
+burn = 0.3
+
+[sub_resource type="Resource" id="W7_14"]
+script = ExtResource("3_entry")
+resource_name = "W7 stock of the yard"
+kind = &"baulk_stack"
+at = Vector3(-34.4, 0, 41)
+yaw_deg = 80.0
+from_seed = 11
+size = Vector3(4.6, 2.85, 1.7)
+burn = 0.3
+
+[sub_resource type="Resource" id="W7_15"]
+script = ExtResource("3_entry")
+resource_name = "W7 stock of the yard"
+kind = &"stack_high"
+at = Vector3(16.4, 0, 29.4)
+yaw_deg = 88.0
+from_seed = 12
+size = Vector3(3.4, 2.9, 1.7)
+burn = 0.3
+
+[sub_resource type="Resource" id="W7_16"]
+script = ExtResource("3_entry")
+resource_name = "W7 stock of the yard"
+kind = &"crates_high"
+at = Vector3(-17.4, 0, 45.4)
+yaw_deg = 6.0
+from_seed = 13
+size = Vector3(2.9, 2.9, 1.9)
+burn = 0.3
+
+[sub_resource type="Resource" id="W7_17"]
+script = ExtResource("3_entry")
+resource_name = "W7 stock of the yard"
+kind = &"stack_high"
+at = Vector3(-44, 0, 32.4)
+yaw_deg = -3.0
+from_seed = 14
+size = Vector3(3.4, 2.9, 1.7)
+burn = 0.3
+
+[sub_resource type="Resource" id="W7_18"]
+script = ExtResource("3_entry")
+resource_name = "W7 stock of the yard"
+kind = &"barrels_high"
+at = Vector3(58, 0, 10.4)
+yaw_deg = 70.0
+from_seed = 15
+size = Vector3(2.25, 2.85, 1.5)
+burn = 0.3
+
+[sub_resource type="Resource" id="W9_1"]
+script = ExtResource("3_entry")
+resource_name = "W9 a tarred shed, shut"
+kind = &"tarred_shed"
+at = Vector3(19, 0, 49.4)
+yaw_deg = -90.0
+from_seed = 1
+size = Vector3(4.4, 3.8, 3.2)
+burn = 0.3
+
+[sub_resource type="Resource" id="W9_2"]
+script = ExtResource("3_entry")
+resource_name = "W9 a tarred shed, shut"
+kind = &"tarred_shed"
+at = Vector3(-32, 0, 17)
+yaw_deg = 102.0
+from_seed = 6
+size = Vector3(4.4, 3.8, 3.2)
+burn = 0.4
+
+[sub_resource type="Resource" id="W9_3"]
+script = ExtResource("3_entry")
+resource_name = "W9 a tarred shed, shut"
+kind = &"tarred_shed"
+at = Vector3(43.4, 0, -3.2)
+yaw_deg = -92.0
+from_seed = 5
+size = Vector3(4.4, 3.8, 3.2)
+burn = 0.2
+
+[sub_resource type="Resource" id="W9_4"]
+script = ExtResource("3_entry")
+resource_name = "W9 a tarred shed, shut"
+kind = &"tarred_shed"
+at = Vector3(-20.6, 0, -79.6)
+yaw_deg = 48.0
+from_seed = 3
+size = Vector3(4.4, 3.8, 3.2)
+burn = 0.5
+
+[sub_resource type="Resource" id="W9_5"]
+script = ExtResource("3_entry")
+resource_name = "W9 a tarred shed, shut"
+kind = &"tarred_shed"
+at = Vector3(-6.7, 0, -121)
+yaw_deg = 8.0
+from_seed = 3
+size = Vector3(4.4, 3.8, 3.2)
+burn = 0.4
+
+[sub_resource type="Resource" id="W9_6"]
+script = ExtResource("3_entry")
+resource_name = "W9 a hoist"
+kind = &"hoist_post"
+at = Vector3(15.9, 0, 41.4)
+yaw_deg = 96.0
+from_seed = 1
+size = Vector3(3.4, 8, 0.9)
+burn = 0.4
+
+[sub_resource type="Resource" id="W9_7"]
+script = ExtResource("3_entry")
+resource_name = "W9 a hoist"
+kind = &"hoist_post"
+at = Vector3(-33.6, 0, -2.4)
+yaw_deg = -40.0
+from_seed = 2
+size = Vector3(3.4, 8, 0.9)
+burn = 0.4
+
+[sub_resource type="Resource" id="W9_8"]
+script = ExtResource("3_entry")
+resource_name = "W9 a hoist"
+kind = &"hoist_post"
+at = Vector3(34.6, 0, 4.3)
+yaw_deg = 20.0
+from_seed = 3
+size = Vector3(3.4, 8, 0.9)
+burn = 0.4
+
+[sub_resource type="Resource" id="W9_9"]
+script = ExtResource("3_entry")
+resource_name = "W9 a hoist"
+kind = &"hoist_post"
+at = Vector3(-15.6, 0, -101.4)
+yaw_deg = 30.0
+from_seed = 4
+size = Vector3(3.4, 8, 0.9)
+burn = 0.4
+
+[sub_resource type="Resource" id="W9_10"]
+script = ExtResource("3_entry")
+resource_name = "W9 a hoist"
+kind = &"hoist_post"
+at = Vector3(6.3, 0, -125)
+yaw_deg = -160.0
+from_seed = 5
+size = Vector3(3.4, 8, 0.9)
+burn = 0.4
+
+[sub_resource type="Resource" id="W9_11"]
+script = ExtResource("3_entry")
+resource_name = "W9 a ladder against a stack"
+kind = &"ladder_up"
+at = Vector3(32.554, 0, 50.033)
+yaw_deg = 333.025
+from_seed = 3
+size = Vector3(0.6, 6, 1.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="W9_12"]
+script = ExtResource("3_entry")
+resource_name = "W9 a ladder against a stack"
+kind = &"ladder_up"
+at = Vector3(-62.175, 0, -11.249)
+yaw_deg = 321.566
+from_seed = 3
+size = Vector3(0.6, 6, 1.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="W9_13"]
+script = ExtResource("3_entry")
+resource_name = "W9 a ladder against a stack"
+kind = &"ladder_up"
+at = Vector3(-29.221, 0, 40.469)
+yaw_deg = 281.459
+from_seed = 3
+size = Vector3(0.6, 6, 1.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="W9_14"]
+script = ExtResource("3_entry")
+resource_name = "W9 what was being packed"
+kind = &"goods_low"
+at = Vector3(-15.8, 0, -66.6)
+yaw_deg = 84.0
+from_seed = 2
+size = Vector3(3.4, 0.95, 1.9)
+burn = 0.3
+
+[sub_resource type="Resource" id="W9_15"]
+script = ExtResource("3_entry")
+resource_name = "W9 what was being packed"
+kind = &"goods_low"
+at = Vector3(15.6, 0, -63.4)
+yaw_deg = -80.0
+from_seed = 1
+size = Vector3(3.4, 0.95, 1.9)
+burn = 0.3
+
+[sub_resource type="Resource" id="W9_16"]
+script = ExtResource("3_entry")
+resource_name = "W9 a wagon tipped over"
+kind = &"tram_tipped"
+at = Vector3(16.4, 0, -84)
+yaw_deg = -34.0
+from_seed = 3
+size = Vector3(3.6, 0.9, 1.6)
+burn = 0.3
+
+[sub_resource type="Resource" id="W9_17"]
+script = ExtResource("3_entry")
+resource_name = "W9 sawn stone"
+kind = &"stack_high"
+at = Vector3(7, 0, -114.6)
+yaw_deg = 12.0
+from_seed = 2
+size = Vector3(3.4, 2.9, 1.7)
+burn = 0.3
+
+[sub_resource type="Resource" id="W9_18"]
+script = ExtResource("3_entry")
+resource_name = "W9 baulks laid up to season"
+kind = &"baulk_stack"
+at = Vector3(13.4, 0, -121)
+yaw_deg = -20.0
+from_seed = 4
+size = Vector3(4.6, 2.85, 1.7)
+burn = 0.3
+
+[sub_resource type="Resource" id="C1_17"]
+script = ExtResource("3_entry")
+resource_name = "C1 slabs beside the way in"
+kind = &"works_slabs"
+at = Vector3(30.6, 0, 24.6)
+yaw_deg = -50.0
+from_seed = 3
+size = Vector3(2.6, 0.9, 1.4)
+burn = 0.3
+
+[sub_resource type="Resource" id="C1_18"]
+script = ExtResource("3_entry")
+resource_name = "C1 barrels that rolled off"
+kind = &"barrels_lying"
+at = Vector3(41.4, 0, 12.4)
+yaw_deg = 38.0
+from_seed = 2
+size = Vector3(2.1, 0.62, 0.95)
+burn = 0.3
+
+[sub_resource type="Resource" id="C1_19"]
+script = ExtResource("3_entry")
+resource_name = "C1 slabs laid down"
+kind = &"works_slabs"
+at = Vector3(36.6, 0, 28.6)
+yaw_deg = -40.0
+from_seed = 19
+size = Vector3(2.4, 0.28, 1.3)
+
+[sub_resource type="Resource" id="C1_20"]
+script = ExtResource("3_entry")
+resource_name = "C1 slabs laid down"
+kind = &"works_slabs"
+at = Vector3(27.4, 0, 20.6)
+yaw_deg = -60.0
+from_seed = 1
+size = Vector3(2.2, 0.28, 1.2)
+
+[sub_resource type="Resource" id="C2_11"]
+script = ExtResource("3_entry")
+resource_name = "C2 slabs waiting for the saw"
+kind = &"works_slabs"
+at = Vector3(36.6, 0, -48.8)
+yaw_deg = 12.0
+from_seed = 1
+size = Vector3(2.6, 0.9, 1.4)
+burn = 0.3
+
+[sub_resource type="Resource" id="C2_12"]
+script = ExtResource("3_entry")
+resource_name = "C2 a block waiting for the saw"
+kind = &"works_block"
+at = Vector3(41.6, 0, -52.6)
+yaw_deg = -24.0
+from_seed = 2
+size = Vector3(2.6, 0.9, 1.3)
+burn = 0.3
+
+[sub_resource type="Resource" id="C2_13"]
+script = ExtResource("3_entry")
+resource_name = "C2 slabs laid down"
+kind = &"works_slabs"
+at = Vector3(33.6, 0, -51.4)
+yaw_deg = 50.0
+from_seed = 13
+size = Vector3(2.4, 0.28, 1.3)
+
+[sub_resource type="Resource" id="C3_11"]
+script = ExtResource("3_entry")
+resource_name = "C3 slabs nobody came for"
+kind = &"works_slabs"
+at = Vector3(-38.6, 0, -47.4)
+yaw_deg = 70.0
+from_seed = 2
+size = Vector3(2.6, 0.9, 1.4)
+burn = 0.3
+
+[sub_resource type="Resource" id="C4_10"]
+script = ExtResource("3_entry")
+resource_name = "C4 slabs laid down"
+kind = &"works_slabs"
+at = Vector3(-31.4, 0, 27.4)
+yaw_deg = 80.0
+from_seed = 10
+size = Vector3(2.2, 0.28, 1.2)
+
+[sub_resource type="Resource" id="C5_9"]
+script = ExtResource("3_entry")
+resource_name = "C5 a slab laid down"
+kind = &"works_slabs"
+at = Vector3(-25.6, 0, -39.4)
+yaw_deg = 74.0
+from_seed = 9
+size = Vector3(2.2, 0.28, 1.2)
+
+[resource]
+script = ExtResource("1_arrangement")
+entries = Array[ExtResource("3_entry")]([SubResource("Y1"), SubResource("Y1b_1"), SubResource("Y2"), SubResource("Y2_derrick"), SubResource("Y3"), SubResource("Y3b_1"), SubResource("Y3b_2"), SubResource("Y3b_3"), SubResource("Y3b_4"), SubResource("Y3b_5"), SubResource("Y3_cart_1"), SubResource("Y4"), SubResource("Y5"), SubResource("Y6"), SubResource("Y6_drums"), SubResource("Y7"), SubResource("Y8"), SubResource("Y8b_1"), SubResource("Y8b_2"), SubResource("Y9"), SubResource("Y9b_1"), SubResource("Y9b_2"), SubResource("Y9b_3"), SubResource("Y9b_4"), SubResource("Y9b_5"), SubResource("Y9_rack_1"), SubResource("Y9_rack_2"), SubResource("Y9_rack_3"), SubResource("Y9_cart"), SubResource("Y16"), SubResource("Y34"), SubResource("Y35"), SubResource("Y36"), SubResource("Y37"), SubResource("Y37b_1"), SubResource("Y37b_2"), SubResource("Y38_1"), SubResource("Y38b_1"), SubResource("Y38b_2"), SubResource("Y28"), SubResource("Y29"), SubResource("Y29_tiles"), SubResource("Y15"), SubResource("Y18"), SubResource("Y19"), SubResource("Y20_cart_1"), SubResource("Y21"), SubResource("Y30_1"), SubResource("Y31"), SubResource("Y32"), SubResource("Y14S_1"), SubResource("Y14S_2"), SubResource("Y14S_3"), SubResource("Y14S_4"), SubResource("Y14S_5"), SubResource("Y14S_6"), SubResource("Y14S_7"), SubResource("Y14S_8"), SubResource("Y14S_9"), SubResource("Y14S_10"), SubResource("Y14S_11"), SubResource("Y14S_12"), SubResource("Y14S_13"), SubResource("Y14E_1"), SubResource("Y14E_2"), SubResource("Y14E_3"), SubResource("Y14E_4"), SubResource("Y14E_5"), SubResource("Y14E_6"), SubResource("Y14E_7"), SubResource("Y14E_8"), SubResource("Y14E_9"), SubResource("Y14E_10"), SubResource("Y14E_11"), SubResource("Y14W_1"), SubResource("Y14W_2"), SubResource("Y14W_3"), SubResource("Y14W_4"), SubResource("Y14W_5"), SubResource("Y14W_6"), SubResource("Y14W_7"), SubResource("Y14W_8"), SubResource("Y14W_9"), SubResource("Y14W_10"), SubResource("Y14W_11"), SubResource("Y14W_12"), SubResource("Y14W_13"), SubResource("Y14W_14"), SubResource("Y14N_1"), SubResource("Y14N_2"), SubResource("Y14N_3"), SubResource("Y14N_4"), SubResource("Y14N_5"), SubResource("Y14N_6"), SubResource("Y14N_7"), SubResource("Y10_1"), SubResource("Y10_2"), SubResource("Y11_1"), SubResource("Y11_2"), SubResource("Y11b_1"), SubResource("Y12_1"), SubResource("Y12_2"), SubResource("Y13_1"), SubResource("Y13_2"), SubResource("Y22_1"), SubResource("Y22_2"), SubResource("Y22_3"), SubResource("Y22_4"), SubResource("Y22_5"), SubResource("L_MonolithA_stone_tower"), SubResource("L_MonolithA_tower_crown"), SubResource("L_MonolithA_tower_strap"), SubResource("L_MonolithA_tower_strap"), SubResource("SA_2"), SubResource("L_MonolithB_stone_tower"), SubResource("L_MonolithB_tower_crown"), SubResource("L_MonolithB_tower_strap"), SubResource("L_MonolithB_tower_strap"), SubResource("SB_2"), SubResource("L_MonolithC_stone_tower"), SubResource("L_MonolithC_tower_crown"), SubResource("L_MonolithC_tower_strap"), SubResource("L_MonolithC_tower_strap"), SubResource("L_MonolithD_stone_tower"), SubResource("L_MonolithD_tower_crown"), SubResource("L_MonolithD_tower_strap"), SubResource("L_MonolithD_tower_strap"), SubResource("SD_2"), SubResource("L_MonolithE_stone_tower"), SubResource("L_MonolithE_tower_crown"), SubResource("L_MonolithE_tower_strap"), SubResource("L_MonolithE_tower_strap"), SubResource("L_MonolithF_stone_tower"), SubResource("L_MonolithF_tower_crown"), SubResource("L_MonolithF_tower_strap"), SubResource("L_MonolithF_tower_strap"), SubResource("SF_2"), SubResource("L_ArchLeft_stone_tower"), SubResource("L_ArchLeft_arch_pad"), SubResource("L_ArchLeft_tower_strap"), SubResource("L_ArchRight_stone_tower"), SubResource("L_ArchRight_arch_pad"), SubResource("L_ArchRight_tower_strap"), SubResource("L_ArchLintel_arch_lintel"), SubResource("L_ArchLintel_parapet_ruin"), SubResource("L_Wall_works_wall"), SubResource("L_Curb_slab_faced"), SubResource("L_StepLow_slab_faced"), SubResource("L_StepMid_slab_faced"), SubResource("L_StepHigh_slab_faced"), SubResource("L_Ramp_slab_faced"), SubResource("L_FallenSlab_slab_faced"), SubResource("L_PlankBarrier_planks_faced"), SubResource("L_SteelPlate_plate_faced"), SubResource("B3_1"), SubResource("B3_2"), SubResource("B3_3"), SubResource("B3_4"), SubResource("B4_1"), SubResource("B4_2"), SubResource("B4_3"), SubResource("I1_3"), SubResource("I1_6"), SubResource("I1_7"), SubResource("I8_4"), SubResource("I9_4"), SubResource("I9_5"), SubResource("I9_6"), SubResource("I16_2"), SubResource("I36_2"), SubResource("W1_1"), SubResource("W1_2"), SubResource("W1_3"), SubResource("W1_4"), SubResource("W1_5"), SubResource("W1_6"), SubResource("W2_1"), SubResource("W2_2"), SubResource("W2_3"), SubResource("W2_4"), SubResource("W2_5"), SubResource("W3_1"), SubResource("W3_2"), SubResource("W3_3"), SubResource("W3_4"), SubResource("W4_1"), SubResource("W4_2"), SubResource("W4_3"), SubResource("W4_4"), SubResource("W4_5"), SubResource("W4_6"), SubResource("W4_7"), SubResource("W4_8"), SubResource("W4_9"), SubResource("W4_10"), SubResource("W4_11"), SubResource("W5_1"), SubResource("W5_2"), SubResource("W5_3"), SubResource("W5_7"), SubResource("W5_8"), SubResource("W5_17"), SubResource("W5_18"), SubResource("W5_19"), SubResource("W5_20"), SubResource("W6_1"), SubResource("W6_2"), SubResource("W6_3"), SubResource("W6_4"), SubResource("W6_5"), SubResource("W6_6"), SubResource("W6_7"), SubResource("W6_8"), SubResource("W6_9"), SubResource("W6_10"), SubResource("W6_11"), SubResource("W6_12"), SubResource("W7_1"), SubResource("W7_2"), SubResource("W7_3"), SubResource("W7_4"), SubResource("W7_5"), SubResource("W7_6"), SubResource("W7_7"), SubResource("W7_8"), SubResource("W7_9"), SubResource("W7_10"), SubResource("W7_11"), SubResource("W7_12"), SubResource("W7_13"), SubResource("W7_14"), SubResource("W7_15"), SubResource("W7_16"), SubResource("W7_17"), SubResource("W7_18"), SubResource("W9_1"), SubResource("W9_2"), SubResource("W9_3"), SubResource("W9_4"), SubResource("W9_5"), SubResource("W9_6"), SubResource("W9_7"), SubResource("W9_8"), SubResource("W9_9"), SubResource("W9_10"), SubResource("W9_11"), SubResource("W9_12"), SubResource("W9_13"), SubResource("W9_14"), SubResource("W9_15"), SubResource("W9_16"), SubResource("W9_17"), SubResource("W9_18"), SubResource("C1_17"), SubResource("C1_18"), SubResource("C1_19"), SubResource("C1_20"), SubResource("C2_11"), SubResource("C2_12"), SubResource("C2_13"), SubResource("C3_11"), SubResource("C4_10"), SubResource("C5_9")])

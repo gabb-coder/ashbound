@@ -445,7 +445,7 @@ You write **"The heat was read wrongly, and O. Pask signed it"** or **"The heat 
 # Part 7. Build plan
 
 ## Rules for every phase
-- Free roam stays exactly as it is. Every story addition appears only when `world_kind` is `story`.
+- The story changes nothing in free roam: every story addition appears only when `world_kind` is `story`. What fills the open land (trees, boulders, walls, small places; `src/world/scenery/`) is not a story addition. The owner asked for it in both kinds of world. The story's own layout (`story_scenery.tres`) says what must stay free of it: starts, wake spots, the ways and lines of sight between the Standing Men, the levelled places.
 - Stop after each phase for the owner to play it. Publish nothing without the owner's yes.
 - Follow CLAUDE.md: typed GDScript, scripts of about 250 lines, tuning in `.tres` with units, every receiver through `NetManager.links.deliver`, sounds through `Sounds.make()`. Add `src/story/` to its directory list.
 - `net_manager.gd`, `weapon.gd`, `enemy_sync.gd`, `monster_brain.gd`, `player_health.gd` and `monster_packs.gd` are at that length already. Before adding to one, move a self-contained part of it into its own file, as a separate commit with no change in behaviour.
@@ -489,7 +489,7 @@ A new autoload, `Story`, after `Combat`. Only the host changes it, in the patter
 | `Story._catch_up(snapshot: Dictionary, content_version: int)` | host to one guest | `authority, call_remote, reliable` |
 | `Story._request_hold(id: StringName, holding: bool)` | player to host, who checks distance, condition and state | `any_peer, call_remote, reliable` |
 | `Story._request_catch_up()` | guest to host; at most once a second each | `any_peer, call_remote, reliable` |
-| `NetManager._receive_world_seed(world_seed: int, world_kind: int)` | existing message, one more value | unchanged |
+| `NetManager._receive_world_seed(world_seed: int, world_kind: int, scenery_version: int)` | existing message, two more values | unchanged. A guest whose `SceneryPlan.VERSION` is another leaves with "other version": its land would be filled differently. |
 | `EnemySync._spawn(..., roster_number: int)` | existing message, one more value; 0 for ordinary monsters. `HeldSpawn` and late join carry it too | unchanged |
 
 - Holds and changes carry state, not events, so repeats do no harm. A guest that sees a gap in `revision` asks for a fresh snapshot; it never waits for ever.

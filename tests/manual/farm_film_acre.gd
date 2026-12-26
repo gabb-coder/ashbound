@@ -11,7 +11,7 @@ extends Node
 
 const Plays := preload("res://tests/manual/farm_film_acre_plays.gd")
 const Hand := preload("res://tests/manual/farm_film_acre_hand.gd")
-const Gusts := preload("res://tests/manual/farm_film_acre_gusts.gd")
+const BangGusts := preload("res://tests/manual/farm_film_acre_gusts.gd")
 const Eye := preload("res://tests/manual/farm_film_acre_eye.gd")
 const ROOF: SoundSet = preload("res://src/audio/sets/impact_tin_roof.tres")
 const MIDDLE: Vector3 = Vector3(-620, 14, -600)
@@ -20,7 +20,7 @@ const SHEET: Vector3 = Vector3(-9.5, 5, 29)
 
 var options: Dictionary[String, String] = {"play": "careful", "every": "0.5", "from": "0", "until": "120", "eye": "player"}
 var walker: Hand = Hand.new()
-var gusts: Gusts = Gusts.new()
+var gusts: BangGusts = BangGusts.new()
 var animals: StoryPacks
 ## How long it has run, s: a drawn frame takes far longer than it lasts.
 var seconds: float = 0.0

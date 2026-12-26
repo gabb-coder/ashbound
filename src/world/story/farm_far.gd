@@ -18,6 +18,8 @@ const MORTAR: Color = Color(0.86, 0.82, 0.78)
 @export var tin: Material
 ## Everything drawn under these is not drawn further away than `from_m`.
 @export var near: Array[Node3D]
+## Those of them that move: they cast their own shadows, the rest one for all.
+@export var loose: Array[Node3D]
 
 var _plan: FarmPlan
 
@@ -33,16 +35,37 @@ func _ready() -> void:
 	for part: Array in [[walls, "Walls", stone], [tiles, "Roofs", tile], [sheets, "Tin", tin]]:
 		var figure: MeshInstance3D = part[0].place(self, part[1], part[2])
 		figure.visibility_range_begin = from_m - early_m
+		# Nothing that far away casts a shadow (Sun.directional_shadow_max_distance).
+		figure.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var whole: Array[GeometryInstance3D] = []
 	for parent: Node3D in near:
 		for figure: Node in parent.find_children("*", "GeometryInstance3D", true, false):
 			var drawn: GeometryInstance3D = figure
 			if drawn.visibility_range_end <= 0.0 or drawn.visibility_range_end > from_m:
 				drawn.visibility_range_end = from_m
+				if drawn is MeshInstance3D and not loose.has(parent):
+					whole.append(drawn)
+	_join_shadows(whole)
+
+
+## One shadow for all that is drawn as far as `from_m`. What ends sooner, being
+## small, takes its own shadow along.
+func _join_shadows(figures: Array[GeometryInstance3D]) -> void:
+	var farm: Node3D = get_parent_node_3d()
+	var mesh: ArrayMesh = JoinedShadow.joined(figures, farm)
+	if mesh == null:
+		return
+	var shadow: JoinedShadow = JoinedShadow.instead_of(figures, mesh)
+	shadow.visibility_range_end = from_m
+	shadow.transform = transform.affine_inverse()
+	add_child(shadow)
 
 
 func triangle_count() -> int:
 	var count: int = 0
 	for figure: MeshInstance3D in find_children("*", "MeshInstance3D", false, false):
+		if figure is JoinedShadow:
+			continue
 		count += figure.mesh.surface_get_array_index_len(0) / 3
 	return count
 

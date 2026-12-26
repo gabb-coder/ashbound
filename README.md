@@ -216,6 +216,9 @@ is only being tried out (`src/tryout`, now the drag try-out). A preview
 deployment on Vercel is one by itself. Every other build leaves that folder
 out, and a production deployment refuses to be a preview.
 
+The build fails when the game's data (`index.pck`) is larger than
+`tools/web/check_pack.sh` allows, since everybody downloads all of it first.
+
 `vercel.json` has Vercel run the same build. Pushing does not publish
 anything: automatic deployments are off, so each one is started by hand.
 
@@ -522,9 +525,37 @@ on the cloud machine this was made on, with the 3D view switched off. The first
 ground takes about 0.6 s of work before the screen clears. What drawing it
 costs has not been measured on a real GPU.
 
-What the world does not have yet: monsters, buildings or anything to find out
-there (the Ashmaws stay on the level ground), plants or loose rocks, and harm
-from falling.
+### What stands on the land
+
+Woods, boulders, field walls, small ruins, houses, farmsteads and hamlets,
+mills and engine houses, ropeways, small railways with their bridges, grass and
+stones (`src/world/scenery/`). It is made like the ground: `SceneryPlan` works
+out from the seed alone what stands in a chunk, every peer gets the same, and
+nothing of it is sent.
+
+- **Rules** (`default_scenery_rules.tres`): which kinds there are, how many, how
+  far apart and on what ground. `free_scenery.tres` and `story_scenery.tres` add
+  what one kind of world has of its own: what is put down by hand and what stays clear.
+  In the story that is every start, wake spot, way and line of sight of its
+  chapters.
+- **Raise `SceneryPlan.VERSION`** with every change to what the plan answers for
+  the same seed, and pin `tests/test_scenery_plan.gd` anew. A guest with
+  another version is turned away: it would walk through another world.
+- **Solid parts** are boxes of the chunk (`scenery_bodies.gd`), the same on every
+  peer whatever its graphics settings, each with its surface. Grass, twigs,
+  small stones and ropes are only drawn.
+- **Kit** (`kit/`): buildings are put together from modules by recipes, and
+  every module says which of its boxes are solid.
+- **Drawn parts** (`view/`): chunks near the camera are drawn in full, those
+  further off in simpler forms, up to 1.5 km. The reaches are in
+  `scenery_view_settings.gd`; the browser has shorter ones.
+- **The yard** (`src/world/yard/`) is laid out by `tools/yard/build_yard_plan.py`,
+  the farm and its road by `tools/story/lay_fields.gd`. After changing what is
+  solid there, bake the animals' map of the farm again
+  (`tools/story/bake_site_nav.gd`; the command is at its head).
+
+What the world does not have yet: monsters out in the open (the Ashmaws stay
+on the level ground), anything to pick up there, and harm from falling.
 
 What the host lets a cheat get away with (`default_movement_limits.tres`; it
 leans towards believing, so that nobody honest is put back):
@@ -599,9 +630,12 @@ core lights the drone, and the rifle's sight dot is an LED.
   shift and added 60-75 % to the frame time in this session's renderer.
 - **Surfaces**: photographed CC0 PBR sets (`assets/textures/`) with
   roughness and normal maps. The ground (`ash_ground.gdshader`) mixes two
-  sets with aperiodic noise and adds soot cracks and the vents' hot ground,
-  all placed in canonical coordinates so nothing jumps when the origin
-  shifts. The player figures, drones and rifle get roughness and normal
+  sets with aperiodic noise and adds stony patches, soot cracks where the
+  soil is baked, drifts of pale ash downwind and the vents' hot ground, all
+  placed in canonical coordinates so nothing jumps when the origin shifts.
+  Worn ways (`src/world/ground/`) are data: the yard's, the valley's track,
+  and roads that find their own way into the hills of any seed. They are only
+  drawn. `GroundPatches` tells scripts where the shader shows stones. The player figures, drones and rifle get roughness and normal
   variation from noise. The hot ground's positions are listed in the ground
   material and must match the vent nodes; `tests/test_sandbox_lighting.gd`
   checks that they do.
@@ -644,7 +678,9 @@ little about GPU cost.
 
 Everything on screen is made in the project from shaders, primitive meshes,
 a monster built and posed in code (`src/enemies/monster_figure*.gd`),
-particles and photographed textures; there are no imported models. The
+particles and photographed textures. The trees, plants and stones of the open
+land are built by the scripts in `tools/models/`; the shapes of the boulders are
+cut down from a CC0 scan (`assets/models/scenery/README.md`). The
 textures are CC0 PBR sets from Poly Haven and ambientCG, listed with their
 sources in `assets/textures/README.md`. The UI font is Rajdhani (Indian Type
 Foundry), under the SIL Open Font License; the licence is in

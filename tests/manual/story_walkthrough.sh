@@ -156,7 +156,9 @@ for name in "$@"; do
 $(order plain 'cue\.[a-z_]+' | wc -w | tr -d ' ')" "0 10"
 		check "plain: back to the menu" "$(field plain answered 1 menu)" "true"
 		# Three at Two, three at Six, and then those of the first three that live.
-		check "plain: all who live come, and none who was killed" "$(sed '1,/event=loaded /d' "$LOGS/plain.log" | grep -c 'event=spawned ')" \
+		# One lying at its den in sight of the player gets up where it is, so
+		# those that answer are counted and not those that are made.
+		check "plain: all who live come, and none who was killed" "$(sed '1,/event=loaded /d' "$LOGS/plain.log" | grep -c -E 'event=fetcher\.[0-9]:met ')" \
 			"$((9 - $(killed_at_two plain)))"
 		;;
 	fall)

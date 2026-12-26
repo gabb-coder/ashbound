@@ -14,7 +14,8 @@ extends RefCounted
 ## position, c the furthest its feet were from the ground since the last line,
 ## and round whether all the ground kept round a player is there.
 ##
-## Other lines: struck (where a round landed), sent_back (host), refused.
+## Other lines: struck (where a round landed, and on what), sent_back (host),
+## refused.
 
 const TICK_SECONDS: float = 0.5
 ## A ray this far up and down from the ground meets it wherever it is, m.
@@ -37,7 +38,10 @@ func _init(label: String, spawner: PlayerSpawner, places: Array[Vector2]) -> voi
 	_spawner = spawner
 	_places = places
 	_hash = _hash_ground()
-	EventBus.ground_seed_changed.connect(func(_seed: int) -> void: _hash = _hash_ground())
+	EventBus.ground_seed_changed.connect(func(_seed: int) -> void:
+		_hash = _hash_ground()
+		# On a poor link the others may be there before the ground they are on.
+		_off_ground.clear())
 	EventBus.world_origin_shifted.connect(func(_shift: Vector3) -> void: _shifts += 1)
 	EventBus.movement_refused.connect(_on_movement_refused)
 	Combat.rounds.round_landed.connect(_on_round_landed)
@@ -144,6 +148,8 @@ func _on_movement_refused(peer_id: int, reason: int) -> void:
 
 ## `fired` tells rounds apart: every peer has the same time for one round.
 func _on_round_landed(shot: Shot, hit: HitscanResult, _velocity: Vector3, _owned: bool) -> void:
-	write("struck", "by=%d fired=%.5f %s" % [
+	var met: Node = hit.collider as Node
+	write("struck", "by=%d fired=%.5f %s on=%s" % [
 		shot.shooter_peer_id, shot.fire_time, _place(WorldOrigin.to_world(hit.end_position)),
+		met.name.validate_node_name() if met != null else &"nothing",
 	])

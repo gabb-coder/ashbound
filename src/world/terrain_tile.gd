@@ -1,10 +1,9 @@
 class_name TerrainTile
-extends MeshInstance3D
+extends RefCounted
 ## One square of ground as it is seen: a flat grid that every tile shares,
-## raised in the vertex shader (terrain_tile.gdshader) by this tile's own
-## texture of heights. It can be given other ground at any time, which costs far
-## less than a new node. Its place in its parent is canonical, so the parent
-## stands at the canonical origin.
+## raised in the vertex shader (terrain_shape.gdshaderinc) by this tile's own
+## heights (GroundHeights). It is no node: whole landscapes of tiles are one
+## draw (GroundSheet), and this is what is known of one of them.
 
 ## Squares along each side.
 const QUADS: int = 32
@@ -14,18 +13,19 @@ const BORDER: int = 2
 ## Heights along each side of the texture.
 const SIDE: int = QUADS + 1 + 2 * BORDER
 
-## Distances (m) between which a tile that is never replaced would change: none
-## anyone sees.
-const NEVER: Vector2 = Vector2(1.0e9, 2.0e9)
-
-const HEIGHT_MAP: StringName = &"height_map"
-const SPACING: StringName = &"spacing"
-const TILE_CORNER: StringName = &"tile_corner"
-const MORPH_RANGE: StringName = &"morph_range"
-const SKIRT_DEPTH: StringName = &"skirt_depth"
-
-var _material: ShaderMaterial
-var _height_map: ImageTexture
+## The canonical x and z it covers.
+var area: Rect2
+## Distance between two heights, m.
+var spacing: float
+var heights: PackedFloat32Array
+## Where its heights are for the shader (GroundHeights).
+var slot: int
+## Everything of it that is drawn, skirt and all, canonical.
+var box: AABB
+## What a GroundSheet wants to know to draw it.
+var floats: PackedFloat32Array
+## Which parts of it keep the sun off something (ShadeJob), a bit for each.
+var shading: int = ShadeJob.ALL
 
 
 ## The grid all tiles share: a vertex for every height, and round the edge a
@@ -74,38 +74,53 @@ static func plan(generator: TerrainGenerator, area: Rect2) -> HeightJob:
 	return HeightJob.new(generator, SIDE, area.position - Vector2.ONE * BORDER * spacing, spacing)
 
 
-## `shared_grid` is a grid(), `ground` the look of the ground, with all that is
-## the same for every tile.
-func _init(shared_grid: Mesh, ground: ShaderMaterial) -> void:
-	mesh = shared_grid
-	_material = ground.duplicate()
-	material_override = _material
+## One part of a tile (ShadeJob.PARTS), without a skirt.
+static func part_grid() -> ArrayMesh:
+	var row: int = ShadeJob.QUADS + 1
+	var points: PackedVector3Array = []
+	var indices: PackedInt32Array = []
+	for z: int in row:
+		for x: int in row:
+			points.append(Vector3(x, 0.0, z))
+	for z: int in ShadeJob.QUADS:
+		for x: int in ShadeJob.QUADS:
+			var at: int = z * row + x
+			indices.append_array([at, at + 1, at + row, at + 1, at + row + 1, at + row])
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh: ArrayMesh = ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
 
 
-## Makes this the tile that covers `area`. `heights` are those of a finished
-## plan() for it. `is_biggest`: no bigger tile ever takes over from it.
-func take(
-	area: Rect2, heights: PackedFloat32Array, streaming: GroundStreaming, is_biggest: bool
+## The tile that covers `in_area`. `raised` are the heights of a finished plan()
+## for it, which lie in `in_slot`. `is_biggest`: no bigger tile ever takes over
+## from it.
+func _init(
+	in_area: Rect2, raised: PackedFloat32Array, in_slot: int, streaming: GroundStreaming,
+	is_biggest: bool
 ) -> void:
-	var image: Image = Image.create_from_data(
-		SIDE, SIDE, false, Image.FORMAT_RF, heights.to_byte_array()
-	)
-	if _height_map == null:
-		_height_map = ImageTexture.create_from_image(image)
-		_material.set_shader_parameter(HEIGHT_MAP, _height_map)
-	else:
-		_height_map.update(image)
-	var side: float = area.size.x
-	var spacing: float = side / QUADS
-	# The bigger tile takes over once its nearest point is this far away.
-	var taken_over: float = 2.0 * side * streaming.split_factor
-	var morph: Vector2 = Vector2(taken_over * streaming.morph_start_share, taken_over)
-	var skirt: float = spacing * streaming.skirt_spacings
-	_material.set_shader_parameter(SPACING, spacing)
-	_material.set_shader_parameter(TILE_CORNER, area.position)
-	_material.set_shader_parameter(MORPH_RANGE, NEVER if is_biggest else morph)
-	_material.set_shader_parameter(SKIRT_DEPTH, skirt)
-	position = Vector3(area.position.x, 0.0, area.position.y)
+	area = in_area
+	heights = raised
+	slot = in_slot
+	spacing = area.size.x / QUADS
 	var values: Array = Array(heights)
+	var skirt: float = spacing * streaming.skirt_spacings
 	var lowest: float = values.min() - skirt - streaming.pad_clearance
-	custom_aabb = AABB(Vector3(0.0, lowest, 0.0), Vector3(side, values.max() - lowest, side))
+	box = AABB(
+		Vector3(area.position.x, lowest, area.position.y),
+		Vector3(area.size.x, values.max() - lowest, area.size.y)
+	)
+	floats = GroundSheet.floats_of(area.position, Vector4(slot, spacing, 0.0, float(is_biggest)))
+
+
+## The numbers for a GroundSheet of part_grid()s: those parts that shade.
+func shading_floats() -> PackedFloat32Array:
+	var found: PackedFloat32Array = PackedFloat32Array()
+	for part: int in ShadeJob.PARTS * ShadeJob.PARTS:
+		if shading & (1 << part):
+			var own: Vector4 = Vector4(slot, spacing, part, floats[-1])
+			found.append_array(GroundSheet.floats_of(area.position, own))
+	return found

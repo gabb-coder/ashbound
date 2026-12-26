@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="GroundWays" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/world/ground/ground_way.gd" id="1_way"]
+[ext_resource type="Script" path="res://src/world/ground/ground_ways.gd" id="2_ways"]
+[ext_resource type="Resource" path="res://src/world/ground/yard_ways.tres" id="3_yard"]
+
+[sub_resource type="Resource" id="NorthRoad"]
+script = ExtResource("1_way")
+points = PackedVector2Array(0, -192, 0, -252, -4, -300)
+wear_start = 0.9
+wear_end = 0.8
+wanders_on = 670.0
+
+[resource]
+script = ExtResource("2_ways")
+also = ExtResource("3_yard")
+ways = Array[ExtResource("1_way")]([SubResource("NorthRoad")])

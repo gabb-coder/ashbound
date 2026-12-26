@@ -8,7 +8,8 @@ extends Node
 ##   far out and later the second (the late joiner) far out another way, puts
 ##   that one down there and waits for it to respawn in the arena;
 ## - the runner runs straight on across a shift of its world origin, fires at a
-##   hill, and leaves once the late joiner has respawned;
+##   hill and at something solid that no peer has loaded, and leaves once the
+##   late joiner has respawned;
 ## - the late joiner only stands and looks.
 ## With --cheat=KIND the runner's peer breaks the rules on its run instead
 ## (world_cheat.gd), the host sends it back, and it plays on honestly.
@@ -23,20 +24,22 @@ extends Node
 const WorldLog: GDScript = preload("res://tests/manual/world_log.gd")
 const WorldCheat: GDScript = preload("res://tests/manual/world_cheat.gd")
 const WorldRunner: GDScript = preload("res://tests/manual/world_runner.gd")
+const WorldSpots: GDScript = preload("res://tests/manual/world_spots.gd")
 const FAST_SETTINGS: PlayerHealthSettings = preload("res://tests/manual/fast_player_health.tres")
 const HOST_GROUND_SEED: int = 77
 const CLIENT_GROUND_SEED: int = 78
-## Where the host stands and where it sends the others, canonical x and z.
-const HOST_AT: Vector2 = Vector2(-200.0, -60.0)
-const RUN_FROM: Vector2 = Vector2(16.0, 440.0)
-const LATE_AT: Vector2 = Vector2(400.0, -480.0)
+## About where the host stands and where it sends the others, canonical x and
+## z: exactly where depends on what stands there (world_spots.gd).
+const HOST_NEAR: Vector2 = Vector2(-200.0, -60.0)
+const RUN_NEAR: Vector2 = Vector2(16.0, 440.0)
+const LATE_NEAR: Vector2 = Vector2(400.0, -480.0)
 ## The run, m. It passes the 512 m at which the origin shifts after some 70 m.
 const RUN_WAY: Vector2 = Vector2(0.0, 1.0)
 const RUN_LENGTH: float = 120.0
-## How far up the runner aims from the end of its run, radians: at a hillside
-## some 360 m off, ground that no peer has loaded.
-const AIM_UP: float = 0.025
 const FIRE_SECONDS: float = 0.3
+## Until the sights are up, and for one round, s.
+const SIGHTS_SECONDS: float = 1.0
+const ONE_ROUND_SECONDS: float = 0.05
 ## How far above the ground a player is put down, m.
 const SET_DOWN_HEIGHT: float = 0.1
 ## For what was just done to reach everyone, s.
@@ -48,9 +51,7 @@ const PATIENCE_SECONDS: float = 60.0
 const FATAL_DAMAGE: float = 100.0
 const MILLISECONDS_PER_SECOND: float = 1000.0
 const PERCENT: float = 100.0
-## Where the ground is compared between peers.
-const PLACES: Array[Vector2] = [HOST_AT, RUN_FROM + RUN_WAY * RUN_LENGTH, LATE_AT]
-
+var _spots: WorldSpots
 var _world_log: WorldLog
 var _cheat: WorldCheat
 var _runner: WorldRunner
@@ -74,8 +75,14 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	var options: Dictionary[String, String] = _options()
 	Combat.player_health.settings = FAST_SETTINGS
-	_world_log = WorldLog.new(options["label"], _spawner, PLACES)
-	_runner = WorldRunner.new(_spawner, RUN_FROM, RUN_WAY)
+	_spots = WorldSpots.new(
+		HOST_GROUND_SEED, HOST_NEAR, LATE_NEAR, RUN_NEAR, RUN_WAY, RUN_LENGTH
+	)
+	# Where the ground is compared between peers.
+	_world_log = WorldLog.new(options["label"], _spawner, [
+		_spots.host_at, _spots.run_from + RUN_WAY * RUN_LENGTH, _spots.late_at,
+	] as Array[Vector2])
+	_runner = WorldRunner.new(_spawner, _spots.run_from, RUN_WAY)
 	EventBus.player_joined.connect(_on_player_joined)
 	EventBus.player_left.connect(func(peer_id: int) -> void: _left.append(peer_id))
 	EventBus.player_respawned.connect(
@@ -109,10 +116,10 @@ func _physics_process(delta: float) -> void:
 
 
 func _play_host(is_cheated: bool) -> void:
-	_spawner.get_local_player().place(_on_ground(HOST_AT))
+	_spawner.get_local_player().place(_on_ground(_spots.host_at))
 	await _until(func() -> bool: return _clients.size() == 1, "runner")
 	await _seconds(SETTLE_SECONDS)
-	_send(_clients[0], RUN_FROM)
+	_send(_clients[0], _spots.run_from)
 	await _seconds(SETTLE_SECONDS)
 	_world_log.write("sent_runner", "peer=%d" % _clients[0])
 	if not is_cheated:
@@ -129,10 +136,13 @@ func _play_host(is_cheated: bool) -> void:
 
 func _send_late_out_and_put_it_down() -> void:
 	var late: int = _clients[1]
-	_send(late, LATE_AT)
+	_send(late, _spots.late_at)
 	await _seconds(SETTLE_SECONDS)
+	# How soon it is there is for the unit tests: a busy machine makes it late.
+	var out_there: Vector3 = _on_ground(_spots.late_at)
+	await _until(ChunkManager.active.is_ready_round.bind(out_there), "ground")
 	_world_log.write("spread_out", "peer=%d" % late)
-	Combat.player_health.damage(late, FATAL_DAMAGE, _on_ground(LATE_AT), &"smoke")
+	Combat.player_health.damage(late, FATAL_DAMAGE, _on_ground(_spots.late_at), &"smoke")
 	await _until(func() -> bool: return late in _respawned, "respawn")
 	await _seconds(SETTLE_SECONDS)
 	_world_log.write("late_is_back")
@@ -145,9 +155,20 @@ func _play_runner() -> void:
 	await _until(func() -> bool: return GameState.get_player_ids().size() == 3, "late")
 	await _seconds(SETTLE_SECONDS)
 	_world_log.write("ran")
-	_runner.face(AIM_UP)
+	_runner.face_to(_spots.hill_aim)
 	_runner.hold([&"fire"])
 	await _seconds(FIRE_SECONDS)
+	_runner.let_go()
+	await _seconds(SETTLE_SECONDS)
+	_runner.aim_at(_spots.wall_at)
+	_runner.hold([&"aim"])
+	await _seconds(SIGHTS_SECONDS)
+	_runner.aim_at(_spots.wall_at)
+	_world_log.write("aims_at_wall", "x=%.2f y=%.2f z=%.2f" % [
+		_spots.wall_at.x, _spots.wall_at.y, _spots.wall_at.z,
+	])
+	_runner.hold([&"fire"])
+	await _seconds(ONE_ROUND_SECONDS)
 	_runner.let_go()
 	_tell_fired.rpc_id(NetManager.HOST_PEER_ID)
 	await _until(func() -> bool: return not _respawned.is_empty(), "respawn")

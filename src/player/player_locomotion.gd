@@ -48,7 +48,8 @@ func _init(
 func tick(delta: float) -> void:
 	_read_input()
 	_body.velocity = motor.step(_body.velocity, _motor_input, delta)
-	_ground.move(_body, delta)
+	_ground.move(_body, _collider.shape, delta)
+	motor.state.eased = _ground.wedge.hold.eased
 	fit_collider()
 
 
@@ -116,6 +117,8 @@ func _read_input() -> void:
 	_motor_input.on_floor = _ground.grounded
 	_motor_input.floor_normal = _ground.floor_normal
 	_motor_input.steep_normal = _ground.steep_normal
+	_motor_input.is_wedged = _ground.wedge.hold.is_held
+	_motor_input.caught_speed = _ground.wedge.hold.caught_speed
 	_motor_input.can_stand = _can_stand()
 	_motor_input.jump_pressed = (
 		_input.is_jump_just_pressed() and not is_carrying and not _try_vault()

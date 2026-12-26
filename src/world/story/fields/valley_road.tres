@@ -1,0 +1,4378 @@
+[gd_resource type="Resource" script_class="SceneryArrangement" load_steps=368 format=3]
+
+[ext_resource type="Script" path="res://src/world/scenery/scenery_entry.gd" id="1_17l1r"]
+[ext_resource type="Script" path="res://src/world/scenery/lines/scenery_line_entry.gd" id="2_ltrpi"]
+[ext_resource type="Script" path="res://src/world/scenery/scenery_arrangement.gd" id="3_k35pw"]
+
+[sub_resource type="Resource" id="Resource_be0ii"]
+script = ExtResource("1_17l1r")
+kind = &"fence_posts"
+at = Vector3(-165.7, 0.002, -271.2)
+yaw_deg = 144.8
+tilt_deg = Vector2(0, 2.2)
+from_seed = 10
+is_old = false
+size = Vector3(4.16, 1.1, 0.12)
+burn = 0.51
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_fsw1s"]
+script = ExtResource("1_17l1r")
+kind = &"fence_posts"
+at = Vector3(-169.1, 0.011, -273.6)
+yaw_deg = 144.8
+tilt_deg = Vector2(0, 2.8)
+from_seed = 11
+is_old = false
+size = Vector3(4.17, 1.1, 0.12)
+burn = 0.53
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_wvynm"]
+script = ExtResource("1_17l1r")
+kind = &"hedge_burnt"
+at = Vector3(-175.9, -0.01, -278.4)
+yaw_deg = 144.8
+tilt_deg = Vector2(0, 3.9)
+from_seed = 1
+is_old = false
+size = Vector3(4.17, 0.28, 0.7)
+burn = 0.64
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_hfx67"]
+script = ExtResource("1_17l1r")
+kind = &"fence_posts"
+at = Vector3(-179.3, -0.008, -280.8)
+yaw_deg = 144.8
+tilt_deg = Vector2(0, 2.7)
+from_seed = 20
+is_old = false
+size = Vector3(4.17, 1.1, 0.12)
+burn = 0.43
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_0oiwj"]
+script = ExtResource("1_17l1r")
+kind = &"rail_fence_down"
+at = Vector3(-182.917, -0.02, -283)
+yaw_deg = 152.4
+tilt_deg = Vector2(0, 1.5)
+from_seed = 17
+is_old = false
+size = Vector3(4.33, 0.24, 1)
+burn = 0.52
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_2lfmh"]
+script = ExtResource("1_17l1r")
+kind = &"rail_fence_down"
+at = Vector3(-190.583, -0.003, -287)
+yaw_deg = 152.4
+tilt_deg = Vector2(0, 1.8)
+from_seed = 13
+is_old = false
+size = Vector3(4.33, 0.24, 1)
+burn = 0.35
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_hfqry"]
+script = ExtResource("1_17l1r")
+kind = &"fence_posts"
+at = Vector3(-194.417, -0.021, -289)
+yaw_deg = 152.4
+tilt_deg = Vector2(0, 0.7)
+from_seed = 5
+is_old = false
+size = Vector3(4.32, 1.1, 0.12)
+burn = 0.25
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_jf112"]
+script = ExtResource("1_17l1r")
+kind = &"fence_posts"
+at = Vector3(-198.25, 0.014, -291)
+yaw_deg = 152.4
+tilt_deg = Vector2(0, 0.5)
+from_seed = 11
+is_old = false
+size = Vector3(4.32, 1.1, 0.12)
+burn = 0.44
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_enqnq"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_low"
+at = Vector3(-141.25, 0.003, -291.75)
+yaw_deg = 125.5
+tilt_deg = Vector2(0, 2.8)
+from_seed = 3
+is_old = false
+size = Vector3(4.31, 0.72, 0.55)
+burn = 0.5
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_tdqia"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-143.75, 0.018, -295.25)
+yaw_deg = 125.5
+tilt_deg = Vector2(0, 3.7)
+from_seed = 17
+is_old = false
+size = Vector3(4.31, 1, 0.55)
+burn = 0.45
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_xjkb0"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-146.25, -0.007, -298.75)
+yaw_deg = 125.5
+tilt_deg = Vector2(0, 3.5)
+from_seed = 15
+is_old = false
+size = Vector3(4.31, 0.28, 1.4)
+burn = 0.63
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_hy26b"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_low"
+at = Vector3(-150.7, -0.006, -305.8)
+yaw_deg = 111.3
+tilt_deg = Vector2(0, 4.5)
+from_seed = 12
+is_old = false
+size = Vector3(3.87, 0.72, 0.55)
+burn = 0.27
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_mwwww"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-152.1, 0.006, -309.4)
+yaw_deg = 111.3
+tilt_deg = Vector2(0, 4.2)
+from_seed = 5
+is_old = false
+size = Vector3(3.87, 1, 0.55)
+burn = 0.51
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_n2yj8"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-153.5, -0.019, -313)
+yaw_deg = 111.3
+tilt_deg = Vector2(0, 4.2)
+from_seed = 9
+is_old = false
+size = Vector3(3.87, 1, 0.55)
+burn = 0.47
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_uje5m"]
+script = ExtResource("1_17l1r")
+kind = &"ash_drift"
+at = Vector3(-152.084, 0, -312.29)
+yaw_deg = -12.9
+tilt_deg = Vector2(4.3, -3.4)
+from_seed = 2
+is_old = false
+size = Vector3(2.18, 0.17, 1.02)
+burn = 0.3
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_lcpa4"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-154.9, 0.008, -316.6)
+yaw_deg = 111.3
+tilt_deg = Vector2(0, 3.3)
+from_seed = 8
+is_old = false
+size = Vector3(3.87, 0.28, 1.4)
+burn = 0.31
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_vfuua"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-156.3, -0.017, -320.2)
+yaw_deg = 111.3
+tilt_deg = Vector2(0, 2.8)
+from_seed = 2
+is_old = false
+size = Vector3(3.87, 0.28, 1.4)
+burn = 0.61
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_00qp7"]
+script = ExtResource("1_17l1r")
+kind = &"stubble"
+at = Vector3(-162.24, 0, -299.65)
+yaw_deg = 58.0
+tilt_deg = Vector2(2.6, 4.1)
+from_seed = 0
+is_old = false
+size = Vector3(5.2, 0.2, 3.6)
+burn = 0.2
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_b7vov"]
+script = ExtResource("1_17l1r")
+kind = &"stubble"
+at = Vector3(-158.849, 0.002, -305.077)
+yaw_deg = 58.0
+tilt_deg = Vector2(3.8, 2.6)
+from_seed = 20
+is_old = false
+size = Vector3(5.2, 0.2, 3.6)
+burn = 0.2
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_q678u"]
+script = ExtResource("1_17l1r")
+kind = &"stubble"
+at = Vector3(-161.391, 0.001, -291.572)
+yaw_deg = 58.0
+tilt_deg = Vector2(1.8, 3)
+from_seed = 8
+is_old = false
+size = Vector3(5.2, 0.2, 3.6)
+burn = 0.2
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_5la4o"]
+script = ExtResource("1_17l1r")
+kind = &"stubble"
+at = Vector3(-158, -0.004, -297)
+yaw_deg = 58.0
+tilt_deg = Vector2(2.4, 2.4)
+from_seed = 13
+is_old = false
+size = Vector3(5.2, 0.2, 3.6)
+burn = 0.2
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_f5yeb"]
+script = ExtResource("1_17l1r")
+kind = &"stubble"
+at = Vector3(-157.151, -0.001, -288.923)
+yaw_deg = 58.0
+tilt_deg = Vector2(3.3, 3)
+from_seed = 21
+is_old = false
+size = Vector3(5.2, 0.2, 3.6)
+burn = 0.2
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_8e7sc"]
+script = ExtResource("1_17l1r")
+kind = &"stubble"
+at = Vector3(-150.368, 0.002, -299.778)
+yaw_deg = 58.0
+tilt_deg = Vector2(3.4, 2.3)
+from_seed = 21
+is_old = false
+size = Vector3(5.2, 0.2, 3.6)
+burn = 0.2
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_hx5hk"]
+script = ExtResource("1_17l1r")
+kind = &"poles_down"
+at = Vector3(-168.6, 0, -287.6)
+yaw_deg = 40.0
+tilt_deg = Vector2(3.4, -0.1)
+from_seed = 4
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.42
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_e1qi0"]
+script = ExtResource("1_17l1r")
+kind = &"stump"
+at = Vector3(-171.4, 0, -283)
+yaw_deg = 10.0
+tilt_deg = Vector2(0, 0)
+from_seed = 3
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.66
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_jw30c"]
+script = ExtResource("1_17l1r")
+kind = &"trough_broken"
+at = Vector3(-186.4, 0, -296.4)
+yaw_deg = 40.0
+tilt_deg = Vector2(0, 0)
+from_seed = 2
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.4
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_sclcx"]
+script = ExtResource("1_17l1r")
+kind = &"barrel_staves"
+at = Vector3(-165, 0, -290.6)
+yaw_deg = 0.0
+tilt_deg = Vector2(3.5, -0.7)
+from_seed = 2
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.49
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_ui56h"]
+script = ExtResource("1_17l1r")
+kind = &"snag"
+at = Vector3(-190, 0, -286.4)
+yaw_deg = -125.0
+tilt_deg = Vector2(0, 0)
+from_seed = 12
+is_old = false
+size = Vector3(0.35, 7.4, 0.35)
+burn = 0.9
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_vpuhu"]
+script = ExtResource("1_17l1r")
+kind = &"wheel_down"
+at = Vector3(-181.2, 0, -315.4)
+yaw_deg = 0.0
+tilt_deg = Vector2(1.6, 0)
+from_seed = 2
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.37
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_j6ref"]
+script = ExtResource("1_17l1r")
+kind = &"joint_growth"
+at = Vector3(-174.5, 0, -306.4)
+yaw_deg = 30.0
+tilt_deg = Vector2(3.2, 0.7)
+from_seed = 17
+is_old = false
+size = Vector3(2.4, 0.3, 1.9)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_eh1ni"]
+script = ExtResource("1_17l1r")
+kind = &"joint_growth"
+at = Vector3(-174.6, 0, -308)
+yaw_deg = 80.0
+tilt_deg = Vector2(1.9, 2.9)
+from_seed = 20
+is_old = false
+size = Vector3(2.4, 0.3, 1.9)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_ehacb"]
+script = ExtResource("1_17l1r")
+kind = &"joint_growth"
+at = Vector3(-176, 0, -309.2)
+yaw_deg = 140.0
+tilt_deg = Vector2(-1.2, 2.9)
+from_seed = 4
+is_old = false
+size = Vector3(2.4, 0.3, 1.9)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_h13qw"]
+script = ExtResource("1_17l1r")
+kind = &"joint_growth"
+at = Vector3(-179.8, 0, -303.1)
+yaw_deg = -160.0
+tilt_deg = Vector2(-4.4, 1)
+from_seed = 6
+is_old = false
+size = Vector3(2.4, 0.3, 1.9)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_58ycl"]
+script = ExtResource("1_17l1r")
+kind = &"joint_growth"
+at = Vector3(-181.5, 0, -303.9)
+yaw_deg = -100.0
+tilt_deg = Vector2(-2.7, -3.8)
+from_seed = 8
+is_old = false
+size = Vector3(2.4, 0.3, 1.9)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_52nu5"]
+script = ExtResource("1_17l1r")
+kind = &"joint_growth"
+at = Vector3(-182.5, 0, -305.4)
+yaw_deg = -40.0
+tilt_deg = Vector2(1.9, -3)
+from_seed = 17
+is_old = false
+size = Vector3(2.4, 0.3, 1.9)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_wnrhb"]
+script = ExtResource("1_17l1r")
+kind = &"fallen_stones"
+at = Vector3(-178.6, 0, -303.5)
+yaw_deg = 30.0
+tilt_deg = Vector2(4.1, -0.1)
+from_seed = 14
+is_old = false
+size = Vector3(2, 0.13, 1.2)
+burn = 0.59
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_ftvnn"]
+script = ExtResource("1_17l1r")
+kind = &"fallen_stones"
+at = Vector3(-176.3, 0, -307.8)
+yaw_deg = 60.0
+tilt_deg = Vector2(3.2, 1.8)
+from_seed = 2
+is_old = false
+size = Vector3(2, 0.13, 1.1)
+burn = 0.44
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_qn0tr"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-260, -0.007, -326.75)
+yaw_deg = -7.1
+tilt_deg = Vector2(0, 5)
+from_seed = 7
+is_old = false
+size = Vector3(4.05, 1, 0.55)
+burn = 0.58
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_q5yyy"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-256, -0.02, -326.25)
+yaw_deg = -7.1
+tilt_deg = Vector2(0, 3.2)
+from_seed = 8
+is_old = false
+size = Vector3(4.04, 0.28, 1.4)
+burn = 0.67
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_srns5"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_low"
+at = Vector3(-252, 0.02, -325.75)
+yaw_deg = -7.1
+tilt_deg = Vector2(0, 3.3)
+from_seed = 20
+is_old = false
+size = Vector3(4.04, 0.72, 0.55)
+burn = 0.48
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_epb55"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-244, 0.03, -324.75)
+yaw_deg = -7.1
+tilt_deg = Vector2(0, 3.4)
+from_seed = 3
+is_old = false
+size = Vector3(4.04, 1, 0.55)
+burn = 0.43
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_me7jv"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-240, -0.008, -324.25)
+yaw_deg = -7.1
+tilt_deg = Vector2(0, 6.7)
+from_seed = 2
+is_old = false
+size = Vector3(4.06, 1, 0.55)
+burn = 0.45
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_hlx35"]
+script = ExtResource("1_17l1r")
+kind = &"ash_drift"
+at = Vector3(-238.321, 0, -323.886)
+yaw_deg = -11.9
+tilt_deg = Vector2(0.7, 6.1)
+from_seed = 15
+is_old = false
+size = Vector3(2.22, 0.14, 1.07)
+burn = 0.49
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_wttny"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-236, -0.006, -323.75)
+yaw_deg = -7.1
+tilt_deg = Vector2(0, 5.4)
+from_seed = 15
+is_old = false
+size = Vector3(4.05, 0.28, 1.4)
+burn = 0.42
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_lhce5"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-232, -0.029, -323.25)
+yaw_deg = -7.1
+tilt_deg = Vector2(0, 4.1)
+from_seed = 0
+is_old = false
+size = Vector3(4.04, 1, 0.55)
+burn = 0.26
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_0r5gn"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_low"
+at = Vector3(-228.071, 0.021, -322.964)
+yaw_deg = -1.1
+tilt_deg = Vector2(0, 3.2)
+from_seed = 9
+is_old = false
+size = Vector3(3.86, 0.72, 0.55)
+burn = 0.38
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_qhmft"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-224.214, -0.01, -322.893)
+yaw_deg = -1.1
+tilt_deg = Vector2(0, 4.4)
+from_seed = 8
+is_old = false
+size = Vector3(3.87, 1, 0.55)
+burn = 0.55
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_50k7r"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-216.5, -0.006, -322.75)
+yaw_deg = -1.1
+tilt_deg = Vector2(0, 4.5)
+from_seed = 10
+is_old = false
+size = Vector3(3.87, 1, 0.55)
+burn = 0.38
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_isjbd"]
+script = ExtResource("1_17l1r")
+kind = &"ash_drift"
+at = Vector3(-214.911, 0, -322.432)
+yaw_deg = -8.1
+tilt_deg = Vector2(0, 4.2)
+from_seed = 11
+is_old = false
+size = Vector3(2.22, 0.15, 1.39)
+burn = 0.43
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_fxmpk"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-212.643, 0.001, -322.679)
+yaw_deg = -1.1
+tilt_deg = Vector2(0, 3.4)
+from_seed = 9
+is_old = false
+size = Vector3(3.86, 1, 0.55)
+burn = 0.61
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_dy5dp"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-208.786, -0.028, -322.607)
+yaw_deg = -1.1
+tilt_deg = Vector2(0, 2.7)
+from_seed = 14
+is_old = false
+size = Vector3(3.86, 1, 0.55)
+burn = 0.61
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_efojk"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-204.929, 0.022, -322.536)
+yaw_deg = -1.1
+tilt_deg = Vector2(0, 1.8)
+from_seed = 20
+is_old = false
+size = Vector3(3.86, 1, 0.55)
+burn = 0.6
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_n7jns"]
+script = ExtResource("1_17l1r")
+kind = &"ash_drift"
+at = Vector3(-203.356, 0, -322.218)
+yaw_deg = -11.8
+tilt_deg = Vector2(0.3, 2.6)
+from_seed = 17
+is_old = false
+size = Vector3(2.62, 0.15, 1.04)
+burn = 0.28
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_o0s1v"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-188.167, -0.006, -332.083)
+yaw_deg = 30.6
+tilt_deg = Vector2(0, 0.3)
+from_seed = 4
+is_old = false
+size = Vector3(4.26, 1, 0.55)
+burn = 0.63
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_c2bl1"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-184.5, -0.012, -334.25)
+yaw_deg = 30.6
+tilt_deg = Vector2(0, 0.7)
+from_seed = 1
+is_old = false
+size = Vector3(4.26, 1, 0.55)
+burn = 0.31
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_7kvrc"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_low"
+at = Vector3(-180.833, 0.014, -336.417)
+yaw_deg = 30.6
+tilt_deg = Vector2(0, 0.6)
+from_seed = 10
+is_old = false
+size = Vector3(4.26, 0.72, 0.55)
+burn = 0.49
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_ogo5j"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-177.167, 0.011, -338.583)
+yaw_deg = 30.6
+tilt_deg = Vector2(0, 2.9)
+from_seed = 15
+is_old = false
+size = Vector3(4.26, 0.28, 1.4)
+burn = 0.61
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_h8yvg"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-169.833, -0.025, -342.917)
+yaw_deg = 30.6
+tilt_deg = Vector2(0, 0.6)
+from_seed = 9
+is_old = false
+size = Vector3(4.26, 1, 0.55)
+burn = 0.35
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_0xup0"]
+script = ExtResource("1_17l1r")
+kind = &"ash_drift"
+at = Vector3(-168.225, 0, -342.81)
+yaw_deg = -11.4
+tilt_deg = Vector2(1.6, -1.6)
+from_seed = 12
+is_old = false
+size = Vector3(2.44, 0.19, 1.11)
+burn = 0.49
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_3nsl0"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-166.111, 0.001, -344.444)
+yaw_deg = 13.2
+tilt_deg = Vector2(0, -1.8)
+from_seed = 2
+is_old = false
+size = Vector3(3.88, 1, 0.55)
+burn = 0.29
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_sh0b3"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-162.333, 0.017, -345.333)
+yaw_deg = 13.2
+tilt_deg = Vector2(0, -1.6)
+from_seed = 5
+is_old = false
+size = Vector3(3.88, 1, 0.55)
+burn = 0.48
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_ax5a5"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_low"
+at = Vector3(-154.778, 0.017, -347.111)
+yaw_deg = 13.2
+tilt_deg = Vector2(0, 2.6)
+from_seed = 3
+is_old = false
+size = Vector3(3.88, 0.72, 0.55)
+burn = 0.28
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_qhht3"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-151, -0.005, -348)
+yaw_deg = 13.2
+tilt_deg = Vector2(0, 1.8)
+from_seed = 18
+is_old = false
+size = Vector3(3.88, 1, 0.55)
+burn = 0.27
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_bix23"]
+script = ExtResource("1_17l1r")
+kind = &"ash_drift"
+at = Vector3(-149.534, 0, -347.736)
+yaw_deg = -14.8
+tilt_deg = Vector2(0.9, 0.9)
+from_seed = 8
+is_old = false
+size = Vector3(2.15, 0.14, 1.15)
+burn = 0.38
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_5mmes"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-147.222, -0.014, -348.889)
+yaw_deg = 13.2
+tilt_deg = Vector2(0, 0.7)
+from_seed = 12
+is_old = false
+size = Vector3(3.88, 1, 0.55)
+burn = 0.55
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_mlcyy"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-143.444, -0.002, -349.778)
+yaw_deg = 13.2
+tilt_deg = Vector2(0, 1.1)
+from_seed = 16
+is_old = false
+size = Vector3(3.88, 1, 0.55)
+burn = 0.44
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_1xtny"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-139.667, -0.014, -350.667)
+yaw_deg = 13.2
+tilt_deg = Vector2(0, -1.7)
+from_seed = 2
+is_old = false
+size = Vector3(3.88, 1, 0.55)
+burn = 0.33
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_c4rcq"]
+script = ExtResource("1_17l1r")
+kind = &"ash_drift"
+at = Vector3(-138.706, 0, -350.284)
+yaw_deg = -8.8
+tilt_deg = Vector2(-1.1, -1.8)
+from_seed = 2
+is_old = false
+size = Vector3(2.26, 0.14, 1.01)
+burn = 0.47
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_peiew"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_low"
+at = Vector3(-135.889, 0.013, -351.556)
+yaw_deg = 13.2
+tilt_deg = Vector2(0, -0.8)
+from_seed = 18
+is_old = false
+size = Vector3(3.88, 0.72, 0.55)
+burn = 0.45
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_ggrwn"]
+script = ExtResource("1_17l1r")
+kind = &"gate_stone"
+at = Vector3(-201.8, 0, -323.4)
+yaw_deg = 28.0
+tilt_deg = Vector2(0, 0)
+from_seed = 18
+is_old = false
+size = Vector3(0.6, 1.4, 0.6)
+burn = 0.4
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_whlpr"]
+script = ExtResource("1_17l1r")
+kind = &"gate_stone"
+at = Vector3(-190.8, 0, -330.4)
+yaw_deg = 28.0
+tilt_deg = Vector2(0, 0)
+from_seed = 22
+is_old = false
+size = Vector3(0.6, 1.4, 0.6)
+burn = 0.42
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_003j4"]
+script = ExtResource("1_17l1r")
+kind = &"gate_down"
+at = Vector3(-203.6, 0, -326.6)
+yaw_deg = 41.0
+tilt_deg = Vector2(-1.6, 2.1)
+from_seed = 7
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.2
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_26krc"]
+script = ExtResource("1_17l1r")
+kind = &"hand_cart"
+at = Vector3(-212, 0, -312)
+yaw_deg = 60.0
+tilt_deg = Vector2(0, 0)
+from_seed = 3
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.45
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_mxes5"]
+script = ExtResource("1_17l1r")
+kind = &"snag"
+at = Vector3(-217.5, 0, -308.5)
+yaw_deg = -43.3
+tilt_deg = Vector2(0, 0)
+from_seed = 13
+is_old = false
+size = Vector3(0.4, 9, 0.4)
+burn = 0.9
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_dsdiu"]
+script = ExtResource("1_17l1r")
+kind = &"peat_cutting"
+at = Vector3(-150, 0, -332.5)
+yaw_deg = 20.0
+tilt_deg = Vector2(0, 0)
+from_seed = 5
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.46
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_u7uui"]
+script = ExtResource("1_17l1r")
+kind = &"marker_stone"
+at = Vector3(-184.6, 0, -319.6)
+yaw_deg = 38.0
+tilt_deg = Vector2(0, 0)
+from_seed = 5
+is_old = false
+size = Vector3(0.45, 0.66, 0.3)
+burn = 0.34
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_qwmdg"]
+script = ExtResource("1_17l1r")
+kind = &"sheepfold"
+at = Vector3(-180.6, 0, -372.4)
+yaw_deg = 150.0
+tilt_deg = Vector2(0, 0)
+from_seed = 6
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.67
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_38rav"]
+script = ExtResource("1_17l1r")
+kind = &"snag_split"
+at = Vector3(-166.5, 0, -383)
+yaw_deg = 142.6
+tilt_deg = Vector2(0, 0)
+from_seed = 15
+is_old = false
+size = Vector3(0.42, 9.5, 0.42)
+burn = 0.9
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_beckj"]
+script = ExtResource("1_17l1r")
+kind = &"snag"
+at = Vector3(-163.6, 0, -378.6)
+yaw_deg = 123.7
+tilt_deg = Vector2(0, 0)
+from_seed = 17
+is_old = false
+size = Vector3(0.35, 7.6, 0.35)
+burn = 0.9
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_uvt5j"]
+script = ExtResource("1_17l1r")
+kind = &"snag"
+at = Vector3(-181.5, 0, -386.5)
+yaw_deg = -76.0
+tilt_deg = Vector2(0, 0)
+from_seed = 10
+is_old = false
+size = Vector3(0.45, 10.5, 0.45)
+burn = 0.9
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_8111q"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-191.5, -0.026, -389.8)
+yaw_deg = 74.5
+tilt_deg = Vector2(0, 1.4)
+from_seed = 0
+is_old = false
+size = Vector3(3.74, 0.28, 1.4)
+burn = 0.33
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_s8t7u"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-190.5, 0.031, -393.4)
+yaw_deg = 74.5
+tilt_deg = Vector2(0, 1.8)
+from_seed = 15
+is_old = false
+size = Vector3(3.74, 1, 0.55)
+burn = 0.39
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_g3ops"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-189.5, -0.023, -397)
+yaw_deg = 74.5
+tilt_deg = Vector2(0, 3.4)
+from_seed = 3
+is_old = false
+size = Vector3(3.74, 1, 0.55)
+burn = 0.3
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_040aw"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_low"
+at = Vector3(-187.5, -0.019, -404.2)
+yaw_deg = 74.5
+tilt_deg = Vector2(0, 10.3)
+from_seed = 5
+is_old = false
+size = Vector3(3.8, 0.72, 0.55)
+burn = 0.28
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_vlm6h"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-187.056, 0.012, -407.889)
+yaw_deg = 91.7
+tilt_deg = Vector2(0, 6.8)
+from_seed = 0
+is_old = false
+size = Vector3(3.81, 1, 0.55)
+burn = 0.44
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_poq1a"]
+script = ExtResource("1_17l1r")
+kind = &"ash_drift"
+at = Vector3(-185.79, 0, -407.436)
+yaw_deg = -12.9
+tilt_deg = Vector2(8.4, -5.4)
+from_seed = 21
+is_old = false
+size = Vector3(2.23, 0.15, 1.14)
+burn = 0.42
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_54pfs"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-187.167, -0.02, -411.667)
+yaw_deg = 91.7
+tilt_deg = Vector2(0, 8.5)
+from_seed = 20
+is_old = false
+size = Vector3(3.82, 1, 0.55)
+burn = 0.26
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_acsdu"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-187.278, 0.014, -415.444)
+yaw_deg = 91.7
+tilt_deg = Vector2(0, 6.7)
+from_seed = 8
+is_old = false
+size = Vector3(3.81, 0.28, 1.4)
+burn = 0.56
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_1wjeq"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-187.5, 0.027, -423)
+yaw_deg = 91.7
+tilt_deg = Vector2(0, 8.6)
+from_seed = 1
+is_old = false
+size = Vector3(3.82, 1, 0.55)
+burn = 0.36
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_avh3r"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-187.611, -0.074, -426.778)
+yaw_deg = 91.7
+tilt_deg = Vector2(0, 4.4)
+from_seed = 23
+is_old = false
+size = Vector3(3.79, 1, 0.55)
+burn = 0.42
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_mlund"]
+script = ExtResource("1_17l1r")
+kind = &"ash_drift"
+at = Vector3(-186.342, 0, -426.199)
+yaw_deg = -8.5
+tilt_deg = Vector2(7.3, -1.2)
+from_seed = 19
+is_old = false
+size = Vector3(2.59, 0.18, 1.43)
+burn = 0.61
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_lhyf0"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-187.722, -0.009, -430.556)
+yaw_deg = 91.7
+tilt_deg = Vector2(0, 2.8)
+from_seed = 9
+is_old = false
+size = Vector3(3.78, 0.28, 1.4)
+burn = 0.59
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_1mbkg"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-187.833, 0.019, -434.333)
+yaw_deg = 91.7
+tilt_deg = Vector2(0, 3.3)
+from_seed = 0
+is_old = false
+size = Vector3(3.79, 1, 0.55)
+burn = 0.61
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_42ksp"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-187.944, 0.004, -438.111)
+yaw_deg = 91.7
+tilt_deg = Vector2(0, 3.3)
+from_seed = 14
+is_old = false
+size = Vector3(3.79, 1, 0.55)
+burn = 0.43
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_pokjf"]
+script = ExtResource("1_17l1r")
+kind = &"stump"
+at = Vector3(-232, 0, -336.5)
+yaw_deg = 0.0
+tilt_deg = Vector2(0, 0)
+from_seed = 16
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.9
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_ybwf1"]
+script = ExtResource("1_17l1r")
+kind = &"stump"
+at = Vector3(-236.6, 0, -338.745)
+yaw_deg = 47.0
+tilt_deg = Vector2(0, 0)
+from_seed = 9
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.9
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_sag8c"]
+script = ExtResource("1_17l1r")
+kind = &"stump_burnt"
+at = Vector3(-241.2, 0, -342.278)
+yaw_deg = 94.0
+tilt_deg = Vector2(0, 0)
+from_seed = 20
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.9
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_wkuoy"]
+script = ExtResource("1_17l1r")
+kind = &"stump"
+at = Vector3(-245.8, 0, -344.74)
+yaw_deg = 141.0
+tilt_deg = Vector2(0, 0)
+from_seed = 2
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.9
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_mdye6"]
+script = ExtResource("1_17l1r")
+kind = &"stump"
+at = Vector3(-250.4, 0, -346.805)
+yaw_deg = -172.0
+tilt_deg = Vector2(0, 0)
+from_seed = 21
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.9
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_4mw5x"]
+script = ExtResource("1_17l1r")
+kind = &"stump"
+at = Vector3(-255, 0, -350.272)
+yaw_deg = -125.0
+tilt_deg = Vector2(0, 0)
+from_seed = 0
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.9
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_gk4ic"]
+script = ExtResource("1_17l1r")
+kind = &"stump_burnt"
+at = Vector3(-259.6, 0, -352.968)
+yaw_deg = -78.0
+tilt_deg = Vector2(0, 0)
+from_seed = 14
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.9
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_o4q53"]
+script = ExtResource("1_17l1r")
+kind = &"stump"
+at = Vector3(-264.2, 0, -354.905)
+yaw_deg = -31.0
+tilt_deg = Vector2(0, 0)
+from_seed = 19
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.9
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_36bqo"]
+script = ExtResource("1_17l1r")
+kind = &"stump"
+at = Vector3(-268.8, 0, -358.244)
+yaw_deg = 16.0
+tilt_deg = Vector2(0, 0)
+from_seed = 0
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.9
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_v2xyu"]
+script = ExtResource("1_17l1r")
+kind = &"hedge_burnt"
+at = Vector3(-235.7, 0.03, -340.81)
+yaw_deg = 149.3
+tilt_deg = Vector2(0, 0.3)
+from_seed = 4
+is_old = false
+size = Vector3(3.95, 0.28, 0.7)
+burn = 0.44
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_tf68p"]
+script = ExtResource("1_17l1r")
+kind = &"hedge_burnt"
+at = Vector3(-242.5, -0.018, -344.85)
+yaw_deg = 149.3
+tilt_deg = Vector2(0, 0.9)
+from_seed = 12
+is_old = false
+size = Vector3(3.96, 0.28, 0.7)
+burn = 0.41
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_3ydgt"]
+script = ExtResource("1_17l1r")
+kind = &"hedge_burnt"
+at = Vector3(-245.9, 0.022, -346.87)
+yaw_deg = 149.3
+tilt_deg = Vector2(0, -0.4)
+from_seed = 23
+is_old = false
+size = Vector3(3.95, 0.28, 0.7)
+burn = 0.65
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_pdd35"]
+script = ExtResource("1_17l1r")
+kind = &"hedge_burnt"
+at = Vector3(-252.7, 0.021, -350.91)
+yaw_deg = 149.3
+tilt_deg = Vector2(0, -3)
+from_seed = 14
+is_old = false
+size = Vector3(3.96, 0.28, 0.7)
+burn = 0.52
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_aedow"]
+script = ExtResource("1_17l1r")
+kind = &"hedge_burnt"
+at = Vector3(-256.1, -0.011, -352.93)
+yaw_deg = 149.3
+tilt_deg = Vector2(0, -3.5)
+from_seed = 8
+is_old = false
+size = Vector3(3.96, 0.28, 0.7)
+burn = 0.55
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_5hq5b"]
+script = ExtResource("1_17l1r")
+kind = &"hedge_burnt"
+at = Vector3(-262.9, 0.016, -356.97)
+yaw_deg = 149.3
+tilt_deg = Vector2(0, 4)
+from_seed = 8
+is_old = false
+size = Vector3(3.96, 0.28, 0.7)
+burn = 0.28
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_ur254"]
+script = ExtResource("1_17l1r")
+kind = &"hedge_burnt"
+at = Vector3(-266.3, -0.013, -358.99)
+yaw_deg = 149.3
+tilt_deg = Vector2(0, 3.2)
+from_seed = 6
+is_old = false
+size = Vector3(3.96, 0.28, 0.7)
+burn = 0.42
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_bwdww"]
+script = ExtResource("1_17l1r")
+kind = &"trunk_down"
+at = Vector3(-262, 0, -376)
+yaw_deg = 35.0
+tilt_deg = Vector2(3.1, 2.2)
+from_seed = 0
+is_old = false
+size = Vector3(8.4, 0.62, 0.55)
+burn = 0.8
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_nfdox"]
+script = ExtResource("1_17l1r")
+kind = &"root_plate"
+at = Vector3(-266, 0, -373.4)
+yaw_deg = 118.0
+tilt_deg = Vector2(0, 0)
+from_seed = 3
+is_old = false
+size = Vector3(2.1, 1.9, 0.7)
+burn = 0.7
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_1aucq"]
+script = ExtResource("1_17l1r")
+kind = &"limb_down"
+at = Vector3(-258.6, 0, -377)
+yaw_deg = 80.0
+tilt_deg = Vector2(1, 6)
+from_seed = 11
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.9
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_avyvb"]
+script = ExtResource("1_17l1r")
+kind = &"log_pile"
+at = Vector3(-254.6, 0, -381.4)
+yaw_deg = 30.0
+tilt_deg = Vector2(0, 0)
+from_seed = 20
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.3
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_ine28"]
+script = ExtResource("1_17l1r")
+kind = &"wind_pump"
+at = Vector3(-248.2, 0, -484)
+yaw_deg = 25.0
+tilt_deg = Vector2(0, 0)
+from_seed = 4
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.61
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_bceym"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-271.833, -0.008, -402.583)
+yaw_deg = 162.3
+tilt_deg = Vector2(0, 7.7)
+from_seed = 5
+is_old = false
+size = Vector3(3.88, 1, 0.55)
+burn = 0.49
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_2g765"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_low"
+at = Vector3(-275.5, -0.005, -403.75)
+yaw_deg = 162.3
+tilt_deg = Vector2(0, 9.4)
+from_seed = 20
+is_old = false
+size = Vector3(3.9, 0.72, 0.55)
+burn = 0.66
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_41vao"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-279.167, -0.015, -404.917)
+yaw_deg = 162.3
+tilt_deg = Vector2(0, 6.8)
+from_seed = 22
+is_old = false
+size = Vector3(3.88, 1, 0.55)
+burn = 0.42
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_2qh7g"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-282.833, -0.035, -406.083)
+yaw_deg = 162.3
+tilt_deg = Vector2(0, 5.4)
+from_seed = 15
+is_old = false
+size = Vector3(3.86, 1, 0.55)
+burn = 0.37
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_lkary"]
+script = ExtResource("1_17l1r")
+kind = &"ash_drift"
+at = Vector3(-282.038, 0, -405.92)
+yaw_deg = -9.2
+tilt_deg = Vector2(10.3, -4.7)
+from_seed = 13
+is_old = false
+size = Vector3(2.6, 0.18, 1.07)
+burn = 0.47
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_1351u"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-290.167, 0.012, -408.417)
+yaw_deg = 162.3
+tilt_deg = Vector2(0, 6.5)
+from_seed = 2
+is_old = false
+size = Vector3(3.87, 0.28, 1.4)
+burn = 0.66
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_qwq4x"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-293.857, 0.008, -409.357)
+yaw_deg = 169.1
+tilt_deg = Vector2(0, 4)
+from_seed = 12
+is_old = false
+size = Vector3(3.79, 1, 0.55)
+burn = 0.61
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_mhjti"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-297.571, 0.017, -410.071)
+yaw_deg = 169.1
+tilt_deg = Vector2(0, 7.3)
+from_seed = 4
+is_old = false
+size = Vector3(3.81, 1, 0.55)
+burn = 0.7
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_kgfrv"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_low"
+at = Vector3(-301.286, -0.014, -410.786)
+yaw_deg = 169.1
+tilt_deg = Vector2(0, 6.9)
+from_seed = 19
+is_old = false
+size = Vector3(3.81, 0.72, 0.55)
+burn = 0.3
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_curmn"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-308.714, 0.017, -412.214)
+yaw_deg = 169.1
+tilt_deg = Vector2(0, 4.9)
+from_seed = 22
+is_old = false
+size = Vector3(3.8, 1, 0.55)
+burn = 0.37
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_rwv2a"]
+script = ExtResource("1_17l1r")
+kind = &"ash_drift"
+at = Vector3(-307.085, 0, -411.831)
+yaw_deg = -9.2
+tilt_deg = Vector2(10.5, -4.1)
+from_seed = 10
+is_old = false
+size = Vector3(2.18, 0.14, 1.07)
+burn = 0.45
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_lc8p3"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-312.429, 0.009, -412.929)
+yaw_deg = 169.1
+tilt_deg = Vector2(0, 8.3)
+from_seed = 14
+is_old = false
+size = Vector3(3.82, 0.28, 1.4)
+burn = 0.29
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_3rsas"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-316.143, -0.097, -413.643)
+yaw_deg = 169.1
+tilt_deg = Vector2(0, 0.7)
+from_seed = 16
+is_old = false
+size = Vector3(3.78, 1, 0.55)
+burn = 0.58
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_spi0e"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_low"
+at = Vector3(-299, 0.003, -434.917)
+yaw_deg = 168.2
+tilt_deg = Vector2(0, 4.2)
+from_seed = 6
+is_old = false
+size = Vector3(4.1, 0.72, 0.55)
+burn = 0.33
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_vw162"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-303, 0.003, -435.75)
+yaw_deg = 168.2
+tilt_deg = Vector2(0, 5.2)
+from_seed = 11
+is_old = false
+size = Vector3(4.1, 1, 0.55)
+burn = 0.53
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_j4yn8"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-307, -0.052, -436.583)
+yaw_deg = 168.2
+tilt_deg = Vector2(0, 1.4)
+from_seed = 2
+is_old = false
+size = Vector3(4.09, 1, 0.55)
+burn = 0.45
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_jjhj0"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-311, -0.01, -437.25)
+yaw_deg = 172.9
+tilt_deg = Vector2(0, 0.4)
+from_seed = 14
+is_old = false
+size = Vector3(4.03, 0.28, 1.4)
+burn = 0.26
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_im6r6"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-319, 0.061, -438.25)
+yaw_deg = 172.9
+tilt_deg = Vector2(0, 5.1)
+from_seed = 16
+is_old = false
+size = Vector3(4.05, 0.28, 1.4)
+burn = 0.42
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_4o47d"]
+script = ExtResource("1_17l1r")
+kind = &"trunk_down"
+at = Vector3(-304.5, 0, -434.6)
+yaw_deg = 24.0
+tilt_deg = Vector2(13.3, 3.3)
+from_seed = 0
+is_old = false
+size = Vector3(6.4, 0.5, 0.45)
+burn = 0.8
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_h5hfg"]
+script = ExtResource("1_17l1r")
+kind = &"limb_down"
+at = Vector3(-304.6, 0, -431.6)
+yaw_deg = 70.0
+tilt_deg = Vector2(6, 4)
+from_seed = 23
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.8
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_72a5t"]
+script = ExtResource("1_17l1r")
+kind = &"rock"
+at = Vector3(-293, 0, -434)
+yaw_deg = 40.0
+tilt_deg = Vector2(0, 0)
+from_seed = 15
+is_old = false
+size = Vector3(1.7, 0.8, 1.3)
+burn = 0.38
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_f22fj"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-309.625, 0.009, -448)
+yaw_deg = 107.4
+tilt_deg = Vector2(0, 9.3)
+from_seed = 4
+is_old = false
+size = Vector3(4.25, 0.28, 1.4)
+burn = 0.58
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_yskak"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-310.875, 0, -452)
+yaw_deg = 107.4
+tilt_deg = Vector2(0, 7.9)
+from_seed = 20
+is_old = false
+size = Vector3(4.23, 1, 0.55)
+burn = 0.64
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_xk22g"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-312.125, 0.002, -456)
+yaw_deg = 107.4
+tilt_deg = Vector2(0, 8.2)
+from_seed = 20
+is_old = false
+size = Vector3(4.23, 0.28, 1.4)
+burn = 0.64
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_0osgx"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_low"
+at = Vector3(-313.9, 0, -463.8)
+yaw_deg = 86.8
+tilt_deg = Vector2(0, 15.7)
+from_seed = 1
+is_old = false
+size = Vector3(3.74, 0.72, 0.55)
+burn = 0.26
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_die0m"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-313.7, 0.023, -467.4)
+yaw_deg = 86.8
+tilt_deg = Vector2(0, 15.7)
+from_seed = 10
+is_old = false
+size = Vector3(3.75, 1, 0.55)
+burn = 0.69
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_8181p"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-313.5, -0.031, -471)
+yaw_deg = 86.8
+tilt_deg = Vector2(0, 16.1)
+from_seed = 16
+is_old = false
+size = Vector3(3.75, 1, 0.55)
+burn = 0.57
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_gva25"]
+script = ExtResource("1_17l1r")
+kind = &"ash_drift"
+at = Vector3(-312.214, 0, -471.136)
+yaw_deg = -11.5
+tilt_deg = Vector2(16.6, 3.3)
+from_seed = 8
+is_old = false
+size = Vector3(2.2, 0.13, 1.49)
+burn = 0.54
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_pr1do"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-313.1, 0.011, -478.2)
+yaw_deg = 86.8
+tilt_deg = Vector2(0, 17.3)
+from_seed = 12
+is_old = false
+size = Vector3(3.78, 1, 0.55)
+burn = 0.67
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_wahja"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_low"
+at = Vector3(-302.4, -0.018, -411.1)
+yaw_deg = -72.5
+tilt_deg = Vector2(0, -12.1)
+from_seed = 20
+is_old = false
+size = Vector3(4.08, 0.72, 0.55)
+burn = 0.27
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_e36ve"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-301.2, -0.041, -407.3)
+yaw_deg = -72.5
+tilt_deg = Vector2(0, -12.3)
+from_seed = 6
+is_old = false
+size = Vector3(4.08, 1, 0.55)
+burn = 0.7
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_wgf2p"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-300, 0.011, -403.5)
+yaw_deg = -72.5
+tilt_deg = Vector2(0, -16.6)
+from_seed = 2
+is_old = false
+size = Vector3(4.16, 1, 0.55)
+burn = 0.67
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_vlpgq"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-297.6, -0.012, -395.9)
+yaw_deg = -72.5
+tilt_deg = Vector2(0, -7.5)
+from_seed = 18
+is_old = false
+size = Vector3(4.02, 1, 0.55)
+burn = 0.61
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_3a2m0"]
+script = ExtResource("1_17l1r")
+kind = &"ash_drift"
+at = Vector3(-296.511, 0, -396.133)
+yaw_deg = -10.5
+tilt_deg = Vector2(7.8, -1.8)
+from_seed = 0
+is_old = false
+size = Vector3(2.46, 0.19, 1.31)
+burn = 0.65
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_1ilvt"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-297.3, -0.03, -392)
+yaw_deg = -98.5
+tilt_deg = Vector2(0, -12.2)
+from_seed = 14
+is_old = false
+size = Vector3(4.14, 1, 0.55)
+burn = 0.59
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_h7srv"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-297.9, 0.018, -388)
+yaw_deg = -98.5
+tilt_deg = Vector2(0, -9.2)
+from_seed = 7
+is_old = false
+size = Vector3(4.1, 0.28, 1.4)
+burn = 0.56
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_5wu60"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-298.5, 0.02, -384)
+yaw_deg = -98.5
+tilt_deg = Vector2(0, -10.8)
+from_seed = 9
+is_old = false
+size = Vector3(4.12, 0.28, 1.4)
+burn = 0.51
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_wqqoj"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-299.7, 0.018, -376)
+yaw_deg = -98.5
+tilt_deg = Vector2(0, -15.7)
+from_seed = 0
+is_old = false
+size = Vector3(4.2, 1, 0.55)
+burn = 0.44
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_v18cj"]
+script = ExtResource("1_17l1r")
+kind = &"trough"
+at = Vector3(-342, 0, -409.5)
+yaw_deg = 20.0
+tilt_deg = Vector2(0, 0)
+from_seed = 23
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.39
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_0px4m"]
+script = ExtResource("1_17l1r")
+kind = &"marker_stone"
+at = Vector3(-343.9, 0, -408.8)
+yaw_deg = 20.0
+tilt_deg = Vector2(0, 0)
+from_seed = 11
+is_old = false
+size = Vector3(0.4, 0.95, 0.36)
+burn = 0.46
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_0gfrq"]
+script = ExtResource("1_17l1r")
+kind = &"flags"
+at = Vector3(-341.4, 0, -411.2)
+yaw_deg = 20.0
+tilt_deg = Vector2(8.2, 1.1)
+from_seed = 8
+is_old = false
+size = Vector3(3, 0.05, 1.8)
+burn = 0.43
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_grvxj"]
+script = ExtResource("1_17l1r")
+kind = &"snag"
+at = Vector3(-346.5, 0, -404.5)
+yaw_deg = 115.3
+tilt_deg = Vector2(0, 0)
+from_seed = 18
+is_old = false
+size = Vector3(0.37, 8, 0.37)
+burn = 0.9
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_76yva"]
+script = ExtResource("1_17l1r")
+kind = &"lime_kiln"
+at = Vector3(-329, 0, -457)
+yaw_deg = 20.0
+tilt_deg = Vector2(0, 0)
+from_seed = 7
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.64
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_dg2eg"]
+script = ExtResource("1_17l1r")
+kind = &"fallen_rock"
+at = Vector3(-350, 0, -476)
+yaw_deg = 10.0
+tilt_deg = Vector2(0, 0)
+from_seed = 1
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.39
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_r38f0"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-346.833, -0.002, -418.5)
+yaw_deg = 164.7
+tilt_deg = Vector2(0, 1.4)
+from_seed = 7
+is_old = false
+size = Vector3(3.8, 1, 0.55)
+burn = 0.68
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_a5y56"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-350.5, -0.031, -419.5)
+yaw_deg = 164.7
+tilt_deg = Vector2(0, -4.8)
+from_seed = 16
+is_old = false
+size = Vector3(3.81, 1, 0.55)
+burn = 0.57
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_rxkwh"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-354.167, -0.027, -420.5)
+yaw_deg = 164.7
+tilt_deg = Vector2(0, -4.3)
+from_seed = 5
+is_old = false
+size = Vector3(3.81, 0.28, 1.4)
+burn = 0.25
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_wlqte"]
+script = ExtResource("1_17l1r")
+kind = &"cart_wreck"
+at = Vector3(-371, 0, -461.5)
+yaw_deg = -160.0
+tilt_deg = Vector2(0, 0)
+from_seed = 9
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.28
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_sb4i8"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-384.25, 0.019, -470)
+yaw_deg = 97.1
+tilt_deg = Vector2(0, 1)
+from_seed = 22
+is_old = false
+size = Vector3(4.03, 0.28, 1.4)
+burn = 0.66
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_6rkeu"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_low"
+at = Vector3(-384.75, 0.016, -474)
+yaw_deg = 97.1
+tilt_deg = Vector2(0, 1.7)
+from_seed = 18
+is_old = false
+size = Vector3(4.03, 0.72, 0.55)
+burn = 0.53
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_fmot2"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-385.25, -0.036, -478)
+yaw_deg = 97.1
+tilt_deg = Vector2(0, 2.2)
+from_seed = 10
+is_old = false
+size = Vector3(4.03, 1, 0.55)
+burn = 0.7
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_1cunr"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-385.8, 0.027, -485.8)
+yaw_deg = 83.7
+tilt_deg = Vector2(0, 2.9)
+from_seed = 0
+is_old = false
+size = Vector3(3.63, 1, 0.55)
+burn = 0.31
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_8cw5v"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-385.4, 0.053, -489.4)
+yaw_deg = 83.7
+tilt_deg = Vector2(0, 6.7)
+from_seed = 18
+is_old = false
+size = Vector3(3.65, 1, 0.55)
+burn = 0.47
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_0lyy6"]
+script = ExtResource("1_17l1r")
+kind = &"ash_drift"
+at = Vector3(-384.095, 0, -489.483)
+yaw_deg = -17.8
+tilt_deg = Vector2(6.8, 9)
+from_seed = 11
+is_old = false
+size = Vector3(2.2, 0.18, 1.03)
+burn = 0.3
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_k6ebw"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-385, 0.057, -493)
+yaw_deg = 83.7
+tilt_deg = Vector2(0, 15.5)
+from_seed = 9
+is_old = false
+size = Vector3(3.76, 0.28, 1.4)
+burn = 0.67
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_1j8v6"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-384.2, 0.003, -500.2)
+yaw_deg = 83.7
+tilt_deg = Vector2(0, 13.1)
+from_seed = 6
+is_old = false
+size = Vector3(3.72, 0.28, 1.4)
+burn = 0.45
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_wur5l"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-351.625, -0.02, -396)
+yaw_deg = -79.4
+tilt_deg = Vector2(0, -15.8)
+from_seed = 23
+is_old = false
+size = Vector3(4.23, 0.28, 1.4)
+burn = 0.54
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_icw0y"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-350.125, -0.026, -388)
+yaw_deg = -79.4
+tilt_deg = Vector2(0, -15.5)
+from_seed = 1
+is_old = false
+size = Vector3(4.22, 1, 0.55)
+burn = 0.68
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_xnvta"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-349.375, 0.035, -384)
+yaw_deg = -79.4
+tilt_deg = Vector2(0, -11.7)
+from_seed = 10
+is_old = false
+size = Vector3(4.16, 0.28, 1.4)
+burn = 0.61
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_npyhp"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_low"
+at = Vector3(-349.5, -0.05, -380)
+yaw_deg = -104.0
+tilt_deg = Vector2(0, -15.3)
+from_seed = 2
+is_old = false
+size = Vector3(4.27, 0.72, 0.55)
+burn = 0.55
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_mpnyb"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-350.5, 0.047, -376)
+yaw_deg = -104.0
+tilt_deg = Vector2(0, -15.1)
+from_seed = 16
+is_old = false
+size = Vector3(4.27, 1, 0.55)
+burn = 0.26
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_4k3tn"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-352.5, -0.017, -368)
+yaw_deg = -104.0
+tilt_deg = Vector2(0, -19.7)
+from_seed = 17
+is_old = false
+size = Vector3(4.38, 1, 0.55)
+burn = 0.43
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_yy08d"]
+script = ExtResource("1_17l1r")
+kind = &"ash_drift"
+at = Vector3(-351.135, 0, -368.102)
+yaw_deg = -15.3
+tilt_deg = Vector2(18.6, -1.6)
+from_seed = 21
+is_old = false
+size = Vector3(2.32, 0.15, 1.09)
+burn = 0.39
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_bf7i6"]
+script = ExtResource("1_17l1r")
+kind = &"lambing_shelter"
+at = Vector3(-439.4, 0, -439.4)
+yaw_deg = -155.0
+tilt_deg = Vector2(0, 0)
+from_seed = 5
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.27
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_3fin4"]
+script = ExtResource("1_17l1r")
+kind = &"snag"
+at = Vector3(-431.5, 0, -434.4)
+yaw_deg = -72.3
+tilt_deg = Vector2(0, 0)
+from_seed = 4
+is_old = false
+size = Vector3(0.44, 10, 0.44)
+burn = 0.9
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_ikatd"]
+script = ExtResource("1_17l1r")
+kind = &"snag"
+at = Vector3(-428.4, 0, -437)
+yaw_deg = -76.1
+tilt_deg = Vector2(0, 0)
+from_seed = 14
+is_old = false
+size = Vector3(0.37, 8, 0.37)
+burn = 0.9
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_hlvxh"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-469, 0.013, -442)
+yaw_deg = 63.4
+tilt_deg = Vector2(0, 7.7)
+from_seed = 22
+is_old = false
+size = Vector3(4.51, 1, 0.55)
+burn = 0.55
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_rdsaq"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-467, 0.019, -446)
+yaw_deg = 63.4
+tilt_deg = Vector2(0, 10.1)
+from_seed = 6
+is_old = false
+size = Vector3(4.54, 0.28, 1.4)
+burn = 0.68
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_2w15j"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-465, 0.017, -450)
+yaw_deg = 63.4
+tilt_deg = Vector2(0, 10.3)
+from_seed = 1
+is_old = false
+size = Vector3(4.55, 0.28, 1.4)
+burn = 0.34
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_1427t"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_low"
+at = Vector3(-463, -0.033, -454)
+yaw_deg = 63.4
+tilt_deg = Vector2(0, 11)
+from_seed = 11
+is_old = false
+size = Vector3(4.56, 0.72, 0.55)
+burn = 0.49
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_8vnfu"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-461.312, -0.022, -458)
+yaw_deg = 71.0
+tilt_deg = Vector2(0, 9.2)
+from_seed = 2
+is_old = false
+size = Vector3(4.28, 0.28, 1.4)
+burn = 0.35
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_aonx6"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-458.562, 0.062, -466)
+yaw_deg = 71.0
+tilt_deg = Vector2(0, 9.9)
+from_seed = 5
+is_old = false
+size = Vector3(4.29, 1, 0.55)
+burn = 0.65
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_n8rvk"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-457.187, -0.059, -470)
+yaw_deg = 71.0
+tilt_deg = Vector2(0, 8.4)
+from_seed = 17
+is_old = false
+size = Vector3(4.28, 1, 0.55)
+burn = 0.42
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_l6b8f"]
+script = ExtResource("1_17l1r")
+kind = &"ash_drift"
+at = Vector3(-455.974, 0, -469.549)
+yaw_deg = -9.4
+tilt_deg = Vector2(7.8, 4.6)
+from_seed = 0
+is_old = false
+size = Vector3(2.07, 0.12, 1.47)
+burn = 0.35
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_elfhl"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-448.25, 0.003, -494)
+yaw_deg = 69.4
+tilt_deg = Vector2(0, 15.2)
+from_seed = 17
+is_old = false
+size = Vector3(4.43, 0.28, 1.4)
+burn = 0.37
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_fk3yq"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-446.75, -0.013, -498)
+yaw_deg = 69.4
+tilt_deg = Vector2(0, 15.6)
+from_seed = 6
+is_old = false
+size = Vector3(4.44, 1, 0.55)
+burn = 0.59
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_yxhpr"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-445.25, 0.055, -502)
+yaw_deg = 69.4
+tilt_deg = Vector2(0, 19.3)
+from_seed = 23
+is_old = false
+size = Vector3(4.53, 0.28, 1.4)
+burn = 0.56
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_ej7oa"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_low"
+at = Vector3(-443.75, 0.038, -506)
+yaw_deg = 69.4
+tilt_deg = Vector2(0, 22.4)
+from_seed = 16
+is_old = false
+size = Vector3(4.62, 0.72, 0.55)
+burn = 0.48
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_6wjim"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-441.5, 0.099, -514)
+yaw_deg = 76.0
+tilt_deg = Vector2(0, 21.1)
+from_seed = 2
+is_old = false
+size = Vector3(4.42, 0.28, 1.4)
+burn = 0.67
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_jwbpj"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-440.5, 0.022, -518)
+yaw_deg = 76.0
+tilt_deg = Vector2(0, 26.3)
+from_seed = 19
+is_old = false
+size = Vector3(4.6, 1, 0.55)
+burn = 0.41
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_vlyqf"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_low"
+at = Vector3(-482.812, 0.03, -479.687)
+yaw_deg = 159.2
+tilt_deg = Vector2(0, 0.2)
+from_seed = 10
+is_old = false
+size = Vector3(3.88, 0.72, 0.55)
+burn = 0.68
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_xf34v"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_low"
+at = Vector3(-486.437, -0.002, -481.062)
+yaw_deg = 159.2
+tilt_deg = Vector2(0, 6.3)
+from_seed = 0
+is_old = false
+size = Vector3(3.9, 0.72, 0.55)
+burn = 0.28
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_icdoi"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-490.062, -0.046, -482.437)
+yaw_deg = 159.2
+tilt_deg = Vector2(0, 1.1)
+from_seed = 17
+is_old = false
+size = Vector3(3.88, 0.28, 1.4)
+burn = 0.43
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_05qcg"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-497.312, 0.027, -485.187)
+yaw_deg = 159.2
+tilt_deg = Vector2(0, 0.3)
+from_seed = 18
+is_old = false
+size = Vector3(3.88, 1, 0.55)
+burn = 0.31
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_dv5aa"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_low"
+at = Vector3(-500.937, 0.049, -486.562)
+yaw_deg = 159.2
+tilt_deg = Vector2(0, 2.2)
+from_seed = 14
+is_old = false
+size = Vector3(3.88, 0.72, 0.55)
+burn = 0.61
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_xq7mh"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-504.562, -0.035, -487.937)
+yaw_deg = 159.2
+tilt_deg = Vector2(0, 1.9)
+from_seed = 8
+is_old = false
+size = Vector3(3.88, 0.28, 1.4)
+burn = 0.31
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_4y624"]
+script = ExtResource("1_17l1r")
+kind = &"furrows"
+at = Vector3(-489.066, -0.015, -487.593)
+yaw_deg = 22.0
+tilt_deg = Vector2(3.6, 9)
+from_seed = 2
+is_old = false
+size = Vector3(4.7, 0.17, 2.6)
+burn = 0.2
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_s4a82"]
+script = ExtResource("1_17l1r")
+kind = &"furrows"
+at = Vector3(-485.264, 0.011, -489.129)
+yaw_deg = 22.0
+tilt_deg = Vector2(5.4, 5.5)
+from_seed = 19
+is_old = false
+size = Vector3(4.7, 0.17, 2.6)
+burn = 0.2
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_4yir7"]
+script = ExtResource("1_17l1r")
+kind = &"furrows"
+at = Vector3(-481.463, -0.003, -490.665)
+yaw_deg = 22.0
+tilt_deg = Vector2(7.9, 7.5)
+from_seed = 21
+is_old = false
+size = Vector3(4.7, 0.17, 2.6)
+burn = 0.2
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_g328h"]
+script = ExtResource("1_17l1r")
+kind = &"furrows"
+at = Vector3(-488.223, -0.02, -485.507)
+yaw_deg = 22.0
+tilt_deg = Vector2(9, 9.4)
+from_seed = 14
+is_old = false
+size = Vector3(4.7, 0.17, 2.6)
+burn = 0.2
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_2mopt"]
+script = ExtResource("1_17l1r")
+kind = &"furrows"
+at = Vector3(-484.421, -0.009, -487.043)
+yaw_deg = 22.0
+tilt_deg = Vector2(6.9, 4)
+from_seed = 20
+is_old = false
+size = Vector3(4.7, 0.17, 2.6)
+burn = 0.2
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_xyi2h"]
+script = ExtResource("1_17l1r")
+kind = &"furrows"
+at = Vector3(-480.62, -0.002, -488.579)
+yaw_deg = 22.0
+tilt_deg = Vector2(6.9, 7.6)
+from_seed = 11
+is_old = false
+size = Vector3(4.7, 0.17, 2.6)
+burn = 0.2
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_fd3ul"]
+script = ExtResource("1_17l1r")
+kind = &"furrows"
+at = Vector3(-487.38, -0.009, -483.421)
+yaw_deg = 22.0
+tilt_deg = Vector2(15.7, 9.2)
+from_seed = 15
+is_old = false
+size = Vector3(4.7, 0.17, 2.6)
+burn = 0.2
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_utljm"]
+script = ExtResource("1_17l1r")
+kind = &"furrows"
+at = Vector3(-483.579, -0.003, -484.957)
+yaw_deg = 22.0
+tilt_deg = Vector2(15.4, 4.5)
+from_seed = 10
+is_old = false
+size = Vector3(4.7, 0.17, 2.6)
+burn = 0.2
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_my5y5"]
+script = ExtResource("1_17l1r")
+kind = &"furrows"
+at = Vector3(-479.777, 0.004, -486.493)
+yaw_deg = 22.0
+tilt_deg = Vector2(15, 9.1)
+from_seed = 19
+is_old = false
+size = Vector3(4.7, 0.17, 2.6)
+burn = 0.2
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_5hl41"]
+script = ExtResource("1_17l1r")
+kind = &"furrows"
+at = Vector3(-482.736, 0, -482.871)
+yaw_deg = 22.0
+tilt_deg = Vector2(14.3, 6.1)
+from_seed = 22
+is_old = false
+size = Vector3(4.7, 0.17, 2.6)
+burn = 0.2
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_k457u"]
+script = ExtResource("1_17l1r")
+kind = &"furrows"
+at = Vector3(-478.934, 0.013, -484.407)
+yaw_deg = 22.0
+tilt_deg = Vector2(14, 9.3)
+from_seed = 22
+is_old = false
+size = Vector3(4.7, 0.17, 2.6)
+burn = 0.2
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_3o402"]
+script = ExtResource("1_17l1r")
+kind = &"rick_yard"
+at = Vector3(-492, 0, -470)
+yaw_deg = -160.0
+tilt_deg = Vector2(0, 0)
+from_seed = 4
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.5
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_iot5h"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-471.833, 0.017, -440.583)
+yaw_deg = 162.3
+tilt_deg = Vector2(0, -9.8)
+from_seed = 3
+is_old = false
+size = Vector3(3.91, 1, 0.55)
+burn = 0.63
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_bamlf"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_low"
+at = Vector3(-475.5, 0.051, -441.75)
+yaw_deg = 162.3
+tilt_deg = Vector2(0, -3.8)
+from_seed = 4
+is_old = false
+size = Vector3(3.86, 0.72, 0.55)
+burn = 0.56
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_cylkr"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-482.833, -0.013, -444.083)
+yaw_deg = 162.3
+tilt_deg = Vector2(0, -6.1)
+from_seed = 18
+is_old = false
+size = Vector3(3.87, 1, 0.55)
+burn = 0.32
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_x7rhq"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-486.5, 0.003, -445.25)
+yaw_deg = 162.3
+tilt_deg = Vector2(0, -2.8)
+from_seed = 5
+is_old = false
+size = Vector3(3.85, 1, 0.55)
+burn = 0.64
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_vcg7k"]
+script = ExtResource("1_17l1r")
+kind = &"ash_drift"
+at = Vector3(-484.975, 0, -444.854)
+yaw_deg = -9.9
+tilt_deg = Vector2(5.6, 4.8)
+from_seed = 1
+is_old = false
+size = Vector3(2.36, 0.13, 1.29)
+burn = 0.62
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_o133e"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-490.167, 0.042, -446.417)
+yaw_deg = 162.3
+tilt_deg = Vector2(0, -3.3)
+from_seed = 0
+is_old = false
+size = Vector3(3.85, 0.28, 1.4)
+burn = 0.52
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_j84fs"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-493.875, -0.057, -447.425)
+yaw_deg = 167.2
+tilt_deg = Vector2(0, -3.7)
+from_seed = 4
+is_old = false
+size = Vector3(3.85, 0.28, 1.4)
+burn = 0.27
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_gcxe0"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-501.375, -0.057, -449.125)
+yaw_deg = 167.2
+tilt_deg = Vector2(0, 1.7)
+from_seed = 10
+is_old = false
+size = Vector3(3.85, 1, 0.55)
+burn = 0.39
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_q2810"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_low"
+at = Vector3(-505.125, 0.003, -449.975)
+yaw_deg = 167.2
+tilt_deg = Vector2(0, -0.4)
+from_seed = 19
+is_old = false
+size = Vector3(3.85, 0.72, 0.55)
+burn = 0.46
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_vu2ef"]
+script = ExtResource("1_17l1r")
+kind = &"rail_fence"
+at = Vector3(-464.5, 0, -521.5)
+yaw_deg = 150.0
+tilt_deg = Vector2(0, 0)
+from_seed = 10
+is_old = false
+size = Vector3(5, 1.15, 0.16)
+burn = 0.61
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_hkw2p"]
+script = ExtResource("1_17l1r")
+kind = &"fence_posts"
+at = Vector3(-460.4, -0.011, -525.9)
+yaw_deg = 29.4
+tilt_deg = Vector2(0, 10.3)
+from_seed = 23
+is_old = false
+size = Vector3(3.73, 1.1, 0.12)
+burn = 0.26
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_j4wk5"]
+script = ExtResource("1_17l1r")
+kind = &"rail_fence_down"
+at = Vector3(-457.2, 0.042, -527.7)
+yaw_deg = 29.4
+tilt_deg = Vector2(0, 14.1)
+from_seed = 11
+is_old = false
+size = Vector3(3.79, 0.24, 1)
+burn = 0.28
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_3yfbp"]
+script = ExtResource("1_17l1r")
+kind = &"fence_posts"
+at = Vector3(-454, 0.063, -529.5)
+yaw_deg = 29.4
+tilt_deg = Vector2(0, 19.2)
+from_seed = 22
+is_old = false
+size = Vector3(3.89, 1.1, 0.12)
+burn = 0.36
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_igj5r"]
+script = ExtResource("1_17l1r")
+kind = &"rail_fence_down"
+at = Vector3(-447.6, 0.022, -533.1)
+yaw_deg = 29.4
+tilt_deg = Vector2(0, 21.5)
+from_seed = 11
+is_old = false
+size = Vector3(3.95, 0.24, 1)
+burn = 0.59
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_0omef"]
+script = ExtResource("1_17l1r")
+kind = &"dropped_posts"
+at = Vector3(-478, 0, -533)
+yaw_deg = 62.0
+tilt_deg = Vector2(0, 0)
+from_seed = 2
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.63
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_rp65r"]
+script = ExtResource("1_17l1r")
+kind = &"barrow"
+at = Vector3(-474.4, 0, -528.6)
+yaw_deg = 15.0
+tilt_deg = Vector2(0, 0)
+from_seed = 8
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.33
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_sk0fo"]
+script = ExtResource("1_17l1r")
+kind = &"hay_barn"
+at = Vector3(-496, 0, -557)
+yaw_deg = -32.0
+tilt_deg = Vector2(0, 0)
+from_seed = 11
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.33
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_os0ge"]
+script = ExtResource("1_17l1r")
+kind = &"snag"
+at = Vector3(-484, 0, -567)
+yaw_deg = 170.2
+tilt_deg = Vector2(0, 0)
+from_seed = 13
+is_old = false
+size = Vector3(0.4, 9, 0.4)
+burn = 0.9
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_d3u4t"]
+script = ExtResource("1_17l1r")
+kind = &"snag"
+at = Vector3(-480.6, 0, -562.5)
+yaw_deg = 27.4
+tilt_deg = Vector2(0, 0)
+from_seed = 7
+is_old = false
+size = Vector3(0.35, 7.5, 0.35)
+burn = 0.9
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_mxxvq"]
+script = ExtResource("1_17l1r")
+kind = &"stubble"
+at = Vector3(-493.05, 0.009, -550.596)
+yaw_deg = -32.0
+tilt_deg = Vector2(-0.1, 1.8)
+from_seed = 10
+is_old = false
+size = Vector3(5.2, 0.2, 3.6)
+burn = 0.2
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_5cimp"]
+script = ExtResource("1_17l1r")
+kind = &"stubble"
+at = Vector3(-487.622, -0.005, -547.205)
+yaw_deg = -32.0
+tilt_deg = Vector2(1.3, 2.1)
+from_seed = 1
+is_old = false
+size = Vector3(5.2, 0.2, 3.6)
+burn = 0.2
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_jmeon"]
+script = ExtResource("1_17l1r")
+kind = &"stubble"
+at = Vector3(-482.195, 0.004, -543.813)
+yaw_deg = -32.0
+tilt_deg = Vector2(5.4, 1.2)
+from_seed = 9
+is_old = false
+size = Vector3(5.2, 0.2, 3.6)
+burn = 0.2
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_t3eml"]
+script = ExtResource("1_17l1r")
+kind = &"stubble"
+at = Vector3(-495.805, -0.012, -546.187)
+yaw_deg = -32.0
+tilt_deg = Vector2(4.7, 2.5)
+from_seed = 7
+is_old = false
+size = Vector3(5.2, 0.2, 3.6)
+burn = 0.2
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_d7k2n"]
+script = ExtResource("1_17l1r")
+kind = &"stubble"
+at = Vector3(-484.95, -0.011, -539.404)
+yaw_deg = -32.0
+tilt_deg = Vector2(8.7, -1.5)
+from_seed = 6
+is_old = false
+size = Vector3(5.2, 0.2, 3.6)
+burn = 0.2
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_7oj42"]
+script = ExtResource("1_17l1r")
+kind = &"barrel"
+at = Vector3(-489.6, 0, -551.6)
+yaw_deg = 0.0
+tilt_deg = Vector2(0, 0)
+from_seed = 15
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.31
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_o5jt5"]
+script = ExtResource("1_17l1r")
+kind = &"hay_spread"
+at = Vector3(-491.4, 0, -549.4)
+yaw_deg = 30.0
+tilt_deg = Vector2(-4.1, -0.5)
+from_seed = 4
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.69
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_esh1s"]
+script = ExtResource("1_17l1r")
+kind = &"log_pile"
+at = Vector3(-499.6, 0, -548)
+yaw_deg = -32.0
+tilt_deg = Vector2(0, 0)
+from_seed = 2
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.28
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_hqhk8"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_low"
+at = Vector3(-505.25, 0.11, -548.25)
+yaw_deg = -45.0
+tilt_deg = Vector2(0, -5.8)
+from_seed = 15
+is_old = false
+size = Vector3(4.98, 0.72, 0.55)
+burn = 0.27
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_sgsf2"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-501.75, -0.063, -544.75)
+yaw_deg = -45.0
+tilt_deg = Vector2(0, -4.9)
+from_seed = 6
+is_old = false
+size = Vector3(4.97, 0.28, 1.4)
+burn = 0.54
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_tofys"]
+script = ExtResource("1_17l1r")
+kind = &"hurdle_stack"
+at = Vector3(-500, 0, -586.5)
+yaw_deg = 10.0
+tilt_deg = Vector2(0, 0)
+from_seed = 8
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.54
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_i2ngf"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-493.25, 0.006, -574)
+yaw_deg = 122.0
+tilt_deg = Vector2(0, -7.4)
+from_seed = 12
+is_old = false
+size = Vector3(4.76, 0.28, 1.4)
+burn = 0.5
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_r8ja4"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-495.75, -0.029, -578)
+yaw_deg = 122.0
+tilt_deg = Vector2(0, -5.5)
+from_seed = 3
+is_old = false
+size = Vector3(4.74, 0.28, 1.4)
+burn = 0.28
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_uf438"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-458.25, 0.079, -605)
+yaw_deg = 29.7
+tilt_deg = Vector2(0, 8)
+from_seed = 20
+is_old = false
+size = Vector3(4.07, 1, 0.55)
+burn = 0.55
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_ljwjq"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_low"
+at = Vector3(-454.75, 0.01, -607)
+yaw_deg = 29.7
+tilt_deg = Vector2(0, 13)
+from_seed = 11
+is_old = false
+size = Vector3(4.14, 0.72, 0.55)
+burn = 0.51
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_b8ctm"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-451.25, -0.374, -609)
+yaw_deg = 29.7
+tilt_deg = Vector2(0, 5.8)
+from_seed = 11
+is_old = false
+size = Vector3(4.05, 1, 0.55)
+burn = 0.29
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_ue5d3"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-444, 0.008, -612.5)
+yaw_deg = 14.0
+tilt_deg = Vector2(0, -9.1)
+from_seed = 19
+is_old = false
+size = Vector3(4.18, 1, 0.55)
+burn = 0.46
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_lqo03"]
+script = ExtResource("1_17l1r")
+kind = &"ash_drift"
+at = Vector3(-442.364, 0, -612.282)
+yaw_deg = -14.2
+tilt_deg = Vector2(-14.1, -3.1)
+from_seed = 2
+is_old = false
+size = Vector3(2.13, 0.19, 1.07)
+burn = 0.56
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_1imcr"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-440, 0.061, -613.5)
+yaw_deg = 14.0
+tilt_deg = Vector2(0, -5.8)
+from_seed = 16
+is_old = false
+size = Vector3(4.14, 1, 0.55)
+burn = 0.5
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_qu85b"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_tumbled"
+at = Vector3(-436, -0.029, -614.5)
+yaw_deg = 14.0
+tilt_deg = Vector2(0, -5.5)
+from_seed = 10
+is_old = false
+size = Vector3(4.14, 0.28, 1.4)
+burn = 0.27
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_8jdvh"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall"
+at = Vector3(-432, -0.005, -615.5)
+yaw_deg = 14.0
+tilt_deg = Vector2(0, -7.8)
+from_seed = 10
+is_old = false
+size = Vector3(4.16, 1, 0.55)
+burn = 0.34
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_u3rvt"]
+script = ExtResource("1_17l1r")
+kind = &"rubble"
+at = Vector3(-184.433, 0, -307.757)
+yaw_deg = 113.3
+tilt_deg = Vector2(0.1, 2.1)
+from_seed = 2
+is_old = false
+size = Vector3(2.6, 0.24, 1.2)
+burn = 0.28
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_imudn"]
+script = ExtResource("1_17l1r")
+kind = &"ash_drift"
+at = Vector3(-183.139, 0, -318.971)
+yaw_deg = 112.9
+tilt_deg = Vector2(-0.7, 2.7)
+from_seed = 19
+is_old = false
+size = Vector3(3.6, 0.24, 1.3)
+burn = 0.5
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_v0arf"]
+script = ExtResource("1_17l1r")
+kind = &"hay_spread"
+at = Vector3(-193.757, 0, -320.008)
+yaw_deg = 145.2
+tilt_deg = Vector2(-1.4, -0.9)
+from_seed = 5
+is_old = false
+size = Vector3(2.6, 0.18, 1.1)
+burn = 0.33
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_0nbod"]
+script = ExtResource("1_17l1r")
+kind = &"rubble"
+at = Vector3(-193.672, 0, -332.748)
+yaw_deg = 123.6
+tilt_deg = Vector2(2.8, -1.5)
+from_seed = 2
+is_old = false
+size = Vector3(2.6, 0.24, 1.2)
+burn = 0.27
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_mh4ux"]
+script = ExtResource("1_17l1r")
+kind = &"limb_down"
+at = Vector3(-204.884, 0, -336.321)
+yaw_deg = 170.4
+tilt_deg = Vector2(0.3, -2.8)
+from_seed = 10
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.5
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_oh82p"]
+script = ExtResource("1_17l1r")
+kind = &"rubble"
+at = Vector3(-206.417, 0, -349.241)
+yaw_deg = 137.4
+tilt_deg = Vector2(-0.1, 1.9)
+from_seed = 13
+is_old = false
+size = Vector3(2.6, 0.24, 1.2)
+burn = 0.46
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_86m2h"]
+script = ExtResource("1_17l1r")
+kind = &"ash_drift"
+at = Vector3(-216.922, 0, -351.111)
+yaw_deg = 112.1
+tilt_deg = Vector2(-4.9, 1)
+from_seed = 0
+is_old = false
+size = Vector3(3.6, 0.24, 1.3)
+burn = 0.6
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_g4afs"]
+script = ExtResource("1_17l1r")
+kind = &"hay_spread"
+at = Vector3(-227.198, 0, -374.115)
+yaw_deg = 123.2
+tilt_deg = Vector2(-1.6, 6.6)
+from_seed = 3
+is_old = false
+size = Vector3(2.6, 0.18, 1.1)
+burn = 0.37
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_kwt62"]
+script = ExtResource("1_17l1r")
+kind = &"rubble"
+at = Vector3(-239.799, 0, -376.14)
+yaw_deg = 149.4
+tilt_deg = Vector2(-7.9, 1)
+from_seed = 11
+is_old = false
+size = Vector3(2.6, 0.24, 1.2)
+burn = 0.34
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_wsbtp"]
+script = ExtResource("1_17l1r")
+kind = &"limb_down"
+at = Vector3(-240.23, 0, -386.992)
+yaw_deg = 179.9
+tilt_deg = Vector2(-1.8, 1.1)
+from_seed = 12
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.49
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_p25ix"]
+script = ExtResource("1_17l1r")
+kind = &"rubble"
+at = Vector3(-253.482, 0, -389.587)
+yaw_deg = 133.5
+tilt_deg = Vector2(-6, 1.8)
+from_seed = 9
+is_old = false
+size = Vector3(2.6, 0.24, 1.2)
+burn = 0.49
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_qrp85"]
+script = ExtResource("1_17l1r")
+kind = &"ash_drift"
+at = Vector3(-253.312, 0, -399.6)
+yaw_deg = 125.8
+tilt_deg = Vector2(-7.5, 3.3)
+from_seed = 8
+is_old = false
+size = Vector3(3.6, 0.24, 1.3)
+burn = 0.6
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_vyhq4"]
+script = ExtResource("1_17l1r")
+kind = &"hay_spread"
+at = Vector3(-265.6, 0, -400.067)
+yaw_deg = 136.1
+tilt_deg = Vector2(-1, 11.5)
+from_seed = 4
+is_old = false
+size = Vector3(2.6, 0.18, 1.1)
+burn = 0.26
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_4g3i5"]
+script = ExtResource("1_17l1r")
+kind = &"rubble"
+at = Vector3(-267.311, 0, -411.688)
+yaw_deg = 125.4
+tilt_deg = Vector2(2.7, 6.5)
+from_seed = 2
+is_old = false
+size = Vector3(2.6, 0.24, 1.2)
+burn = 0.68
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_qplyt"]
+script = ExtResource("1_17l1r")
+kind = &"limb_down"
+at = Vector3(-279.424, 0, -412.246)
+yaw_deg = 179.7
+tilt_deg = Vector2(-6.1, 6.9)
+from_seed = 18
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.54
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_bevos"]
+script = ExtResource("1_17l1r")
+kind = &"rubble"
+at = Vector3(-295.56, 0, -428.207)
+yaw_deg = 154.0
+tilt_deg = Vector2(-6.2, 5.6)
+from_seed = 3
+is_old = false
+size = Vector3(2.6, 0.24, 1.2)
+burn = 0.49
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_o5kib"]
+script = ExtResource("1_17l1r")
+kind = &"ash_drift"
+at = Vector3(-303.932, 0, -422.753)
+yaw_deg = 179.3
+tilt_deg = Vector2(-5.1, 3.2)
+from_seed = 18
+is_old = false
+size = Vector3(3.6, 0.24, 1.3)
+burn = 0.36
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_in4gj"]
+script = ExtResource("1_17l1r")
+kind = &"hay_spread"
+at = Vector3(-310.681, 0, -429.661)
+yaw_deg = -179.2
+tilt_deg = Vector2(-5.9, -2.8)
+from_seed = 20
+is_old = false
+size = Vector3(2.6, 0.18, 1.1)
+burn = 0.43
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_rmpjr"]
+script = ExtResource("1_17l1r")
+kind = &"rubble"
+at = Vector3(-321.164, 0, -425.281)
+yaw_deg = 156.9
+tilt_deg = Vector2(-7.9, 3.3)
+from_seed = 5
+is_old = false
+size = Vector3(2.6, 0.24, 1.2)
+burn = 0.41
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_867bd"]
+script = ExtResource("1_17l1r")
+kind = &"limb_down"
+at = Vector3(-343.571, 0, -435.809)
+yaw_deg = -138.5
+tilt_deg = Vector2(4, -1.7)
+from_seed = 2
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.51
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_o3s24"]
+script = ExtResource("1_17l1r")
+kind = &"rubble"
+at = Vector3(-354.949, 0, -432.851)
+yaw_deg = 163.5
+tilt_deg = Vector2(-2.9, -4.7)
+from_seed = 18
+is_old = false
+size = Vector3(2.6, 0.24, 1.2)
+burn = 0.66
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_4m0ls"]
+script = ExtResource("1_17l1r")
+kind = &"ash_drift"
+at = Vector3(-360.154, 0, -442.392)
+yaw_deg = 157.8
+tilt_deg = Vector2(0.6, -4.6)
+from_seed = 8
+is_old = false
+size = Vector3(3.6, 0.24, 1.3)
+burn = 0.39
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_5dcma"]
+script = ExtResource("1_17l1r")
+kind = &"hay_spread"
+at = Vector3(-369.86, 0, -438.768)
+yaw_deg = 169.6
+tilt_deg = Vector2(-1.1, -9)
+from_seed = 8
+is_old = false
+size = Vector3(2.6, 0.18, 1.1)
+burn = 0.32
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_rdygq"]
+script = ExtResource("1_17l1r")
+kind = &"rubble"
+at = Vector3(-376.097, 0, -448.494)
+yaw_deg = 162.1
+tilt_deg = Vector2(0.6, -2)
+from_seed = 2
+is_old = false
+size = Vector3(2.6, 0.24, 1.2)
+burn = 0.53
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_0erqd"]
+script = ExtResource("1_17l1r")
+kind = &"limb_down"
+at = Vector3(-386.95, 0, -445.018)
+yaw_deg = -152.1
+tilt_deg = Vector2(2, -4)
+from_seed = 5
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.57
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_d0jkm"]
+script = ExtResource("1_17l1r")
+kind = &"rubble"
+at = Vector3(-396.024, 0, -454.303)
+yaw_deg = 174.2
+tilt_deg = Vector2(3.3, -5.2)
+from_seed = 2
+is_old = false
+size = Vector3(2.6, 0.24, 1.2)
+burn = 0.59
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_ngoob"]
+script = ExtResource("1_17l1r")
+kind = &"ash_drift"
+at = Vector3(-405.089, 0, -450.705)
+yaw_deg = 142.4
+tilt_deg = Vector2(-4.4, -4)
+from_seed = 0
+is_old = false
+size = Vector3(3.6, 0.24, 1.3)
+burn = 0.34
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_01j3u"]
+script = ExtResource("1_17l1r")
+kind = &"hay_spread"
+at = Vector3(-419.537, 0, -465.443)
+yaw_deg = 149.4
+tilt_deg = Vector2(-3.3, -0.8)
+from_seed = 5
+is_old = false
+size = Vector3(2.6, 0.18, 1.1)
+burn = 0.29
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_rkji7"]
+script = ExtResource("1_17l1r")
+kind = &"rubble"
+at = Vector3(-433.49, 0, -464.55)
+yaw_deg = 153.4
+tilt_deg = Vector2(-7.4, -4)
+from_seed = 20
+is_old = false
+size = Vector3(2.6, 0.24, 1.2)
+burn = 0.31
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_hp68v"]
+script = ExtResource("1_17l1r")
+kind = &"limb_down"
+at = Vector3(-439.078, 0, -477.635)
+yaw_deg = -154.6
+tilt_deg = Vector2(0, -5.5)
+from_seed = 3
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.51
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_e2imm"]
+script = ExtResource("1_17l1r")
+kind = &"rubble"
+at = Vector3(-448.145, 0, -475.569)
+yaw_deg = 155.8
+tilt_deg = Vector2(-6.4, 2.1)
+from_seed = 17
+is_old = false
+size = Vector3(2.6, 0.24, 1.2)
+burn = 0.58
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_741g2"]
+script = ExtResource("1_17l1r")
+kind = &"ash_drift"
+at = Vector3(-452.618, 0, -485.742)
+yaw_deg = 139.8
+tilt_deg = Vector2(-7.6, 5.8)
+from_seed = 3
+is_old = false
+size = Vector3(3.6, 0.24, 1.3)
+burn = 0.36
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_3cpjh"]
+script = ExtResource("1_17l1r")
+kind = &"hay_spread"
+at = Vector3(-465.807, 0, -484.918)
+yaw_deg = 163.2
+tilt_deg = Vector2(-11.9, 3.6)
+from_seed = 10
+is_old = false
+size = Vector3(2.6, 0.18, 1.1)
+burn = 0.57
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_4b6hj"]
+script = ExtResource("1_17l1r")
+kind = &"rubble"
+at = Vector3(-469.8, 0, -496.9)
+yaw_deg = 162.5
+tilt_deg = Vector2(-11.9, 0.4)
+from_seed = 13
+is_old = false
+size = Vector3(2.6, 0.24, 1.2)
+burn = 0.34
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_feh31"]
+script = ExtResource("1_17l1r")
+kind = &"limb_down"
+at = Vector3(-483.957, 0, -496.191)
+yaw_deg = -140.8
+tilt_deg = Vector2(-2.7, -10.6)
+from_seed = 19
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.26
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_euhwd"]
+script = ExtResource("1_17l1r")
+kind = &"rubble"
+at = Vector3(-491.568, 0, -514.01)
+yaw_deg = 117.8
+tilt_deg = Vector2(-9.5, 0.5)
+from_seed = 4
+is_old = false
+size = Vector3(2.6, 0.24, 1.2)
+burn = 0.41
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_sea0s"]
+script = ExtResource("1_17l1r")
+kind = &"ash_drift"
+at = Vector3(-501.738, 0, -521.056)
+yaw_deg = 112.1
+tilt_deg = Vector2(-2.2, 1.6)
+from_seed = 2
+is_old = false
+size = Vector3(3.6, 0.24, 1.3)
+burn = 0.55
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_tqdt0"]
+script = ExtResource("1_17l1r")
+kind = &"hay_spread"
+at = Vector3(-501.132, 0, -532.561)
+yaw_deg = 106.4
+tilt_deg = Vector2(-3, 5.6)
+from_seed = 14
+is_old = false
+size = Vector3(2.6, 0.18, 1.1)
+burn = 0.55
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_i3vja"]
+script = ExtResource("1_17l1r")
+kind = &"rubble"
+at = Vector3(-512.174, 0, -538.017)
+yaw_deg = 123.9
+tilt_deg = Vector2(-7, 5.4)
+from_seed = 7
+is_old = false
+size = Vector3(2.6, 0.24, 1.2)
+burn = 0.27
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_t4m3k"]
+script = ExtResource("1_17l1r")
+kind = &"limb_down"
+at = Vector3(-510.374, 0, -548.277)
+yaw_deg = 172.2
+tilt_deg = Vector2(-4, -1.2)
+from_seed = 12
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.47
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_fpdsg"]
+script = ExtResource("1_17l1r")
+kind = &"rubble"
+at = Vector3(-519.696, 0, -552.139)
+yaw_deg = 135.0
+tilt_deg = Vector2(-3.1, 4.6)
+from_seed = 17
+is_old = false
+size = Vector3(2.6, 0.24, 1.2)
+burn = 0.61
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_f4e5g"]
+script = ExtResource("1_17l1r")
+kind = &"ash_drift"
+at = Vector3(-517.889, 0, -562.896)
+yaw_deg = 114.7
+tilt_deg = Vector2(-1.6, 2.7)
+from_seed = 11
+is_old = false
+size = Vector3(3.6, 0.24, 1.3)
+burn = 0.34
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_s34l4"]
+script = ExtResource("1_17l1r")
+kind = &"hay_spread"
+at = Vector3(-528.874, 0, -568.503)
+yaw_deg = 114.6
+tilt_deg = Vector2(2.4, 2.3)
+from_seed = 17
+is_old = false
+size = Vector3(2.6, 0.18, 1.1)
+burn = 0.67
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_vfl2b"]
+script = ExtResource("1_17l1r")
+kind = &"rubble"
+at = Vector3(-525.929, 0, -577.492)
+yaw_deg = 109.3
+tilt_deg = Vector2(-1.6, 3)
+from_seed = 7
+is_old = false
+size = Vector3(2.6, 0.24, 1.2)
+burn = 0.36
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_idfxd"]
+script = ExtResource("1_17l1r")
+kind = &"limb_down"
+at = Vector3(-536.061, 0, -581.549)
+yaw_deg = -163.0
+tilt_deg = Vector2(-2.9, -3.6)
+from_seed = 0
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.53
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_gj2cg"]
+script = ExtResource("1_17l1r")
+kind = &"rubble"
+at = Vector3(-533.803, 0, -591.478)
+yaw_deg = 135.4
+tilt_deg = Vector2(1.3, 9.2)
+from_seed = 13
+is_old = false
+size = Vector3(2.6, 0.24, 1.2)
+burn = 0.34
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_5vbxl"]
+script = ExtResource("1_17l1r")
+kind = &"joint_growth"
+at = Vector3(-296.1, 0, -426.2)
+yaw_deg = 138.4
+tilt_deg = Vector2(-1.7, 8.5)
+from_seed = 21
+is_old = false
+size = Vector3(2.4, 0.3, 1.7)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_w88sq"]
+script = ExtResource("1_17l1r")
+kind = &"joint_growth"
+at = Vector3(-295.1, 0, -425.2)
+yaw_deg = -151.6
+tilt_deg = Vector2(-8.7, 2.2)
+from_seed = 18
+is_old = false
+size = Vector3(2.4, 0.3, 1.7)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_m7e6q"]
+script = ExtResource("1_17l1r")
+kind = &"joint_growth"
+at = Vector3(-296.7, 0, -427.5)
+yaw_deg = 138.4
+tilt_deg = Vector2(-2, 6.7)
+from_seed = 16
+is_old = false
+size = Vector3(2.4, 0.3, 1.7)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_1gjl8"]
+script = ExtResource("1_17l1r")
+kind = &"joint_growth"
+at = Vector3(-295.7, 0, -426.5)
+yaw_deg = -151.6
+tilt_deg = Vector2(-8.8, 0.8)
+from_seed = 6
+is_old = false
+size = Vector3(2.4, 0.3, 1.7)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_hly2e"]
+script = ExtResource("1_17l1r")
+kind = &"joint_growth"
+at = Vector3(-297.3, 0, -425.5)
+yaw_deg = 138.4
+tilt_deg = Vector2(-0.5, 8.5)
+from_seed = 15
+is_old = false
+size = Vector3(2.4, 0.3, 1.7)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_u755s"]
+script = ExtResource("1_17l1r")
+kind = &"joint_growth"
+at = Vector3(-296.3, 0, -424.5)
+yaw_deg = -151.6
+tilt_deg = Vector2(-7.9, 2.8)
+from_seed = 14
+is_old = false
+size = Vector3(2.4, 0.3, 1.7)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_iytuh"]
+script = ExtResource("1_17l1r")
+kind = &"joint_growth"
+at = Vector3(-298.5, 0, -427.1)
+yaw_deg = 138.4
+tilt_deg = Vector2(0, 6.8)
+from_seed = 14
+is_old = false
+size = Vector3(2.4, 0.3, 1.7)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_ahocf"]
+script = ExtResource("1_17l1r")
+kind = &"joint_growth"
+at = Vector3(-297.5, 0, -426.1)
+yaw_deg = -151.6
+tilt_deg = Vector2(-7.5, 2.2)
+from_seed = 8
+is_old = false
+size = Vector3(2.4, 0.3, 1.7)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_bx2ms"]
+script = ExtResource("1_17l1r")
+kind = &"joint_growth"
+at = Vector3(-299.9, 0, -425.9)
+yaw_deg = 138.4
+tilt_deg = Vector2(-1.2, 6.3)
+from_seed = 12
+is_old = false
+size = Vector3(2.4, 0.3, 1.7)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_ms1pm"]
+script = ExtResource("1_17l1r")
+kind = &"joint_growth"
+at = Vector3(-298.9, 0, -424.9)
+yaw_deg = -151.6
+tilt_deg = Vector2(-7.4, 1.8)
+from_seed = 23
+is_old = false
+size = Vector3(2.4, 0.3, 1.7)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_udj6f"]
+script = ExtResource("1_17l1r")
+kind = &"joint_growth"
+at = Vector3(-301.9, 0, -424.5)
+yaw_deg = 138.4
+tilt_deg = Vector2(0, 6.6)
+from_seed = 2
+is_old = false
+size = Vector3(2.4, 0.3, 1.7)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_1np10"]
+script = ExtResource("1_17l1r")
+kind = &"joint_growth"
+at = Vector3(-300.9, 0, -423.5)
+yaw_deg = -151.6
+tilt_deg = Vector2(-6.4, 2.2)
+from_seed = 14
+is_old = false
+size = Vector3(2.4, 0.3, 1.7)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_7kq76"]
+script = ExtResource("1_17l1r")
+kind = &"joint_growth"
+at = Vector3(-304.1, 0, -426.1)
+yaw_deg = 138.4
+tilt_deg = Vector2(-1.5, 7.1)
+from_seed = 20
+is_old = false
+size = Vector3(2.4, 0.3, 1.7)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_ct7sp"]
+script = ExtResource("1_17l1r")
+kind = &"joint_growth"
+at = Vector3(-303.1, 0, -425.1)
+yaw_deg = -151.6
+tilt_deg = Vector2(-6.1, 2)
+from_seed = 14
+is_old = false
+size = Vector3(2.4, 0.3, 1.7)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_njevh"]
+script = ExtResource("1_17l1r")
+kind = &"joint_growth"
+at = Vector3(-308.1, 0, -425.7)
+yaw_deg = 138.4
+tilt_deg = Vector2(-4.6, 3.9)
+from_seed = 23
+is_old = false
+size = Vector3(2.4, 0.3, 1.7)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_qw8ek"]
+script = ExtResource("1_17l1r")
+kind = &"joint_growth"
+at = Vector3(-307.1, 0, -424.7)
+yaw_deg = -151.6
+tilt_deg = Vector2(-4.9, -1.5)
+from_seed = 3
+is_old = false
+size = Vector3(2.4, 0.3, 1.7)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_xjoj4"]
+script = ExtResource("1_17l1r")
+kind = &"joint_growth"
+at = Vector3(-313.1, 0, -426.4)
+yaw_deg = 138.4
+tilt_deg = Vector2(-5.3, 3.7)
+from_seed = 1
+is_old = false
+size = Vector3(2.4, 0.3, 1.7)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_l5e8g"]
+script = ExtResource("1_17l1r")
+kind = &"joint_growth"
+at = Vector3(-312.1, 0, -425.4)
+yaw_deg = -151.6
+tilt_deg = Vector2(-5.1, -3.8)
+from_seed = 17
+is_old = false
+size = Vector3(2.4, 0.3, 1.7)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_3j0ts"]
+script = ExtResource("1_17l1r")
+kind = &"joint_growth"
+at = Vector3(-304.9, 0, -418.4)
+yaw_deg = 138.4
+tilt_deg = Vector2(-6.9, 10.7)
+from_seed = 23
+is_old = false
+size = Vector3(2.4, 0.3, 1.7)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_iu6li"]
+script = ExtResource("1_17l1r")
+kind = &"joint_growth"
+at = Vector3(-303.9, 0, -417.4)
+yaw_deg = -151.6
+tilt_deg = Vector2(-11.4, -4)
+from_seed = 15
+is_old = false
+size = Vector3(2.4, 0.3, 1.7)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_73law"]
+script = ExtResource("1_17l1r")
+kind = &"joint_growth"
+at = Vector3(-311.9, 0, -419.1)
+yaw_deg = 138.4
+tilt_deg = Vector2(-4.2, 2.9)
+from_seed = 9
+is_old = false
+size = Vector3(2.4, 0.3, 1.7)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_fjxud"]
+script = ExtResource("1_17l1r")
+kind = &"joint_growth"
+at = Vector3(-310.9, 0, -418.1)
+yaw_deg = -151.6
+tilt_deg = Vector2(-7.4, -2.7)
+from_seed = 14
+is_old = false
+size = Vector3(2.4, 0.3, 1.7)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_3v0v6"]
+script = ExtResource("1_17l1r")
+kind = &"straw_down"
+at = Vector3(-297.8, 0, -425.8)
+yaw_deg = 173.4
+tilt_deg = Vector2(-4.8, 6.4)
+from_seed = 9
+is_old = false
+size = Vector3(3.4, 0.1, 2.2)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_nh3sv"]
+script = ExtResource("1_17l1r")
+kind = &"rail_fence_down"
+at = Vector3(-299.8, 0, -424.6)
+yaw_deg = -164.6
+tilt_deg = Vector2(-6.4, 2.7)
+from_seed = 8
+is_old = false
+size = Vector3(3.6, 0.24, 1)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_cma3e"]
+script = ExtResource("1_17l1r")
+kind = &"fallen_stones"
+at = Vector3(-302.6, 0, -424.7)
+yaw_deg = 173.4
+tilt_deg = Vector2(-3.6, 5.3)
+from_seed = 17
+is_old = false
+size = Vector3(2.4, 0.28, 1)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_y326v"]
+script = ExtResource("1_17l1r")
+kind = &"fallen_stones"
+at = Vector3(-300.6, 0, -426.2)
+yaw_deg = -146.6
+tilt_deg = Vector2(-6.1, 0.4)
+from_seed = 14
+is_old = false
+size = Vector3(1.8, 0.26, 0.9)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_jjoay"]
+script = ExtResource("1_17l1r")
+kind = &"ash_drift"
+at = Vector3(-299.1, 0, -431.9)
+yaw_deg = 100.0
+tilt_deg = Vector2(2.1, 11.1)
+from_seed = 6
+is_old = false
+size = Vector3(2, 0.24, 1.1)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_qi1qx"]
+script = ExtResource("1_17l1r")
+kind = &"joint_growth"
+at = Vector3(-298.8, 0, -431.5)
+yaw_deg = 20.0
+tilt_deg = Vector2(11.3, -0.3)
+from_seed = 11
+is_old = false
+size = Vector3(1.6, 0.3, 1.2)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_w2fwe"]
+script = ExtResource("1_17l1r")
+kind = &"field_wall_low"
+at = Vector3(-308.2, 0, -417.7)
+yaw_deg = 173.4
+tilt_deg = Vector2(-11.3, 5.6)
+from_seed = 19
+is_old = false
+size = Vector3(2.6, 0.8, 0.5)
+burn = 0.34
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_tunpx"]
+script = ExtResource("1_17l1r")
+kind = &"fallen_stones"
+at = Vector3(-306.2, 0, -418)
+yaw_deg = 20.0
+tilt_deg = Vector2(13.1, -0.1)
+from_seed = 0
+is_old = false
+size = Vector3(1.8, 0.26, 1)
+burn = 0.53
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_hayia"]
+script = ExtResource("1_17l1r")
+kind = &"hurdle_down"
+at = Vector3(-231, 0, -379)
+yaw_deg = 20.0
+tilt_deg = Vector2(8.2, -1.6)
+from_seed = 17
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.67
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_tpthd"]
+script = ExtResource("1_17l1r")
+kind = &"sacks_burst"
+at = Vector3(-258, 0, -404.5)
+yaw_deg = 75.0
+tilt_deg = Vector2(5.3, 4.8)
+from_seed = 9
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.52
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_6plj2"]
+script = ExtResource("1_17l1r")
+kind = &"barrel_staves"
+at = Vector3(-271, 0, -418)
+yaw_deg = 10.0
+tilt_deg = Vector2(7.8, -7.1)
+from_seed = 0
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.55
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_jeum5"]
+script = ExtResource("1_17l1r")
+kind = &"poles_down"
+at = Vector3(-306, 0, -421.5)
+yaw_deg = 170.0
+tilt_deg = Vector2(-6.9, 3)
+from_seed = 2
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.52
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_bfk4a"]
+script = ExtResource("1_17l1r")
+kind = &"hay_spread"
+at = Vector3(-404.5, 0, -462.5)
+yaw_deg = 60.0
+tilt_deg = Vector2(-4.6, -2.4)
+from_seed = 18
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.35
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_076g3"]
+script = ExtResource("1_17l1r")
+kind = &"wheel_down"
+at = Vector3(-362, 0, -434)
+yaw_deg = 0.0
+tilt_deg = Vector2(3.3, 7)
+from_seed = 18
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.66
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_gtxmf"]
+script = ExtResource("1_17l1r")
+kind = &"barrel_staves"
+at = Vector3(-398.5, 0, -446)
+yaw_deg = 34.0
+tilt_deg = Vector2(-8.1, 9)
+from_seed = 11
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.65
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_ow5t8"]
+script = ExtResource("1_17l1r")
+kind = &"ladder_down"
+at = Vector3(-437, 0, -479.5)
+yaw_deg = 40.0
+tilt_deg = Vector2(-0.8, 4.2)
+from_seed = 1
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.6
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_7yv7q"]
+script = ExtResource("1_17l1r")
+kind = &"sacks_burst"
+at = Vector3(-506.5, 0, -545)
+yaw_deg = 110.0
+tilt_deg = Vector2(1.3, 3.3)
+from_seed = 21
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.56
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_lb1oc"]
+script = ExtResource("1_17l1r")
+kind = &"hurdle_down"
+at = Vector3(-466.5, 0, -494)
+yaw_deg = 55.0
+tilt_deg = Vector2(4.2, 11.5)
+from_seed = 17
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.55
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_jahu3"]
+script = ExtResource("1_17l1r")
+kind = &"cart_small_broken"
+at = Vector3(-299.4, -0.03, -433)
+yaw_deg = 158.0
+tilt_deg = Vector2(-8.4, 6.9)
+from_seed = 3
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_xcgyu"]
+script = ExtResource("1_17l1r")
+kind = &"crate"
+at = Vector3(-297, 0, -434.2)
+yaw_deg = 24.0
+tilt_deg = Vector2(11.5, 4.3)
+from_seed = 0
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_sbp1v"]
+script = ExtResource("1_17l1r")
+kind = &"sacks_burst"
+at = Vector3(-298, 0, -431.6)
+yaw_deg = 64.0
+tilt_deg = Vector2(8.4, 8)
+from_seed = 2
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_yxh7r"]
+script = ExtResource("1_17l1r")
+kind = &"barrel_staves"
+at = Vector3(-301.6, 0, -431)
+yaw_deg = 20.0
+tilt_deg = Vector2(8.5, 1.5)
+from_seed = 15
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_vx2u5"]
+script = ExtResource("1_17l1r")
+kind = &"hay_spread"
+at = Vector3(-296.4, 0, -430.2)
+yaw_deg = 30.0
+tilt_deg = Vector2(8.2, 3.5)
+from_seed = 15
+is_old = false
+size = Vector3(3, 0.24, 1.8)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_lx4pb"]
+script = ExtResource("1_17l1r")
+kind = &"barrel_down"
+at = Vector3(-296.8, 0, -431.4)
+yaw_deg = 50.0
+tilt_deg = Vector2(8.6, 6.7)
+from_seed = 0
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_hhmr7"]
+script = ExtResource("1_17l1r")
+kind = &"ladder_down"
+at = Vector3(-295.2, 0, -431.6)
+yaw_deg = 100.0
+tilt_deg = Vector2(-2.9, 11.1)
+from_seed = 13
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_mwyk4"]
+script = ExtResource("1_17l1r")
+kind = &"wheel_down"
+at = Vector3(-302.6, 0, -429.6)
+yaw_deg = 0.0
+tilt_deg = Vector2(5.3, -4.5)
+from_seed = 2
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.0
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_aqwwb"]
+script = ExtResource("1_17l1r")
+kind = &"farmstead"
+at = Vector3(-236, 0, -298)
+yaw_deg = -160.0
+tilt_deg = Vector2(0, 0)
+from_seed = 5
+is_old = true
+size = Vector3(1, 1, 1)
+burn = 0.5
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_ptcaj"]
+script = ExtResource("1_17l1r")
+kind = &"house"
+at = Vector3(-162, 0, -356)
+yaw_deg = 118.0
+tilt_deg = Vector2(0, 0)
+from_seed = 3
+is_old = true
+size = Vector3(1, 1, 1)
+burn = 0.41
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_knp8r"]
+script = ExtResource("1_17l1r")
+kind = &"hamlet"
+at = Vector3(-224, 0, -416)
+yaw_deg = -43.0
+tilt_deg = Vector2(0, 0)
+from_seed = 12
+is_old = true
+size = Vector3(1, 1, 1)
+burn = 0.37
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_i1chi"]
+script = ExtResource("1_17l1r")
+kind = &"mill"
+at = Vector3(-284, 0, -494)
+yaw_deg = 150.0
+tilt_deg = Vector2(0, 0)
+from_seed = 3
+is_old = true
+size = Vector3(1, 1, 1)
+burn = 0.57
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_l3e7q"]
+script = ExtResource("1_17l1r")
+kind = &"engine_house"
+at = Vector3(-397, 0, -347)
+yaw_deg = 160.0
+tilt_deg = Vector2(0, 0)
+from_seed = 2
+is_old = true
+size = Vector3(1, 1, 1)
+burn = 0.49
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_hpgc7"]
+script = ExtResource("1_17l1r")
+kind = &"house"
+at = Vector3(-408, 0, -499)
+yaw_deg = -20.0
+tilt_deg = Vector2(0, 0)
+from_seed = 14
+is_old = true
+size = Vector3(1, 1, 1)
+burn = 0.39
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_eqcfk"]
+script = ExtResource("1_17l1r")
+kind = &"house"
+at = Vector3(-482, 0, -596)
+yaw_deg = 110.0
+tilt_deg = Vector2(0, 0)
+from_seed = 21
+is_old = true
+size = Vector3(1, 1, 1)
+burn = 0.28
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_cgdue"]
+script = ExtResource("1_17l1r")
+kind = &"mill"
+at = Vector3(-469, 0, -553)
+yaw_deg = 35.0
+tilt_deg = Vector2(0, 0)
+from_seed = 5
+is_old = true
+size = Vector3(1, 1, 1)
+burn = 0.26
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_75t86"]
+script = ExtResource("1_17l1r")
+kind = &"wagon_skip"
+at = Vector3(-309, 0, -460)
+yaw_deg = 0.0
+tilt_deg = Vector2(11.9, 9.4)
+from_seed = 1
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.3
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_rfxh4"]
+script = ExtResource("1_17l1r")
+kind = &"wagon_skip"
+at = Vector3(-305.8, 0, -460)
+yaw_deg = 0.0
+tilt_deg = Vector2(16.9, 7.9)
+from_seed = 2
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.3
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_nrkxk"]
+script = ExtResource("1_17l1r")
+kind = &"wagon_flat"
+at = Vector3(-301.4, 0, -460)
+yaw_deg = 0.0
+tilt_deg = Vector2(17, 7.5)
+from_seed = 0
+is_old = false
+size = Vector3(1, 1, 1)
+burn = 0.4
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_hs3cf"]
+script = ExtResource("1_17l1r")
+kind = &"hamlet"
+at = Vector3(-544, 0, -416)
+yaw_deg = 20.0
+tilt_deg = Vector2(0, 0)
+from_seed = 7
+is_old = true
+size = Vector3(1, 1, 1)
+burn = 0.3
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_sqdwm"]
+script = ExtResource("1_17l1r")
+kind = &"hall"
+at = Vector3(-498, 0, -428)
+yaw_deg = 70.0
+tilt_deg = Vector2(0, 0)
+from_seed = 4
+is_old = true
+size = Vector3(1, 1, 1)
+burn = 0.66
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_26fbk"]
+script = ExtResource("1_17l1r")
+kind = &"granary"
+at = Vector3(-586.6, 0, -470.7)
+yaw_deg = 35.0
+tilt_deg = Vector2(0, 0)
+from_seed = 6
+is_old = true
+size = Vector3(1, 1, 1)
+burn = 0.29
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_261wa"]
+script = ExtResource("1_17l1r")
+kind = &"mill"
+at = Vector3(-672, 0, -474)
+yaw_deg = -160.0
+tilt_deg = Vector2(0, 0)
+from_seed = 9
+is_old = true
+size = Vector3(1, 1, 1)
+burn = 0.33
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_3i0w4"]
+script = ExtResource("1_17l1r")
+kind = &"farmstead"
+at = Vector3(-750, 0, -540)
+yaw_deg = 110.0
+tilt_deg = Vector2(0, 0)
+from_seed = 8
+is_old = true
+size = Vector3(1, 1, 1)
+burn = 0.54
+ash = 1.0
+
+[sub_resource type="Resource" id="Resource_k4ypv"]
+script = ExtResource("1_17l1r")
+kind = &"granary"
+at = Vector3(-626, 0, -732)
+yaw_deg = 15.0
+tilt_deg = Vector2(0, 0)
+from_seed = 11
+is_old = true
+size = Vector3(1, 1, 1)
+burn = 0.5
+ash = 1.0
+
+[resource]
+script = ExtResource("3_k35pw")
+entries = Array[ExtResource("1_17l1r")]([SubResource("Resource_be0ii"), SubResource("Resource_fsw1s"), SubResource("Resource_wvynm"), SubResource("Resource_hfx67"), SubResource("Resource_0oiwj"), SubResource("Resource_2lfmh"), SubResource("Resource_hfqry"), SubResource("Resource_jf112"), SubResource("Resource_enqnq"), SubResource("Resource_tdqia"), SubResource("Resource_xjkb0"), SubResource("Resource_hy26b"), SubResource("Resource_mwwww"), SubResource("Resource_n2yj8"), SubResource("Resource_uje5m"), SubResource("Resource_lcpa4"), SubResource("Resource_vfuua"), SubResource("Resource_00qp7"), SubResource("Resource_b7vov"), SubResource("Resource_q678u"), SubResource("Resource_5la4o"), SubResource("Resource_f5yeb"), SubResource("Resource_8e7sc"), SubResource("Resource_hx5hk"), SubResource("Resource_e1qi0"), SubResource("Resource_jw30c"), SubResource("Resource_sclcx"), SubResource("Resource_ui56h"), SubResource("Resource_vpuhu"), SubResource("Resource_j6ref"), SubResource("Resource_eh1ni"), SubResource("Resource_ehacb"), SubResource("Resource_h13qw"), SubResource("Resource_58ycl"), SubResource("Resource_52nu5"), SubResource("Resource_wnrhb"), SubResource("Resource_ftvnn"), SubResource("Resource_qn0tr"), SubResource("Resource_q5yyy"), SubResource("Resource_srns5"), SubResource("Resource_epb55"), SubResource("Resource_me7jv"), SubResource("Resource_hlx35"), SubResource("Resource_wttny"), SubResource("Resource_lhce5"), SubResource("Resource_0r5gn"), SubResource("Resource_qhmft"), SubResource("Resource_50k7r"), SubResource("Resource_isjbd"), SubResource("Resource_fxmpk"), SubResource("Resource_dy5dp"), SubResource("Resource_efojk"), SubResource("Resource_n7jns"), SubResource("Resource_o0s1v"), SubResource("Resource_c2bl1"), SubResource("Resource_7kvrc"), SubResource("Resource_ogo5j"), SubResource("Resource_h8yvg"), SubResource("Resource_0xup0"), SubResource("Resource_3nsl0"), SubResource("Resource_sh0b3"), SubResource("Resource_ax5a5"), SubResource("Resource_qhht3"), SubResource("Resource_bix23"), SubResource("Resource_5mmes"), SubResource("Resource_mlcyy"), SubResource("Resource_1xtny"), SubResource("Resource_c4rcq"), SubResource("Resource_peiew"), SubResource("Resource_ggrwn"), SubResource("Resource_whlpr"), SubResource("Resource_003j4"), SubResource("Resource_26krc"), SubResource("Resource_mxes5"), SubResource("Resource_dsdiu"), SubResource("Resource_u7uui"), SubResource("Resource_qwmdg"), SubResource("Resource_38rav"), SubResource("Resource_beckj"), SubResource("Resource_uvt5j"), SubResource("Resource_8111q"), SubResource("Resource_s8t7u"), SubResource("Resource_g3ops"), SubResource("Resource_040aw"), SubResource("Resource_vlm6h"), SubResource("Resource_poq1a"), SubResource("Resource_54pfs"), SubResource("Resource_acsdu"), SubResource("Resource_1wjeq"), SubResource("Resource_avh3r"), SubResource("Resource_mlund"), SubResource("Resource_lhyf0"), SubResource("Resource_1mbkg"), SubResource("Resource_42ksp"), SubResource("Resource_pokjf"), SubResource("Resource_ybwf1"), SubResource("Resource_sag8c"), SubResource("Resource_wkuoy"), SubResource("Resource_mdye6"), SubResource("Resource_4mw5x"), SubResource("Resource_gk4ic"), SubResource("Resource_o4q53"), SubResource("Resource_36bqo"), SubResource("Resource_v2xyu"), SubResource("Resource_tf68p"), SubResource("Resource_3ydgt"), SubResource("Resource_pdd35"), SubResource("Resource_aedow"), SubResource("Resource_5hq5b"), SubResource("Resource_ur254"), SubResource("Resource_bwdww"), SubResource("Resource_nfdox"), SubResource("Resource_1aucq"), SubResource("Resource_avyvb"), SubResource("Resource_ine28"), SubResource("Resource_bceym"), SubResource("Resource_2g765"), SubResource("Resource_41vao"), SubResource("Resource_2qh7g"), SubResource("Resource_lkary"), SubResource("Resource_1351u"), SubResource("Resource_qwq4x"), SubResource("Resource_mhjti"), SubResource("Resource_kgfrv"), SubResource("Resource_curmn"), SubResource("Resource_rwv2a"), SubResource("Resource_lc8p3"), SubResource("Resource_3rsas"), SubResource("Resource_spi0e"), SubResource("Resource_vw162"), SubResource("Resource_j4yn8"), SubResource("Resource_jjhj0"), SubResource("Resource_im6r6"), SubResource("Resource_4o47d"), SubResource("Resource_h5hfg"), SubResource("Resource_72a5t"), SubResource("Resource_f22fj"), SubResource("Resource_yskak"), SubResource("Resource_xk22g"), SubResource("Resource_0osgx"), SubResource("Resource_die0m"), SubResource("Resource_8181p"), SubResource("Resource_gva25"), SubResource("Resource_pr1do"), SubResource("Resource_wahja"), SubResource("Resource_e36ve"), SubResource("Resource_wgf2p"), SubResource("Resource_vlpgq"), SubResource("Resource_3a2m0"), SubResource("Resource_1ilvt"), SubResource("Resource_h7srv"), SubResource("Resource_5wu60"), SubResource("Resource_wqqoj"), SubResource("Resource_v18cj"), SubResource("Resource_0px4m"), SubResource("Resource_0gfrq"), SubResource("Resource_grvxj"), SubResource("Resource_76yva"), SubResource("Resource_dg2eg"), SubResource("Resource_r38f0"), SubResource("Resource_a5y56"), SubResource("Resource_rxkwh"), SubResource("Resource_wlqte"), SubResource("Resource_sb4i8"), SubResource("Resource_6rkeu"), SubResource("Resource_fmot2"), SubResource("Resource_1cunr"), SubResource("Resource_8cw5v"), SubResource("Resource_0lyy6"), SubResource("Resource_k6ebw"), SubResource("Resource_1j8v6"), SubResource("Resource_wur5l"), SubResource("Resource_icw0y"), SubResource("Resource_xnvta"), SubResource("Resource_npyhp"), SubResource("Resource_mpnyb"), SubResource("Resource_4k3tn"), SubResource("Resource_yy08d"), SubResource("Resource_bf7i6"), SubResource("Resource_3fin4"), SubResource("Resource_ikatd"), SubResource("Resource_hlvxh"), SubResource("Resource_rdsaq"), SubResource("Resource_2w15j"), SubResource("Resource_1427t"), SubResource("Resource_8vnfu"), SubResource("Resource_aonx6"), SubResource("Resource_n8rvk"), SubResource("Resource_l6b8f"), SubResource("Resource_elfhl"), SubResource("Resource_fk3yq"), SubResource("Resource_yxhpr"), SubResource("Resource_ej7oa"), SubResource("Resource_6wjim"), SubResource("Resource_jwbpj"), SubResource("Resource_vlyqf"), SubResource("Resource_xf34v"), SubResource("Resource_icdoi"), SubResource("Resource_05qcg"), SubResource("Resource_dv5aa"), SubResource("Resource_xq7mh"), SubResource("Resource_4y624"), SubResource("Resource_s4a82"), SubResource("Resource_4yir7"), SubResource("Resource_g328h"), SubResource("Resource_2mopt"), SubResource("Resource_xyi2h"), SubResource("Resource_fd3ul"), SubResource("Resource_utljm"), SubResource("Resource_my5y5"), SubResource("Resource_5hl41"), SubResource("Resource_k457u"), SubResource("Resource_3o402"), SubResource("Resource_iot5h"), SubResource("Resource_bamlf"), SubResource("Resource_cylkr"), SubResource("Resource_x7rhq"), SubResource("Resource_vcg7k"), SubResource("Resource_o133e"), SubResource("Resource_j84fs"), SubResource("Resource_gcxe0"), SubResource("Resource_q2810"), SubResource("Resource_vu2ef"), SubResource("Resource_hkw2p"), SubResource("Resource_j4wk5"), SubResource("Resource_3yfbp"), SubResource("Resource_igj5r"), SubResource("Resource_0omef"), SubResource("Resource_rp65r"), SubResource("Resource_sk0fo"), SubResource("Resource_os0ge"), SubResource("Resource_d3u4t"), SubResource("Resource_mxxvq"), SubResource("Resource_5cimp"), SubResource("Resource_jmeon"), SubResource("Resource_t3eml"), SubResource("Resource_d7k2n"), SubResource("Resource_7oj42"), SubResource("Resource_o5jt5"), SubResource("Resource_esh1s"), SubResource("Resource_hqhk8"), SubResource("Resource_sgsf2"), SubResource("Resource_tofys"), SubResource("Resource_i2ngf"), SubResource("Resource_r8ja4"), SubResource("Resource_uf438"), SubResource("Resource_ljwjq"), SubResource("Resource_b8ctm"), SubResource("Resource_ue5d3"), SubResource("Resource_lqo03"), SubResource("Resource_1imcr"), SubResource("Resource_qu85b"), SubResource("Resource_8jdvh"), SubResource("Resource_u3rvt"), SubResource("Resource_imudn"), SubResource("Resource_v0arf"), SubResource("Resource_0nbod"), SubResource("Resource_mh4ux"), SubResource("Resource_oh82p"), SubResource("Resource_86m2h"), SubResource("Resource_g4afs"), SubResource("Resource_kwt62"), SubResource("Resource_wsbtp"), SubResource("Resource_p25ix"), SubResource("Resource_qrp85"), SubResource("Resource_vyhq4"), SubResource("Resource_4g3i5"), SubResource("Resource_qplyt"), SubResource("Resource_bevos"), SubResource("Resource_o5kib"), SubResource("Resource_in4gj"), SubResource("Resource_rmpjr"), SubResource("Resource_867bd"), SubResource("Resource_o3s24"), SubResource("Resource_4m0ls"), SubResource("Resource_5dcma"), SubResource("Resource_rdygq"), SubResource("Resource_0erqd"), SubResource("Resource_d0jkm"), SubResource("Resource_ngoob"), SubResource("Resource_01j3u"), SubResource("Resource_rkji7"), SubResource("Resource_hp68v"), SubResource("Resource_e2imm"), SubResource("Resource_741g2"), SubResource("Resource_3cpjh"), SubResource("Resource_4b6hj"), SubResource("Resource_feh31"), SubResource("Resource_euhwd"), SubResource("Resource_sea0s"), SubResource("Resource_tqdt0"), SubResource("Resource_i3vja"), SubResource("Resource_t4m3k"), SubResource("Resource_fpdsg"), SubResource("Resource_f4e5g"), SubResource("Resource_s34l4"), SubResource("Resource_vfl2b"), SubResource("Resource_idfxd"), SubResource("Resource_gj2cg"), SubResource("Resource_5vbxl"), SubResource("Resource_w88sq"), SubResource("Resource_m7e6q"), SubResource("Resource_1gjl8"), SubResource("Resource_hly2e"), SubResource("Resource_u755s"), SubResource("Resource_iytuh"), SubResource("Resource_ahocf"), SubResource("Resource_bx2ms"), SubResource("Resource_ms1pm"), SubResource("Resource_udj6f"), SubResource("Resource_1np10"), SubResource("Resource_7kq76"), SubResource("Resource_ct7sp"), SubResource("Resource_njevh"), SubResource("Resource_qw8ek"), SubResource("Resource_xjoj4"), SubResource("Resource_l5e8g"), SubResource("Resource_3j0ts"), SubResource("Resource_iu6li"), SubResource("Resource_73law"), SubResource("Resource_fjxud"), SubResource("Resource_3v0v6"), SubResource("Resource_nh3sv"), SubResource("Resource_cma3e"), SubResource("Resource_y326v"), SubResource("Resource_jjoay"), SubResource("Resource_qi1qx"), SubResource("Resource_w2fwe"), SubResource("Resource_tunpx"), SubResource("Resource_hayia"), SubResource("Resource_tpthd"), SubResource("Resource_6plj2"), SubResource("Resource_jeum5"), SubResource("Resource_bfk4a"), SubResource("Resource_076g3"), SubResource("Resource_gtxmf"), SubResource("Resource_ow5t8"), SubResource("Resource_7yv7q"), SubResource("Resource_lb1oc"), SubResource("Resource_jahu3"), SubResource("Resource_xcgyu"), SubResource("Resource_sbp1v"), SubResource("Resource_yxh7r"), SubResource("Resource_vx2u5"), SubResource("Resource_lx4pb"), SubResource("Resource_hhmr7"), SubResource("Resource_mwyk4"), SubResource("Resource_aqwwb"), SubResource("Resource_ptcaj"), SubResource("Resource_knp8r"), SubResource("Resource_i1chi"), SubResource("Resource_l3e7q"), SubResource("Resource_hpgc7"), SubResource("Resource_eqcfk"), SubResource("Resource_cgdue"), SubResource("Resource_75t86"), SubResource("Resource_rfxh4"), SubResource("Resource_nrkxk"), SubResource("Resource_hs3cf"), SubResource("Resource_sqdwm"), SubResource("Resource_26fbk"), SubResource("Resource_261wa"), SubResource("Resource_3i0w4"), SubResource("Resource_k4ypv")])
+lines = Array[ExtResource("2_ltrpi")]([])

@@ -101,10 +101,11 @@ script = ExtResource("21_things")
 ash = ExtResource("23_ash")
 timber = ExtResource("13_timber")
 
-[node name="Far" type="Node3D" parent="." node_paths=PackedStringArray("solids", "near")]
+[node name="Far" type="Node3D" parent="." node_paths=PackedStringArray("solids", "near", "loose")]
 script = ExtResource("22_far")
 solids = NodePath("../Solids")
 stone = ExtResource("9_stone")
 tile = ExtResource("14_tile")
 tin = ExtResource("19_tin")
 near = [NodePath("../Walls"), NodePath("../House"), NodePath("../Kitchen"), NodePath("../Barn"), NodePath("../Yard"), NodePath("../Coat"), NodePath("../LooseSheet"), NodePath("../Things")]
+loose = [NodePath("../Coat"), NodePath("../LooseSheet")]

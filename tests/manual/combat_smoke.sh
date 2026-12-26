@@ -65,14 +65,14 @@ check() { # description, actual, expected
 
 # t=0 host; t=1 "shooter" joins and sends its claims a second later;
 # t=2.5 the host drops the third dummy, which stands up again at t=5;
-# t=4 "late" joins after the damage is done. The clients leave a second apart
+# t=3.5 "late" joins after the damage is done. The clients leave a second apart
 # (t=6 and t=7): two leaving in the same instant makes Godot's ENet relay log
 # an error on the host, which would trip the last check. On a conditioned
 # link every peer leaves RELIABLE_SLACK later, still a second apart.
 run_peer host host "$(lifetime 9)" --drop-after=2.5
 sleep 1
 run_peer shooter join "$(lifetime 6)" --shoot
-sleep 3
+sleep 2.5
 run_peer late join "$(lifetime 2)"
 wait
 

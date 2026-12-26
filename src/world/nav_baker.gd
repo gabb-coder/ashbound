@@ -11,7 +11,10 @@ extends Node
 ## not the map, so nothing here follows it, and no region sits under a node
 ## that moves.
 ##
-## The bake runs on a worker thread and is polled once per physics tick. It
+## The bake runs on a worker thread and is polled once per physics tick, and so
+## does the cleaning after it (NavClean): of what was baked only the one piece
+## of ground that hangs together stays, not the roofs, the tops of walls and
+## the insides of things, where nobody could follow or get away. It
 ## is never answered by a callback, which errors once its owner is freed. The
 ## region is given the mesh only once the bake has finished, because giving
 ## it a mesh that is still being baked crashes. Queries answer nothing until
@@ -33,6 +36,8 @@ enum Phase {
 	COLLECTING,
 	## The bake runs on a worker thread.
 	BAKING,
+	## What nobody can get to is taken out, on a worker thread too.
+	CLEANING,
 	## The region has its mesh; waiting for the map to take it in.
 	SYNCING,
 	## Queries answer.
@@ -51,12 +56,15 @@ var _source_root: Node3D
 var _bounds: AABB
 var _retries_left: int = 0
 var _navigation_mesh: NavigationMesh
+## The WorkerThreadPool's number for the cleaning, while that runs.
+var _cleaning: int = -1
 var _map: RID
 var _region: RID
 
 
 ## Starts baking the collision of every CSG shape under `source_root` (and
-## `source_root` itself) that collides on the WORLD layer, less the ground
+## `source_root` itself) and of every still body there that collides on the
+## WORLD layer (NavSource.add_level), less the ground
 ## under every still body there that stops a monster (a practice drone),
 ## inside the canonical box `bounds`. Only the first call does anything, until it leaves
 ## the tree and comes back.
@@ -111,6 +119,8 @@ func _physics_process(_delta: float) -> void:
 			_try_bake()
 		Phase.BAKING:
 			_poll_bake()
+		Phase.CLEANING:
+			_poll_cleaning()
 		Phase.SYNCING:
 			_poll_map()
 
@@ -122,6 +132,10 @@ func _enter_tree() -> void:
 
 func _exit_tree() -> void:
 	_phase = Phase.STOPPED
+	if _cleaning >= 0:
+		# Milliseconds; and whoever starts a task has to see it out.
+		WorkerThreadPool.wait_for_task_completion(_cleaning)
+		_cleaning = -1
 	if _region.is_valid():
 		NavigationServer3D.free_rid(_region)
 		_region = RID()
@@ -147,11 +161,21 @@ func _try_bake() -> void:
 	push_warning("No world collision to bake navigation from: monsters cannot find their way")
 
 
-## Once the worker thread is done with the mesh, puts it on a new map of its
-## own. The map is made only now, so its first iteration already holds it.
+## Once the worker thread is done with the mesh, has it cleaned on another.
 func _poll_bake() -> void:
 	if NavigationServer3D.is_baking_navigation_mesh(_navigation_mesh):
 		return
+	_cleaning = WorkerThreadPool.add_task(NavClean.clean.bind(_navigation_mesh))
+	_phase = Phase.CLEANING
+
+
+## Puts the cleaned mesh on a new map of its own. The map is made only now, so
+## its first iteration already holds it.
+func _poll_cleaning() -> void:
+	if not WorkerThreadPool.is_task_completed(_cleaning):
+		return
+	WorkerThreadPool.wait_for_task_completion(_cleaning)
+	_cleaning = -1
 	_make_map(Vector3.ZERO)
 
 

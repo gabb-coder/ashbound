@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="PackedScene" path="res://src/world/sandbox.tscn" id="1_sandbox"]
 [ext_resource type="PackedScene" path="res://src/player/player.tscn" id="2_player"]
@@ -10,6 +10,10 @@
 [ext_resource type="Script" path="res://src/world/chunk_manager.gd" id="8_chunks"]
 [ext_resource type="Script" path="res://src/world/terrain_view.gd" id="9_view"]
 [ext_resource type="PackedScene" path="res://src/ui/ground_veil.tscn" id="10_veil"]
+[ext_resource type="Resource" path="res://src/world/scenery/default_scenery_rules.tres" id="11_scenery"]
+[ext_resource type="Script" path="res://src/world/scenery/view/scenery_view.gd" id="12_scenery_view"]
+[ext_resource type="Script" path="res://src/world/scenery/air/air.gd" id="13_air"]
+[ext_resource type="Script" path="res://src/world/scenery/air/ash_streams.gd" id="14_ash"]
 
 [node name="Main" type="Node3D" groups=["main_level"]]
 
@@ -17,9 +21,19 @@
 
 [node name="ChunkManager" type="Node3D" parent="."]
 script = ExtResource("8_chunks")
+scenery_rules = ExtResource("11_scenery")
 
 [node name="TerrainView" type="Node3D" parent="."]
 script = ExtResource("9_view")
+
+[node name="SceneryView" type="Node3D" parent="."]
+script = ExtResource("12_scenery_view")
+
+[node name="Air" type="Node" parent="."]
+script = ExtResource("13_air")
+
+[node name="AshStreams" type="Node3D" parent="Air"]
+script = ExtResource("14_ash")
 
 [node name="AudioDirector" parent="." instance=ExtResource("6_audio")]
 

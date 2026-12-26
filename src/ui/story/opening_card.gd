@@ -37,6 +37,7 @@ var _is_asked_to_lift: bool = false
 
 
 func _ready() -> void:
+	add_to_group(SceneryViewSettings.COVER_GROUP)
 	EventBus.story_step_changed.connect(_on_story_step_changed)
 	hide()
 
@@ -52,6 +53,11 @@ func begin() -> void:
 ## Whether nothing of the world can be seen.
 func is_black() -> bool:
 	return visible and _lifts_at == INF
+
+
+## How much of the world it hides, 0 to 1 (SceneryViewSettings.COVER_GROUP).
+func cover_share() -> float:
+	return modulate.a if visible else 0.0
 
 
 func _process(delta: float) -> void:

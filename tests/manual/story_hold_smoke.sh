@@ -69,12 +69,13 @@ count() { # label, event
 }
 
 # What each peer does and when stands in _plan_* of story_hold_smoke.gd. Each
-# takes some two seconds to load before it hosts or joins.
-run_peer host 0 35
+# takes four seconds to load before it hosts or joins, and six on a busy
+# machine, so the first two start before t=0.
+run_peer host -3 35
 sleep 1
-run_peer guest 1 34
-sleep 11
-run_peer late 12 28
+run_peer guest -2 34
+sleep 12.5
+run_peer late 10.5 28
 wait
 
 check "guest: is offered the lid it walks up to" "$(field "$(at guest 7.9)" target)" "take.lid.a"

@@ -10,11 +10,11 @@ shader_type spatial;
 // their edges and shows ground through any gap a rounding error leaves.
 //
 // The mesh is a square of whole numbers in x and z, one for each height; y is 0,
-// or 1 for the lower edge of the skirt.
+// or 1 for the lower edge of the skirt. terrain_shape raises it. Never drawn
+// into a shadow map: that is what terrain_shade is for.
 
-global uniform vec3 world_origin_offset;
-/** Where the viewer is, scene x and z, m. The shadow pass draws from a camera of its own, so CAMERA_POSITION_WORLD will not do. */
-global uniform vec2 terrain_eye;
+#include "res://src/world/shaders/terrain_shape.gdshaderinc"
+
 /** Share of its highlight that the floor of a crack keeps (1 = as the ground beside it): its walls stand in the way of a low sun. The Look's. */
 global uniform float crack_shine;
 
@@ -50,46 +50,17 @@ uniform float rock_mean_occlusion : hint_range(0.0, 1.0) = 0.9;
 group_uniforms world;
 /** Height of the ground's facing (normal.y) from which there is only rock, and up to which there is some. Set by TerrainView from TerrainSettings. */
 uniform vec2 rock_facing = vec2(0.766, 0.848);
-/** The level's own ground: lowest and highest canonical x and z, m. Set by TerrainView. */
-uniform vec4 pad = vec4(0.0);
-/** How far tiles pass under the level's own ground, m. Set by TerrainView. */
-uniform float pad_clearance = 0.5;
 /** Places levelled for something to stand on (SiteStamp): ground that was dug and rolled has no cracks. Canonical x and z of the middle, and the way to the other end of a cutting, m. Set by TerrainView. */
 uniform vec4 levelled_places[8];
 /** How far from its middle each has no cracks at all, and from where they are whole again, m. Set by TerrainView. */
 uniform vec2 levelled_reach[8];
 uniform int levelled_count = 0;
-/** Heights beyond each edge of the tile in height_map. Set by TerrainView. */
-uniform int edge_heights = 2;
-
-group_uniforms tile;
-/** Heights of the tile, m. Set by TerrainTile, like all below. */
-uniform sampler2D height_map : filter_nearest, repeat_disable;
-/** Metres between heights. */
-uniform float spacing = 1.0;
-/** Canonical x and z of the tile's lowest corner, m. */
-uniform vec2 tile_corner = vec2(0.0);
-/** Distances from the viewer between which the ground slides onto the next bigger tile's, m. */
-uniform vec2 morph_range = vec2(1.0e9, 2.0e9);
-/** Depth of the skirt, m. */
-uniform float skirt_depth = 0.0;
 
 varying vec3 scene_position;
 // Rise of the ground toward +x and +z, m per m.
 varying vec2 rise;
 // Share of their width that cracks have.
 varying float cracking;
-
-float height_at(ivec2 at) {
-	return texelFetch(height_map, at + ivec2(edge_heights), 0).r;
-}
-
-vec2 rise_at(ivec2 at, int reach) {
-	ivec2 east = ivec2(reach, 0);
-	ivec2 south = ivec2(0, reach);
-	return vec2(height_at(at + east) - height_at(at - east), height_at(at + south) - height_at(at - south))
-			/ (2.0 * float(reach) * spacing);
-}
 
 float cracking_at(vec2 canonical) {
 	float share = 1.0;
@@ -104,28 +75,12 @@ float cracking_at(vec2 canonical) {
 
 void vertex() {
 	ivec2 at = ivec2(round(VERTEX.xz));
-	vec2 xz = vec2(at) * spacing;
-	float height = height_at(at);
-	rise = rise_at(at, 1);
-	vec2 scene_xz = (MODEL_MATRIX * vec4(xz.x, 0.0, xz.y, 1.0)).xz;
-	float morph = smoothstep(morph_range.x, morph_range.y, distance(scene_xz, terrain_eye));
-	if (morph > 0.0) {
-		// The bigger tile has every other vertex, and splits its squares from
-		// (x + 1, z) to (x, z + 1) as this one does. A vertex it lacks lies half
-		// way between two that it has.
-		ivec2 between = ivec2(at.x & 1, -(at.y & 1));
-		ivec2 one = at + between;
-		ivec2 other = at - between;
-		height = mix(height, 0.5 * (height_at(one) + height_at(other)), morph);
-		rise = mix(rise, 0.5 * (rise_at(one, 2) + rise_at(other, 2)), morph);
-	}
-	// Pass under the level's own ground, but meet it at its edge.
-	vec2 canonical = tile_corner + xz;
-	if (all(greaterThan(canonical, pad.xy)) && all(lessThan(canonical, pad.zw))) {
-		height -= pad_clearance;
-	}
-	cracking = cracking_at(canonical);
-	VERTEX = vec3(xz.x, height - VERTEX.y * skirt_depth, xz.y);
+	float spacing = INSTANCE_CUSTOM.y;
+	TileShape shape = tile_shape(at, INSTANCE_CUSTOM, MODEL_MATRIX);
+	rise = shape.rise;
+	cracking = cracking_at(shape.canonical);
+	float foot = VERTEX.y * skirt_spacings * spacing;
+	VERTEX = vec3(float(at.x) * spacing, shape.height - foot, float(at.y) * spacing);
 	NORMAL = normalize(vec3(-rise.x, 1.0, -rise.y));
 	scene_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
@@ -190,7 +145,8 @@ Rock rock_surface(vec3 at, vec3 at_dx, vec3 at_dy, vec3 facing, float detail) {
 }
 
 void fragment() {
-	AshSurface ground = ash_surface_cracked(scene_position.xz, world_origin_offset.xz, cracking);
+	// Ground that was levelled and rolled has no more weather on it than cracks.
+	AshSurface ground = ash_surface(scene_position.xz, world_origin_offset.xz, cracking, cracking, 0.0, rise);
 	vec3 smooth_facing = normalize(vec3(-rise.x, 1.0, -rise.y));
 	vec3 facing = bend_relief(ground.relief, smooth_facing);
 

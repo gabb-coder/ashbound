@@ -66,6 +66,8 @@ uniform float wave_depth_m = 0.018;
 group_uniforms rubble;
 /** Middling size of the broken pieces the ground is covered with, metres (0 = none). */
 uniform float shard_m = 0.0;
+/** How far a piece lies out of the level at most, as the slope of its face; much more, and under a low sun one is black and the next glares. */
+uniform float shard_tilt = 0.07;
 /** What lies between them. */
 uniform vec3 crumb_color = vec3(0.066, 0.056, 0.048);
 
@@ -248,7 +250,7 @@ void fragment() {
 		float sunk = smoothstep(0.5, 0.62, fract(field.y * 7.3) * 0.55 + fine * 0.25 + broad * 0.2);
 		float tone = fract(field.y * 13.7);
 		albedo *= mix(0.65, 1.15, tone);
-		relief += (vec2(fract(field.y * 5.1), fract(field.y * 9.7)) - 0.5) * 0.5 * detail;
+		relief += (vec2(fract(field.y * 5.1), fract(field.y * 9.7)) - 0.5) * 2.0 * shard_tilt * detail;
 		// Where one has gone under, small bits of others lie in the ash.
 		vec2 bits = crack_field(m, vec2(0.37), shard_m * 0.36, bend.yx);
 		float bit = smoothstep(0.05, 0.14, bits.x) * step(0.45, bits.y) * detail;

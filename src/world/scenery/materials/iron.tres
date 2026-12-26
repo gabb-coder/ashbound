@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://src/world/scenery/scenery_surface.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/metal_053c/Metal053C_1K-JPG_Color.jpg" id="2_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/metal_053c/Metal053C_1K-JPG_NormalGL.jpg" id="3_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/metal_053c/Metal053C_1K-JPG_Roughness.jpg" id="4_rough"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/surface_albedo = ExtResource("2_albedo")
+shader_parameter/surface_normal = ExtResource("3_normal")
+shader_parameter/surface_rough = ExtResource("4_rough")
+shader_parameter/photo_mean = Vector3(0.3887, 0.2713, 0.2102)
+shader_parameter/tile_m = 1.0
+shader_parameter/albedo_gain = Vector3(0.62, 0.62, 0.62)
+shader_parameter/saturation = 0.9
+shader_parameter/roughness_low = 0.38
+shader_parameter/roughness_high = 0.95
+shader_parameter/metal_share = 0.9
+shader_parameter/specular_share = 0.5

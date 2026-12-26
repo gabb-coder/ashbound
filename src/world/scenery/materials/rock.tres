@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://src/world/scenery/scenery_surface.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/dark_rock/dark_rock_diff_1k.jpg" id="2_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/dark_rock/dark_rock_nor_gl_1k.jpg" id="3_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/dark_rock/dark_rock_arm_1k.jpg" id="4_rough"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/surface_albedo = ExtResource("2_albedo")
+shader_parameter/surface_normal = ExtResource("3_normal")
+shader_parameter/surface_rough = ExtResource("4_rough")
+shader_parameter/photo_mean = Vector3(0.0156, 0.012, 0.0091)
+shader_parameter/tile_m = 2.42
+shader_parameter/triplanar = true
+shader_parameter/albedo_gain = Vector3(8.3, 9.4, 10.9)
+shader_parameter/saturation = 0.12
+shader_parameter/photo_contrast = 0.5
+shader_parameter/photo_ceiling = 0.9
+shader_parameter/roughness_low = 0.55
+shader_parameter/normal_strength = 0.9

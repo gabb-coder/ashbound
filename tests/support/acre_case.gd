@@ -1,11 +1,12 @@
 class_name AcreCase
 extends StreamingCase
-## Shared by the tests of Cold Acre's animals: the farm's solids and
-## farm_animals.tscn where they stand in the story's valley, with that ground
+## Shared by the tests of Cold Acre's animals: the farm's solids, its fields
+## and farm_animals.tscn where they stand in the story's valley, with that ground
 ## streamed round them. What becomes of the animals is noted here and not in
 ## the story's state. Offsets are (x, z) in the farm's own frame, m.
 
 const SOLIDS: PackedScene = preload("res://src/world/story/cold_acre_solids.tscn")
+const FIELDS: PackedScene = preload("res://src/world/story/cold_acre_fields.tscn")
 const ANIMALS: PackedScene = preload("res://src/world/story/farm_animals.tscn")
 const PLAYER_SCENE: PackedScene = preload("res://src/player/player.tscn")
 const SITES: SiteLayout = preload("res://src/world/sites/story_sites.tres")
@@ -80,6 +81,7 @@ func _enter_farm(origin: Vector3) -> void:
 	var solids: Node3D = SOLIDS.instantiate()
 	solids.position = MIDDLE
 	level.add_child(solids)
+	level.add_child(FIELDS.instantiate())
 	var scene: Node3D = ANIMALS.instantiate()
 	farm = scene.get_node(^"Farm")
 	farm.bake_delay_seconds = 0.0

@@ -1,0 +1,493 @@
+[gd_resource type="Resource" script_class="SceneryLayout" load_steps=75 format=3]
+
+[ext_resource type="Script" path="res://src/world/scenery/scenery_layout.gd" id="1_x"]
+[ext_resource type="Script" path="res://src/world/scenery/scenery_keep_clear.gd" id="2_x"]
+[ext_resource type="Script" path="res://src/story/chapter_places.gd" id="3_x"]
+[ext_resource type="Resource" path="res://src/story/content/ch1/places.tres" id="4_x"]
+[ext_resource type="Resource" path="res://src/story/content/ch2/places.tres" id="5_x"]
+[ext_resource type="Resource" path="res://src/world/sites/story_sites.tres" id="6_x"]
+[ext_resource type="Script" path="res://src/world/scenery/scenery_grove.gd" id="7_x"]
+[ext_resource type="Resource" path="res://src/world/story/fields/valley_road.tres" id="8_x"]
+[ext_resource type="Script" path="res://src/world/scenery/lines/scenery_line_entry.gd" id="9_x"]
+[ext_resource type="Script" path="res://src/world/scenery/lines/scenery_line_rules.gd" id="10_x"]
+
+[sub_resource type="Resource" id="clear_1"]
+script = ExtResource("2_x")
+purpose = "Road east"
+shape = 2
+points = PackedVector3Array(128, 0, 20, 188, 0, 20)
+half = 5.0
+
+[sub_resource type="Resource" id="clear_2"]
+script = ExtResource("2_x")
+purpose = "Road south"
+shape = 2
+points = PackedVector3Array(0, 0, 128, 0, 0, 188)
+half = 5.0
+
+[sub_resource type="Resource" id="clear_3"]
+script = ExtResource("2_x")
+purpose = "Road west"
+shape = 2
+points = PackedVector3Array(-128, 0, 0, -188, 0, 0)
+half = 5.0
+
+[sub_resource type="Resource" id="clear_4"]
+script = ExtResource("2_x")
+purpose = "Road north"
+shape = 2
+points = PackedVector3Array(0, 0, -192, 0, 0, -252)
+half = 5.0
+
+[sub_resource type="Resource" id="clear_5"]
+script = ExtResource("2_x")
+purpose = "Down from the pad to the east"
+shape = 1
+points = PackedVector3Array(118, 0, 14, 140, 0, 26)
+half = 0.0
+
+[sub_resource type="Resource" id="clear_6"]
+script = ExtResource("2_x")
+purpose = "The ground the blind ones know by heart: what stands there is on their map"
+shape = 1
+rule = 1
+points = PackedVector3Array(-732, 0, -712, -508, 0, -488)
+half = 0.0
+
+[sub_resource type="Resource" id="clear_7"]
+script = ExtResource("2_x")
+purpose = "On from the farm, a later chapter"
+shape = 2
+points = PackedVector3Array(-470, 0, -630, -399, 0, -681, -366, 0, -739, -300, 0, -789, -246, 0, -835, -196, 0, -897, -143, 0, -956)
+half = 4.0
+
+[sub_resource type="Resource" id="clear_8"]
+script = ExtResource("2_x")
+purpose = "Across the hills, a later chapter"
+shape = 2
+points = PackedVector3Array(-143, 0, -956, -105, 0, -889, -67, 0, -829, 18, 0, -803, 92, 0, -822, 175, 0, -851, 225, 0, -879, 267, 0, -908, 356, 0, -908, 444, 0, -918, 456, 0, -916)
+half = 4.0
+
+[sub_resource type="Resource" id="clear_9"]
+script = ExtResource("2_x")
+purpose = "The way home, a later chapter"
+shape = 2
+points = PackedVector3Array(456, 0, -916, 455, 0, -870, 430, 0, -784, 437, 0, -696, 414, 0, -609, 393, 0, -561, 354, 0, -483, 326, 0, -446, 289, 0, -385, 248, 0, -315, 199, 0, -283, 143, 0, -213, 80, 0, -150, 0, 0, -92, 0, 0, -50)
+half = 4.0
+
+[sub_resource type="Resource" id="clear_10"]
+script = ExtResource("2_x")
+purpose = "The kennels, a later chapter"
+shape = 1
+rule = 2
+points = PackedVector3Array(-170, 0, -1012, -140, 0, -960)
+half = 45.0
+
+[sub_resource type="Resource" id="clear_11"]
+script = ExtResource("2_x")
+purpose = "High Ear, a later chapter"
+rule = 2
+points = PackedVector3Array(460, 0, -920)
+half = 45.0
+
+[sub_resource type="Resource" id="clear_12"]
+script = ExtResource("2_x")
+purpose = "Overlook, down to the farm"
+points = PackedVector3Array(-524, 0, -696)
+half = 8.0
+
+[sub_resource type="Resource" id="clear_13"]
+script = ExtResource("2_x")
+purpose = "The walk back from far off"
+shape = 2
+points = PackedVector3Array(600, 0, 30, 128, 0, 30)
+half = 3.0
+
+[sub_resource type="Resource" id="clear_14"]
+script = ExtResource("2_x")
+purpose = "Before the overlook: the look down into the farm"
+points = PackedVector3Array(-580, 0, -670)
+half = 12.0
+
+[sub_resource type="Resource" id="clear_15"]
+script = ExtResource("2_x")
+purpose = "Where the acre's checks put players down"
+points = PackedVector3Array(-605, 0, -590, -340, 0, -440)
+half = 2.0
+
+[sub_resource type="Resource" id="clear_16"]
+script = ExtResource("2_x")
+purpose = "The barn's roof, seen from beside the third man"
+shape = 3
+points = PackedVector3Array(-335, 1.62, -430, -622, 4.5, -572)
+
+[sub_resource type="Resource" id="clear_17"]
+script = ExtResource("2_x")
+purpose = "The barn's roof, seen from beside the fourth man"
+shape = 3
+points = PackedVector3Array(-413, 1.62, -457, -622, 4.5, -572)
+
+[sub_resource type="Resource" id="clear_18"]
+script = ExtResource("2_x")
+purpose = "The barn's roof, seen from beside the fifth man"
+shape = 3
+points = PackedVector3Array(-489, 1.62, -504, -622, 4.5, -572)
+
+[sub_resource type="Resource" id="clear_19"]
+script = ExtResource("2_x")
+purpose = "The barn's roof, seen from beside the fallen man"
+shape = 3
+points = PackedVector3Array(-545, 1.62, -605, -622, 4.5, -572)
+
+[sub_resource type="Resource" id="clear_20"]
+script = ExtResource("2_x")
+purpose = "From High Ear to a vent of the yard"
+shape = 3
+points = PackedVector3Array(460, 1.62, -920, 6.5, 0.6, -17)
+half = 6.0
+
+[sub_resource type="Resource" id="clear_21"]
+script = ExtResource("2_x")
+purpose = "From High Ear to a vent of the yard"
+shape = 3
+points = PackedVector3Array(460, 1.62, -920, -7, 0.6, -20)
+half = 6.0
+
+[sub_resource type="Resource" id="clear_22"]
+script = ExtResource("2_x")
+purpose = "From High Ear to a vent of the yard"
+shape = 3
+points = PackedVector3Array(460, 1.62, -920, 15, 0.6, -3)
+half = 6.0
+
+[sub_resource type="Resource" id="clear_23"]
+script = ExtResource("2_x")
+purpose = "From High Ear to a vent of the yard"
+shape = 3
+points = PackedVector3Array(460, 1.62, -920, -15, 0.6, 3)
+half = 6.0
+
+[sub_resource type="Resource" id="clear_24"]
+script = ExtResource("2_x")
+purpose = "From High Ear to a vent of the yard"
+shape = 3
+points = PackedVector3Array(460, 1.62, -920, 1, 0.6, 11)
+half = 6.0
+
+[sub_resource type="Resource" id="clear_25"]
+script = ExtResource("2_x")
+purpose = "From High Ear to a vent of the yard"
+shape = 3
+points = PackedVector3Array(460, 1.62, -920, -20, 0.6, -38)
+half = 6.0
+
+[sub_resource type="Resource" id="clear_26"]
+script = ExtResource("2_x")
+purpose = "From High Ear to a vent of the yard"
+shape = 3
+points = PackedVector3Array(460, 1.62, -920, 24, 0.6, -44)
+half = 6.0
+
+[sub_resource type="Resource" id="clear_27"]
+script = ExtResource("2_x")
+purpose = "From High Ear to the arch of the yard"
+shape = 3
+points = PackedVector3Array(460, 1.62, -920, 0, 2, -72)
+half = 6.0
+
+[sub_resource type="Resource" id="clear_28"]
+script = ExtResource("2_x")
+purpose = "From the overlook down into the farm"
+shape = 3
+points = PackedVector3Array(-524, 1.62, -696, -590, 1, -580)
+
+[sub_resource type="Resource" id="clear_29"]
+script = ExtResource("2_x")
+purpose = "From the overlook down into the farm"
+shape = 3
+points = PackedVector3Array(-524, 1.62, -696, -590, 1, -590)
+
+[sub_resource type="Resource" id="clear_30"]
+script = ExtResource("2_x")
+purpose = "From the overlook down into the farm"
+shape = 3
+points = PackedVector3Array(-524, 1.62, -696, -590, 1, -600)
+
+[sub_resource type="Resource" id="clear_31"]
+script = ExtResource("2_x")
+purpose = "From the overlook down into the farm"
+shape = 3
+points = PackedVector3Array(-524, 1.62, -696, -590, 1, -610)
+
+[sub_resource type="Resource" id="clear_32"]
+script = ExtResource("2_x")
+purpose = "From the overlook down into the farm"
+shape = 3
+points = PackedVector3Array(-524, 1.62, -696, -590, 1, -620)
+
+[sub_resource type="Resource" id="clear_33"]
+script = ExtResource("2_x")
+purpose = "From the overlook down into the farm"
+shape = 3
+points = PackedVector3Array(-524, 1.62, -696, -600, 1, -620)
+
+[sub_resource type="Resource" id="clear_34"]
+script = ExtResource("2_x")
+purpose = "From the overlook down into the farm"
+shape = 3
+points = PackedVector3Array(-524, 1.62, -696, -610, 1, -620)
+
+[sub_resource type="Resource" id="clear_35"]
+script = ExtResource("2_x")
+purpose = "From the overlook down into the farm"
+shape = 3
+points = PackedVector3Array(-524, 1.62, -696, -620, 1, -620)
+
+[sub_resource type="Resource" id="clear_36"]
+script = ExtResource("2_x")
+purpose = "From the overlook down into the farm"
+shape = 3
+points = PackedVector3Array(-524, 1.62, -696, -630, 1, -620)
+
+[sub_resource type="Resource" id="clear_37"]
+script = ExtResource("2_x")
+purpose = "From the overlook down into the farm"
+shape = 3
+points = PackedVector3Array(-524, 1.62, -696, -640, 1, -620)
+
+[sub_resource type="Resource" id="clear_38"]
+script = ExtResource("2_x")
+purpose = "From the overlook down into the farm"
+shape = 3
+points = PackedVector3Array(-524, 1.62, -696, -650, 1, -620)
+
+[sub_resource type="Resource" id="clear_39"]
+script = ExtResource("2_x")
+purpose = "The low sun on the coat"
+shape = 3
+points = PackedVector3Array(-632, 1, -606, -719.45, 18.61, -713.99)
+
+[sub_resource type="Resource" id="clear_40"]
+script = ExtResource("2_x")
+purpose = "The low sun on the hooks"
+shape = 3
+points = PackedVector3Array(-604.15, 1, -607.8, -691.6, 16.13, -715.79)
+
+[sub_resource type="Resource" id="clear_41"]
+script = ExtResource("2_x")
+purpose = "The low sun on the farm's middle"
+shape = 3
+points = PackedVector3Array(-620, 1, -600, -707.45, 15.7, -707.99)
+
+[sub_resource type="Resource" id="clear_42"]
+script = ExtResource("2_x")
+purpose = "The low sun on the man by the barn"
+shape = 3
+points = PackedVector3Array(-598, 1, -572, -685.45, 12.96, -679.99)
+
+[sub_resource type="Resource" id="clear_43"]
+script = ExtResource("2_x")
+purpose = "The low sun on the fallen man"
+shape = 3
+points = PackedVector3Array(-545, 1, -605, -632.45, 18.95, -712.99)
+
+[sub_resource type="Resource" id="clear_44"]
+script = ExtResource("2_x")
+purpose = "Where the supply box lies"
+points = PackedVector3Array(-541, 0, -608)
+half = 4.0
+
+[sub_resource type="Resource" id="clear_45"]
+script = ExtResource("2_x")
+purpose = "Where pictures are taken from"
+points = PackedVector3Array(-175, 0, -303, -219, 0, -362, -332, 0, -429, -487, 0, -502, -547, 0, -605)
+half = 1.5
+
+[sub_resource type="Resource" id="clear_farm_barn"]
+script = ExtResource("2_x")
+purpose = "No grass grows in the barn, nor in the water house"
+shape = 1
+rule = 2
+points = PackedVector3Array(-629, 0, -577, -615, 0, -567)
+half = 0.0
+
+[sub_resource type="Resource" id="clear_farm_water"]
+script = ExtResource("2_x")
+purpose = "No grass grows in the barn, nor in the water house"
+shape = 1
+rule = 2
+points = PackedVector3Array(-656, 0, -616, -650, 0, -612)
+half = 0.0
+
+[sub_resource type="Resource" id="clear_farm_yard"]
+script = ExtResource("2_x")
+purpose = "The farm's yard, its house and its byre: what grows between their tiles is laid by hand"
+shape = 1
+rule = 2
+points = PackedVector3Array(-639, 0, -620.5, -599, 0, -597.4)
+half = 0.0
+
+[sub_resource type="Resource" id="clear_farm_level"]
+script = ExtResource("2_x")
+purpose = "The farm's level ground, where people run and animals come at them: what grows there is trodden low"
+shape = 1
+points = PackedVector3Array(-648, 0, -628, -584, 0, -572)
+half = 0.0
+flat = 0.65
+
+[sub_resource type="Resource" id="clear_farm_marks"]
+script = ExtResource("2_x")
+purpose = "The marks from the coat to the note, and the track by which one leaves: neither is grown over"
+shape = 2
+rule = 2
+points = PackedVector3Array(-612, 0, -586, -600, 0, -574.5, -596.8, 0, -573.2, -584, 0, -581)
+half = 2.0
+
+[sub_resource type="Resource" id="clear_46"]
+script = ExtResource("2_x")
+purpose = "A bald hilltop beyond the farm: one fir alone on it would be a mast"
+points = PackedVector3Array(-767, 0, -412)
+half = 15.0
+
+[sub_resource type="Resource" id="grove_1"]
+script = ExtResource("7_x")
+figures = Array[StringName]([&"tree_tall", &"tree_tall", &"tree_forked", &"tree_broken", &"tree_leaning"])
+count = 10
+middle = Vector2(-324, -514)
+half = Vector2(18, 6)
+yaw_deg = -10.0
+smallest = 2
+largest = 5
+apart = 2.8
+
+[sub_resource type="Resource" id="grove_2"]
+script = ExtResource("7_x")
+figures = Array[StringName]([&"tree_tall", &"tree_tall", &"tree_forked", &"tree_broken", &"tree_leaning"])
+count = 14
+middle = Vector2(-384, -528)
+half = Vector2(20, 7)
+yaw_deg = 18.0
+smallest = 2
+largest = 5
+apart = 2.8
+
+[sub_resource type="Resource" id="grove_3"]
+script = ExtResource("7_x")
+figures = Array[StringName]([&"tree_tall", &"tree_tall", &"tree_forked", &"tree_broken", &"tree_leaning"])
+count = 20
+middle = Vector2(-404, -394)
+half = Vector2(17, 11)
+yaw_deg = 0.0
+smallest = 2
+largest = 5
+apart = 2.8
+
+[sub_resource type="Resource" id="grove_4"]
+script = ExtResource("7_x")
+figures = Array[StringName]([&"tree_tall", &"tree_tall", &"tree_forked", &"tree_broken", &"tree_leaning"])
+count = 9
+middle = Vector2(-446, -529)
+half = Vector2(12, 7)
+yaw_deg = 0.0
+smallest = 1
+largest = 4
+apart = 2.8
+
+[sub_resource type="Resource" id="grove_5"]
+script = ExtResource("7_x")
+figures = Array[StringName]([&"tree_tall", &"tree_tall", &"tree_forked", &"tree_broken", &"tree_leaning"])
+count = 9
+middle = Vector2(-287, -352)
+half = Vector2(12, 7)
+yaw_deg = 0.0
+smallest = 1
+largest = 4
+apart = 2.8
+
+[sub_resource type="Resource" id="grove_6"]
+script = ExtResource("7_x")
+figures = Array[StringName]([&"tree_tall", &"tree_tall", &"tree_forked", &"tree_broken", &"tree_leaning"])
+count = 6
+middle = Vector2(-180, -438)
+half = Vector2(4, 8)
+yaw_deg = 0.0
+smallest = 1
+largest = 4
+apart = 2.8
+
+[sub_resource type="Resource" id="grove_7"]
+script = ExtResource("7_x")
+figures = Array[StringName]([&"tree_tall", &"tree_tall", &"tree_forked", &"tree_broken", &"tree_leaning"])
+count = 10
+middle = Vector2(-152, -396)
+half = Vector2(9, 9)
+yaw_deg = 0.0
+smallest = 2
+largest = 5
+apart = 2.8
+
+[sub_resource type="Resource" id="grove_8"]
+script = ExtResource("7_x")
+figures = Array[StringName]([&"tree_tall", &"tree_tall", &"tree_forked", &"tree_broken", &"tree_leaning"])
+count = 14
+middle = Vector2(-506, -436)
+half = Vector2(22, 5)
+yaw_deg = -25.0
+smallest = 2
+largest = 4
+apart = 2.8
+
+[sub_resource type="Resource" id="grove_9"]
+script = ExtResource("7_x")
+figures = Array[StringName]([&"tree_tall", &"tree_tall", &"tree_forked", &"tree_broken", &"tree_leaning"])
+count = 9
+middle = Vector2(-392, -690)
+half = Vector2(12, 8)
+yaw_deg = 0.0
+smallest = 2
+largest = 4
+apart = 2.8
+
+[sub_resource type="Resource" id="line_rules"]
+script = ExtResource("10_x")
+viaduct_least = 5.2
+bridge_most = 6.6
+bridge_bays = 16
+trains_least = 4
+
+[sub_resource type="Resource" id="line_1"]
+script = ExtResource("9_x")
+points = PackedVector2Array(-12, -258, -120, -440, -250, -506, -352, -500, -430, -530, -480, -372, -620, -372, -760, -430, -1000, -520)
+from_seed = 13
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("9_x")
+kind = 1
+points = PackedVector2Array(-316, -460, -100, -460, -70, -250)
+from_seed = 3
+rules = SubResource("line_rules")
+buffers = Vector2i(1, 1)
+
+[sub_resource type="Resource" id="line_3"]
+script = ExtResource("9_x")
+kind = 1
+points = PackedVector2Array(-812, -452, -561, -452)
+from_seed = 8
+rules = SubResource("line_rules")
+buffers = Vector2i(1, 1)
+
+[resource]
+script = ExtResource("1_x")
+world_seed = 4871
+fixed = ExtResource("8_x")
+groves = Array[ExtResource("7_x")]([SubResource("grove_1"), SubResource("grove_2"), SubResource("grove_3"), SubResource("grove_4"), SubResource("grove_5"), SubResource("grove_6"), SubResource("grove_7"), SubResource("grove_8"), SubResource("grove_9")])
+lines = Array[ExtResource("9_x")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3")])
+ring_boxes = Array[Rect2]([Rect2(170, -60, 90, 50), Rect2(190, 30, 60, 40), Rect2(170, 100, 90, 90), Rect2(30, 170, 60, 60), Rect2(-110, 170, 60, 70), Rect2(-230, 20, 60, 60), Rect2(-230, -190, 60, 60), Rect2(20, -280, 60, 50), Rect2(170, -130, 80, 50)])
+ring_kinds = Array[StringName]([&"hay_barn", &"wall_corner", &"rick_yard", &"quarry", &"field_gate", &"stone_hut", &"lime_kiln", &"lambing_shelter", &"dead_giant"])
+belts = Array[Rect2]([Rect2(-152, -130, 6, 200), Rect2(-110, 146, 80, 6), Rect2(40, 146, 78, 6), Rect2(150, -150, 8, 90), Rect2(150, 50, 8, 60), Rect2(-90, -217, 66, 6)])
+keep_clear = Array[ExtResource("2_x")]([SubResource("clear_1"), SubResource("clear_2"), SubResource("clear_3"), SubResource("clear_4"), SubResource("clear_5"), SubResource("clear_6"), SubResource("clear_7"), SubResource("clear_8"), SubResource("clear_9"), SubResource("clear_10"), SubResource("clear_11"), SubResource("clear_12"), SubResource("clear_13"), SubResource("clear_14"), SubResource("clear_15"), SubResource("clear_16"), SubResource("clear_17"), SubResource("clear_18"), SubResource("clear_19"), SubResource("clear_20"), SubResource("clear_21"), SubResource("clear_22"), SubResource("clear_23"), SubResource("clear_24"), SubResource("clear_25"), SubResource("clear_26"), SubResource("clear_27"), SubResource("clear_28"), SubResource("clear_29"), SubResource("clear_30"), SubResource("clear_31"), SubResource("clear_32"), SubResource("clear_33"), SubResource("clear_34"), SubResource("clear_35"), SubResource("clear_36"), SubResource("clear_37"), SubResource("clear_38"), SubResource("clear_39"), SubResource("clear_40"), SubResource("clear_41"), SubResource("clear_42"), SubResource("clear_43"), SubResource("clear_44"), SubResource("clear_45"), SubResource("clear_46"), SubResource("clear_farm_barn"), SubResource("clear_farm_water"), SubResource("clear_farm_yard"), SubResource("clear_farm_level"), SubResource("clear_farm_marks")])
+chapters = Array[ExtResource("3_x")]([ExtResource("4_x"), ExtResource("5_x")])
+sites = ExtResource("6_x")
+grown_in = Dictionary[StringName, float]({
+&"farm": 34.0
+})

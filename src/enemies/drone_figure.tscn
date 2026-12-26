@@ -172,6 +172,7 @@ mesh = SubResource("CylinderMesh_Base")
 
 [node name="BaseRing" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.065, 0)
+cast_shadow = 0
 mesh = SubResource("TorusMesh_BaseRing")
 
 [node name="Stem" type="MeshInstance3D" parent="."]
@@ -184,6 +185,7 @@ mesh = SubResource("CapsuleMesh_Body")
 
 [node name="Belt" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+cast_shadow = 0
 mesh = SubResource("CylinderMesh_Belt")
 
 [node name="Collar" type="MeshInstance3D" parent="."]
@@ -204,6 +206,7 @@ mesh = SubResource("SphereMesh_Head")
 
 [node name="EyeBand" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, -0.125)
+cast_shadow = 0
 mesh = SubResource("BoxMesh_EyeBand")
 
 [node name="Fin" type="MeshInstance3D" parent="."]

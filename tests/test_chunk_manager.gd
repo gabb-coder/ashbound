@@ -84,6 +84,7 @@ func test_covered_ground_is_made_much_faster() -> void:
 	assert_eq(streaming.budget_usec(false, DELTA), 2000)
 	assert_eq(streaming.budget_usec(true, DELTA), 12000)
 	assert_eq(streaming.budget_usec(true, 0.1), 50000, "half of a slow frame")
+	assert_eq(streaming.budget_usec(true, 5.0), 150000, "but not of any stall")
 	assert_eq(streaming.budget_usec(false, 0.1), 2000, "seen, a slow frame gets no slower")
 	_local_at(FAR)
 	stream()
@@ -91,6 +92,11 @@ func test_covered_ground_is_made_much_faster() -> void:
 	var before: int = Time.get_ticks_usec()
 	manager._process(DELTA)
 	assert_between(manager.frame_deadline - before, 12000, 13000)
+	# The engine says that no frame took longer than a few ticks; the clock knows.
+	OS.delay_msec(200)
+	before = Time.get_ticks_usec()
+	manager._process(DELTA)
+	assert_between(manager.frame_deadline - before, 95000, 125000)
 
 
 func test_travelling_at_thirty_metres_a_second_never_outruns_the_ground() -> void:
@@ -153,7 +159,7 @@ func test_ground_asked_for_while_it_is_being_made_is_made_once() -> void:
 	manager.streaming.budget = 0.0
 	manager._physics_process(DELTA)
 	manager._process(DELTA)
-	var making: Vector2i = manager._job_coord
+	var making: Vector2i = manager._job.coord
 	assert_not_null(manager._job)
 	manager.require(on_ground(making))
 	assert_true(manager.has_chunk(making))

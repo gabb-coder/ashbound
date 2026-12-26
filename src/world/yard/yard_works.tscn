@@ -1,0 +1,35 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/world/scenery/scenery_place.gd" id="1_place"]
+[ext_resource type="Resource" path="res://src/world/yard/yard_plan.tres" id="2_plan"]
+[ext_resource type="Resource" path="res://src/world/yard/yard_litter.tres" id="3_litter"]
+[ext_resource type="Resource" path="res://src/world/yard/yard_litter_view.tres" id="4_view"]
+[ext_resource type="Resource" path="res://src/world/yard/yard_beyond.tres" id="5_beyond"]
+[ext_resource type="Resource" path="res://src/world/yard/yard_beyond_view.tres" id="6_view"]
+[ext_resource type="Resource" path="res://src/world/yard/yard_works_view.tres" id="7_view"]
+
+[node name="YardWorks" type="Node3D"]
+script = ExtResource("1_place")
+arrangement = ExtResource("2_plan")
+block_side = 28.0
+most_blocks = 96
+far_triangles = 1200
+least_time = 8.0
+settings = ExtResource("7_view")
+
+[node name="Litter" type="Node3D" parent="."]
+script = ExtResource("1_place")
+arrangement = ExtResource("3_litter")
+block_side = 16.0
+most_blocks = 160
+far_triangles = 200
+least_time = 8.0
+settings = ExtResource("4_view")
+
+[node name="Beyond" type="Node3D" parent="."]
+script = ExtResource("1_place")
+arrangement = ExtResource("5_beyond")
+most_blocks = 14
+far_triangles = 700
+least_time = 8.0
+settings = ExtResource("6_view")

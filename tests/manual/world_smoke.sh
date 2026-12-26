@@ -2,7 +2,8 @@
 # Multi-process open world check: three copies of the real main scene, far
 # apart on streamed ground. The host stands off the arena. It sends the first
 # client (the "runner") 440 m out, which runs 120 m further, over a shift of
-# its world origin, and fires at a hill. A late joiner watches from the arena,
+# its world origin, and fires at a hill and at something that stands on land
+# nobody has loaded. A late joiner watches from the arena,
 # is sent 620 m out the other way, is put down there and respawns in the
 # arena. Then the runner leaves, the late joiner and the host.
 #
@@ -11,7 +12,8 @@
 # solid ground round all three and lets go of it when they are gone; nobody
 # ever reached ground that was not ready, or was refused an honest step; the
 # others see the runner on the ground all the way; a round far out lands in
-# one place on every peer; leaving keeps the world.
+# one place on every peer, and so does one that something solid stops there;
+# leaving keeps the world.
 #
 # Usage: tests/manual/world_smoke.sh      (set GODOT to the Godot 4 binary)
 #
@@ -189,6 +191,18 @@ if [ -z "$CHEAT" ]; then
 		"$(awk -v x="$(field "$STRUCK" x)" -v z="$(field "$STRUCK" z)" -v px="$(field "$RAN" "x$R")" -v pz="$(field "$RAN" "z$R")" \
 			'BEGIN { printf "%.1f", x == "" ? 0 : sqrt((x - px) ^ 2 + (z - pz) ^ 2) }') > 200"
 	check_true "the others saw them land in the same places ($SHARED sightings)" "$SHARED >= 2 && $STRAY == 0"
+
+	AIMED="$(first runner aims_at_wall)"
+	STOPPED="$(from_to runner aims_at_wall leaving | grep "event=struck " | grep " by=$R " | sed -n 1p)"
+	check_true "a round fired at something solid that nobody has loaded was stopped by it" \
+		"$(field "$STOPPED" on | grep -c '^Far_') == 1 && $(apart "$AIMED" "" "$STOPPED" "") < 3"
+	for label in host late; do
+		SEEN="$(lines "$label" struck | grep -F " fired=$(field "$STOPPED" fired) ")"
+		# On a poor link a shot fired may never be told of.
+		[ -n "$SEEN" ] || { [ "$LOSS" != 0 ] && continue; }
+		check_true "$label saw it stopped there, by the same" \
+			"$(apart "$STOPPED" "" "$SEEN" "") <= $SAME_PLACE && \"$(field "$SEEN" on)\" == \"$(field "$STOPPED" on)\""
+	done
 
 	# 4. Ground round all three, and only as long as they are there.
 	SPREAD="$(first host spread_out)"

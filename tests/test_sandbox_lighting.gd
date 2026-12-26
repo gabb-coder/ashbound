@@ -70,6 +70,19 @@ func test_no_flat_colour_grading_or_volumetric_glow() -> void:
 	assert_false(environment.volumetric_fog_enabled)
 
 
+## All scenery is drawn on one layer. A vent light with shadows would draw it
+## once more for each side of its shadow cube, and lights none of it anyway.
+func test_vent_lights_with_shadows_leave_the_scenery_out() -> void:
+	var count: int = 0
+	for light: OmniLight3D in _sandbox.find_children("*", "OmniLight3D", true, false):
+		if light.shadow_enabled:
+			count += 1
+			assert_eq(light.light_cull_mask & SceneryView.RENDER_LAYER, 0, str(light.get_path()))
+			assert_eq(light.shadow_caster_mask & SceneryView.RENDER_LAYER, 0, str(light.get_path()))
+			assert_ne(light.light_cull_mask & 1, 0, "the ground stays lit")
+	assert_gt(count, 0)
+
+
 ## Each hot spot of the ground has a vent light standing over it, and each
 ## vent light stands over a hot spot: the glow and the light it casts come as
 ## a pair. The lights fall off with the inverse square of distance.

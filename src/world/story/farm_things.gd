@@ -2,8 +2,8 @@ class_name FarmThings
 extends Node3D
 ## What lies about at Cold Acre: ash the wind has banked against its walls,
 ## the marks of somebody dragged from the coat to the gate and out, the prints
-## of what walked on either side, the ruts of a cart, and the gate itself,
-## off its post.
+## of what walked on either side, and the gate itself, off its post. The carts'
+## ruts are the ground's own (story_ways.tres).
 
 ## Prints: how long a stride is, how far to either side of the middle the
 ## feet go, and how far each animal went beside the drag marks, m.
@@ -11,13 +11,8 @@ const STRIDE: float = 0.92
 const GAIT: float = 0.16
 const BESIDE: float = 0.82
 const PRINT: float = 0.17
-## The cart went in at the gate toward the byre, m between its wheels.
-const TRACK: Array[Vector2] = [
-	Vector2(38.0, 6.6), Vector2(34.0, 8.6), Vector2(27.0, 10.2), Vector2(19.0, 8.0), Vector2(12.0, 1.0), Vector2(7.6, -3.2),
-]
-const AXLE: float = 1.36
-## The ruts and the gate are drawn no further than this, m, and the prints no
-## further than this from the middle of the marks they go beside.
+## The gate is drawn no further than this, m, and the prints no further than
+## this from the middle of the marks they go beside.
 const SEEN_TO: float = 86.0
 const PRINTS_SEEN_TO: float = 41.0
 ## Banks of ash: foot of the wall from, to (x and z), how high and how far
@@ -55,7 +50,6 @@ func _ready() -> void:
 	_bank_ash()
 	_lay_drag()
 	_press_prints()
-	_draw_ruts()
 	_drop_gate()
 
 
@@ -167,41 +161,6 @@ func _pad(tool: SurfaceTool, middle: Vector2, size: Vector2, sides: int) -> void
 		for corner: int in [0, side + 1, side + 2]:
 			var angle: float = TAU * corner / sides
 			tool.add_vertex(Vector3(middle.x + sin(angle) * size.x, 0.0, middle.y - cos(angle) * size.y))
-
-
-func _draw_ruts() -> void:
-	var curve: Curve2D = Curve2D.new()
-	for index: int in TRACK.size():
-		var lean: Vector2 = (TRACK[mini(index + 1, TRACK.size() - 1)] - TRACK[maxi(index - 1, 0)]) * 0.17
-		curve.add_point(TRACK[index], -lean, lean)
-	var tool: SurfaceTool = SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var count: int = 0
-	var length: float = curve.get_baked_length()
-	var steps: int = 44
-	for wheel: float in [-0.5, 0.5]:
-		for step: int in steps + 1:
-			var along: float = float(step) / steps
-			var at: Transform2D = curve.sample_baked_with_rotation(along * length)
-			var side: Vector2 = at.x.orthogonal()
-			var clear: float = smoothstep(0.0, 0.12, along) * smoothstep(1.0, 0.9, along) * (0.6 + 0.4 * sin(along * 34.0 + wheel * 3.0))
-			for part: Vector3 in [Vector3(-0.13, 0.28, 0.0), Vector3(-0.05, 0.19, 0.6), Vector3(0.05, 0.19, 0.6), Vector3(0.13, 0.28, 0.0)]:
-				var place: Vector2 = at.origin + side * (wheel * AXLE + part.x)
-				tool.set_color(Color(part.y, part.y * 0.96, part.y * 0.92, part.z * clear))
-				tool.set_normal(Vector3(side.x * -part.x, 1.0, side.y * -part.x).normalized())
-				tool.add_vertex(Vector3(place.x, 0.012, place.y))
-			if step < steps:
-				for part: int in 3:
-					var here: int = count + step * 4 + part
-					for corner: int in [here, here + 4, here + 1, here + 1, here + 4, here + 5]:
-						tool.add_index(corner)
-		count += (steps + 1) * 4
-	var ruts: MeshInstance3D = MeshInstance3D.new()
-	ruts.name = "Ruts"
-	ruts.mesh = tool.commit()
-	_soft.cull_mode = BaseMaterial3D.CULL_DISABLED
-	ruts.mesh.surface_set_material(0, _soft)
-	_lie(ruts, SEEN_TO)
 
 
 func _lie(figure: GeometryInstance3D, seen_to: float) -> void:

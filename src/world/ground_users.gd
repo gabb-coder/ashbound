@@ -12,10 +12,7 @@ extends RefCounted
 static func positions(terrain: TerrainSettings) -> PackedVector3Array:
 	var ids: Array[int] = [NetManager.local_player_id()]
 	if NetManager.is_host():
-		# The solo player is not on the roster; the host in a session is.
-		ids.append_array(GameState.get_player_ids().filter(
-			func(peer_id: int) -> bool: return peer_id != ids[0]
-		))
+		ids.append_array(_other_ids())
 	var found: PackedVector3Array = []
 	for peer_id: int in ids:
 		var at: Vector3 = _position_of(peer_id, terrain)
@@ -28,6 +25,17 @@ static func positions(terrain: TerrainSettings) -> PackedVector3Array:
 			var at: Vector3 = monster.get_world_position()
 			if is_in_world(at, terrain):
 				found.append(at)
+	return found
+
+
+## Where the others in the session are: this peer flies their rounds too,
+## wherever they are.
+static func other_positions(terrain: TerrainSettings) -> PackedVector3Array:
+	var found: PackedVector3Array = []
+	for peer_id: int in _other_ids():
+		var at: Vector3 = _position_of(peer_id, terrain)
+		if at.is_finite():
+			found.append(at)
 	return found
 
 
@@ -49,3 +57,11 @@ static func _position_of(peer_id: int, terrain: TerrainSettings) -> Vector3:
 		return Vector3.INF
 	var at: Vector3 = GameState.get_player_position(peer_id)
 	return at if is_in_world(at, terrain) else Vector3.INF
+
+
+## Everyone in the session but this peer's own player. The solo player is not
+## on the roster, whoever is in a session is.
+static func _other_ids() -> Array[int]:
+	return GameState.get_player_ids().filter(
+		func(peer_id: int) -> bool: return peer_id != NetManager.local_player_id()
+	)

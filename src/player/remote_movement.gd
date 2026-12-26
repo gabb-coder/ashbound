@@ -29,6 +29,8 @@ func update(velocity: Vector3, flags: int, delta: float) -> void:
 	state.on_floor = on_floor
 	state.stance = stance.kind
 	state.advance_slide(delta)
+	var is_loosening: bool = PlayerStateFlags.is_working_loose(flags)
+	state.eased = state.eased + velocity.length() * delta if is_loosening else 0.0
 	state.crouch_amount = stance.get_crouch_amount()
 	state.downed_amount = stance.get_downed_amount()
 	var speed: float = state.get_horizontal_speed()
@@ -40,7 +42,7 @@ func update(velocity: Vector3, flags: int, delta: float) -> void:
 	_fall_speed = 0.0 if on_floor else maxf(-velocity.y, 0.0)
 	_was_on_floor = on_floor
 
-	if on_floor and not _is_carried():
+	if on_floor and not _is_carried() and not is_loosening:
 		state.advance_stride(speed * delta, speed, _settings)
 	# Remote bodies are advanced once per drawn frame, so there is nothing to
 	# draw between steps.

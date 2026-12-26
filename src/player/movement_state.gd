@@ -32,6 +32,9 @@ var step_count: int = 0
 ## How far the body has scraped along the ground in the slide under way, m; 0
 ## while it does not slide.
 var slid: float = 0.0
+## How far the body has worked itself loose from between solids by now
+## (WedgeHold), m; 0 while it does not. It takes no steps meanwhile.
+var eased: float = 0.0
 
 
 func get_horizontal_speed() -> float:

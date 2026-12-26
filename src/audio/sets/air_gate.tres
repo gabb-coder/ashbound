@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="SoundSet" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://src/audio/sound_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://src/audio/sound_layer.gd" id="2_layer"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/marker_creak_01.wav" id="3_marker_creak_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/marker_creak_02.wav" id="4_marker_creak_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/marker_creak_03.wav" id="5_marker_creak_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/impacts/wood_01.wav" id="6_wood_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/impacts/wood_02.wav" id="7_wood_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/impacts/wood_03.wav" id="8_wood_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/impacts/wood_04.wav" id="9_wood_04"]
+
+[sub_resource type="Resource" id="Layer_creak"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("3_marker_creak_01"), ExtResource("4_marker_creak_02"), ExtResource("5_marker_creak_03")])
+volume_db = -13.0
+volume_variation_db = 2.0
+pitch_semitones = 1.5
+pitch_variation_semitones = 1.5
+max_voices = 1
+full_volume_distance = 3.0
+max_distance = 60.0
+
+[sub_resource type="Resource" id="Layer_knock"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("6_wood_01"), ExtResource("7_wood_02"), ExtResource("8_wood_03"), ExtResource("9_wood_04")])
+volume_db = -22.0
+volume_variation_db = 2.0
+pitch_semitones = -4.0
+pitch_variation_semitones = 1.5
+min_loudness = 0.6
+max_voices = 2
+full_volume_distance = 3.0
+max_distance = 50.0
+
+[resource]
+script = ExtResource("1_set")
+id = &"air_gate"
+layers = Array[ExtResource("2_layer")]([SubResource("Layer_creak"), SubResource("Layer_knock")])
+quietest_db = -10.0
+hearing_radius = 0.0

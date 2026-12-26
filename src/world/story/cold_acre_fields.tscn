@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/world/scenery/scenery_place.gd" id="1_place"]
+[ext_resource type="Resource" path="res://src/world/story/fields/cold_acre_fields.tres" id="2_fields"]
+
+[node name="ColdAcreFields" type="Node3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -620, 14, -600)
+script = ExtResource("1_place")
+arrangement = ExtResource("2_fields")
+far_triangles = 3000

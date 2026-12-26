@@ -57,6 +57,8 @@ func test_a_man_is_no_heavier_than_he_looks() -> void:
 	var seen_far: int = 0
 	for node: Node in _man(&"man.five").drone.get_figure().find_children("*", "MeshInstance3D", true, false):
 		var part: MeshInstance3D = node as MeshInstance3D
+		if part is JoinedShadow:
+			continue
 		var triangles: int = part.mesh.get_faces().size() / 3
 		all += triangles
 		var ends: float = part.visibility_range_end + part.visibility_range_end_margin
@@ -66,8 +68,9 @@ func test_a_man_is_no_heavier_than_he_looks() -> void:
 	assert_lt(seen_far, all)
 
 
-## Out in the fields his small parts end, and three of them cast no shadow; the
-## drones of free roam are drawn whole at any distance, as they always were.
+## Out in the fields his small parts end; the drones of free roam are drawn whole
+## at any distance, as they always were. Three parts that lie close on others
+## cast no shadow on either.
 func test_only_out_in_the_fields_does_he_lose_his_small_parts() -> void:
 	var marker: DroneFigure = _man(&"man.five").drone.get_figure()
 	var drone: Node = load("res://src/enemies/drone_figure.tscn").instantiate()
@@ -77,7 +80,8 @@ func test_only_out_in_the_fields_does_he_lose_his_small_parts() -> void:
 		var at_home: MeshInstance3D = drone.get_node(NodePath(part))
 		assert_gt(afield.visibility_range_end, 0.0, part)
 		assert_eq(at_home.visibility_range_end, 0.0, part)
-		assert_eq(at_home.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_ON, part)
+		var casts: bool = at_home.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		assert_eq(casts, part == "Fin", part)
 
 
 func test_they_are_signs_and_not_targets_no_bar_hangs_over_them() -> void:

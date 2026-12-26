@@ -1,4 +1,4 @@
-[gd_scene load_steps=51 format=3]
+[gd_scene load_steps=53 format=3]
 
 [ext_resource type="Script" path="res://src/world/origin_shift_follower.gd" id="1_follower"]
 [ext_resource type="Shader" path="res://src/world/shaders/ash_ground.gdshader" id="2_ground"]
@@ -33,6 +33,8 @@
 [ext_resource type="Texture2D" path="res://assets/textures/metal_053c/Metal053C_1K-JPG_Metalness.jpg" id="32_plate_mtl"]
 [ext_resource type="Script" path="res://src/world/atmosphere.gd" id="33_atmosphere"]
 [ext_resource type="Script" path="res://src/story/story_level_loader.gd" id="34_story"]
+[ext_resource type="PackedScene" path="res://src/world/yard/yard_works.tscn" id="35_yard"]
+[ext_resource type="Script" path="res://src/world/level_shadow.gd" id="36_shadow"]
 
 [sub_resource type="Resource" id="Reverb_arch"]
 script = ExtResource("13_reverb")
@@ -106,8 +108,9 @@ shader_parameter/surface_albedo = ExtResource("20_conc_alb")
 shader_parameter/surface_normal = ExtResource("21_conc_nrm")
 shader_parameter/surface_arm = ExtResource("22_conc_arm")
 shader_parameter/tile_m = 2.5
-shader_parameter/albedo_gain = Vector3(1.3, 1.3, 1.3)
-shader_parameter/saturation = 0.45
+shader_parameter/albedo_gain = Vector3(0.42, 0.42, 0.42)
+shader_parameter/saturation = 0.25
+shader_parameter/seam_width = 0.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_monolith"]
 shader = ExtResource("4_panel")
@@ -115,10 +118,9 @@ shader_parameter/surface_albedo = ExtResource("23_rock_alb")
 shader_parameter/surface_normal = ExtResource("24_rock_nrm")
 shader_parameter/surface_arm = ExtResource("25_rock_arm")
 shader_parameter/tile_m = 2.42
-shader_parameter/albedo_gain = Vector3(6.0, 6.0, 6.0)
-shader_parameter/saturation = 0.6
-shader_parameter/panel_size = 2.0
-shader_parameter/seam_width = 0.03
+shader_parameter/albedo_gain = Vector3(2.2, 2.2, 2.2)
+shader_parameter/saturation = 0.25
+shader_parameter/seam_width = 0.0
 
 [sub_resource type="Gradient" id="Gradient_ember_fade"]
 offsets = PackedFloat32Array(0, 0.15, 0.7, 1)
@@ -219,6 +221,7 @@ directional_shadow_blend_splits = true
 directional_shadow_max_distance = 250.0
 
 [node name="AmbientEmbers" type="GPUParticles3D" parent="."]
+cast_shadow = 0
 amount = 420
 lifetime = 9.0
 preprocess = 9.0
@@ -230,6 +233,7 @@ script = ExtResource("7_embers")
 
 [node name="Ground" type="CSGBox3D" parent="." groups=["arena_ground"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -32)
+cast_shadow = 0
 use_collision = true
 size = Vector3(256, 1, 320)
 material = SubResource("ShaderMaterial_ground")
@@ -264,9 +268,9 @@ material = SubResource("ShaderMaterial_arena")
 metadata/surface = ExtResource("9_stone")
 
 [node name="StepHigh" type="CSGBox3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 1, -8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 1.5, -8)
 use_collision = true
-size = Vector3(3, 2, 3)
+size = Vector3(3, 3, 3)
 material = SubResource("ShaderMaterial_arena")
 metadata/surface = ExtResource("9_stone")
 
@@ -285,11 +289,15 @@ material = SubResource("ORMMaterial3D_planks")
 metadata/surface = ExtResource("10_wood")
 
 [node name="SteelPlate" type="CSGBox3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.8, -16)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.6, -16)
 use_collision = true
-size = Vector3(1.2, 1.6, 0.04)
+size = Vector3(1.2, 1.2, 0.04)
 material = SubResource("StandardMaterial3D_plate")
 metadata/surface = ExtResource("11_metal")
+
+[node name="LevelShadow" type="Node3D" parent="." node_paths=PackedStringArray("blocks")]
+script = ExtResource("36_shadow")
+blocks = [NodePath("../Ramp"), NodePath("../Curb"), NodePath("../StepLow"), NodePath("../StepMid"), NodePath("../StepHigh"), NodePath("../Wall"), NodePath("../PlankBarrier"), NodePath("../SteelPlate"), NodePath("../Scenery/MonolithA"), NodePath("../Scenery/MonolithB"), NodePath("../Scenery/MonolithC"), NodePath("../Scenery/MonolithD"), NodePath("../Scenery/MonolithE"), NodePath("../Scenery/MonolithF"), NodePath("../Scenery/ArchLeft"), NodePath("../Scenery/ArchRight"), NodePath("../Scenery/ArchLintel"), NodePath("../Scenery/FallenSlab")]
 
 [node name="DummyNear" parent="." instance=ExtResource("3_dummy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10)
@@ -366,9 +374,9 @@ size = Vector3(26, 3, 4.6)
 material = SubResource("ShaderMaterial_monolith")
 
 [node name="FallenSlab" type="CSGBox3D" parent="Scenery"]
-transform = Transform3D(0.877583, 0.0573931, 0.475978, 0, 0.992809, -0.119712, -0.479426, 0.105057, 0.871272, 18, 0.9, -34)
+transform = Transform3D(0.877583, 0.163973, 0.450513, 0, 0.939693, -0.34202, -0.479426, 0.300151, 0.824659, 17.9016, -0.0008, -34.1801)
 use_collision = true
-size = Vector3(9, 1.8, 3)
+size = Vector3(9, 1.2, 3)
 material = SubResource("ShaderMaterial_monolith")
 
 [node name="Vent1" type="Node3D" parent="Scenery"]
@@ -380,7 +388,9 @@ light_color = Color(1, 0.36, 0, 1)
 light_energy = 0.8
 light_specular = 1.0
 light_volumetric_fog_energy = 1.0
+light_cull_mask = 4294961151
 shadow_enabled = true
+shadow_caster_mask = 4294961151
 light_size = 1.0
 omni_range = 9.0
 omni_attenuation = 2.0
@@ -394,7 +404,9 @@ light_color = Color(1, 0.36, 0, 1)
 light_energy = 0.8
 light_specular = 1.0
 light_volumetric_fog_energy = 1.0
+light_cull_mask = 4294961151
 shadow_enabled = true
+shadow_caster_mask = 4294961151
 light_size = 1.0
 omni_range = 9.0
 omni_attenuation = 2.0
@@ -458,6 +470,8 @@ light_specular = 1.0
 light_volumetric_fog_energy = 1.0
 omni_range = 9.0
 omni_attenuation = 2.0
+
+[node name="YardWorks" parent="." instance=ExtResource("35_yard")]
 
 [node name="StoryLevelLoader" type="Node3D" parent="."]
 script = ExtResource("34_story")

@@ -6,6 +6,9 @@
 script = ExtResource("1_streaming")
 load_ring = 1
 unload_ring = 2
+planned_distance = 400.0
+planned_for_guest = 128.0
+planned_first_slope = 0.25
 view_distance = 4096.0
 smallest_tile = 32
 tile_sizes = 6
@@ -20,4 +23,7 @@ budget = 2.0
 web_budget = 1.0
 covered_budget = 12.0
 covered_share = 0.5
+planned_budget = 0.5
+planned_hurry = 3.0
 rows_per_step = 4
+shade_rows_per_step = 12

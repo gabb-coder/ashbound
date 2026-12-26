@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="GroundWays" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://src/world/ground/ground_way.gd" id="1_way"]
+[ext_resource type="Script" path="res://src/world/ground/ground_ways.gd" id="2_ways"]
+
+[sub_resource type="Resource" id="South"]
+script = ExtResource("1_way")
+points = PackedVector2Array(-3.8, 7, -4.8, 14, -4.4, 24, -1.8, 42, 0, 64, 0, 188)
+wear_end = 0.9
+wanders_on = 670.0
+
+[sub_resource type="Resource" id="WestTurning"]
+script = ExtResource("1_way")
+points = PackedVector2Array(-4.6, 19, -6.4, 15, -8.6, 12.4)
+wear_start = 0.0
+wear_end = 0.9
+
+[sub_resource type="Resource" id="West"]
+script = ExtResource("1_way")
+points = PackedVector2Array(-8.6, 12.4, -12, 10.7, -17, 9.4, -23, 6.8, -30, 2.6, -38, 0.6, -60, 0, -188, 0, -250, -4)
+wear_start = 0.9
+wear_end = 0.8
+wanders_on = 670.0
+
+[sub_resource type="Resource" id="EastTurning"]
+script = ExtResource("1_way")
+points = PackedVector2Array(-4.4, 11, -3, 7.6, -0.8, 5.4, 2.4, 4.4)
+wear_start = 0.0
+
+[sub_resource type="Resource" id="East"]
+script = ExtResource("1_way")
+points = PackedVector2Array(2.4, 4.4, 8.4, 5, 16, 7.8, 30, 13, 50, 18, 74, 20, 188, 20, 262, 17)
+wear_end = 0.9
+wanders_on = 670.0
+
+[sub_resource type="Resource" id="North"]
+script = ExtResource("1_way")
+points = PackedVector2Array(-3.8, 7, -1.8, 1.6, 2.4, -2, 8, -4.4, 11.6, -7.6, 13, -12, 13, -18, 11.5, -26, 7, -36, 2.4, -47, 0, -62, 0, -192)
+wear_start = 0.9
+wear_end = 0.9
+
+[resource]
+script = ExtResource("2_ways")
+ways = Array[ExtResource("1_way")]([SubResource("South"), SubResource("WestTurning"), SubResource("West"), SubResource("EastTurning"), SubResource("East"), SubResource("North")])

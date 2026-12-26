@@ -15,7 +15,7 @@ extends RefCounted
 
 ## Raised when the story changes so that an older copy of its state, or a
 ## peer with an older build, can no longer go on with it.
-const CONTENT_VERSION: int = 2
+const CONTENT_VERSION: int = 3
 
 const CHAPTER: StringName = &"chapter"
 const STEP: StringName = &"step"

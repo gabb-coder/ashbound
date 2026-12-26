@@ -11,6 +11,9 @@ const DIRT_STEP: SoundSet = preload("res://src/audio/sets/footstep_dirt.tres")
 const TILE_STEP: SoundSet = preload("res://src/audio/sets/footstep_tile.tres")
 const WALKED: float = 0.5
 const CROUCHED: float = 0.225
+const FIELDS_LAID: SceneryArrangement = preload(
+	"res://src/world/story/fields/cold_acre_fields.tres"
+)
 ## The loose sheet, 5 m up the barn's west end.
 const SHEET: Vector2 = Vector2(-9.5, 29)
 const SHEET_HEIGHT: float = 5.0
@@ -38,6 +41,7 @@ func test_the_map_is_that_of_the_farm_as_it_is_now() -> void:
 	assert_true(map.is_of(manager.generator), "the story's valley")
 	assert_eq(map.origin, MIDDLE)
 	var solids: Node3D = autofree(SOLIDS.instantiate())
+	SiteNavBaking.add_fields(solids, FIELDS_LAID, manager.generator, MIDDLE)
 	var now: NavigationMeshSourceGeometryData3D = SiteNavBaking.gather(
 		manager.generator, MIDDLE, HALF, solids
 	)
@@ -47,7 +51,7 @@ func test_the_map_is_that_of_the_farm_as_it_is_now() -> void:
 	)
 	var sharing: Dictionary[Vector2i, int] = {}
 	for index: int in map.mesh.get_polygon_count():
-		for edge: Vector2i in SiteNavBaking._edges(map.mesh.get_polygon(index)):
+		for edge: Vector2i in NavClean.edges_of(map.mesh.get_polygon(index)):
 			sharing[edge] = sharing.get(edge, 0) + 1
 	assert_eq(sharing.values().max(), 2, "no ground lies over other ground")
 

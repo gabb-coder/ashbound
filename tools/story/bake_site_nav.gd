@@ -3,15 +3,18 @@ extends SceneTree
 ##
 ##   godot --headless --path . -s tools/story/bake_site_nav.gd -- \
 ##     --scene=res://src/world/story/cold_acre_solids.tscn \
+##     --fields=res://src/world/story/fields/cold_acre_fields.tres \
 ##     --sites=res://src/world/sites/story_sites.tres --at=-620,-600 \
 ##     --half=112 --out=res://assets/story/nav/cold_acre.res
 ##
 ## --scene is the place's solids, its own (0, 0, 0) being the ground at --at
 ## (canonical x and z, whole metres). Left out, only the land is baked.
+## --fields is what has been put down by hand round it (lay_fields.gd), its
+## (0, 0) at --at as well.
 ## --sites is the SiteLayout of the land, whose seed it is; for land with no
 ## levelled places give --seed=N instead. --half is how far the map reaches
-## each way, m. Run it again whenever the solids, the levelled places,
-## the land or default_nav_bake.tres change; a test compares
+## each way, m. Run it again whenever the solids, the fields, the levelled
+## places, the land or default_nav_bake.tres change; a test compares
 ## SiteNav.source_hash.
 
 const BAKING: String = "res://tools/story/site_nav_baking.gd"

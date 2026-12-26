@@ -54,11 +54,11 @@ func test_drawn_and_solid_ground_move_together_with_the_origin() -> void:
 	settle()
 	for key: Vector3i in view._drawn:
 		_assert_is_ground(key)
-		assert_almost_eq(
-			WorldOrigin.to_world(view._tiles[key].global_position),
-			Vector3(view._tree.area_of(key).position.x, 0.0, view._tree.area_of(key).position.y),
-			Vector3.ONE * 0.01
-		)
+		var corner: Vector2 = view._tree.area_of(key).position
+		var floats: PackedFloat32Array = view._tiles[key].floats
+		assert_eq(Vector2(floats[3], floats[11]), corner, "what is drawn is canonical")
+	for part: Node3D in [view, view._drawing.sheets()[0], view._shade]:
+		assert_eq(WorldOrigin.to_world(part.global_position), Vector3.ZERO, "and stands so")
 
 
 func test_a_traveller_never_outruns_the_drawn_ground() -> void:
@@ -100,14 +100,102 @@ func test_another_seed_starts_over() -> void:
 		_assert_is_ground(key)
 
 
-func test_nodes_are_used_again() -> void:
+func test_what_is_drawn_with_is_used_again() -> void:
 	_look_from(on_ground(FAR))
 	_draw_all()
-	var before: int = view.tile_count() + view._spare.size()
+	var before: int = _sheet_count()
 	for step: int in 6:
 		_look_from(on_ground(FAR + Vector2i(step * 8, 0)))
 		_draw_all()
-	assert_lt(view.tile_count() + view._spare.size(), before * 2)
+	assert_lt(_sheet_count(), before * 2)
+	assert_eq(view._heights.texture.get_layers(), GroundHeights.LAYERS, "no more room was made")
+	var slots: Dictionary[int, bool] = {}
+	for tile: TerrainTile in view._tiles.values():
+		slots[tile.slot] = true
+	assert_eq(slots.size(), view.tile_count(), "each tile has heights of its own")
+
+
+func _sheet_count() -> int:
+	return view._drawing.get_child_count() + view._drawing._spare.size() + view._shade.get_child_count()
+
+
+## All ground that the camera may see is there, as one draw but for what is worn.
+func test_all_that_is_drawn_is_in_few_sheets() -> void:
+	_look_from(on_ground(FAR))
+	_draw_all()
+	view._drawing.follow_camera()
+	var worn: int = view._drawn.filter(func(key) -> bool: return view._drawing._worn_sheets.has(key)).size()
+	assert_eq(view._drawing.sheets().size(), 1 + worn)
+	assert_between(view._drawing.sheets()[0].count(), 60, (view._drawn.size() - worn) * 3 / 4)
+	manager.is_covered = true
+	view._drawing.follow_camera()
+	assert_eq(view._drawing.sheets()[0].count(), view._drawn.size() - worn, "all round, unseen")
+	manager.is_covered = false
+
+
+## With a sun only what turns away from it is drawn into the shadow maps, and
+## everything until that is known.
+func test_little_of_the_ground_casts_shadows() -> void:
+	_look_from(on_ground(FAR))
+	_draw_all()
+	var all: int = _shading_parts()
+	assert_eq(all, view._drawn.size() * 16, "without a sun there is no telling")
+	var sun: DirectionalLight3D = DirectionalLight3D.new()
+	sun.add_to_group(GroundShade.SUN_GROUP)
+	sun.rotation_degrees = Vector3(-11.5, 146.0, 0.0)
+	sun.directional_shadow_max_distance = 250.0
+	add_child_autofree(sun)
+	view._process(TICK)
+	assert_eq(_shading_parts(), all, "nor at once")
+	_draw_all()
+	assert_between(_shading_parts(), 1, all / 2)
+	_assert_no_shade_is_missing(sun.global_basis.z)
+	sun.rotation_degrees.x = -89.0
+	_draw_all()
+	assert_eq(_shading_parts(), 0, "nothing under a high one")
+
+
+## From wherever shadows are seen, the way to the sun meets no hill whose tile
+## casts nothing.
+func _assert_no_shade_is_missing(to_sun: Vector3) -> void:
+	var casting: Dictionary[TerrainTile, bool] = {}
+	for key: Vector3i in view._drawn:
+		var tile: TerrainTile = view._tiles[key]
+		var told: int = (tile.get_instance_id() << GroundShade.TOLD_BITS) ^ tile.shading
+		if view._shade._shown.values().any(func(shown: PackedInt64Array) -> bool: return shown.has(told)):
+			casting[tile] = true
+	assert_lt(casting.size(), view._drawn.size() / 2)
+	var eye: Vector3 = on_ground(FAR)
+	var shaded: int = 0
+	var flat: Vector3 = to_sun / Vector2(to_sun.x, to_sun.z).length()
+	for turn: int in 40:
+		for away: float in [20.0, 120.0, 250.0, 400.0]:
+			var at: Vector3 = eye + Vector3(sin(turn * TAU / 40.0), 0.0, cos(turn * TAU / 40.0)) * away
+			at.y = manager.ground_height(at) + 0.6
+			for metres: int in range(6, 1200, 6):
+				var ray: Vector3 = at + flat * metres
+				if manager.ground_height(ray) < ray.y + 0.6:
+					continue
+				shaded += 1
+				if not _is_cast_by(casting, ray, flat):
+					fail_test("nothing shades %s, hill at %s" % [at, ray])
+					return
+				break
+	gut.p("%d places in the shade, %d of %d tiles cast" % [shaded, casting.size(), view._drawn.size()])
+
+
+func _is_cast_by(casting: Dictionary[TerrainTile, bool], at: Vector3, way: Vector3) -> bool:
+	# Back to where it went in.
+	while manager.ground_height(at) > at.y:
+		at -= way * 0.5
+	return casting.keys().any(func(tile: TerrainTile) -> bool:
+		return tile.area.grow(1.0).has_point(Vector2(at.x, at.z)))
+
+
+func _shading_parts() -> int:
+	return view._shade.sheets().reduce(
+		func(sum: int, sheet: GroundSheet) -> int: return sum + sheet.count(), 0
+	)
 
 
 func test_what_is_culled_by_is_as_high_as_the_ground() -> void:
@@ -115,7 +203,7 @@ func test_what_is_culled_by_is_as_high_as_the_ground() -> void:
 	_draw_all()
 	var ground: TerrainGenerator = GroundFixtures.ground(SEED)
 	for key: Vector3i in view._drawn:
-		var box: AABB = view._tiles[key].custom_aabb
+		var box: AABB = view._tiles[key].box
 		var area: Rect2 = view._tree.area_of(key)
 		assert_eq(Vector2(box.size.x, box.size.z), area.size)
 		for part: Vector2 in [Vector2(0.5, 0.5), Vector2.ZERO, Vector2.ONE, Vector2(0.25, 0.75)]:
@@ -170,6 +258,34 @@ func test_levelled_ground_has_no_cracks_and_free_roam_has_them_all() -> void:
 	GameState.enter_world(GameState.WorldKind.FREE, SEED)
 
 
+## The level's ground stands beside the tiles and is worn by the same ways, also
+## under the copy that the story lays over it; another world has others.
+func test_the_level_and_its_tiles_are_told_of_the_worlds_ways() -> void:
+	var level: CSGBox3D = CSGBox3D.new()
+	level.add_to_group(TerrainView.LEVEL_GROUND)
+	level.material = ShaderMaterial.new()
+	level.material_override = ShaderMaterial.new()
+	add_child_autofree(level)
+	_look_from(on_ground(Vector2i(0, -4)))
+	_draw_all()
+	var in_yard: PackedVector4Array = level.material.get_shader_parameter(WornGround.PIECES)
+	assert_gt(level.material.get_shader_parameter(WornGround.COUNT), 10)
+	assert_eq(level.material_override.get_shader_parameter(WornGround.PIECES), in_yard)
+	for key: Vector3i in view._tiles:
+		var here: int = view._worn.touching(view._tree.area_of(key)).pieces.size()
+		var told: Variant = view._drawing.look_of(key).get_shader_parameter(WornGround.COUNT)
+		if here != (0 if told == null else int(told)):
+			fail_test("%s: %s of %d" % [key, told, here])
+	var free: PackedVector4Array = view._worn.pieces
+	GameState.enter_world(GameState.WorldKind.STORY, manager.story_sites.world_seed)
+	manager._process(TICK)
+	view._process(TICK)
+	assert_ne(view._worn.pieces, free)
+	assert_lt(view._worn.distance_to(-178.0, -302.0), 1.0, "the track into the valley")
+	assert_ne(level.material.get_shader_parameter(WornGround.PIECES), in_yard)
+	GameState.enter_world(GameState.WorldKind.FREE, SEED)
+
+
 ## The same sum as cracking_at() in terrain_tile.gdshader, with its uniforms.
 func _cracking(at: Vector2) -> float:
 	var places: PackedVector4Array = view._look.get_shader_parameter(TerrainView.LEVELLED_PLACES)
@@ -198,7 +314,7 @@ func _draw_all() -> void:
 		manager.is_covered = true
 		manager._process(TICK)
 		view._process(TICK)
-		if view._missing.is_empty() and not view._has_news:
+		if view._missing.is_empty() and not view._has_news and view._shade.is_done():
 			manager.is_covered = false
 			return
 	fail_test("the ground was never drawn")
@@ -208,13 +324,13 @@ func _draw_all() -> void:
 ## that is hit there.
 func _assert_lies_on_solid(key: Vector3i) -> void:
 	var tile: TerrainTile = view._tiles[key]
-	var heights: PackedFloat32Array = tile._height_map.get_image().get_data().to_float32_array()
 	var space: PhysicsDirectSpaceState3D = get_viewport().world_3d.direct_space_state
 	for z: int in range(1, TerrainTile.QUADS, 6):
 		for x: int in range(1, TerrainTile.QUADS, 6):
 			var row: int = z + TerrainTile.BORDER
-			var drawn_height: float = heights[row * TerrainTile.SIDE + x + TerrainTile.BORDER]
-			var at: Vector3 = tile.global_transform * Vector3(x, drawn_height, z)
+			var drawn_height: float = tile.heights[row * TerrainTile.SIDE + x + TerrainTile.BORDER]
+			var corner: Vector2 = tile.area.position + Vector2(x, z) * tile.spacing
+			var at: Vector3 = view.global_transform * Vector3(corner.x, drawn_height, corner.y)
 			var ray := PhysicsRayQueryParameters3D.create(
 				at + Vector3.UP * 5.0, at + Vector3.DOWN * 5.0, PhysicsLayers.WORLD
 			)
@@ -226,14 +342,14 @@ func _assert_lies_on_solid(key: Vector3i) -> void:
 
 
 ## The tile was given the heights of the ground it covers. The headless
-## renderer does not keep what a texture is updated to, so this goes by what
-## the tile is culled by.
+## renderer does not keep what a texture is updated to, so this goes by the
+## tile's box.
 func _assert_is_ground(key: Vector3i) -> void:
 	var ground: TerrainGenerator = GroundFixtures.ground(GameState.ground_seed)
 	var job: HeightJob = TerrainTile.plan(ground, view._tree.area_of(key))
 	job.finish()
 	var highest: float = Array(job.get_heights()).max()
-	assert_almost_eq(view._tiles[key].custom_aabb.end.y, highest, 0.001, str(key))
+	assert_almost_eq(view._tiles[key].box.end.y, highest, 0.001, str(key))
 
 
 func _chunk_under(key: Vector3i) -> Vector2i:

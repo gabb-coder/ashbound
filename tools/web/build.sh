@@ -100,5 +100,7 @@ cp "$root/tools/web/page_hooks.js" "$out/page_hooks.js"
 for part in index.html index.js index.wasm index.pck page_hooks.js; do
 	[[ -s "$out/$part" ]] || { echo "The export left no $part" >&2; exit 1; }
 done
+# The test scenes of a debug build are nobody's download.
+[[ "${SMOKE:-}" == 1 ]] || bash "$root/tools/web/check_pack.sh" "$out/index.pck"
 echo "Build $build_id (preview: $preview)"
 ls -l "$out"

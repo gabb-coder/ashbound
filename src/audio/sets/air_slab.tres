@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="SoundSet" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://src/audio/sound_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://src/audio/sound_layer.gd" id="2_layer"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/lift_creak_01.wav" id="3_lift_creak_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/lift_creak_02.wav" id="4_lift_creak_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/lift_creak_03.wav" id="5_lift_creak_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/marker_creak_01.wav" id="6_marker_creak_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/marker_creak_02.wav" id="7_marker_creak_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/marker_creak_03.wav" id="8_marker_creak_03"]
+
+[sub_resource type="Resource" id="Layer_groan"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("3_lift_creak_01"), ExtResource("4_lift_creak_02"), ExtResource("5_lift_creak_03")])
+volume_db = -13.0
+volume_variation_db = 2.0
+pitch_semitones = -2.5
+pitch_variation_semitones = 1.5
+max_voices = 1
+full_volume_distance = 5.0
+max_distance = 90.0
+
+[sub_resource type="Resource" id="Layer_creak"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("6_marker_creak_01"), ExtResource("7_marker_creak_02"), ExtResource("8_marker_creak_03")])
+volume_db = -12.0
+volume_variation_db = 2.0
+pitch_semitones = -3.0
+pitch_variation_semitones = 1.5
+max_voices = 1
+full_volume_distance = 4.0
+max_distance = 70.0
+
+[resource]
+script = ExtResource("1_set")
+id = &"air_slab"
+layers = Array[ExtResource("2_layer")]([SubResource("Layer_groan"), SubResource("Layer_creak")])
+quietest_db = -10.0
+hearing_radius = 0.0

@@ -12,11 +12,17 @@ extends RefCounted
 ## Godot 4.4 misses hits on a HeightMapShape3D when a ray crosses more than
 ## 16 of its cells, which are 1 m here.
 const LONGEST_PIECE: float = 12.0
+## Two points this near to each other are the same one, m.
+const SAME: float = 0.01
 
 ## The ground that is not loaded; null in a scene without streamed ground,
 ## where there are no height maps either and every ray is a single piece.
 ## Whoever sets it sets it back to null before that ground goes.
 static var far_ground: FarGround = null
+
+## What stands on that ground; null where the land is bare. Set and unset with
+## it.
+static var far_scenery: FarScenery = null
 
 static var _query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.new()
 
@@ -25,7 +31,10 @@ static var _query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.new
 ## of PhysicsDirectSpaceState3D.intersect_ray: empty for nothing. `mask` is
 ## in PhysicsLayers, `exclude` are bodies it passes through, and `areas`
 ## makes it meet areas (hitboxes) too. Ground that is not loaded counts as
-## WORLD; its `collider` is FarGround.collider and its `rid` is empty.
+## WORLD; its `collider` is FarGround.collider and its `rid` is empty. So does
+## what stands there (FarScenery), unless `far_solids` is false: for a long
+## line that nobody needs to be sure of, since the scenery it crosses may have
+## to be worked out first.
 static func cast(
 	space: PhysicsDirectSpaceState3D,
 	from: Vector3,
@@ -33,6 +42,7 @@ static func cast(
 	mask: int = PhysicsLayers.WORLD,
 	exclude: Array[RID] = [],
 	areas: bool = false,
+	far_solids: bool = true,
 ) -> Dictionary:
 	_query.collision_mask = mask
 	_query.exclude = exclude
@@ -46,13 +56,25 @@ static func cast(
 	var hit: Dictionary = _cast_pieces(space, from, to)
 	var end: Vector3 = to if hit.is_empty() else hit["position"]
 	var met: Vector3 = far_ground.cast(world_from, WorldOrigin.to_world(end))
-	return _far_hit(met) if met.is_finite() else hit
+	if met.is_finite():
+		hit = _far_hit(met)
+		end = hit["position"]
+	if far_scenery == null or not far_solids:
+		return hit
+	var stood: Dictionary = far_scenery.cast(world_from, WorldOrigin.to_world(end))
+	# What is loaded may be in there too, and is met at the same point: then it
+	# is the one of the world that counts.
+	if stood.is_empty() or from.distance_to(stood["position"]) > from.distance_to(end) - SAME:
+		return hit if not hit.is_empty() else stood
+	return stood
 
 
-## Whether level geometry or the ground is anywhere between `from` and `to`
-## (local space).
-static func is_blocked(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) -> bool:
-	return not cast(space, from, to).is_empty()
+## Whether level geometry, the ground or what stands on it is anywhere between
+## `from` and `to` (local space). `far_solids` is as for cast().
+static func is_blocked(
+	space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, far_solids: bool = true
+) -> bool:
+	return not cast(space, from, to, PhysicsLayers.WORLD, [], false, far_solids).is_empty()
 
 
 static func _cast_pieces(

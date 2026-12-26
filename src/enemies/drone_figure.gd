@@ -7,6 +7,9 @@ extends Node3D
 ## How bright a dark core's glass is, against its colour while it burns.
 const DEAD_CORE: float = 0.12
 
+## What all but the foot of any drone casts: they are all alike.
+static var _shadow: ArrayMesh
+
 @export var healthy_color: Color = Color(1.0, 0.5, 0.12)
 @export var hurt_color: Color = Color(1.0, 0.1, 0.06)
 @export var core_energy: float = 3.5
@@ -44,6 +47,12 @@ func _ready() -> void:
 	_reaction = HitReaction.new(reaction_settings)
 	for part: Node3D in _planted:
 		_planted_rest.append(part.transform)
+	var upper: Array[GeometryInstance3D] = [
+		$Stem, $Body, $Collar, $PauldronLeft, $PauldronRight, $Head, $Fin,
+	]
+	if _shadow == null:
+		_shadow = JoinedShadow.joined(upper, self)
+	add_child(JoinedShadow.instead_of(upper, _shadow))
 	set_process(false)
 
 

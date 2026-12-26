@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="SoundSet" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://src/audio/sound_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://src/audio/sound_layer.gd" id="2_layer"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/roof_rattle_01.wav" id="3_roof_rattle_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/roof_rattle_02.wav" id="4_roof_rattle_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/roof_rattle_03.wav" id="5_roof_rattle_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/roof_rattle_04.wav" id="6_roof_rattle_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/rattle_01.wav" id="7_rattle_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/rattle_02.wav" id="8_rattle_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/rattle_03.wav" id="9_rattle_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/foley/rattle_04.wav" id="10_rattle_04"]
+
+[sub_resource type="Resource" id="Layer_rattle"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("3_roof_rattle_01"), ExtResource("4_roof_rattle_02"), ExtResource("5_roof_rattle_03"), ExtResource("6_roof_rattle_04")])
+volume_db = -14.0
+volume_variation_db = 2.0
+pitch_semitones = 2.0
+pitch_variation_semitones = 1.5
+max_voices = 2
+full_volume_distance = 5.0
+max_distance = 90.0
+
+[sub_resource type="Resource" id="Layer_slap"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("7_rattle_01"), ExtResource("8_rattle_02"), ExtResource("9_rattle_03"), ExtResource("10_rattle_04")])
+volume_db = -16.0
+volume_variation_db = 2.0
+pitch_semitones = -5.0
+pitch_variation_semitones = 1.5
+max_voices = 2
+full_volume_distance = 4.0
+max_distance = 60.0
+
+[resource]
+script = ExtResource("1_set")
+id = &"air_sheet"
+layers = Array[ExtResource("2_layer")]([SubResource("Layer_rattle"), SubResource("Layer_slap")])
+quietest_db = -10.0
+hearing_radius = 0.0

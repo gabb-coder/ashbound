@@ -3,8 +3,11 @@ extends CanvasLayer
 ## Darkness over the world while its ground is not there yet: when the game
 ## starts, when joining a session brings another world, and when this peer's
 ## player is put down somewhere far off. It drops at once and lifts slowly,
-## as soon as the ground round the player is solid and drawn. What the haze
-## would hide may still be missing then.
+## as soon as the ground round the player is solid and drawn, and all that
+## stands on it near him (SceneryViewSettings.READY_GROUP, first_sight()). What
+## stands further off comes in the time after, the largest first: waiting for
+## that too took eleven seconds. Much of it still comes while this lifts, for
+## nobody sees how long a frame in the dark takes.
 ##
 ## It drops for a new chapter of the story too, in the frame the light changes
 ## in, and then stays for a while even where the ground is there.
@@ -37,6 +40,7 @@ var _chapter: StringName = &""
 
 
 func _ready() -> void:
+	add_to_group(SceneryViewSettings.COVER_GROUP)
 	# A story that starts afresh is in its chapter before this scene is made.
 	_chapter = Story.state.flag(StoryState.CHAPTER)
 	EventBus.ground_seed_changed.connect(_on_world_changed)
@@ -65,12 +69,19 @@ func is_down() -> bool:
 	return _is_down
 
 
+## How much of the world it hides, 0 to 1 (SceneryViewSettings.COVER_GROUP).
+func cover_share() -> float:
+	return _cover.color.a
+
+
 func _is_ground_there(player_at: Vector3) -> bool:
 	var solid: ChunkManager = ChunkManager.active
 	var drawn: TerrainView = TerrainView.active
 	return (
 		(solid == null or solid.is_ready_round(player_at))
 		and (drawn == null or drawn.is_ready_round(player_at))
+		and get_tree().get_nodes_in_group(SceneryViewSettings.READY_GROUP).all(
+			func(view: Node) -> bool: return view.call(&"is_ready_round", player_at))
 	)
 
 

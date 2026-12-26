@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="GustSettings" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/world/scenery/air/gust_settings.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+toward = Vector2(0.97, 0.24)
+front_speed = 11.0
+every = 15.0
+comes_in = 1.8
+goes_in = 4.2
+least_blow = 1.0
+most_blow = 5.0
+lull = 0.12
+weakest = 0.35
+ragged = 0.35
+streak_width = 170.0

@@ -179,4 +179,5 @@ func _with_posture(flags: int, delta: float) -> int:
 		PlayerStateFlags.is_on_floor(flags),
 		PlayerStateFlags.is_aiming(flags) and not _shown_down,
 		PlayerStateFlags.is_reloading(flags),
+		PlayerStateFlags.is_working_loose(flags),
 	)

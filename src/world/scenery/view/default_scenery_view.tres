@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="SceneryViewSettings" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/world/scenery/view/scenery_view_settings.gd" id="1_settings"]
+[ext_resource type="Resource" path="res://src/world/scenery/view/default_spare_time.tres" id="2_spare"]
+
+[resource]
+script = ExtResource("1_settings")
+look_every = 2.0
+look_for_places_every = 16.0
+search_every = 24.0
+list_ahead = 16.0
+slack_share = 0.1
+least_slack = 6.0
+most_slack = 24.0
+far_slack = 60.0
+parts_from = 36.0
+least_hub = 16.0
+spare_room = 0.5
+web_far_share = 0.7
+dense_to = 28.0
+turns = PackedFloat32Array(100, 250, 600, 1500)
+large_turns = PackedFloat32Array(250, 600)
+large_ahead = 50.0
+least_time = 0.5
+web_least_time = 1.0
+hurry_time = 4.0
+web_hurry_time = 3.0
+ahead_time = 100.0
+dark_share = 0.3
+dark_time = 10.0
+menu_time = 5.0
+spare_time = ExtResource("2_spare")
+squares_at_once = 48
+rise_seconds = 1.2
+shadow_shrink = 10.0
+place_shadow_to = 200.0
+web_place_shadow_to = 130.0
+small_shadow_to = 100.0
+web_small_shadow_to = 60.0
+near_to = 220.0
+web_near_to = 135.0
+join_ahead = 60.0
+keep_behind = 120.0
+far_to = 1500.0
+far_triangles = 300
+join_at_once = 8
+coarse_from = 400.0
+coarse_triangles = 120
+find_ahead = 32.0
+place_reach = 32.0
+small_near_to = 140.0
+web_small_near_to = 100.0
+small_far_to = 400.0
+small_further_from = 200.0
+small_least = 0.1
+small_least_further = 0.35
+small_overlap = 8.0
+small_shrink = 30.0
+skyline_to = 2500.0
+skyline_blocks = 3
+skyline_least = 1.0
+skyline_shrink = 120.0
+block_inset = 0.04
+block_tints = Dictionary[StringName, Color]({
+&"dirt": Color(0.5, 0.46, 0.42, 0),
+&"metal": Color(0.5, 0.42, 0.36, 0),
+&"stone": Color(0.8, 0.77, 0.72, 0),
+&"wood": Color(0.35, 0.31, 0.28, 0.7)
+})
+other_tint = Color(0.8, 0.77, 0.72, 0)
+warm_frames = 3
+warm_distance = 1.5
+warm_size = 0.02

@@ -41,6 +41,17 @@ extends Resource
 ## s, so the next one comes in before it ends from about 4 m/s up.
 @export var slide_scrape_distance: float = 2.5
 
+@export_group("Wedged")
+## Cloth and kit scraping along stone as a body that is held fast between
+## solids works itself loose (WedgeHold): as it starts, and again and again on
+## its way.
+@export var wedge_scrape: SoundSet
+## Loudness of that scrape: it goes no faster than half a metre in a second.
+@export_range(0.0, 1.0) var wedge_scrape_loudness: float = 0.2
+## How far the body goes from one scrape to the next, m: at that speed a
+## recording lasts for as long.
+@export var wedge_scrape_distance: float = 0.3
+
 @export_group("Down on the ground")
 ## A downed body dragging itself along, once a stride's length.
 @export var crawl: SoundSet

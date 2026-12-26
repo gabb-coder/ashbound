@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="SoundSet" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://src/audio/sound_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://src/audio/sound_layer.gd" id="2_layer"]
+[ext_resource type="AudioStream" path="res://assets/audio/impacts/metal_01.wav" id="3_metal_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/impacts/metal_02.wav" id="4_metal_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/impacts/metal_03.wav" id="5_metal_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/impacts/metal_04.wav" id="6_metal_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/impacts/metal_05.wav" id="7_metal_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/marker_creak_01.wav" id="8_marker_creak_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/marker_creak_02.wav" id="9_marker_creak_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/story/marker_creak_03.wav" id="10_marker_creak_03"]
+
+[sub_resource type="Resource" id="Layer_knock"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("3_metal_01"), ExtResource("4_metal_02"), ExtResource("5_metal_03"), ExtResource("6_metal_04"), ExtResource("7_metal_05")])
+volume_db = -19.0
+volume_variation_db = 2.0
+pitch_semitones = -5.0
+pitch_variation_semitones = 1.5
+max_voices = 2
+full_volume_distance = 4.0
+max_distance = 80.0
+
+[sub_resource type="Resource" id="Layer_creak"]
+script = ExtResource("2_layer")
+streams = Array[AudioStream]([ExtResource("8_marker_creak_01"), ExtResource("9_marker_creak_02"), ExtResource("10_marker_creak_03")])
+volume_db = -13.0
+volume_variation_db = 2.0
+pitch_semitones = 3.0
+pitch_variation_semitones = 1.5
+max_voices = 1
+full_volume_distance = 4.0
+max_distance = 80.0
+
+[resource]
+script = ExtResource("1_set")
+id = &"air_wheel"
+layers = Array[ExtResource("2_layer")]([SubResource("Layer_knock"), SubResource("Layer_creak")])
+quietest_db = -10.0
+hearing_radius = 0.0

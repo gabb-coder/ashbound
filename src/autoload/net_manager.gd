@@ -181,12 +181,20 @@ func _end_session(reason: StringName) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _receive_world_seed(world_seed: int, world_kind: int) -> void:
+func _receive_world_seed(world_seed: int, world_kind: int, scenery_version: int = 0) -> void:
 	var sender: int = multiplayer.get_remote_sender_id()
-	links.deliver(sender, _take_world_seed.bind(world_seed, world_kind), true)
+	links.deliver(sender, _take_world_seed.bind(world_seed, world_kind, scenery_version), true)
 
 
-func _take_world_seed(world_seed: int, world_kind: int) -> void:
+## `scenery_version` is the host's SceneryPlan.VERSION; 0 from one that has
+## none. With another than this peer's its walls stand elsewhere than ours.
+func _take_world_seed(
+	world_seed: int, world_kind: int, scenery_version: int = SceneryPlan.VERSION
+) -> void:
+	if scenery_version != SceneryPlan.VERSION:
+		# Not from within a message of the very link that is to be closed.
+		end_session.call_deferred(END_OTHER_VERSION)
+		return
 	if world_seed < 1 or world_seed > GameState.MAX_WORLD_SEED:
 		push_warning("The host sent an impossible world seed: %d" % world_seed)
 		return
@@ -205,7 +213,9 @@ func _on_peer_connected(peer_id: int) -> void:
 			return
 		EnetLink.keep_unreliable_flowing(multiplayer.multiplayer_peer, peer_id)
 		# Before the roster: its listeners send this peer places in that world.
-		_receive_world_seed.rpc_id(peer_id, GameState.world_seed, GameState.world_kind)
+		_receive_world_seed.rpc_id(
+			peer_id, GameState.world_seed, GameState.world_kind, SceneryPlan.VERSION
+		)
 	GameState.add_player(peer_id)
 
 

@@ -19,6 +19,10 @@ func test_each_action_has_its_own_bit() -> void:
 	assert_false(PlayerStateFlags.is_on_floor(aiming) or PlayerStateFlags.is_reloading(aiming))
 	assert_true(PlayerStateFlags.is_reloading(reloading))
 	assert_false(PlayerStateFlags.is_on_floor(reloading) or PlayerStateFlags.is_aiming(reloading))
+	var loosening: int = PlayerStateFlags.pack(stand, false, false, false, true)
+	assert_eq(PlayerStateFlags.sanitize(loosening), PlayerStateFlags.WORKING_LOOSE)
+	assert_true(PlayerStateFlags.is_working_loose(loosening))
+	assert_false(PlayerStateFlags.is_working_loose(grounded | aiming | reloading))
 
 
 func test_everything_together_reads_back() -> void:

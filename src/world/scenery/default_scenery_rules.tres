@@ -1,0 +1,819 @@
+[gd_resource type="Resource" script_class="SceneryRules" load_steps=85 format=3]
+
+[ext_resource type="Script" path="res://src/world/scenery/scenery_rules.gd" id="1_rules"]
+[ext_resource type="Script" path="res://src/world/scenery/scenery_kind_rule.gd" id="2_kind"]
+[ext_resource type="Script" path="res://src/world/scenery/scenery_scatter_rule.gd" id="3_scatter"]
+[ext_resource type="Script" path="res://src/world/scenery/scenery_group.gd" id="4_group"]
+[ext_resource type="Script" path="res://src/world/scenery/scenery_keep_clear.gd" id="5_clear"]
+[ext_resource type="Resource" path="res://src/world/scenery/free_scenery.tres" id="6_free"]
+[ext_resource type="Resource" path="res://src/world/scenery/story_scenery.tres" id="7_story"]
+[ext_resource type="Resource" path="res://src/world/ground/free_ways.tres" id="8_free_ways"]
+[ext_resource type="Resource" path="res://src/world/ground/story_ways.tres" id="9_story_ways"]
+
+[sub_resource type="Resource" id="house"]
+script = ExtResource("2_kind")
+kind = &"house"
+wish = 1
+apart = 150.0
+looks_downhill = true
+most_relief = 5.0
+
+[sub_resource type="Resource" id="farmstead"]
+script = ExtResource("2_kind")
+kind = &"farmstead"
+wish = 1
+apart = 240.0
+looks_downhill = true
+most_relief = 6.4
+
+[sub_resource type="Resource" id="hamlet"]
+script = ExtResource("2_kind")
+kind = &"hamlet"
+wish = 4
+apart = 550.0
+looks_downhill = true
+most_relief = 8.0
+
+[sub_resource type="Resource" id="mill"]
+script = ExtResource("2_kind")
+kind = &"mill"
+wish = 3
+looks_downhill = true
+most_relief = 5.0
+
+[sub_resource type="Resource" id="engine_house"]
+script = ExtResource("2_kind")
+kind = &"engine_house"
+wish = 1
+looks_downhill = true
+most_relief = 4.0
+
+[sub_resource type="Resource" id="granary"]
+script = ExtResource("2_kind")
+kind = &"granary"
+wish = 1
+looks_downhill = true
+most_relief = 3.6
+
+[sub_resource type="Resource" id="hall"]
+script = ExtResource("2_kind")
+kind = &"hall"
+wish = 1
+looks_downhill = true
+most_relief = 4.6
+
+[sub_resource type="Resource" id="tor"]
+script = ExtResource("2_kind")
+kind = &"tor"
+
+[sub_resource type="Resource" id="hay_barn"]
+script = ExtResource("2_kind")
+kind = &"hay_barn"
+wish = 1
+looks_downhill = true
+has_field_walls = true
+
+[sub_resource type="Resource" id="wall_corner"]
+script = ExtResource("2_kind")
+kind = &"wall_corner"
+wish = 1
+looks_downhill = true
+has_field_walls = true
+
+[sub_resource type="Resource" id="sheepfold"]
+script = ExtResource("2_kind")
+kind = &"sheepfold"
+wish = 1
+looks_downhill = true
+has_field_walls = true
+
+[sub_resource type="Resource" id="wind_pump"]
+script = ExtResource("2_kind")
+kind = &"wind_pump"
+wish = 2
+
+[sub_resource type="Resource" id="field_gate"]
+script = ExtResource("2_kind")
+kind = &"field_gate"
+wish = 1
+looks_downhill = true
+has_field_walls = true
+
+[sub_resource type="Resource" id="stone_hut"]
+script = ExtResource("2_kind")
+kind = &"stone_hut"
+wish = 1
+looks_downhill = true
+has_field_walls = true
+
+[sub_resource type="Resource" id="lime_kiln"]
+script = ExtResource("2_kind")
+kind = &"lime_kiln"
+looks_downhill = true
+
+[sub_resource type="Resource" id="quarry"]
+script = ExtResource("2_kind")
+kind = &"quarry"
+looks_downhill = true
+
+[sub_resource type="Resource" id="peat_cutting"]
+script = ExtResource("2_kind")
+kind = &"peat_cutting"
+wish = 3
+looks_downhill = true
+
+[sub_resource type="Resource" id="charcoal_clamp"]
+script = ExtResource("2_kind")
+kind = &"charcoal_clamp"
+wish = 3
+
+[sub_resource type="Resource" id="lambing_shelter"]
+script = ExtResource("2_kind")
+kind = &"lambing_shelter"
+wish = 1
+looks_downhill = true
+has_field_walls = true
+
+[sub_resource type="Resource" id="cairn"]
+script = ExtResource("2_kind")
+kind = &"cairn"
+wish = 2
+
+[sub_resource type="Resource" id="dead_giant"]
+script = ExtResource("2_kind")
+kind = &"dead_giant"
+
+[sub_resource type="Resource" id="cart_wreck"]
+script = ExtResource("2_kind")
+kind = &"cart_wreck"
+
+[sub_resource type="Resource" id="rick_yard"]
+script = ExtResource("2_kind")
+kind = &"rick_yard"
+wish = 1
+looks_downhill = true
+has_field_walls = true
+
+[sub_resource type="Resource" id="supply_drop"]
+script = ExtResource("2_kind")
+kind = &"supply_drop"
+apart = 800.0
+
+[sub_resource type="Resource" id="group_trunk"]
+script = ExtResource("4_group")
+figures = Array[StringName]([&"log_long", &"stump_torn"])
+sizes = PackedInt32Array(4, 5)
+places = PackedVector3Array(0.6, 0, 0, -3.4, 40, 0.1)
+weight = 3.0
+is_blown_over = true
+steepest = 24.0
+
+[sub_resource type="Resource" id="group_broken_trunk"]
+script = ExtResource("4_group")
+figures = Array[StringName]([&"log_broken", &"stump_torn", &"stump_low"])
+sizes = PackedInt32Array(4, 5, 2)
+places = PackedVector3Array(1.2, 12, 0.3, -1.6, 0, 0, 0.6, 70, 2.6)
+weight = 2.0
+is_blown_over = true
+steepest = 24.0
+
+[sub_resource type="Resource" id="group_stone_pile"]
+script = ExtResource("4_group")
+figures = Array[StringName]([&"boulder_round", &"boulder_slab", &"boulder_split"])
+sizes = PackedInt32Array(4, 3, 2)
+places = PackedVector3Array(-0.9, 20, 0.2, 1.6, -35, -0.7, 0.4, 80, 1.9)
+weight = 3.0
+steepest = 45.0
+
+[sub_resource type="Resource" id="group_standing_stone"]
+script = ExtResource("4_group")
+figures = Array[StringName]([&"boulder_tall", &"boulder_slab"])
+sizes = PackedInt32Array(3, 2)
+places = PackedVector3Array(0, 0, 0, 1.9, 50, 0.8)
+weight = 2.0
+
+[sub_resource type="Resource" id="group_wall_end"]
+script = ExtResource("4_group")
+figures = Array[StringName]([&"wall_whole", &"wall_whole", &"wall_low", &"wall_rubble"])
+sizes = PackedInt32Array(1, 1, 1, 1)
+places = PackedVector3Array(-3, 0, 0, -1, 0, 0, 1, 0, 0, 3, 4, 0.1)
+weight = 2.5
+steepest = 14.0
+
+[sub_resource type="Resource" id="group_stumps"]
+script = ExtResource("4_group")
+figures = Array[StringName]([&"stump_torn", &"stump_low", &"stump_low"])
+sizes = PackedInt32Array(5, 4, 2)
+places = PackedVector3Array(0, 0, 0, 2.6, 30, 1.2, -1.4, 75, 2.4)
+weight = 2.0
+steepest = 26.0
+
+[sub_resource type="Resource" id="group_snag"]
+script = ExtResource("4_group")
+figures = Array[StringName]([&"tree_broken", &"log_broken", &"stump_low"])
+sizes = PackedInt32Array(3, 3, 3)
+places = PackedVector3Array(0, 0, 0, 2.6, -15, 1, -2.2, 60, -1.6)
+weight = 2.5
+is_upright = true
+steepest = 28.0
+
+[sub_resource type="Resource" id="group_two_snags"]
+script = ExtResource("4_group")
+figures = Array[StringName]([&"tree_leaning", &"tree_young", &"stump_torn"])
+sizes = PackedInt32Array(3, 4, 3)
+places = PackedVector3Array(0, 0, 0, -2.4, 0, 1.5, 1.8, 45, -1.9)
+weight = 2.0
+is_upright = true
+steepest = 28.0
+
+[sub_resource type="Resource" id="group_thrown"]
+script = ExtResource("4_group")
+figures = Array[StringName]([&"log_rooted", &"stump_low"])
+sizes = PackedInt32Array(3, 3)
+places = PackedVector3Array(1.0, 0, 0, -1.6, 40, 3.4)
+weight = 2.0
+is_blown_over = true
+steepest = 24.0
+
+[sub_resource type="Resource" id="group_outcrop"]
+script = ExtResource("4_group")
+figures = Array[StringName]([&"boulder_outcrop", &"boulder_slab"])
+sizes = PackedInt32Array(4, 3)
+places = PackedVector3Array(0, 0, 0, 1.2, 30, 4.6)
+weight = 3.0
+steepest = 45.0
+
+[sub_resource type="Resource" id="group_clump"]
+script = ExtResource("4_group")
+figures = Array[StringName]([&"tree_thicket", &"tree_thicket", &"stump_low"])
+sizes = PackedInt32Array(4, 2, 3)
+places = PackedVector3Array(0, 0, 0, 1.9, 70, 0.5, 0.9, 20, 2.1)
+weight = 2.0
+is_upright = true
+steepest = 28.0
+
+[sub_resource type="Resource" id="group_pine"]
+script = ExtResource("4_group")
+figures = Array[StringName]([&"tree_pine"])
+sizes = PackedInt32Array(3)
+places = PackedVector3Array(0, 0, 0)
+weight = 3.0
+is_upright = true
+steepest = 30.0
+
+[sub_resource type="Resource" id="group_three_trees"]
+script = ExtResource("4_group")
+figures = Array[StringName]([&"tree_tall", &"tree_forked", &"tree_thicket"])
+sizes = PackedInt32Array(3, 2, 3)
+places = PackedVector3Array(0, 0, 0, 3.4, 30, 1.2, 0.6, 0, 3.6)
+weight = 3.0
+is_upright = true
+steepest = 30.0
+
+[sub_resource type="Resource" id="group_pine_and_whips"]
+script = ExtResource("4_group")
+figures = Array[StringName]([&"tree_pine", &"tree_thicket", &"stump_torn"])
+sizes = PackedInt32Array(2, 3, 4)
+places = PackedVector3Array(0, 0, 0, -1.5, 50, 3.0, 3.0, 0, 0.8)
+weight = 2.0
+is_upright = true
+steepest = 30.0
+
+[sub_resource type="Resource" id="trees"]
+script = ExtResource("3_scatter")
+figures = Array[StringName]([&"tree_tall", &"tree_forked", &"tree_broken", &"tree_leaning", &"tree_young", &"tree_pine", &"tree_tall", &"tree_leaning"])
+patches = 1
+patch = 210.0
+patch_share = 0.2
+inside_per_ha = 210.0
+outside_per_ha = 3.0
+edge = 0.2
+to_hollow = 0.3
+to_lee = 0.22
+apart = 1.6
+steepest = 30.0
+
+[sub_resource type="Resource" id="thickets"]
+script = ExtResource("3_scatter")
+figures = Array[StringName]([&"tree_thicket"])
+patches = 1
+patch = 210.0
+patch_share = 0.25
+inside_per_ha = 105.0
+outside_per_ha = 1.5
+edge = 0.22
+to_hollow = 0.3
+to_lee = 0.22
+apart = 1.6
+steepest = 32.0
+
+[sub_resource type="Resource" id="outcrops"]
+script = ExtResource("3_scatter")
+figures = Array[StringName]([&"boulder_outcrop"])
+patches = 2
+patch = 85.0
+patch_share = 0.07
+inside_per_ha = 42.0
+outside_per_ha = 1.0
+edge = 0.2
+to_hollow = -0.3
+to_crag = 0.8
+to_stony = 0.0
+apart = 1.5
+steepest = 46.0
+
+[sub_resource type="Resource" id="boulders"]
+script = ExtResource("3_scatter")
+figures = Array[StringName]([&"boulder_round", &"boulder_slab", &"boulder_split", &"boulder_tall"])
+patches = 2
+patch = 85.0
+patch_share = 0.12
+inside_per_ha = 115.0
+outside_per_ha = 4.0
+edge = 0.25
+to_crag = 0.75
+smallest_of = 2
+apart = 0.6
+steepest = 36.0
+
+[sub_resource type="Resource" id="stumps"]
+script = ExtResource("3_scatter")
+figures = Array[StringName]([&"stump_low", &"stump_torn", &"log_long", &"log_broken", &"log_rooted", &"log_long", &"log_rooted"])
+smallest = 2
+patches = 1
+patch = 210.0
+patch_share = 0.23
+inside_per_ha = 85.0
+outside_per_ha = 3.0
+edge = 0.25
+to_hollow = 0.3
+to_lee = 0.22
+apart = 0.8
+steepest = 26.0
+
+[sub_resource type="Resource" id="scrub"]
+script = ExtResource("3_scatter")
+figures = Array[StringName]([&"scrub"])
+patches = 5
+patch = 60.0
+patch_share = 0.24
+inside_per_ha = 420.0
+outside_per_ha = 20.0
+edge = 0.25
+to_hollow = 0.15
+to_lee = 0.15
+to_crag = 0.1
+beside = Array[StringName]([&"walls", &"ways", &"stumps"])
+beside_each = 0.55
+beside_reach = 2.6
+largest = 3
+on_way = 0.0
+on_pad = 0.0
+steepest = 34.0
+in_browser = 0.5
+
+[sub_resource type="Resource" id="undergrowth"]
+script = ExtResource("3_scatter")
+figures = Array[StringName]([&"scrub"])
+patches = 1
+patch = 210.0
+patch_share = 0.28
+inside_per_ha = 210.0
+outside_per_ha = 0.0
+edge = 0.2
+to_hollow = 0.3
+to_lee = 0.22
+largest = 3
+on_way = 0.0
+on_pad = 0.0
+steepest = 32.0
+in_browser = 0.5
+
+[sub_resource type="Resource" id="stones"]
+script = ExtResource("3_scatter")
+figures = Array[StringName]([&"stone_flat", &"stone_round", &"stone_sharp"])
+patches = 2
+patch = 40.0
+patch_share = 0.3
+inside_per_ha = 600.0
+outside_per_ha = 80.0
+edge = 0.2
+to_crag = 0.6
+to_stony = 0.2
+smallest_of = 2
+beside = Array[StringName]([&"boulders", &"walls", &"ways"])
+beside_each = 2.0
+beside_reach = 1.9
+steepest = 44.0
+on_way = 0.1
+on_pad = 1.0
+
+[sub_resource type="Resource" id="scree"]
+script = ExtResource("3_scatter")
+figures = Array[StringName]([&"stone_scree"])
+patches = 2
+patch = 60.0
+patch_share = 0.08
+inside_per_ha = 560.0
+outside_per_ha = 4.0
+edge = 0.2
+to_crag = 1.0
+to_stony = 0.0
+beside = Array[StringName]([&"boulders"])
+beside_each = 0.4
+beside_reach = 2.8
+on_way = 0.0
+on_pad = 0.0
+steepest = 46.0
+
+[sub_resource type="Resource" id="swathes"]
+script = ExtResource("3_scatter")
+figures = Array[StringName]([&"swathe"])
+patches = 6
+patch = 36.0
+patch_share = 0.6
+inside_per_ha = 1800.0
+outside_per_ha = 150.0
+edge = 0.3
+to_hollow = 0.3
+to_lee = 0.15
+to_crag = -0.45
+to_stony = -0.2
+beside = Array[StringName]([&"walls", &"ways", &"boulders", &"trees"])
+beside_each = 1.3
+beside_reach = 2.2
+largest = 4
+steepest = 36.0
+on_pad = 1.8
+in_yard = 0.0
+off_way = 0.5
+
+[sub_resource type="Resource" id="clumps"]
+script = ExtResource("3_scatter")
+figures = Array[StringName]([&"swathe", &"tussock", &"swathe", &"ling", &"tall_grass", &"swathe"])
+patches = 12
+patch = 9.0
+patch_share = 0.39
+inside_per_ha = 1300.0
+outside_per_ha = 0.0
+edge = 0.25
+to_hollow = 0.15
+to_crag = -0.3
+largest = 4
+steepest = 34.0
+on_pad = 1.7
+in_yard = 0.0
+off_way = 0.4
+
+[sub_resource type="Resource" id="trodden"]
+script = ExtResource("3_scatter")
+figures = Array[StringName]([&"trodden"])
+patches = 11
+patch = 15.0
+patch_share = 0.6
+inside_per_ha = 1000.0
+outside_per_ha = 160.0
+edge = 0.3
+to_hollow = 0.1
+to_crag = -0.3
+to_stony = -0.1
+beside = Array[StringName]([&"ways"])
+beside_each = 1.6
+beside_reach = 1.8
+largest = 5
+steepest = 34.0
+on_pad = 0.5
+in_yard = 0.25
+
+[sub_resource type="Resource" id="tall_grass"]
+script = ExtResource("3_scatter")
+figures = Array[StringName]([&"tall_grass"])
+patches = 6
+patch = 36.0
+patch_share = 0.22
+inside_per_ha = 800.0
+outside_per_ha = 45.0
+edge = 0.25
+to_hollow = 0.3
+to_lee = 0.15
+to_crag = -0.45
+to_stony = -0.2
+beside = Array[StringName]([&"walls", &"ways", &"stumps"])
+beside_each = 0.6
+beside_reach = 2.0
+largest = 4
+steepest = 34.0
+on_pad = 1.7
+in_yard = 0.12
+off_way = 0.3
+
+[sub_resource type="Resource" id="tussocks"]
+script = ExtResource("3_scatter")
+figures = Array[StringName]([&"tussock"])
+patches = 7
+patch = 45.0
+patch_share = 0.34
+inside_per_ha = 800.0
+outside_per_ha = 80.0
+edge = 0.3
+to_hollow = 0.4
+to_crag = -0.3
+steepest = 32.0
+on_pad = 1.3
+in_yard = 0.0
+off_way = 0.3
+
+[sub_resource type="Resource" id="ling"]
+script = ExtResource("3_scatter")
+figures = Array[StringName]([&"ling"])
+patches = 3
+patch = 48.0
+patch_share = 0.4
+inside_per_ha = 1400.0
+outside_per_ha = 60.0
+edge = 0.25
+to_hollow = -0.25
+to_crag = -0.3
+steepest = 36.0
+on_pad = 0.4
+in_yard = 0.0
+off_way = 0.4
+
+[sub_resource type="Resource" id="bracken"]
+script = ExtResource("3_scatter")
+figures = Array[StringName]([&"bracken", &"tall_grass", &"bracken", &"ling", &"bracken", &"swathe", &"bracken"])
+patches = 8
+patch = 40.0
+patch_share = 0.22
+inside_per_ha = 1500.0
+outside_per_ha = 30.0
+edge = 0.2
+to_lee = 0.25
+to_crag = 0.1
+beside = Array[StringName]([&"walls", &"trees", &"boulders"])
+beside_each = 0.5
+beside_reach = 2.4
+largest = 4
+steepest = 38.0
+on_pad = 0.4
+in_yard = 0.0
+off_way = 0.4
+
+[sub_resource type="Resource" id="stalks"]
+script = ExtResource("3_scatter")
+figures = Array[StringName]([&"stalks"])
+patches = 9
+patch = 26.0
+patch_share = 0.2
+inside_per_ha = 420.0
+outside_per_ha = 70.0
+edge = 0.3
+beside = Array[StringName]([&"walls", &"ways"])
+beside_each = 0.3
+beside_reach = 2.0
+largest = 3
+steepest = 34.0
+on_pad = 1.0
+in_yard = 0.25
+off_way = 0.2
+
+[sub_resource type="Resource" id="twig_litter"]
+script = ExtResource("3_scatter")
+figures = Array[StringName]([&"twig_litter"])
+patches = 1
+patch = 210.0
+patch_share = 0.25
+inside_per_ha = 480.0
+outside_per_ha = 15.0
+edge = 0.25
+to_hollow = 0.3
+to_lee = 0.22
+beside = Array[StringName]([&"trees", &"stumps"])
+beside_each = 1.0
+beside_reach = 2.4
+steepest = 34.0
+
+[sub_resource type="Resource" id="roots"]
+script = ExtResource("3_scatter")
+figures = Array[StringName]([&"roots"])
+patches = 1
+patch = 210.0
+patch_share = 0.2
+inside_per_ha = 0.0
+outside_per_ha = 0.0
+to_hollow = 0.3
+to_lee = 0.22
+beside = Array[StringName]([&"trees"])
+beside_each = 0.9
+beside_reach = 0.5
+steepest = 32.0
+
+[sub_resource type="Resource" id="stone_families"]
+script = ExtResource("3_scatter")
+figures = Array[StringName]([&"stone_family"])
+patches = 2
+patch = 40.0
+patch_share = 0.36
+inside_per_ha = 360.0
+outside_per_ha = 120.0
+edge = 0.25
+to_crag = 0.6
+to_stony = 0.2
+beside = Array[StringName]([&"boulders", &"walls"])
+beside_each = 0.9
+beside_reach = 2.4
+steepest = 44.0
+on_pad = 1.4
+in_yard = 0.0
+off_way = 0.3
+
+[sub_resource type="Resource" id="pebble_drifts"]
+script = ExtResource("3_scatter")
+figures = Array[StringName]([&"pebble_drift"])
+patches = 4
+patch = 16.0
+patch_share = 0.42
+inside_per_ha = 620.0
+outside_per_ha = 130.0
+edge = 0.25
+to_stony = 0.25
+beside = Array[StringName]([&"boulders", &"ways"])
+beside_each = 0.5
+beside_reach = 2.2
+steepest = 40.0
+on_way = 0.1
+on_pad = 1.0
+in_yard = 0.6
+
+[sub_resource type="Resource" id="slate_shards"]
+script = ExtResource("3_scatter")
+figures = Array[StringName]([&"slate_shards"])
+patches = 10
+patch = 34.0
+patch_share = 0.14
+inside_per_ha = 520.0
+outside_per_ha = 12.0
+edge = 0.25
+to_crag = 0.6
+to_stony = 0.15
+beside = Array[StringName]([&"walls", &"boulders"])
+beside_each = 0.5
+beside_reach = 2.0
+steepest = 44.0
+on_pad = 0.4
+in_yard = 0.3
+off_way = 0.2
+
+[sub_resource type="Resource" id="sticks"]
+script = ExtResource("3_scatter")
+figures = Array[StringName]([&"stick_heap"])
+patches = 1
+patch = 210.0
+patch_share = 0.2
+inside_per_ha = 30.0
+outside_per_ha = 0.0
+to_hollow = 0.3
+to_lee = 0.22
+beside = Array[StringName]([&"trees", &"stumps"])
+beside_each = 0.8
+beside_reach = 2.6
+steepest = 30.0
+in_browser = 0.4
+
+[sub_resource type="Resource" id="yard_1"]
+script = ExtResource("5_clear")
+purpose = "Nothing lies on a vent or its lid"
+rule = 2
+points = PackedVector3Array(6.5, 0, -17, -7, 0, -20, 15, 0, -3, -15, 0, 3, 1, 0, 11, -20, 0, -38, 24, 0, -44)
+half = 1.9
+
+[sub_resource type="Resource" id="yard_2"]
+script = ExtResource("5_clear")
+purpose = "Round the vents: lids are carried and packed there"
+points = PackedVector3Array(6.5, 0, -17, -7, 0, -20, 15, 0, -3, -15, 0, 3, 1, 0, 11, -20, 0, -38, 24, 0, -44)
+half = 3.0
+flat = 0.2
+
+[sub_resource type="Resource" id="yard_3"]
+script = ExtResource("5_clear")
+purpose = "Fight space"
+shape = 1
+points = PackedVector3Array(-26, 0, -50, 30, 0, 24)
+half = 0.0
+flat = 0.2
+
+[sub_resource type="Resource" id="yard_4"]
+script = ExtResource("5_clear")
+purpose = "Where players are put down"
+shape = 1
+points = PackedVector3Array(-4, 0, -1, 8, 0, 11)
+half = 0.0
+flat = 0.05
+
+[sub_resource type="Resource" id="yard_5"]
+script = ExtResource("5_clear")
+purpose = "The steps and the ramp, where feet are tested"
+shape = 1
+points = PackedVector3Array(-13.5, 0, -18, 10.5, 0, -3)
+half = 0.0
+flat = 0.05
+
+[sub_resource type="Resource" id="yard_6"]
+script = ExtResource("5_clear")
+purpose = "Where the story puts players down and holds"
+shape = 1
+points = PackedVector3Array(-16, 0, 82, 10, 0, 104)
+half = 0.0
+flat = 0.05
+
+[sub_resource type="Resource" id="beyond_s1"]
+script = ExtResource("5_clear")
+purpose = "The yard's building S1 outside the wall"
+shape = 1
+points = PackedVector3Array(-67.5, 0, 129, -40.5, 0, 139.5)
+half = 1.0
+
+[sub_resource type="Resource" id="beyond_s2"]
+script = ExtResource("5_clear")
+purpose = "The yard's building S2 outside the wall"
+shape = 1
+points = PackedVector3Array(37, 0, 129, 59, 0, 139)
+half = 1.0
+
+[sub_resource type="Resource" id="beyond_w1"]
+script = ExtResource("5_clear")
+purpose = "The yard's building W1 outside the wall"
+shape = 1
+points = PackedVector3Array(-141, 0, 17, -129, 0, 43)
+half = 1.0
+
+[sub_resource type="Resource" id="beyond_w2"]
+script = ExtResource("5_clear")
+purpose = "The yard's building W2 outside the wall"
+shape = 1
+points = PackedVector3Array(-140, 0, -54, -129, 0, -34)
+half = 1.0
+
+[sub_resource type="Resource" id="beyond_e2"]
+script = ExtResource("5_clear")
+purpose = "The yard's building E2 outside the wall"
+shape = 1
+points = PackedVector3Array(129, 0, -58, 146.5, 0, -46)
+half = 1.0
+
+[sub_resource type="Resource" id="beyond_e4"]
+script = ExtResource("5_clear")
+purpose = "The yard's building E4 outside the wall"
+shape = 1
+points = PackedVector3Array(128, 0, -86, 141.5, 0, -62)
+half = 1.0
+
+[sub_resource type="Resource" id="beyond_n2"]
+script = ExtResource("5_clear")
+purpose = "The yard's building N2 outside the wall"
+shape = 1
+points = PackedVector3Array(19, 0, -209.5, 32, 0, -199.5)
+half = 1.0
+
+[sub_resource type="Resource" id="beyond_goods"]
+script = ExtResource("5_clear")
+purpose = "What stands about outside the yard's wall"
+points = PackedVector3Array(-8, 0, -207.6, -8.4, 0, -211.6, -26, 0, -207, -30, 0, -201, 7.6, 0, -211.8, 14.6, 0, -196.6, 37.6, 0, -201, -42, 0, -203, -10.6, 0, -198, 18.4, 0, -199.6, 18.2, 0, -210.6, -37, 0, -208.4, 6.6, 0, -203.6, -22, 0, -194.6, -17, 0, -201, 11.5, 0, -206, 131, 0, -19.4, 137, 0, -19.4, 142, 0, -24.6, 138.4, 0, -35.4, 134, 0, -9.6, 138.8, 0, -9.2, 143, 0, -3, 127.4, 0, -46.6, 144.4, 0, -32, 134.6, 0, -27.6, 130, 0, -24.6, 131.4, 0, -34, 142, 0, -14.4, 146, 0, -41, 137.4, 0, -24.8)
+half = 3.2
+
+[resource]
+script = ExtResource("1_rules")
+free_layout = ExtResource("6_free")
+story_layout = ExtResource("7_story")
+free_ways = ExtResource("8_free_ways")
+story_ways = ExtResource("9_story_ways")
+square_chunks = 2
+filled = 0.97
+spot_reach = 48.0
+site_radius = 28.0
+order_step = 53
+outbuildings = Array[StringName]([&"lone_gable", &"shut_byre", &"hill_fold", &"roofless_byre", &"gable_fold", &"house_corner", &"tower_stump", &"lone_gable", &"stone_man", &"roofless_byre", &"gable_fold", &"shut_byre", &"lone_gable", &"roofless_byre", &"tower_stump", &"house_corner", &"lone_gable", &"tower_stump", &"gable_fold", &"shut_byre", &"roofless_byre", &"house_corner", &"dead_stand"])
+outbuilding_share = 1.0
+hillside_kinds = Array[StringName]([&"dead_stand", &"tower_stump", &"lone_gable", &"hill_fold", &"stone_man", &"tower_stump", &"lone_gable"])
+hillside_steepest = Dictionary[StringName, float]({
+&"crag": 34.0,
+&"dead_stand": 36.0,
+&"hill_fold": 20.0,
+&"lone_gable": 24.0,
+&"stone_man": 36.0,
+&"tower_stump": 25.0
+})
+hilltop_kinds = Array[StringName]([&"tower_stump", &"stone_man", &"lone_gable", &"stone_man"])
+brow_kinds = Array[StringName]([&"dead_stand", &"tower_stump", &"lone_gable"])
+not_in_story = Array[StringName]([&"shut_byre", &"tower_stump", &"stone_man"])
+line_share = 0.3
+wall_shortest = 45.0
+wall_longest = 100.0
+kinds = Array[ExtResource("2_kind")]([SubResource("tor"), SubResource("hay_barn"), SubResource("wall_corner"), SubResource("sheepfold"), SubResource("wind_pump"), SubResource("field_gate"), SubResource("stone_hut"), SubResource("lime_kiln"), SubResource("quarry"), SubResource("peat_cutting"), SubResource("charcoal_clamp"), SubResource("lambing_shelter"), SubResource("cairn"), SubResource("dead_giant"), SubResource("cart_wreck"), SubResource("rick_yard"), SubResource("supply_drop"), SubResource("house"), SubResource("farmstead"), SubResource("hamlet"), SubResource("mill"), SubResource("engine_house"), SubResource("granary"), SubResource("hall")])
+kind_order = Array[StringName]([&"stone_hut", &"wind_pump", &"granary", &"hay_barn", &"wall_corner", &"sheepfold", &"lime_kiln", &"dead_giant", &"wind_pump", &"stone_hut", &"house", &"mill", &"house", &"wind_pump", &"granary", &"house", &"sheepfold", &"engine_house", &"stone_hut", &"field_gate", &"wind_pump", &"hall", &"charcoal_clamp", &"house", &"hay_barn", &"house", &"granary", &"house", &"hamlet", &"wall_corner", &"house", &"wind_pump", &"farmstead", &"hall", &"hay_barn", &"farmstead", &"mill", &"lambing_shelter", &"sheepfold", &"tor", &"mill", &"farmstead", &"house", &"tor", &"mill", &"stone_hut", &"engine_house", &"dead_giant", &"hamlet", &"stone_hut", &"lime_kiln", &"rick_yard", &"hay_barn", &"hall", &"hamlet", &"dead_giant", &"quarry", &"house", &"farmstead", &"house", &"hay_barn", &"tor", &"lambing_shelter", &"cairn", &"hay_barn", &"farmstead", &"engine_house", &"tor", &"charcoal_clamp", &"farmstead", &"house", &"rick_yard", &"tor", &"house", &"hamlet", &"farmstead", &"wall_corner", &"quarry", &"farmstead", &"tor", &"cart_wreck", &"stone_hut", &"hall", &"hay_barn", &"mill", &"quarry", &"lime_kiln", &"house", &"granary", &"house", &"stone_hut", &"lime_kiln", &"rick_yard", &"peat_cutting", &"wind_pump", &"supply_drop", &"lime_kiln", &"farmstead", &"field_gate", &"granary", &"house", &"tor", &"house", &"cart_wreck", &"wall_corner", &"house", &"farmstead", &"house", &"engine_house", &"field_gate", &"lambing_shelter", &"peat_cutting", &"cairn", &"quarry", &"house", &"farmstead", &"wall_corner", &"granary", &"house", &"sheepfold", &"quarry"])
+story_kind_order = Array[StringName]([&"field_gate", &"tor", &"quarry", &"farmstead", &"granary", &"wall_corner", &"farmstead", &"tor", &"house", &"wall_corner", &"lime_kiln", &"cairn", &"sheepfold", &"tor", &"house", &"cairn", &"hay_barn", &"wall_corner", &"lime_kiln", &"cart_wreck", &"hay_barn", &"rick_yard", &"house", &"farmstead", &"hay_barn", &"tor", &"granary", &"dead_giant", &"field_gate", &"quarry", &"house", &"dead_giant", &"house", &"cairn", &"granary", &"lambing_shelter", &"farmstead", &"charcoal_clamp", &"granary", &"house", &"stone_hut", &"sheepfold", &"house", &"cart_wreck", &"house", &"wall_corner", &"peat_cutting", &"house", &"sheepfold", &"charcoal_clamp", &"dead_giant", &"cart_wreck", &"stone_hut", &"sheepfold", &"house", &"cairn", &"hay_barn", &"lambing_shelter", &"house", &"lime_kiln", &"hay_barn", &"lambing_shelter", &"farmstead", &"house", &"stone_hut", &"hay_barn", &"wall_corner", &"peat_cutting", &"granary", &"lambing_shelter", &"stone_hut", &"sheepfold", &"house", &"field_gate", &"quarry", &"dead_giant", &"stone_hut", &"field_gate", &"house", &"peat_cutting", &"house", &"charcoal_clamp", &"stone_hut", &"rick_yard", &"farmstead", &"field_gate", &"tor", &"peat_cutting", &"stone_hut", &"sheepfold", &"cairn", &"lime_kiln", &"lambing_shelter", &"quarry", &"wall_corner", &"lime_kiln", &"hay_barn", &"farmstead", &"tor", &"lime_kiln", &"stone_hut", &"hay_barn", &"wall_corner", &"house", &"tor", &"hay_barn", &"wall_corner", &"farmstead", &"dead_giant", &"charcoal_clamp", &"tor", &"rick_yard", &"stone_hut", &"field_gate", &"quarry", &"granary", &"tor", &"rick_yard", &"farmstead", &"quarry", &"lime_kiln"])
+groups = Array[ExtResource("4_group")]([SubResource("group_trunk"), SubResource("group_broken_trunk"), SubResource("group_stone_pile"), SubResource("group_standing_stone"), SubResource("group_wall_end"), SubResource("group_stumps"), SubResource("group_snag"), SubResource("group_two_snags"), SubResource("group_thrown"), SubResource("group_outcrop"), SubResource("group_clump")])
+upright_groups = Array[ExtResource("4_group")]([SubResource("group_snag"), SubResource("group_two_snags"), SubResource("group_pine"), SubResource("group_three_trees"), SubResource("group_pine_and_whips")])
+small_kinds = Array[StringName]([&"fallen_trunk", &"boulder_trio", &"wall_end", &"stump_group", &"fallen_trunk", &"boulder_trio", &"cart_wheel"])
+scatter = Array[ExtResource("3_scatter")]([SubResource("trees"), SubResource("thickets"), SubResource("outcrops"), SubResource("boulders"), SubResource("stumps"), SubResource("scrub"), SubResource("undergrowth"), SubResource("stones"), SubResource("scree"), SubResource("swathes"), SubResource("clumps"), SubResource("trodden"), SubResource("tall_grass"), SubResource("tussocks"), SubResource("ling"), SubResource("bracken"), SubResource("stalks"), SubResource("twig_litter"), SubResource("roots"), SubResource("stone_families"), SubResource("pebble_drifts"), SubResource("slate_shards"), SubResource("sticks")])
+yard_clear = Array[ExtResource("5_clear")]([SubResource("yard_1"), SubResource("yard_2"), SubResource("yard_3"), SubResource("yard_4"), SubResource("yard_5"), SubResource("yard_6"), SubResource("beyond_s1"), SubResource("beyond_s2"), SubResource("beyond_w1"), SubResource("beyond_w2"), SubResource("beyond_e2"), SubResource("beyond_e4"), SubResource("beyond_n2"), SubResource("beyond_goods")])

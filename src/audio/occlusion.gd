@@ -24,8 +24,11 @@ static func measure(
 	var above: Vector3 = side.cross(along)
 
 	var clearance: float = settings.source_clearance
-	var direct: bool = _is_blocked(space, listener, source, clearance)
-	if way.length() > settings.straight_line_distance:
+	# From far off a wall that is not loaded changes little, and a line of a
+	# kilometre crosses twenty chunks that may still have to be worked out.
+	var is_far: bool = way.length() > settings.straight_line_distance
+	var direct: bool = _is_blocked(space, listener, source, clearance, not is_far)
+	if is_far:
 		return 1.0 if direct else 0.0
 	# A sound in plain view often comes off a surface, and a point beside it
 	# may lie inside that surface: the lines to the sides then stop short of
@@ -41,12 +44,13 @@ static func measure(
 
 
 ## Whether the world is in the way from `listener` to `point`, not counting
-## the last `clearance` metres.
+## the last `clearance` metres. `far_solids` is as for WorldRay.cast().
 static func _is_blocked(
-	space: PhysicsDirectSpaceState3D, listener: Vector3, point: Vector3, clearance: float
+	space: PhysicsDirectSpaceState3D, listener: Vector3, point: Vector3, clearance: float,
+	far_solids: bool = true
 ) -> bool:
 	var way: Vector3 = point - listener
 	var reach: float = way.length() - clearance
 	if reach <= 0.0:
 		return false
-	return WorldRay.is_blocked(space, listener, listener + way.normalized() * reach)
+	return WorldRay.is_blocked(space, listener, listener + way.normalized() * reach, far_solids)

@@ -190,21 +190,29 @@ func triangle_count() -> int:
 	return _indices.size() / 3
 
 
+## All that was built as the arrays of one surface, for whoever joins them with
+## others first; empty if nothing was.
+func arrays() -> Array:
+	var surface: Array = []
+	if _indices.is_empty():
+		return surface
+	surface.resize(Mesh.ARRAY_MAX)
+	surface[Mesh.ARRAY_VERTEX] = _vertices
+	surface[Mesh.ARRAY_NORMAL] = _normals
+	surface[Mesh.ARRAY_TANGENT] = _tangents
+	surface[Mesh.ARRAY_COLOR] = _colors
+	surface[Mesh.ARRAY_TEX_UV] = _uvs
+	surface[Mesh.ARRAY_TEX_UV2] = _uv2s
+	surface[Mesh.ARRAY_INDEX] = _indices
+	return surface
+
+
 ## The mesh, drawn with `material`; null if nothing was built.
 func commit(material: Material) -> ArrayMesh:
 	if _indices.is_empty():
 		return null
-	var arrays: Array = []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = _vertices
-	arrays[Mesh.ARRAY_NORMAL] = _normals
-	arrays[Mesh.ARRAY_TANGENT] = _tangents
-	arrays[Mesh.ARRAY_COLOR] = _colors
-	arrays[Mesh.ARRAY_TEX_UV] = _uvs
-	arrays[Mesh.ARRAY_TEX_UV2] = _uv2s
-	arrays[Mesh.ARRAY_INDEX] = _indices
 	var mesh: ArrayMesh = ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays())
 	mesh.surface_set_material(0, material)
 	return mesh
 

@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="PackedScene" path="res://src/story/props/vent.tscn" id="1_x"]
 [ext_resource type="PackedScene" path="res://src/story/props/lid.tscn" id="2_x"]
@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" path="res://src/world/looks/look_switcher.tscn" id="20_x"]
 [ext_resource type="PackedScene" path="res://src/story/acre_parts.tscn" id="21_x"]
 [ext_resource type="PackedScene" path="res://src/world/story/farm_wind.tscn" id="22_x"]
+[ext_resource type="PackedScene" path="res://src/world/story/cold_acre_fields.tscn" id="23_x"]
 
 [node name="StoryLevel" type="Node3D"]
 script = ExtResource("6_x")
@@ -135,6 +136,8 @@ script = ExtResource("16_x")
 feel = ExtResource("3_x")
 
 [node name="ColdAcre" parent="." instance=ExtResource("17_x")]
+
+[node name="ColdAcreFields" parent="." instance=ExtResource("23_x")]
 
 [node name="FieldMen" parent="." instance=ExtResource("18_x")]
 

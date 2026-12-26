@@ -84,7 +84,7 @@ For choices that cannot be undone: gather the squad at the place, show a short c
 - The arena "pad" is one flat rectangle, 256 x 320 m, blended over 320 m (src/world/default_terrain.tres; terrain_settings.gd:17-19).
 
 ### More pads: not recommended
-A pad is a hole in the terrain filled by hand-made ground. A second one touches terrain_generator.gd:81-85, terrain_settings.gd:80, tile_tree.gd:13, :92, :108, terrain_tile.gdshader:52, :104, far_ground.gd:31, :63 and chunk_ring.gd:20.
+A pad is a hole in the terrain filled by hand-made ground. A second one touches terrain_generator.gd:81-85, terrain_settings.gd:80, tile_tree.gd:13, :92, :108, terrain_shape.gdshaderinc (the uniform `pad`), far_ground.gd:31, :63 and chunk_ring.gd:20.
 
 ### Stamped sites: recommended
 Inside `height_at`, blend the natural height towards a site's level near its centre. The ground stays ordinary terrain, so collision, drawing, rays and movement checks follow with no extra work.

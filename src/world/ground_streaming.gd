@@ -12,6 +12,19 @@ extends Resource
 ## the same ground over and over.
 @export var unload_ring: int = 2
 
+@export_group("Planned land")
+## Every peer knows ahead of time what stands on the land this far round its own
+## player, and the host round every other, m, though none of it is loaded: as far
+## as their rounds fly (WeaponData.max_range).
+@export var planned_distance: float = 400.0
+## The same round the others on a client, m. It only draws their rounds, and
+## knows more of the land in time while they fly (`planned_hurry`).
+@export var planned_for_guest: float = 128.0
+## What this peer's own player looks at is planned before the rest: whatever is
+## no more than this many metres to either side for every metre ahead, or in a
+## chunk that is.
+@export var planned_first_slope: float = 0.25
+
 @export_group("Drawn tiles")
 ## How far off ground is drawn, m. The haze leaves half a hundredth of its
 ## contrast there.
@@ -52,15 +65,27 @@ extends Resource
 ## Where frames are slow anyway, it is this share of the last one instead, so
 ## that few of them have to pass before there is something to see.
 @export_range(0.0, 0.9) var covered_share: float = 0.5
+## But never more than this, ms: one stall must not make the next.
+@export var covered_most: float = 150.0
+## Always spent, on top of those, on planning the land round the others and what
+## this peer's own player looks at, ms. They get about however busy this peer is:
+## without it the land one of them arrives in would not be known for minutes.
+@export var planned_budget: float = 0.5
+## The same while a round is on its way to land nobody has planned, ms. It is
+## there in some hundredths of a second, and what is not known by then holds up
+## a physics tick.
+@export var planned_hurry: float = 3.0
 ## Rows of heights worked out between two looks at the clock. More overshoots
 ## the budget further, fewer spends more of it on looking.
 @export var rows_per_step: int = 4
+## The same for finding out what a tile keeps the sun off, which is less work.
+@export var shade_rows_per_step: int = 12
 
 
 ## Time for new ground in one frame, µs. `last_frame` is how long the one before
-## it took, s.
+## it really took, s: the engine's own delta stops at a few physics ticks.
 func budget_usec(is_covered: bool, last_frame: float) -> int:
 	var allowed: float = web_budget if OS.has_feature("web") else budget
 	if is_covered:
-		allowed = maxf(covered_budget, last_frame * 1000.0 * covered_share)
+		allowed = maxf(covered_budget, minf(last_frame * 1000.0 * covered_share, covered_most))
 	return roundi(allowed * 1000.0)

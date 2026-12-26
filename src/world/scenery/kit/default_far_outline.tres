@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FarOutlineSettings" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/world/scenery/kit/far_outline_settings.gd" id="1_settings"]
+
+[resource]
+script = ExtResource("1_settings")
+rounds = PackedFloat32Array(0.02, 0.1, 0.25, 0.5, 0.9, 1.5, 2.4, 3.6)
+adds = 0.02
+near = 1.0
+fills = 0.35
+fills_m2 = 0.1
+tints_apart = 0.2
+bar_thick = 0.6
+bar_long = 2.0
+bar_leans = 10.0
+bar_gap = 0.17
+bar_beside = 0.12
+corner_m2 = 0.1
+gable_filled = 0.75
+height_counts = 1.0
+leaves = 0.05
+most_times = 1.5

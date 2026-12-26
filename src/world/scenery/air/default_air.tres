@@ -1,0 +1,149 @@
+[gd_resource type="Resource" script_class="AirSettings" load_steps=23 format=3]
+
+[ext_resource type="Script" path="res://src/world/scenery/air/air_settings.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/world/scenery/air/default_gusts.tres" id="2_gusts"]
+[ext_resource type="Script" path="res://src/world/scenery/air/air_rule.gd" id="3_rule"]
+[ext_resource type="Script" path="res://src/world/scenery/air/air_mover_tune.gd" id="4_tune"]
+[ext_resource type="Resource" path="res://src/audio/sets/air_cloth.tres" id="5_air_cloth"]
+[ext_resource type="Resource" path="res://src/audio/sets/air_gate.tres" id="6_air_gate"]
+[ext_resource type="Resource" path="res://src/audio/sets/air_sheet.tres" id="7_air_sheet"]
+[ext_resource type="Resource" path="res://src/audio/sets/air_slab.tres" id="8_air_slab"]
+[ext_resource type="Resource" path="res://src/audio/sets/air_wheel.tres" id="9_air_wheel"]
+
+[sub_resource type="Resource" id="Tune_slab"]
+script = ExtResource("4_tune")
+degrees = 1.6
+period = 4.9
+lean_degrees = 0.8
+twist_degrees = 4.0
+twist_period = 11.0
+follows_for = 7.0
+casts = &"dressed"
+sound = ExtResource("8_air_slab")
+sounds_from = 0.42
+least_gap = 9.0
+
+[sub_resource type="Resource" id="Tune_gate"]
+script = ExtResource("4_tune")
+degrees = 0.0
+period = 5.0
+lean_degrees = 0.0
+twist_degrees = 5.0
+twist_period = 5.2
+follows_for = 3.0
+casts = &"timber"
+sound = ExtResource("6_air_gate")
+sounds_from = 0.4
+least_gap = 8.0
+
+[sub_resource type="Resource" id="Tune_wheel"]
+script = ExtResource("4_tune")
+turns_a_second = 0.16
+hitch = 0.8
+casts = &"iron"
+sound = ExtResource("9_air_wheel")
+sounds_from = 0.3
+least_gap = 9.0
+
+[sub_resource type="Resource" id="Tune_cloth"]
+script = ExtResource("4_tune")
+period = 1.5
+waves = 0.3
+casts = &"cloth"
+sound = ExtResource("5_air_cloth")
+sounds_from = 0.65
+least_gap = 11.0
+
+[sub_resource type="Resource" id="Tune_line"]
+script = ExtResource("4_tune")
+period = 0.95
+waves = 0.8
+casts = &"cloth"
+sound = ExtResource("5_air_cloth")
+sounds_from = 0.65
+least_gap = 11.0
+
+[sub_resource type="Resource" id="Tune_sheet"]
+script = ExtResource("4_tune")
+degrees = 15.0
+period = 0.85
+lifts_from = 0.45
+casts = &"iron"
+sound = ExtResource("7_air_sheet")
+sounds_from = 0.58
+least_gap = 8.0
+
+[sub_resource type="Resource" id="Rule_hung_slab"]
+script = ExtResource("3_rule")
+module = &"hung_slab"
+mover = 0
+pivot = Vector3(0, 1, 0)
+most = 4
+tune = SubResource("Tune_slab")
+
+[sub_resource type="Resource" id="Rule_pump_wheel"]
+script = ExtResource("3_rule")
+module = &"pump_wheel"
+mover = 1
+pivot = Vector3(0, 0.5, 0)
+most = 4
+tune = SubResource("Tune_wheel")
+
+[sub_resource type="Resource" id="Rule_gate"]
+script = ExtResource("3_rule")
+module = &"gate"
+mover = 0
+pivot = Vector3(-0.5, 0, 0)
+most = 4
+tune = SubResource("Tune_gate")
+
+[sub_resource type="Resource" id="Rule_canopy"]
+script = ExtResource("3_rule")
+module = &"canopy"
+mover = 2
+pivot = Vector3(0, 0, 0)
+most = 4
+tune = SubResource("Tune_cloth")
+
+[sub_resource type="Resource" id="Rule_gantry"]
+script = ExtResource("3_rule")
+module = &"gantry"
+mover = 4
+pivot = Vector3(-0.5, 0.619, 0)
+offset = Vector3(0.15, 0, 0.74)
+long = 0.977
+most = 1
+tune = SubResource("Tune_line")
+
+[sub_resource type="Resource" id="Rule_truss"]
+script = ExtResource("3_rule")
+module = &"truss"
+mover = 3
+pivot = Vector3(-0.27, 0.5, 0)
+offset = Vector3(0, 0.19, 1.7)
+down = Vector3(-0.5, -1, 0)
+most = 1
+tune = SubResource("Tune_sheet")
+
+[sub_resource type="Resource" id="Rule_sheets"]
+script = ExtResource("3_rule")
+module = &"sheets"
+mover = 3
+pivot = Vector3(0, 0.5, 0)
+offset = Vector3(0.2, 0.24, 0)
+down = Vector3(0, -1, 1)
+most = 1
+tune = SubResource("Tune_sheet")
+
+[resource]
+script = ExtResource("1_script")
+gusts = ExtResource("2_gusts")
+rules = Array[ExtResource("3_rule")]([SubResource("Rule_hung_slab"), SubResource("Rule_pump_wheel"), SubResource("Rule_gate"), SubResource("Rule_canopy"), SubResource("Rule_gantry"), SubResource("Rule_truss"), SubResource("Rule_sheets")])
+moves_to = 80.0
+web_moves_to = 60.0
+outlasts = 48.0
+look_every = 0.5
+quiet_places = Array[Vector3]([Vector3(1, 11, 60), Vector3(-4, -28, 60), Vector3(-620, -600, 60), Vector3(-155, -986, 75), Vector3(460, -920, 45)])
+heard_to = 45.0
+least_gap = 6.0
+longest_frame = 0.25

@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="GroundWays" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://src/world/ground/ground_way.gd" id="1_way"]
+[ext_resource type="Script" path="res://src/world/ground/ground_ways.gd" id="2_ways"]
+[ext_resource type="Resource" path="res://src/world/ground/yard_ways.tres" id="3_yard"]
+
+[sub_resource type="Resource" id="ValleyTrack"]
+script = ExtResource("1_way")
+points = PackedVector2Array(0, -192, -3, -212, -14, -226, -46, -232, -90, -229, -116, -230, -138, -248, -178, -302, -196, -327, -224, -371, -284, -419, -336, -425, -411, -451, -483, -501, -517, -548, -549, -598, -586, -591)
+wear_start = 0.9
+
+[sub_resource type="Resource" id="AcreToTheBarn"]
+script = ExtResource("1_way")
+points = PackedVector2Array(-586, -591, -591.5, -589.1, -600, -588.6, -608, -587.6, -614.6, -584.6)
+wear_end = 0.8
+
+[sub_resource type="Resource" id="AcreToTheBarnDoor"]
+script = ExtResource("1_way")
+points = PackedVector2Array(-614.6, -584.6, -619.6, -581, -621.9, -578.2)
+wear_start = 0.8
+wear_end = 0.1
+
+[sub_resource type="Resource" id="AcreFromTheWestField"]
+script = ExtResource("1_way")
+points = PackedVector2Array(-666, -595.4, -646, -591.6)
+wear_start = 0.0
+wear_end = 0.75
+
+[sub_resource type="Resource" id="AcreToTheOtherDoor"]
+script = ExtResource("1_way")
+points = PackedVector2Array(-646, -591.6, -637.6, -586.6, -630.6, -580.8, -624.6, -578.4)
+wear_start = 0.75
+wear_end = 0.1
+
+[sub_resource type="Resource" id="AcreFromTheHighField"]
+script = ExtResource("1_way")
+points = PackedVector2Array(-665, -636, -648.6, -626.2)
+wear_start = 0.0
+wear_end = 0.7
+
+[sub_resource type="Resource" id="AcreBehindTheByre"]
+script = ExtResource("1_way")
+points = PackedVector2Array(-648.6, -626.2, -641, -624.2, -632, -624)
+wear_start = 0.7
+wear_end = 0.0
+
+[resource]
+script = ExtResource("2_ways")
+also = ExtResource("3_yard")
+ways = Array[ExtResource("1_way")]([SubResource("ValleyTrack"), SubResource("AcreToTheBarn"), SubResource("AcreToTheBarnDoor"), SubResource("AcreFromTheWestField"), SubResource("AcreToTheOtherDoor"), SubResource("AcreFromTheHighField"), SubResource("AcreBehindTheByre")])

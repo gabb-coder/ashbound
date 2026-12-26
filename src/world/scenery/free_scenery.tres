@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="SceneryLayout" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/world/scenery/scenery_layout.gd" id="1_x"]
+[ext_resource type="Script" path="res://src/world/scenery/scenery_keep_clear.gd" id="2_x"]
+
+[sub_resource type="Resource" id="clear_1"]
+script = ExtResource("2_x")
+purpose = "Road east"
+shape = 2
+points = PackedVector3Array(128, 0, 20, 188, 0, 20)
+half = 5.0
+
+[sub_resource type="Resource" id="clear_2"]
+script = ExtResource("2_x")
+purpose = "Road south"
+shape = 2
+points = PackedVector3Array(0, 0, 128, 0, 0, 188)
+half = 5.0
+
+[sub_resource type="Resource" id="clear_3"]
+script = ExtResource("2_x")
+purpose = "Road west"
+shape = 2
+points = PackedVector3Array(-128, 0, 0, -188, 0, 0)
+half = 5.0
+
+[sub_resource type="Resource" id="clear_4"]
+script = ExtResource("2_x")
+purpose = "Road north"
+shape = 2
+points = PackedVector3Array(0, 0, -192, 0, 0, -252)
+half = 5.0
+
+[sub_resource type="Resource" id="clear_5"]
+script = ExtResource("2_x")
+purpose = "Down from the pad to the east"
+shape = 1
+points = PackedVector3Array(118, 0, 14, 140, 0, 26)
+half = 0.0
+
+[resource]
+script = ExtResource("1_x")
+has_seeded_lines = true
+line_gates = PackedVector2Array(176, -4, -176, 88, -12, -258, 20, 160)
+ring_boxes = Array[Rect2]([Rect2(170, -60, 90, 50), Rect2(190, 30, 60, 40), Rect2(170, 100, 90, 90), Rect2(30, 170, 60, 60), Rect2(-110, 170, 60, 70), Rect2(-230, 20, 60, 60), Rect2(-230, -190, 60, 60), Rect2(20, -284, 60, 64), Rect2(170, -130, 80, 50)])
+ring_kinds = Array[StringName]([&"hay_barn", &"house", &"wind_pump", &"farmstead", &"quarry", &"hamlet", &"stone_hut", &"mill", &"dead_giant"])
+belts = Array[Rect2]([Rect2(-152, -130, 6, 200), Rect2(-110, 146, 80, 6), Rect2(40, 146, 78, 6), Rect2(150, -150, 8, 90), Rect2(150, 50, 8, 60), Rect2(-90, -217, 66, 6)])
+keep_clear = Array[ExtResource("2_x")]([SubResource("clear_1"), SubResource("clear_2"), SubResource("clear_3"), SubResource("clear_4"), SubResource("clear_5")])

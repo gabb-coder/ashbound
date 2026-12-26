@@ -6,6 +6,19 @@ const TICK: float = 1.0 / 60.0
 var veil: GroundVeil
 
 
+## Something that is to be drawn before the world is shown.
+class StillMissing extends Node:
+	var is_there: bool = false
+	var asked_for: Vector3 = Vector3.INF
+
+	func _init() -> void:
+		add_to_group(SceneryView.READY_GROUP)
+
+	func is_ready_round(world_position: Vector3) -> bool:
+		asked_for = world_position
+		return is_there
+
+
 func before_each() -> void:
 	super()
 	veil = load("res://src/ui/ground_veil.tscn").instantiate()
@@ -37,6 +50,20 @@ func test_it_is_dark_until_there_is_ground_and_then_it_lifts() -> void:
 		_run_veil()
 	assert_eq(_darkness(), 0.0)
 	assert_false(veil.get_node("Cover").visible, "costs nothing once gone")
+
+
+func test_it_waits_for_what_stands_on_the_ground() -> void:
+	var scenery: StillMissing = add_child_autofree(StillMissing.new())
+	stream()
+	add_child(veil)
+	GameState.set_player_position(LOCAL, on_ground(FAR))
+	settle()
+	_run_veil()
+	assert_true(veil.is_down(), "the ground is there, the scenery is not")
+	assert_eq(scenery.asked_for, on_ground(FAR))
+	scenery.is_there = true
+	_run_veil()
+	assert_false(veil.is_down())
 
 
 func test_it_falls_at_once_when_the_player_is_put_down_far_off() -> void:

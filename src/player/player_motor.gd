@@ -217,6 +217,9 @@ func _take_landing_speed(input: MotorInput) -> float:
 		speed = -_asked.y
 	elif input.is_on_steep() and not _was_on_steep and not _was_on_floor:
 		speed = -_asked.dot(input.steep_normal)
+	if input.is_wedged:
+		# It has asked to fall ever since it was stopped, and has not.
+		speed = minf(speed, input.caught_speed)
 	_was_on_floor = input.on_floor
 	_was_on_steep = input.is_on_steep()
 	return maxf(speed, 0.0)
@@ -240,6 +243,7 @@ func _record(velocity: Vector3, input: MotorInput, landing_speed: float, delta: 
 	state.landing_speed = landing_speed
 	var carried: bool = (
 		stance.kind == PlayerStance.Kind.SLIDE or stance.kind == PlayerStance.Kind.VAULT
+		or state.eased > 0.0
 	)
 	if state.on_floor and not carried:
 		var speed: float = state.get_horizontal_speed()

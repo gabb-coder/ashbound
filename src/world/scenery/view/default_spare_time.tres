@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SpareTimeSettings" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/world/scenery/view/spare_time_settings.gd" id="1_spare"]
+
+[resource]
+script = ExtResource("1_spare")
+more = 0.25
+late = 1.25
+cut = 0.5
+counts = 0.25
+looks_at = 6
+stays_below = 0.5
+regained = 0.002

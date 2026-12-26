@@ -47,13 +47,14 @@ check() { # description, actual, expected
 	fi
 }
 
-# t=0 host; t=1 friend; t=7 lid on Two; t=9 Two sealed; t=14.5 lid on Five,
-# third lid to the friend, Peg starts to fall; t=24 the late one.
-run_peer host host 0 32
+# t=-3 host; t=-2 friend; t=7 lid on Two; t=9 Two sealed; t=14.5 lid on Five,
+# third lid to the friend, Peg starts to fall; t=22 the late one. A peer takes
+# four seconds to load, and six on a busy machine.
+run_peer host host -3 32
 sleep 1
-run_peer friend join 1 31
-sleep 23
-run_peer late join 24 31
+run_peer friend join -2 31
+sleep 24
+run_peer late join 22 31
 wait
 
 for label in host friend; do

@@ -85,7 +85,7 @@ same() { # description, line, line, keys...
 # t=10   late joins; is given a lid and a place in a hold at 14.5; leaves at
 #        17.2.
 # t=17.8 host picks up a lid itself.
-# Each peer takes some two seconds to load before it hosts or joins.
+# Each peer takes some four seconds to load before it hosts or joins.
 run_peer host host "$PORT" 0 22 --leave-at=20
 run_peer oldhost host "$OTHER_PORT" 0 12 --other-version
 sleep "$PACE"

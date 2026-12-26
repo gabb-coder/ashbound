@@ -20,6 +20,10 @@ var floor_normal: Vector3 = Vector3.UP
 ## Which way the face too steep to stand on looks that the body lies
 ## against; zero when there is none, and always while `on_floor`.
 var steep_normal: Vector3 = Vector3.ZERO
+## Whether the floor is really faces that the body is jammed between
+## (WedgeHold), and how fast it was falling when they stopped it, m/s.
+var is_wedged: bool = false
+var caught_speed: float = 0.0
 ## False when something overhead stops the body standing up.
 var can_stand: bool = true
 ## Share of the usual target speed, 0 to 1: below 1 for a moment after the

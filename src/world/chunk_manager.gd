@@ -3,8 +3,10 @@ extends Node3D
 ## Keeps solid ground round the players, made from GameState.ground_seed as
 ## they travel. The host keeps it round everyone in the session and every
 ## monster, since it moves or judges them all; a client only round its own
-## player (GroundUsers). Ground no chunk covers is still there for rays:
-## WorldRay works it out (FarGround), with this node as what was struck.
+## player (GroundUsers). What stands on it (SceneryPlan) comes and goes with
+## it. Ground no chunk covers is still there for rays, and so is what stands
+## there: WorldRay works them out (FarGround, FarScenery), from what LandAhead
+## has planned already where another player may shoot.
 ##
 ## New ground is made a little each frame, the nearest first. The block round
 ## a player reaches at least 64 m ahead of them, about nine seconds at a
@@ -27,8 +29,12 @@ static var active: ChunkManager = null
 @export var streaming: GroundStreaming = preload("res://src/world/default_ground_streaming.tres")
 ## The levelled places of the story's world.
 @export var story_sites: SiteLayout = preload("res://src/world/sites/story_sites.tres")
+## How the land is filled. Null, as in every scene but the game's: it is bare.
+@export var scenery_rules: SceneryRules
 
 var generator: TerrainGenerator
+## What stands on that ground; null where the land is bare.
+var scenery: SceneryPlan
 ## Whether something hides the world from the player just now. Ground is then
 ## made much faster, at the cost of the frame rate.
 var is_covered: bool = false
@@ -42,9 +48,10 @@ var late_builds: int = 0
 var _chunks: Dictionary[Vector2i, TerrainChunk] = {}
 ## Chunks still to be made, the next one first.
 var _missing: Array[Vector2i] = []
-## The chunk being made, and its heights so far; null when none is.
-var _job: HeightJob
-var _job_coord: Vector2i
+## The chunk being made; null when none is.
+var _job: ChunkJob
+## When the last frame began, on Time.get_ticks_usec(); 0 before the first.
+var _last_frame: int = 0
 ## The chunk everyone it is kept for was in when `_missing` was last worked out.
 var _seen_in: Array[Vector2i] = []
 
@@ -52,6 +59,7 @@ var _seen_in: Array[Vector2i] = []
 func _init() -> void:
 	process_physics_priority = TICK_PRIORITY
 	add_child(OriginShiftFollower.new())
+	add_child(LandAhead.new())
 
 
 func _enter_tree() -> void:
@@ -70,6 +78,7 @@ func _exit_tree() -> void:
 	if active == self:
 		active = null
 		WorldRay.far_ground = null
+		WorldRay.far_scenery = null
 
 
 func _physics_process(_delta: float) -> void:
@@ -80,8 +89,11 @@ func _physics_process(_delta: float) -> void:
 		require(own)
 
 
-func _process(delta: float) -> void:
-	frame_deadline = Time.get_ticks_usec() + streaming.budget_usec(is_covered, delta)
+func _process(_delta: float) -> void:
+	var now: int = Time.get_ticks_usec()
+	var last_frame: float = (now - _last_frame) * 1.0e-6 if _last_frame > 0 else 0.0
+	_last_frame = now
+	frame_deadline = now + streaming.budget_usec(is_covered, last_frame)
 	while _step_missing() and Time.get_ticks_usec() < frame_deadline:
 		pass
 
@@ -90,9 +102,9 @@ func _process(delta: float) -> void:
 ## all round a body there, at once. For a player about to be put there.
 func require(world_position: Vector3) -> void:
 	for coord: Vector2i in _missing_under(world_position):
-		var job: HeightJob = _job if _is_making(coord) else TerrainChunk.plan(generator, coord)
+		var job: ChunkJob = _job if _is_making(coord) else ChunkJob.new(generator, scenery, coord)
 		job.finish()
-		_add_chunk(coord, job)
+		_add_chunk(job)
 
 
 ## Whether there is ground for a body at `world_position` (canonical). If not
@@ -168,7 +180,7 @@ func _follow_users() -> void:
 	_missing = ChunkRing.wanted(users, streaming.load_ring, terrain).filter(
 		func(coord: Vector2i) -> bool: return not has_chunk(coord)
 	)
-	if _job != null and not _missing.has(_job_coord):
+	if _job != null and not _missing.has(_job.coord):
 		_job = null
 	for coord: Vector2i in _chunks.keys():
 		if not ChunkRing.keeps(coord, users, streaming.unload_ring):
@@ -182,20 +194,19 @@ func _step_missing() -> bool:
 			_missing.pop_front()
 		if _missing.is_empty():
 			return false
-		_job_coord = _missing.pop_front()
-		_job = TerrainChunk.plan(generator, _job_coord)
+		_job = ChunkJob.new(generator, scenery, _missing.pop_front())
 	if _job.step(streaming.rows_per_step):
-		_add_chunk(_job_coord, _job)
+		_add_chunk(_job)
 	return true
 
 
-func _add_chunk(coord: Vector2i, heights: HeightJob) -> void:
-	if _is_making(coord):
+func _add_chunk(job: ChunkJob) -> void:
+	if job == _job:
 		_job = null
-	var chunk: TerrainChunk = TerrainChunk.new(generator, coord, heights.get_heights())
-	_chunks[coord] = chunk
+	var chunk: TerrainChunk = job.make_chunk(generator)
+	_chunks[job.coord] = chunk
 	add_child(chunk)
-	EventBus.chunk_loaded.emit(coord)
+	EventBus.chunk_loaded.emit(job.coord)
 
 
 ## Its body leaves the world at once, not at the end of the frame.
@@ -208,7 +219,7 @@ func _drop_chunk(coord: Vector2i) -> void:
 
 
 func _is_making(coord: Vector2i) -> bool:
-	return _job != null and _job_coord == coord
+	return _job != null and _job.coord == coord
 
 
 func _is_solid(coord: Vector2i) -> bool:
@@ -217,31 +228,35 @@ func _is_solid(coord: Vector2i) -> bool:
 
 func _stand_in_for_missing_ground() -> void:
 	WorldRay.far_ground = FarGround.new(generator, self, has_chunk)
+	WorldRay.far_scenery = null
+	if scenery != null:
+		WorldRay.far_scenery = FarScenery.new(scenery, self, has_chunk)
 
 
 func _on_world_kind_changed(_kind: int) -> void:
 	_fit_ground(GameState.ground_seed)
 
 
-## The levelled places there are now in the world of `ground_seed`, or null:
-## only the story has any, and only in the world they were fitted to.
-func _layout_of(ground_seed: int) -> SiteLayout:
-	var is_story: bool = GameState.world_kind == GameState.WorldKind.STORY
-	if is_story and story_sites != null and story_sites.world_seed == ground_seed:
-		return story_sites
-	return null
-
-
 ## The ground is to be that of `ground_seed` and what is played now. If that
 ## makes it another world all the ground goes, and what this peer's player
 ## stands on is made anew at once.
 func _fit_ground(ground_seed: int) -> void:
-	var layout: SiteLayout = _layout_of(ground_seed)
+	var is_story: bool = GameState.world_kind == GameState.WorldKind.STORY
+	# Only the story has levelled places, and only in the world they fit.
+	var is_fitted: bool = story_sites != null and story_sites.world_seed == ground_seed
+	var layout: SiteLayout = story_sites if is_story and is_fitted else null
+	var filling: SceneryLayout = null
+	if scenery_rules != null:
+		filling = scenery_rules.layout_of(is_story, ground_seed)
 	if (
 		generator != null and generator.ground_seed == ground_seed and generator.layout == layout
+		and (scenery == null or scenery.layout == filling)
 	):
 		return
 	generator = TerrainGenerator.new(terrain, ground_seed, layout)
+	scenery = null
+	if scenery_rules != null:
+		scenery = SceneryPlan.new(generator, scenery_rules, filling)
 	_stand_in_for_missing_ground()
 	_job = null
 	_missing.clear()

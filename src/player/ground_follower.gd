@@ -12,7 +12,8 @@ extends RefCounted
 ## the body through the ground it is standing on.
 ##
 ## Ground too steep to stand on is no floor, but the body can lie against it:
-## `steep_normal` says so, and the motor then slides it down the face.
+## `steep_normal` says so, and the motor then slides it down the face. One that
+## is jammed between faces and gets nowhere stands on them (`wedge`).
 
 ## Height gains below this are contact noise, in metres.
 const MIN_GAIN: float = 0.005
@@ -32,6 +33,8 @@ var floor_normal: Vector3 = Vector3.UP
 ## Which way the face looks that the body lies against and is too steep to
 ## stand on; zero when there is none, and always while `grounded`.
 var steep_normal: Vector3 = Vector3.ZERO
+## Looks after the body where solids hold it that it could not stand on.
+var wedge: WedgeRelease
 
 ## Height gained so far in the climb under way, in metres. One climb can take
 ## several physics steps; together they may not exceed the step height.
@@ -40,24 +43,31 @@ var _climbed: float = 0.0
 
 func _init(movement_settings: PlayerMovementSettings) -> void:
 	settings = movement_settings
+	wedge = WedgeRelease.new(movement_settings)
 
 
-## Moves `body` by one step of its velocity and updates `grounded`.
-func move(body: CharacterBody3D, delta: float) -> void:
+## Moves `body` by one step of its velocity and updates `grounded`. `capsule`
+## is its collider.
+func move(body: CharacterBody3D, capsule: CapsuleShape3D, delta: float) -> void:
+	if wedge.ease_out(body, delta):
+		return
 	var was_grounded: bool = grounded
 	var was_on: Vector3 = steep_normal
 	steep_normal = Vector3.ZERO
 	if was_grounded and _step_up(body, delta):
 		grounded = true
 		floor_normal = Vector3.UP
+		wedge.reset()
 		return
 	var pressing: bool = was_grounded and body.velocity.y <= 0.0
 	if pressing:
 		# One step of gravity into the ground, so the move itself touches it
 		# and the body knows it is standing on something.
 		body.velocity.y = -settings.gravity * delta
+	var from: Vector3 = body.global_position
+	var wanted: Vector3 = body.velocity
 	_slide(body, not was_on.is_zero_approx())
-	if body.is_on_floor():
+	if body.is_on_floor() and not WedgeProbe.jumps_out(body, wanted, settings):
 		grounded = true
 		floor_normal = body.get_floor_normal()
 		_climbed = 0.0
@@ -65,8 +75,13 @@ func move(body: CharacterBody3D, delta: float) -> void:
 		grounded = pressing and _snap_down(body, delta)
 		if not grounded:
 			floor_normal = Vector3.UP
-			_lie_against(_find_face(body, was_on, delta))
-	if grounded and pressing:
+			_lie_against(_find_face(body, was_on, delta), wanted.y > 0.0)
+	if wedge.look(body, capsule, from, wanted, grounded, delta):
+		grounded = true
+		floor_normal = Vector3.UP
+		steep_normal = Vector3.ZERO
+		body.velocity.y = 0.0
+	elif grounded and pressing:
 		body.velocity.y = 0.0
 
 
@@ -76,6 +91,7 @@ func reset() -> void:
 	floor_normal = Vector3.UP
 	steep_normal = Vector3.ZERO
 	_climbed = 0.0
+	wedge.reset()
 
 
 func is_on_steep() -> bool:
@@ -188,11 +204,13 @@ func _find_face(body: CharacterBody3D, was_on: Vector3, delta: float) -> Vector3
 
 
 ## Takes in what `_find_face` found. Between two faces that lean against each
-## other the body is held as on a floor.
-func _lie_against(face: Vector3) -> void:
+## other the body is held as on a floor, unless it jumps off them.
+func _lie_against(face: Vector3, jumps: bool) -> void:
 	if face.is_zero_approx():
 		return
 	if _is_walkable(face):
+		if jumps:
+			return
 		grounded = true
 		floor_normal = face
 	else:

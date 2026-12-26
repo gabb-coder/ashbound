@@ -63,6 +63,9 @@ func test_near_and_far_change_over_and_cost_what_they_may() -> void:
 	var triangles: int = 0
 	var draws: int = 0
 	for figure: GeometryInstance3D in _drawn(_farm):
+		if figure is JoinedShadow:
+			assert_eq(figure.visibility_range_end, far.from_m, "as far as what it is the shadow of")
+			continue
 		if far.is_ancestor_of(figure):
 			assert_almost_eq(figure.visibility_range_begin, far.from_m - far.early_m, 0.01)
 			continue

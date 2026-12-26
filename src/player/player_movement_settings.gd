@@ -61,6 +61,18 @@ extends Resource
 ## before it gets up, s, so that a bump does neither.
 @export var steep_slide_seconds: float = 0.15
 
+@export_group("Wedged")
+## A body that has got nowhere for this long though it falls, or tries to
+## move, may be held between solids, s.
+@export var wedge_seconds: float = 0.25
+## It gets nowhere on a step that takes it less than this share of the way it
+## was to go. A body that falls freely goes all of it.
+@export_range(0.0, 1.0) var wedge_least_share: float = 0.5
+## How fast one that is held fast works itself loose, m/s.
+@export var wedge_ease_speed: float = 0.5
+## How far up it can climb to get loose, where there is no room beside it, m.
+@export var wedge_climb_height: float = 1.0
+
 @export_group("Air")
 ## Gravity, m/s².
 @export var gravity: float = 9.81

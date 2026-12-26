@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://src/world/scenery/scenery_surface.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/models/scenery/bark/pine_bark_diff_512.jpg" id="2_albedo"]
+[ext_resource type="Texture2D" path="res://assets/models/scenery/bark/pine_bark_nor_gl_512.jpg" id="3_normal"]
+[ext_resource type="Texture2D" path="res://assets/models/scenery/bark/pine_bark_arm_512.jpg" id="4_rough"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/surface_albedo = ExtResource("2_albedo")
+shader_parameter/surface_normal = ExtResource("3_normal")
+shader_parameter/surface_rough = ExtResource("4_rough")
+shader_parameter/photo_mean = Vector3(0.1382, 0.0887, 0.0538)
+shader_parameter/tile_m = 1.0
+shader_parameter/albedo_gain = Vector3(2.9, 2.9, 2.9)
+shader_parameter/saturation = 0.13
+shader_parameter/roughness_low = 0.55
+shader_parameter/normal_strength = 1.3
+shader_parameter/broad_tone = 0.45

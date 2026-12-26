@@ -133,7 +133,8 @@ func is_grounded() -> bool:
 ## PlayerStateFlags.
 func get_state_flags() -> int:
 	return PlayerStateFlags.pack(
-		get_movement_state().stance, is_grounded(), _arms.is_aiming(), _weapon.is_reloading()
+		get_movement_state().stance, is_grounded(), _arms.is_aiming(), _weapon.is_reloading(),
+		get_movement_state().eased > 0.0,
 	)
 
 

@@ -6,10 +6,11 @@ extends RefCounted
 ## itself along instead of stepping, and is heard meeting the ground as its
 ## posture reaches it: on the ground, or, for a body put down in the air,
 ## when it lands, which is then that fall rather than a landing on its feet.
+## One that works itself loose from between solids scrapes along them.
 ##
 ## Holds no reference to the scene.
 
-enum Kind { FOOTFALL, JUMP, LANDING, SLIDE, CRAWL, FALL }
+enum Kind { FOOTFALL, JUMP, LANDING, SLIDE, CRAWL, FALL, WEDGE }
 
 var _settings: FoleySettings
 ## Footfalls the body had made when last looked at; -1 before the first look.
@@ -24,6 +25,9 @@ var _downed_seen: float = -1.0
 var _fall_pending: bool = false
 ## How far into the slide under way it was last heard, m.
 var _scraped_at: float = 0.0
+## How far out from between solids it was, and where it was last heard, m.
+var _eased_seen: float = 0.0
+var _eased_at: float = 0.0
 
 
 func _init(settings: FoleySettings) -> void:
@@ -61,6 +65,10 @@ func update(state: MovementState) -> Array[Footwork]:
 		_scraped_at = state.slid
 		var speed: float = state.velocity.length()
 		done.append(Footwork.new(Kind.SLIDE, clampf(speed / _settings.slide_full_speed, 0.0, 1.0)))
+	if _is_wedge_scrape_due(state):
+		_eased_at = state.eased
+		done.append(Footwork.new(Kind.WEDGE, _settings.wedge_scrape_loudness))
+	_eased_seen = state.eased
 	_steps_seen = state.step_count
 	_was_on_floor = state.on_floor
 	_stance = state.stance
@@ -73,6 +81,14 @@ func _is_scrape_due(state: MovementState) -> bool:
 		return false
 	var begins: bool = _stance != PlayerStance.Kind.SLIDE
 	return begins or state.slid - _scraped_at >= _settings.slide_scrape_distance
+
+
+## Working loose is heard as it starts and then every so far on the way, too.
+func _is_wedge_scrape_due(state: MovementState) -> bool:
+	if state.eased <= 0.0:
+		return false
+	var begins: bool = state.eased < _eased_seen or _eased_seen <= 0.0
+	return begins or state.eased - _eased_at >= _settings.wedge_scrape_distance
 
 
 ## Loudness of a footfall for a body moving as `state` says: louder the
